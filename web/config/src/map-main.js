@@ -28,6 +28,7 @@ const link = new KiraLink(onDeviceText, (text, ok) => {
 });
 
 function onDeviceText(text) {
+  lastDeviceText = Date.now();
   const f = text.split("|");
   if (f[0] === "m") live.version = f[2];
   else if (f[0] === "p" && f[1] === "end") {
@@ -443,14 +444,28 @@ const TRACK_KEY = "thinkkira-track";
 let track = loadTrack();
 let trackLayer, trackPos, trackBuf = null, trackIdx = 0, trackTimer;
 // Kommt 15 s lang nichts vom Gerät, aufgeben statt ewig „Wird gelesen …“ zu zeigen
+let trackTry = 0, lastDeviceText = 0;
 function armTrackTimeout() {
   clearTimeout(trackTimer);
   trackTimer = setTimeout(() => {
     if (trackBuf === null) return;
+    if (trackBuf === "" && trackTry++ < 1) {
+      link.send("trk"); // einmal nachfragen
+      return armTrackTimeout();
+    }
+    const got = trackBuf.length;
     trackBuf = null;
-    msg("Das Gerät hat den Track nicht geschickt. Bitte nochmal versuchen; hilft das nicht, kurz trennen und neu verbinden.", true);
+    const alive = Date.now() - lastDeviceText < 20000;
+    msg(
+      got
+        ? `Der Track kam nur teilweise an (${got} Zeichen). Bitte nochmal holen.`
+        : alive
+          ? "Das Gerät antwortet, schickt aber keinen Track. Bitte Gerät neu starten und nochmal versuchen."
+          : "Vom Gerät kommt gerade gar keine Antwort. Bitte trennen, neu verbinden und nochmal versuchen.",
+      true,
+    );
     renderSide();
-  }, 15000);
+  }, 10000);
 }
 
 function loadTrack() {
@@ -587,6 +602,8 @@ function trackBox() {
   const getBtn = connected
     ? button(trackBuf !== null ? "Wird gelesen …" : "Track vom Gerät holen", "fa-download", "primary", () => {
         trackBuf = "";
+        trackTry = 0;
+        link.send("get"); // zeigt, ob das Gerät überhaupt antwortet
         link.send("trk");
         armTrackTimeout();
         renderSide();
