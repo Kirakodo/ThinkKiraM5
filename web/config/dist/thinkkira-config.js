@@ -13280,7 +13280,19 @@ function Tg(e) {
 			H("a", {
 				href: URL.createObjectURL(t),
 				download: "thinkkira-track.gpx"
-			}).click(), Q(e.length + " Track-Punkte heruntergeladen.");
+			}).click();
+			let n = e.filter((e) => e[0] || e[1]).map(([e, t, n]) => [
+				e * 1e-7,
+				t * 1e-7,
+				n || 0
+			]), r = !1;
+			try {
+				n.length >= 2 && (localStorage.setItem("thinkkira-track", JSON.stringify({
+					name: "ThinkKira Track " + (/* @__PURE__ */ new Date((n[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE"),
+					pts: n
+				})), r = !0);
+			} catch {}
+			Q(e.length + " Track-Punkte heruntergeladen." + (r ? " Zum genauen Ansehen den Bereich „Karte“ öffnen – der Track ist dort schon geladen." : ""));
 			return;
 		}
 		G.trackBuf = (G.trackBuf ?? "") + e;
@@ -13655,7 +13667,7 @@ function Lg() {
 		onclick: () => J("arrive|" + Math.round(+l.value || 20))
 	}, "Speichern")), Z("Innerhalb dieses Abstands meldet das Gerät „Ziel erreicht“ (Ton + LED) und beendet die Navigation."), Y("Track herunterladen (GPX)", () => {
 		G.trackBuf = "", J("trk"), Q("Track wird gelesen …");
-	}, "outline-secondary", "fa-route"), Y("Track im Gerät löschen", () => confirm("Den aufgezeichneten Track im Gerät löschen?") && J("trc"), "outline-danger", "fa-trash")) : null;
+	}, "outline-secondary", "fa-route"), Z("Der Track wird als GPX-Datei gespeichert und erscheint zusätzlich im Bereich „Karte“: dort mit Start, Ende, Strecke, Dauer und Uhrzeit jedes Punkts."), Y("Track im Gerät löschen", () => confirm("Den aufgezeichneten Track im Gerät löschen?") && J("trc"), "outline-danger", "fa-trash")) : null;
 	return H("div", {}, X(u, d), X(f));
 }
 function Rg() {

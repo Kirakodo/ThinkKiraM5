@@ -676,7 +676,18 @@ function onKiraPacket(p) {
       if (!pts.length) return toast("Der Track im Gerät ist leer.", true);
       const blob = new Blob([trackGpx(pts)], { type: "application/gpx+xml" });
       el("a", { href: URL.createObjectURL(blob), download: "thinkkira-track.gpx" }).click();
-      toast(pts.length + " Track-Punkte heruntergeladen.");
+      // für die Seite „Karte“ ablegen (gleiche Webseite) – dort wird der Weg genau angezeigt
+      const deg = pts.filter((p) => p[0] || p[1]).map(([a, b, t]) => [a * 1e-7, b * 1e-7, t || 0]);
+      let onMap = false;
+      try {
+        if (deg.length >= 2) {
+          localStorage.setItem("thinkkira-track", JSON.stringify({ name: "ThinkKira Track " + new Date((deg[0][2] || Date.now() / 1000) * 1000).toLocaleDateString("de-DE"), pts: deg }));
+          onMap = true;
+        }
+      } catch {
+        /* zu groß für den Browser-Speicher: dann nur die Datei */
+      }
+      toast(pts.length + " Track-Punkte heruntergeladen." + (onMap ? " Zum genauen Ansehen den Bereich „Karte“ öffnen – der Track ist dort schon geladen." : ""));
       return;
     }
     state.trackBuf = (state.trackBuf ?? "") + chunk;
@@ -1078,6 +1089,7 @@ function pageWaypoints() {
           kiraSend("trk");
           toast("Track wird gelesen …");
         }, "outline-secondary", "fa-route"),
+        hint("Der Track wird als GPX-Datei gespeichert und erscheint zusätzlich im Bereich „Karte“: dort mit Start, Ende, Strecke, Dauer und Uhrzeit jedes Punkts."),
         btn("Track im Gerät löschen", () => confirm("Den aufgezeichneten Track im Gerät löschen?") && kiraSend("trc"), "outline-danger", "fa-trash"),
       )
     : null;

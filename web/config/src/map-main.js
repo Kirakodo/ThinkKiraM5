@@ -33,6 +33,7 @@ function onDeviceText(text) {
     live.dev = live.buf;
     live.buf = [];
   } else if (f[0] === "p") live.buf.push({ name: f[2], lat: +f[3] * 1e-7, lon: +f[4] * 1e-7 });
+  else if (f[0] === "t") return onTrackChunk(text.slice(2));
   else if (f[0] === "err") msg("Gerät meldet: " + f[1], true);
   else return;
   renderSide();
@@ -124,15 +125,18 @@ function loadGpx() {
     const f = inp.files[0];
     if (!f) return;
     try {
-      const list = parseGpx(await f.text());
-      if (!list.length) return msg("In der Datei sind keine Wegpunkte.", true);
+      const text = await f.text();
+      const list = parseGpx(text);
+      const tr = parseTrack(text);
+      if (tr.length >= 2) setTrack(tr, f.name.replace(/\.gpx$/i, ""));
+      if (!list.length) return tr.length >= 2 ? msg(`Track mit ${tr.length} Punkten geladen.`) : msg("In der Datei sind keine Wegpunkte und kein Track.", true);
       const add = list.filter((n) => !wps.some((w) => same(w, n)));
       wps.push(...add);
       save();
       drawMarkers();
       fitAll();
       renderSide();
-      msg(`${add.length} Wegpunkt${add.length === 1 ? "" : "e"} aus der Datei geladen.`);
+      msg(`${add.length} Wegpunkt${add.length === 1 ? "" : "e"} aus der Datei geladen.` + (tr.length >= 2 ? ` Dazu ein Track mit ${tr.length} Punkten.` : ""));
     } catch (e) {
       msg(e.message, true);
     }
@@ -198,34 +202,156 @@ async function search(q) {
 
 // ---------- Eigene Offline-Karte ----------
 // area: null | { pick: [erste Ecke] } | { box: [s, w, n, e] }; result: { bytes, level, name }
-const off = { area: null, rect: null, busy: false, status: "", result: null };
+const off = { area: null, rect: null, m1: null, m2: null, edges: null, corners: [], busy: false, status: "", result: null };
 const KM = (box) => [(box[2] - box[0]) * 111.1, (box[3] - box[1]) * 111.3 * Math.cos((((box[0] + box[2]) / 2) * Math.PI) / 180)];
-const tooBig = (box) => box[2] - box[0] > MAX_SPAN.lat || box[3] - box[1] > MAX_SPAN.lon;
+const tooBig = (box) => box[2] - box[0] > MAX_SPAN.lat + 1e-3 || box[3] - box[1] > MAX_SPAN.lon + 1e-3;
+
+// Ecke als nummerierter, verschiebbarer Punkt
+const cornerIcon = (n) =>
+  L.divIcon({
+    className: "",
+    html: `<div style="width:26px;height:26px;border-radius:50%;background:#198754;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 3px #000;cursor:move">${n}</div>`,
+    iconSize: [26, 26],
+    iconAnchor: [13, 13],
+  });
+
+// Rechteck aus den Ecken neu zeichnen; beim Ziehen bleibt das Gebiet höchstens so groß wie erlaubt
+function drawArea() {
+  const [c1, c2] = off.corners;
+  if (!c1) return;
+  if (!off.m1) {
+    off.m1 = L.marker(c1, { icon: cornerIcon(1), draggable: true, title: "Ecke 1 – ziehen zum Verschieben" }).addTo(map);
+    off.m1.on("drag", () => dragCorner(0));
+    off.m1.on("dragend", () => setArea());
+  }
+  off.m1.setLatLng(c1);
+  if (!c2) return;
+  if (!off.m2) {
+    off.m2 = L.marker(c2, { icon: cornerIcon(2), draggable: true, title: "Ecke 2 – ziehen zum Verschieben" }).addTo(map);
+    off.m2.on("drag", () => dragCorner(1));
+    off.m2.on("dragend", () => setArea());
+  }
+  off.m2.setLatLng(c2);
+  const box = boxOf();
+  const style = { color: tooBig(box) ? "#dc3545" : "#198754", weight: 3, fillOpacity: 0.08, interactive: false };
+  if (off.rect) off.rect.setBounds([[box[0], box[1]], [box[2], box[3]]]).setStyle(style);
+  else off.rect = L.rectangle([[box[0], box[1]], [box[2], box[3]]], style).addTo(map);
+  // Griffe in der Mitte jeder Seite: Grenze einzeln verschieben
+  const mid = { n: [box[2], (box[1] + box[3]) / 2], s: [box[0], (box[1] + box[3]) / 2], w: [(box[0] + box[2]) / 2, box[1]], e: [(box[0] + box[2]) / 2, box[3]] };
+  if (!off.edges) {
+    off.edges = {};
+    for (const k of Object.keys(mid)) {
+      const ns = k === "n" || k === "s";
+      const m = L.marker(mid[k], {
+        icon: L.divIcon({ className: "", html: `<div style="width:${ns ? 30 : 12}px;height:${ns ? 12 : 30}px;border-radius:4px;background:#fff;border:2px solid #198754;box-shadow:0 0 3px #000;cursor:${ns ? "ns" : "ew"}-resize"></div>`, iconSize: ns ? [30, 12] : [12, 30], iconAnchor: ns ? [15, 6] : [6, 15] }),
+        draggable: true,
+        title: "Grenze verschieben",
+      }).addTo(map);
+      m.on("drag", () => dragEdge(k));
+      m.on("dragend", () => setArea());
+      off.edges[k] = m;
+    }
+  } else for (const k of Object.keys(mid)) off.edges[k].setLatLng(mid[k]);
+}
+
+// eine Seite verschieben: mindestens etwa 500 m, höchstens bis zur erlaubten Größe
+function dragEdge(k) {
+  const p = off.edges[k].getLatLng();
+  const [s, w, n, e] = boxOf();
+  const MIN = 0.005;
+  const set = (isLat, oldV, v) => {
+    for (const c of off.corners) {
+      if (isLat && c.lat === oldV) c.lat = v;
+      if (!isLat && c.lng === oldV) c.lng = v;
+    }
+  };
+  if (k === "n") set(true, n, Math.min(s + MAX_SPAN.lat, Math.max(s + MIN, p.lat)));
+  if (k === "s") set(true, s, Math.max(n - MAX_SPAN.lat, Math.min(n - MIN, p.lat)));
+  if (k === "e") set(false, e, Math.min(w + MAX_SPAN.lon, Math.max(w + MIN, p.lng)));
+  if (k === "w") set(false, w, Math.max(e - MAX_SPAN.lon, Math.min(e - MIN, p.lng)));
+  off.corners = off.corners.map((c) => L.latLng(c.lat, c.lng));
+  off.result = null;
+  drawArea();
+  const info = root.querySelector(".tk-area-info");
+  if (info) info.textContent = areaText(boxOf());
+}
+
+const boxOf = () => {
+  const [a, b] = off.corners;
+  return [Math.min(a.lat, b.lat), Math.min(a.lng, b.lng), Math.max(a.lat, b.lat), Math.max(a.lng, b.lng)];
+};
+
+function dragCorner(i) {
+  const m = i ? off.m2 : off.m1;
+  let p = m.getLatLng();
+  const other = off.corners[1 - i];
+  if (other) {
+    // nicht größer als erlaubt: die gezogene Ecke bleibt am Rand stehen
+    const lat = Math.max(other.lat - MAX_SPAN.lat, Math.min(other.lat + MAX_SPAN.lat, p.lat));
+    const lng = Math.max(other.lng - MAX_SPAN.lon, Math.min(other.lng + MAX_SPAN.lon, p.lng));
+    if (lat !== p.lat || lng !== p.lng) {
+      p = L.latLng(lat, lng);
+      m.setLatLng(p);
+    }
+  }
+  off.corners[i] = p;
+  off.result = null;
+  drawArea();
+  const info = root.querySelector(".tk-area-info");
+  if (info && off.corners[1]) info.textContent = areaText(boxOf());
+}
+
+function clearArea() {
+  off.m1?.remove();
+  off.m2?.remove();
+  off.rect?.remove();
+  Object.values(off.edges ?? {}).forEach((m) => m.remove());
+  off.m1 = off.m2 = off.rect = off.edges = null;
+  off.corners = [];
+  off.area = null;
+  off.result = null;
+}
 
 function setArea(box) {
-  off.area = box ? { box: box.map((x) => +x.toFixed(4)) } : null;
+  if (box) {
+    clearArea();
+    off.corners = [L.latLng(box[0], box[1]), L.latLng(box[2], box[3])];
+  }
+  if (off.corners.length === 2) {
+    off.area = { box: boxOf().map((x) => +x.toFixed(4)) };
+    drawArea();
+  }
   off.result = null;
-  off.rect?.remove();
-  off.rect = box ? L.rectangle([[box[0], box[1]], [box[2], box[3]]], { color: tooBig(box) ? "#dc3545" : "#198754", weight: 2, fillOpacity: 0.08, interactive: false }).addTo(map) : null;
   renderSide();
 }
 
 function areaClick(ll) {
   if (!off.area?.pick) return false;
-  const [a, b] = off.area.pick;
-  if (!a) {
-    off.area.pick = [ll];
-    msg("Jetzt die gegenüberliegende Ecke anklicken.");
+  if (!off.corners.length) {
+    off.corners = [ll];
+    drawArea();
+    msg("Ecke 1 ist gesetzt. Jetzt die gegenüberliegende Ecke 2 anklicken.");
     return true;
   }
-  setArea([Math.min(a.lat, ll.lat), Math.min(a.lng, ll.lng), Math.max(a.lat, ll.lat), Math.max(a.lng, ll.lng)]);
+  let p = ll;
+  const a = off.corners[0];
+  p = L.latLng(Math.max(a.lat - MAX_SPAN.lat, Math.min(a.lat + MAX_SPAN.lat, p.lat)), Math.max(a.lng - MAX_SPAN.lon, Math.min(a.lng + MAX_SPAN.lon, p.lng)));
+  off.corners[1] = p;
+  if (p.lat !== ll.lat || p.lng !== ll.lng) msg("Das Gebiet wurde auf die erlaubte Größe begrenzt.");
+  else msg("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben.");
+  setArea();
   return true;
 }
+
+const areaText = (box) => {
+  const [h, w] = KM(box);
+  return `Gebiet: ${w.toFixed(0)} × ${h.toFixed(0)} km` + (tooBig(box) ? " – zu groß, höchstens etwa 80 × 90 km. Ecken oder Seiten zusammenschieben." : ". Ecken (1, 2) und Seiten lassen sich verschieben, bis die Höchstgröße erreicht ist.");
+};
 
 async function makeOffline() {
   const box = off.area?.box;
   if (!box) return;
-  if (tooBig(box)) return msg("Das Gebiet ist zu groß. Bitte höchstens etwa 90 × 80 km wählen.", true);
+  if (tooBig(box)) return msg("Das Gebiet ist zu groß. Bitte höchstens etwa 80 × 90 km wählen.", true);
   off.busy = true;
   off.result = null;
   const status = (t) => {
@@ -265,11 +391,10 @@ function offlineBox() {
   const picking = !!off.area?.pick;
   const LEVEL = ["nur Hauptstraßen", "Straßen", "Straßen und Wege", "alle Wege und Pfade"];
   const info = box
-    ? (() => {
-        const [h, w] = KM(box);
-        return el("div", { class: "small " + (tooBig(box) ? "text-danger" : "text-muted") }, `Gebiet: ${w.toFixed(0)} × ${h.toFixed(0)} km` + (tooBig(box) ? " – zu groß, höchstens etwa 90 × 80 km" : ""));
-      })()
-    : null;
+    ? el("div", { class: "small tk-area-info " + (tooBig(box) ? "text-danger" : "text-muted") }, areaText(box))
+    : picking
+      ? el("div", { class: "small text-warning-emphasis" }, off.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.")
+      : null;
   return el(
     "div",
     { class: "card card-body mb-3" },
@@ -278,19 +403,24 @@ function offlineBox() {
     el(
       "div",
       {},
-      button(picking ? "Zwei Ecken anklicken …" : "Gebiet auf der Karte wählen", "fa-vector-square", picking ? "warning" : "outline-primary", () => {
-        off.area = picking ? null : { pick: [] };
-        off.result = null;
-        off.rect?.remove();
-        if (!picking) msg("Erste Ecke des Gebiets auf der Karte anklicken.");
+      button(picking ? "Abbrechen" : box ? "Neu wählen" : "Gebiet auf der Karte wählen", picking ? "fa-times" : "fa-vector-square", picking ? "warning" : "outline-primary", () => {
+        clearArea();
+        if (!picking) {
+          off.area = { pick: [] };
+          msg("Erste Ecke des Gebiets auf der Karte anklicken.");
+        }
         renderSide();
       }, off.busy),
       button("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
-        const b = map.getBounds();
-        setArea([b.getSouth(), b.getWest(), b.getNorth(), b.getEast()]);
+        const b = map.getBounds(), c = b.getCenter();
+        // zu groß: auf die Höchstgröße um die Mitte verkleinern
+        const hl = Math.min(MAX_SPAN.lat, b.getNorth() - b.getSouth()) / 2, hw = Math.min(MAX_SPAN.lon, b.getEast() - b.getWest()) / 2;
+        setArea([c.lat - hl, c.lng - hw, c.lat + hl, c.lng + hw]);
+        if (hl * 2 >= MAX_SPAN.lat || hw * 2 >= MAX_SPAN.lon) msg("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
       }, off.busy),
     ),
     info,
+    box ? button("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (clearArea(), renderSide()), off.busy) : null,
     box ? button(off.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", makeOffline, off.busy || tooBig(box)) : null,
     off.status ? el("div", { class: "small mt-2" }, el("i", { class: "fas fa-spinner fa-spin me-1" }), off.status) : null,
     off.result
@@ -302,6 +432,192 @@ function offlineBox() {
         )
       : null,
     el("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
+  );
+}
+
+// ---------- Track (aufgezeichneter Weg) ----------
+// gespeichert unter TRACK_KEY als { name, pts: [[lat, lon, zeit_s], …] }; der Konfigurator legt ihn dort ebenfalls ab
+const TRACK_KEY = "thinkkira-track";
+let track = loadTrack();
+let trackLayer, trackPos, trackBuf = null, trackIdx = 0;
+
+function loadTrack() {
+  try {
+    const t = JSON.parse(localStorage.getItem(TRACK_KEY) ?? "null");
+    return t && Array.isArray(t.pts) && t.pts.length >= 2 ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseTrack(text) {
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  return [...doc.querySelectorAll("trkpt, rtept")]
+    .map((p) => {
+      const t = Date.parse(p.querySelector("time")?.textContent ?? "");
+      return [parseFloat(p.getAttribute("lat")), parseFloat(p.getAttribute("lon")), isFinite(t) ? Math.round(t / 1000) : 0];
+    })
+    .filter(([a, b]) => isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b));
+}
+
+function setTrack(pts, name = "ThinkKira Track") {
+  track = { name, pts };
+  trackIdx = 0;
+  try {
+    localStorage.setItem(TRACK_KEY, JSON.stringify(track));
+  } catch {
+    msg("Der Track ist zu groß, um ihn im Browser zu behalten. Er wird nur bis zum Neuladen angezeigt.", true);
+  }
+  drawTrack(true);
+  renderSide();
+}
+
+function onTrackChunk(chunk) {
+  if (chunk === "cleared") return msg("Track im Gerät gelöscht.");
+  if (!chunk.startsWith("end|")) {
+    trackBuf = (trackBuf ?? "") + chunk;
+    return;
+  }
+  const pts = (trackBuf ?? "")
+    .split("\n")
+    .filter(Boolean)
+    .map((l) => l.split(",").map(Number))
+    .filter((p) => p.length >= 2 && (p[0] || p[1]))
+    .map(([a, b, t]) => [a * 1e-7, b * 1e-7, t || 0]);
+  trackBuf = null;
+  if (pts.length < 2) {
+    msg(pts.length ? "Im Track ist erst ein Punkt. Etwas laufen und später nochmal holen." : "Der Track im Gerät ist leer.", true);
+    return renderSide();
+  }
+  setTrack(pts, "ThinkKira Track " + new Date((pts[0][2] || Date.now() / 1000) * 1000).toLocaleDateString("de-DE"));
+  msg(`${pts.length} Track-Punkte vom Gerät geholt.`);
+}
+
+const dist = (a, b) => {
+  const R = 6371000, r = Math.PI / 180;
+  const dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r;
+  const h = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+// Strecke vom Start bis zu jedem Punkt (Meter)
+const cumDist = (pts) => pts.reduce((acc, p, i) => (acc.push(i ? acc[i - 1] + dist(pts[i - 1], p) : 0), acc), []);
+const fmtKm = (m) => (m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(m < 10000 ? 2 : 1).replace(".", ",") + " km");
+const fmtDur = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor((s % 3600) / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(s / 60))} min`);
+const fmtTime = (t) => (t ? new Date(t * 1000).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "ohne Zeit");
+
+const flag = (txt, color) =>
+  L.divIcon({ className: "", html: `<div style="padding:1px 6px;border-radius:10px;background:${color};color:#fff;font-weight:bold;font-size:12px;border:2px solid #fff;box-shadow:0 0 3px #000;white-space:nowrap">${txt}</div>`, iconSize: null, iconAnchor: [10, 10] });
+
+function pointInfo(i) {
+  const p = track.pts[i], cd = track.cum;
+  const t0 = track.pts[0][2];
+  return `Punkt ${i + 1} von ${track.pts.length}<br>${fmtTime(p[2])}${p[2] && t0 ? " · nach " + fmtDur(p[2] - t0) : ""}<br>${fmtKm(cd[i])} ab Start`;
+}
+
+function drawTrack(fit = false) {
+  trackLayer?.remove();
+  trackLayer = null;
+  trackPos = null;
+  if (!track || !map) return;
+  track.cum = cumDist(track.pts);
+  const ll = track.pts.map((p) => [p[0], p[1]]);
+  trackLayer = L.layerGroup().addTo(map);
+  L.polyline(ll, { color: "#fff", weight: 8, opacity: 0.8, interactive: false }).addTo(trackLayer);
+  const line = L.polyline(ll, { color: "#6f42c1", weight: 4, bubblingMouseEvents: false }).addTo(trackLayer);
+  // jeder aufgezeichnete Punkt als kleiner Kreis (bei sehr vielen Punkten nur die Linie)
+  if (track.pts.length <= 3000)
+    ll.forEach((p, i) => L.circleMarker(p, { radius: 3, color: "#6f42c1", weight: 1, fillColor: "#fff", fillOpacity: 1, bubblingMouseEvents: false }).bindTooltip(() => pointInfo(i)).on("click", () => showTrackPoint(i)).addTo(trackLayer));
+  line.on("mousemove", (e) => {
+    let best = 0, bd = Infinity;
+    track.pts.forEach((p, i) => {
+      const d = (p[0] - e.latlng.lat) ** 2 + (p[1] - e.latlng.lng) ** 2;
+      if (d < bd) (bd = d), (best = i);
+    });
+    line.bindTooltip(pointInfo(best), { sticky: true }).openTooltip(e.latlng);
+  });
+  L.marker(ll[0], { icon: flag("Start", "#198754"), interactive: false }).addTo(trackLayer);
+  L.marker(ll[ll.length - 1], { icon: flag("Ende", "#dc3545"), interactive: false }).addTo(trackLayer);
+  trackPos = L.circleMarker(ll[trackIdx] ?? ll[0], { radius: 8, color: "#fd7e14", weight: 3, fillColor: "#fff", fillOpacity: 1, interactive: false });
+  if (trackIdx) trackPos.addTo(trackLayer);
+  if (fit) map.fitBounds(line.getBounds(), { padding: [30, 30], maxZoom: 17 });
+}
+
+function showTrackPoint(i, pan = false) {
+  trackIdx = i;
+  if (!trackPos) return;
+  trackPos.setLatLng([track.pts[i][0], track.pts[i][1]]);
+  if (!trackLayer.hasLayer(trackPos)) trackPos.addTo(trackLayer);
+  if (pan) map.panTo(trackPos.getLatLng(), { animate: false });
+  const out = root.querySelector(".tk-trk-pos");
+  if (out) out.innerHTML = pointInfo(i);
+  const sl = root.querySelector(".tk-trk-slider");
+  if (sl && +sl.value !== i) sl.value = String(i);
+}
+
+function saveTrackGpx() {
+  const seg = track.pts.map(([a, b, t]) => `    <trkpt lat="${a.toFixed(7)}" lon="${b.toFixed(7)}">${t ? `<time>${new Date(t * 1000).toISOString()}</time>` : ""}</trkpt>`).join("\n");
+  const esc = (x) => String(x).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]);
+  const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(track.name)}</name><trkseg>\n${seg}\n</trkseg></trk>\n</gpx>\n`;
+  const a = el("a", { href: URL.createObjectURL(new Blob([gpx], { type: "application/gpx+xml" })), download: "thinkkira-track.gpx" });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+function trackBox() {
+  const connected = link.connected;
+  const head = el("div", { class: "fw-bold" }, el("i", { class: "fas fa-route me-1" }), "Track (aufgezeichneter Weg)");
+  const getBtn = connected
+    ? button(trackBuf !== null ? "Wird gelesen …" : "Track vom Gerät holen", "fa-download", "primary", () => {
+        trackBuf = "";
+        link.send("trk");
+        renderSide();
+      }, trackBuf !== null)
+    : null;
+  if (!track)
+    return el(
+      "div",
+      { class: "card card-body mb-3" },
+      head,
+      getBtn,
+      el("div", { class: "form-text" }, connected ? "Holt den im Gerät aufgezeichneten Weg und zeigt ihn auf der Karte." : "Gerät oben verbinden und „Track vom Gerät holen“ – oder eine GPX-Datei mit Track über „GPX laden“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."),
+    );
+  const pts = track.pts, n = pts.length, cd = track.cum ?? cumDist(pts);
+  const t0 = pts[0][2], t1 = pts[n - 1][2];
+  const dur = t0 && t1 > t0 ? t1 - t0 : 0;
+  const slider = el("input", { type: "range", class: "form-range tk-trk-slider", min: "0", max: String(n - 1), value: String(trackIdx), "aria-label": "Punkt im Track wählen" });
+  slider.addEventListener("input", () => showTrackPoint(+slider.value, true));
+  const pos = el("div", { class: "small tk-trk-pos" }, "Regler bewegen oder auf die Linie bzw. einen Punkt zeigen, um Zeit und Strecke zu sehen.");
+  if (trackIdx && track.cum) pos.innerHTML = pointInfo(trackIdx);
+  return el(
+    "div",
+    { class: "card card-body mb-3" },
+    head,
+    el("div", { class: "small" }, el("b", {}, track.name)),
+    el(
+      "div",
+      { class: "small text-muted" },
+      `${n} Punkte · ${fmtKm(cd[n - 1])}` + (dur ? ` · ${fmtDur(dur)} · Ø ${((cd[n - 1] / dur) * 3.6).toFixed(1).replace(".", ",")} km/h` : ""),
+      t0 ? el("br") : null,
+      t0 ? `${fmtTime(t0)} bis ${fmtTime(t1)}` : null,
+    ),
+    el("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"),
+    slider,
+    pos,
+    el(
+      "div",
+      {},
+      button("Zeigen", "fa-expand", "outline-secondary", () => drawTrack(true)),
+      button("Als GPX speichern", "fa-save", "outline-primary", saveTrackGpx),
+      getBtn,
+      button("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
+        track = null;
+        localStorage.removeItem(TRACK_KEY);
+        drawTrack();
+        renderSide();
+      }),
+    ),
   );
 }
 
@@ -426,6 +742,7 @@ function renderSide() {
           })
         : null,
     ),
+    trackBox(),
     offlineBox(),
     el("h2", { class: "h6 mt-2" }, `Wegpunkte (${wps.length})`),
     wps.length
@@ -471,8 +788,18 @@ function mount(r) {
     select(w.id);
   });
   drawMarkers();
-  if (wps.length) fitAll();
+  if (track) drawTrack(true);
+  else if (wps.length) fitAll();
   renderSide();
+  if (track && trackIdx) showTrackPoint(trackIdx);
+  // Track aus dem Konfigurator (anderer Tab) sofort übernehmen
+  window.addEventListener("storage", (e) => {
+    if (e.key !== TRACK_KEY) return;
+    track = loadTrack();
+    trackIdx = 0;
+    drawTrack(true);
+    renderSide();
+  });
 }
 
 const target = document.getElementById("tk-map");

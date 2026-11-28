@@ -187,7 +187,13 @@ class FakePort {
       const replies = {
         mg: ["M|" + (this.menu ?? "P5\nIsys.info|Info\n"), "M|end"],
         me: ["M|ok"],
-        trk: ["t|523906000,130645000,1764300000\n523910000,130650000,1764300010\n", "t|end|2"],
+        trk: (() => {
+          // kleiner Rundweg in Potsdam, 40 Punkte im 30-s-Abstand, in Stücken wie das Gerät
+          const rows = Array.from({ length: 40 }, (_, i) => `${Math.round(523906000 + 40000 * Math.sin(i / 6.4))},${Math.round(130645000 + 60000 * (1 - Math.cos(i / 6.4)))},${1764300000 + 30 * i}\n`).join("");
+          const out = [];
+          for (let o = 0; o < rows.length; o += 200) out.push("t|" + rows.slice(o, o + 200));
+          return [...out, "t|end|40"];
+        })(),
         ui: [this.ui ?? "u|012345|63|cbgsknm|OK;Ja;Nein;Bin unterwegs"],
         wifiscan: ["w|-55|0|Heimnetz", "w|-78|1|Cafe Gast", "w|end|2"],
         get: ["m|meshtastic|0.7.0", "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), `Z|${this.saverCfg ?? "0|0|2"}|${this.saverImg ? 1 : 0}|${this.saverText ?? ""}`, "B|Watchdog (Task)|5400|180"],
