@@ -61,7 +61,7 @@ Stand: 27.11.2026 · Gerät: Elecrow ThinkNode M5 · Basis: `meshtastic/firmware
 - Karten werden per Workflow „ThinkKira Karte“ gebaut und an die Vorabversion „karten“ gehängt; Upload über den Konfigurator (USB/Bluetooth, Go-Back-N mit `mapd|offset|base64`/`mapq`).
 **Test:** draußen gehen: Kompass, Wegpunkt anlegen + hinnavigieren, Karte vergleichen.
 
-### Phase 5 – Verbindungen
+### Phase 5 – Verbindungen (umgesetzt 28.11.2026, v0.5.x)
 - Bluetooth mit Meshtastic-App (bleibt). WLAN-Webseite (Einstellungen, Wegpunkte, GPX, Karten-Upload), OTA über WLAN, MQTT aus Meshtastic.
 - Umschalter „Bluetooth“ / „WLAN“ (nicht gleichzeitig).
 - **Auto-Updater aus GitHub Releases**: bei WLAN prüft das Gerät `releases/latest` (Version aus `manifest.json`),
@@ -71,12 +71,12 @@ Stand: 27.11.2026 · Gerät: Elecrow ThinkNode M5 · Basis: `meshtastic/firmware
 - Loader/Konfigurator „Per WLAN verbinden“ (Sven, 28.11.2026): Gerät spricht HTTPS mit eigenem Zertifikat (devsven.de ist HTTPS, http im LAN wäre Mixed Content; einmal `https://<IP>` öffnen und bestätigen). Darüber konfigurieren und Update auslösen – das Gerät lädt die Firmware selbst aus dem GitHub-Release. Sauberes Trennen auch für WLAN.
 **Test:** App, Webseite im Heimnetz, OTA-Update, Konfigurator per WLAN.
 
-### Phase 6 – Strom
+### Phase 6 – Strom (umgesetzt 28.11.2026, v0.6.x)
 - Deep Sleep, Aufwachen per Zweittaste/LoRa-Interrupt; GPS-Abschaltung wie `variant.cpp`.
 - Profile „Wandern“, „Basis“, „Maximal sparen“.
 **Test:** Stromaufnahme/Laufzeit grob prüfen, Aufwachen.
 
-### Phase 7 – Extras
+### Phase 7 – Extras (umgesetzt 28.11.2026, v0.7.x)
 - SOS (Countdown, Notfall-Position alle 60 s), I²C-Sensoren über Meshtastic-Telemetrie (Bus SDA 2/SCL 1), Wecker über RTC.
 **Test:** SOS mit zweitem Gerät empfangen, BME280 anschließen, Wecker.
 

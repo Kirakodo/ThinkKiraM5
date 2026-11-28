@@ -2,7 +2,9 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, aufgebaut als Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.4.5 (Phase 4 umgesetzt).** Meshtastic-Basis, Kira-Funk, eigene E-Ink-Oberfläche mit Designer, Navigation zu Wegpunkten/Knoten, Track als GPX und Offline-Karten für Deutschland (Kartendaten © OpenStreetMap-Mitwirkende, ODbL). Als Nächstes: Phase 5 (Verbindungen, WLAN, Auto-Update). Plan: [docs/PLAN.md](docs/PLAN.md)
+> **Stand: v0.7.1 (Phasen 1–7 umgesetzt).** Meshtastic-Basis, Kira-Funk, eigene E-Ink-Oberfläche mit Designer, Navigation, Offline-Karten für Deutschland, Update per WLAN direkt aus GitHub-Releases, Energiesparprofile, SOS, Wecker und Umweltsensor (Kartendaten © OpenStreetMap-Mitwirkende, ODbL). Plan: [docs/PLAN.md](docs/PLAN.md)
+
+**Versionen:** `0.<Phase>.<Fix>`, z. B. 0.7.1 = Phase 7, erste Fehlerkorrektur.
 
 ## Idee
 
@@ -11,7 +13,8 @@ Das ThinkNode M5 ist ein kleines LoRa-Mesh-Gerät mit GPS und E-Ink-Display. Thi
 - eine **vereinfachte Bedienung** mit 6 Seiten und zwei Tasten,
 - **Navigation zu Wegpunkten** und Knoten mit Richtungspfeil,
 - **Offline-Karten** direkt im Gerät (ohne SD-Karte),
-- **Loader, Konfigurator und Designer** im Browser.
+- **Loader, Konfigurator, Designer und Karte** im Browser,
+- **Updates per WLAN** direkt am Gerät.
 
 Eigene Änderungen liegen getrennt vom Meshtastic-Code (`src/custom/`, eigene PlatformIO-Umgebung `thinknode_m5_custom`), damit Updates von Meshtastic weiter übernommen werden können. Jede Zusatzfunktion lässt sich per Compile-Flag abschalten.
 
@@ -31,34 +34,49 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 
 ## Funktionen
 
-### Schon drin (bis v0.4.5)
-
-**Funk & Mesh**
+### Funk & Mesh
 - Meshtastic-kompatibel (Standard), inkl. Relay und AES-Verschlüsselung
 - Kira-Funk als zweiter Modus (eigenes Sync-Wort, stört das Meshtastic-Netz nicht), umschaltbar per Menü, Konfigurator oder `kira mode`
 - Funk-Statistik (RSSI/SNR, Paketzähler) und Reichweitentest
 
-**Oberfläche**
-- 6 Seiten, Menüs mit 2 Ebenen, Schnellantworten, SOS, Ausschalten
+### Oberfläche
+- 6 Seiten, Menüs mit 2 Ebenen, Schnellantworten, Ausschalten
 - Eigenes Startlogo und ThinkKira-Version auf dem Startbildschirm (Logo aus Bild erzeugen: `tools/logo/logo2xbm.py`)
 - Statuszeile oben frei einstellbar: Seitenname, Uhrzeit, Symbole für GPS, WLAN, Bluetooth, Akku, ungelesene Nachrichten, Knoten online, Funkmodus
 - Eigene „Tipps nach dem Start“ statt der Meshtastic-Tipps
+- **Auffrischen** (kurzes Schwarz-Weiß-Blinken gegen Schlieren) einstellbar: aus, selten, normal, oft, oder von Hand
+- **Bildschirmschoner** nach 1, 5, 15 oder 30 min ohne Tastendruck: Uhr, Logo, eigenes Bild, Bild mit Uhr, Infos oder eigener Text (z. B. Name und Telefonnummer)
 
-**GPS & Navigation**
+### Uhrzeit
+- Zeitzone und Sommerzeit (automatisch nach EU-Regel, immer Winter- oder immer Sommerzeit), Vorgabe Deutschland
+- Uhr am Gerät von Hand stellen oder vom Konfigurator übernehmen
+
+### GPS & Navigation
 - Kompass aus dem GPS-Kurs, Peilung und Entfernung zum Ziel
 - Bis zu 64 Wegpunkte, Ziel aus Wegpunkten oder Knoten, Ziel bleibt über Neustart erhalten
 - Navigationsseite mit Pfeil, Entfernung, Ankunftszeit und Ankunftssignal (Radius einstellbar)
 - Wegpunkte aus dem Mesh übernehmen, Track-Aufzeichnung
 
-**Offline-Karten**
+### Offline-Karten
 - Vektorkarte (Straßen, Wege, Gewässer, Orte) im Flash, 3 Zoomstufen, Norden oben oder Laufrichtung, Verschieben, Wegpunkte und Ziel-Linie
-- Detailkarten für Großstädte und Wandergebiete (z. B. Potsdam–Ludwigsfelde, Berlin, Harz, Rügen) und grobe Karten für ganz Deutschland (ca. 50 × 50 km je Feld)
-- Bau per GitHub Action aus OpenStreetMap-Daten (`tools/mapgen/`), Download über den Konfigurator
+- Fertige Karten: Detailkarten für Großstädte und Wandergebiete (z. B. Potsdam–Ludwigsfelde, Berlin, Harz, Rügen) und grobe Karten für ganz Deutschland (ca. 50 × 50 km je Feld), gebaut per GitHub Action aus OpenStreetMap-Daten (`tools/mapgen/`)
+- Eigene Karte für ein frei gewähltes Gebiet im Browser bauen (Bereich „Karte“)
 
-### Geplant
-- **Phase 5:** WLAN-Verbindung für Konfigurator und Designer, OTA-Update, Auto-Update aus GitHub-Releases (Installation erst nach Tastendruck), MQTT
-- **Phase 6:** Tiefschlaf, Energieprofile („Wandern“, „Basis“, „Maximal sparen“)
-- **Phase 7:** SOS mit Notfall-Position, externe I²C-Sensoren, Wecker
+### WLAN & Update
+- Konfigurator und Designer verbinden sich auch per WLAN (Adresse steht am Gerät unter Menü → WLAN & Web)
+- **Update aus GitHub-Releases:** Mit WLAN prüft das Gerät kurz nach dem Verbinden und dann alle 12 h, ob es eine neue Version gibt. Installiert wird erst nach Bestätigung im Menü „Update“ (dauert 2–4 Minuten). Schlägt es fehl, läuft die bisherige Firmware weiter.
+
+### Energie
+- Energiesparprofile:
+  - **Wandern:** GPS alle 30 s, Position alle 15 min, Bluetooth an
+  - **Basis:** GPS alle 5 min, Position alle 30 min, Bluetooth an
+  - **Maximal sparen:** GPS, Bluetooth und WLAN aus, Schlafmodus (Funk und Tasten wecken)
+- Profil am Gerät oder im Konfigurator wählen, danach startet das Gerät neu
+
+### SOS, Wecker, Sensor
+- **SOS** (Zweittaste 3 s): sendet Text mit Position und OSM-Link, wiederholt bis zum Abbruch. Countdown, Wiederholung, Kanal und Text im Konfigurator einstellbar (Vorgabe: 5 s, alle 60 s, „SOS! Notfall“)
+- **Wecker & Erinnerungen:** bis zu 4, mit Wochentagen oder einmalig, eine Taste beendet das Klingeln. Im Schlafmodus kann ein Wecker bis zu einige Minuten später klingeln.
+- **Umweltsensor** (BME280 o. ä. am I²C): an/aus im Menü, Messwerte als Baustein auf der Startseite
 
 ## Bedienung
 
@@ -67,9 +85,9 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 | Taste | Kurz | Lang (0,5 s) | Sehr lang |
 |---|---|---|---|
 | Haupttaste | nächste Seite / nächster Eintrag | Menü öffnen / auswählen | 4 s: Ausschalten |
-| Zweittaste | vorherige Seite / zurück | zur Startseite | 3 s: SOS (5 s Countdown, jede Taste bricht ab) |
+| Zweittaste | vorherige Seite / zurück | zur Startseite | 3 s: SOS (Countdown, jede Taste bricht ab) |
 
-Die Belegung lässt sich im Designer ändern.
+Die Belegung lässt sich im Designer ändern. Im Schlafmodus weckt die Zweittaste das Gerät.
 
 ### Seiten
 
@@ -80,50 +98,61 @@ Die 6 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen S
 3. **Navigation**: Ziel wählen, Wegpunkt speichern, Track starten/stoppen
 4. **Karte**: Zoom, Verschieben, Wegpunkt setzen, Ausrichtung
 5. **Knoten**: Nachricht senden, als Ziel wählen, Favorit, Trace Route, Signal-Info
-6. **Einstellungen**: Funk, GPS, Verbindungen, Energie, Anzeige & Töne, System
+6. **Einstellungen**: Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Update, Neustart, Ausschalten)
 
-## Webseite: Loader, Konfigurator, Designer
+## Webseite: Loader, Konfigurator, Designer, Karte
 
-Projektseite: **https://devsven.de/Key/ThinkKira** (Chrome oder Edge am PC, Tabs Übersicht, Loader, Konfigurator).
+Projektseite: **https://devsven.de/Key/ThinkKira** (Chrome oder Edge am PC).
 
-Die Seite holt Firmware **und** ihre eigenen Web-Dateien (Loader, Konfigurator, Designer) automatisch aus dem [neuesten GitHub-Release](https://github.com/Kirakodo/ThinkKiraM5/releases/latest). Ein neues Release reicht, an der Webseite muss nichts geändert werden.
+Die Seite holt Firmware **und** ihre eigenen Web-Dateien automatisch aus dem [neuesten GitHub-Release](https://github.com/Kirakodo/ThinkKiraM5/releases/latest). Ein neues Release reicht, an der Webseite muss nichts geändert werden.
 
 ### Loader
 - **Firmware wählen:** neueste ThinkKira (empfohlen), ältere ThinkKira-Versionen, Original-Meshtastic fürs M5 (auch mit InkHUD-Anzeige) oder eine eigene `.bin` vom PC
+- Nach dem Flashen startet das Gerät selbst in die neue Firmware
 - **Gerät auslesen** (Chip, Speicher, installierte Firmware)
 - **Backup erstellen** (komplettes Flash als `.bin`) und **Backup zurückspielen**
 
-### Konfigurator (USB oder Bluetooth)
+### Konfigurator (USB, Bluetooth oder WLAN)
 - Alle Meshtastic-Einstellungen: Gerät, Kanäle, Funk, GPS, Energie, WLAN (mit „Netze suchen“), Bluetooth, Anzeige, Sicherheit, Module
+- **Per WLAN verbinden:** Adresse des Geräts eingeben, der Konfigurator merkt sie sich
 - **Speichern mit Rückmeldung:** zeigt „Gespeichert“, sobald die Einstellungen beim Gerät sind
-- **Wegpunkte** verwalten, GPX importieren/exportieren, Track als GPX herunterladen, Ankunftsradius
-- **Funkmodus** Meshtastic/Kira umschalten
+- **Wegpunkte** verwalten, GPX importieren/exportieren, Ankunftsradius
+- **Track herunterladen** als GPX; er erscheint zusätzlich im Bereich „Karte“
+- **ThinkKira:** Funkmodus, Energiesparprofil, SOS-Einstellungen, Wecker & Erinnerungen, Uhr stellen
 - **Design-Datei** aus dem Designer ans Gerät übertragen oder vom Gerät herunterladen
-- **Karte laden:** Karte aus der Liste wählen (die Karte zur eigenen GPS-Position ist mit 📍 markiert) und Stück für Stück mit Quittung übertragen. Bricht die Übertragung ab, macht „Karte laden“ an derselben Stelle weiter. Vor dem Start prüft der Konfigurator, ob ThinkKira im Gerät antwortet.
-- **Fehlerprotokoll** zum Kopieren (Ablauf des Uploads, empfangene Pakete, Antworten von ThinkKira, Geräte-Log)
+- **Karte laden:** Karte aus der Liste wählen (die Karte zur eigenen GPS-Position ist mit 📍 markiert) oder eigene `.tkm`-Datei wählen, Stück für Stück mit Quittung übertragen. Bricht die Übertragung ab, macht „Karte laden“ an derselben Stelle weiter.
+- **Fehlersuche:** Fehlerprotokoll zum Kopieren, Laufzeit und Grund des letzten Neustarts
 
 > **Tipp:** Hängt der Karten-Upload oder antwortet das Gerät nicht, Gerät neu starten (Taste lang drücken oder USB kurz trennen), neu verbinden, 10 Sekunden warten und nochmal „Karte laden“ drücken.
 
 ### Designer
-Eigenes Werkzeug, läuft auch ohne Gerät und offline (`thinkkira-designer.html` im Release).
+Läuft mit oder ohne Gerät, der Entwurf bleibt im Browser gespeichert.
 - Seitenreihenfolge, Startseite und Bausteine der Startseite
 - Menüs mit Untermenüs, Tastenbelegung, Schnellantworten
 - Statuszeile mit Symbolen (links/rechts), mit Vorschau wie auf dem Gerät
 - „Tipps nach dem Start“
-- Alles als **Design-Datei** (JSON) speichern und laden; aufs Gerät kommt sie über den Konfigurator
+- Bildschirmschoner: Art, Zeit, Text und eigenes Bild (wird aus einem Foto in Schwarz-Weiß umgewandelt)
+- **Live:** per USB, Bluetooth oder WLAN verbinden, Design vom Gerät laden, Änderungen sofort aufs Gerät
+- Alles als **Design-Datei** (JSON) speichern und laden
+
+### Karte
+Deutschland-Karte (OpenStreetMap) im Browser.
+- **Wegpunkte** per Klick setzen, als GPX speichern/laden und mit dem Gerät austauschen (USB, Bluetooth, WLAN)
+- **Track** vom Gerät oder aus einer GPX-Datei anzeigen: Start, Ende, Strecke, Dauer, Uhrzeit jedes Punkts, mit Regler
+- **Eigene Offline-Karte:** Ecke 1 und Ecke 2 anklicken, Ecken und Seiten verschieben (höchstens etwa 80 × 90 km), „Karte bauen“ (höchstens 700 KB), Datei speichern und im Konfigurator aufs Gerät laden
 
 ## Roadmap
 
 | Phase | Inhalt | Status |
 |---|---|---|
 | 1 | Grundlage: Fork, Build, GPS-Versionserkennung, USB-Befehle | fertig |
-| 2 | Funk & Mesh: Meshtastic-Modus, Kira-Funk, Statistik | umgesetzt, Test am Gerät offen |
+| 2 | Funk & Mesh: Meshtastic-Modus, Kira-Funk, Statistik | umgesetzt |
 | 3 | Eigene E-Ink-Oberfläche, Designer | umgesetzt (v0.3.x) |
 | 4 | Kompass, Wegpunkte, Track, Offline-Karten Deutschland | umgesetzt (v0.4.x) |
-| 5 | Verbindungen: WLAN für Konfigurator/Designer, OTA, Auto-Update, MQTT | als Nächstes |
-| 6 | Strom: Tiefschlaf, Energieprofile | geplant |
-| 7 | Extras: SOS mit Position, Sensoren, Wecker | geplant |
-| 8 | Webseite: Loader, Konfigurator, Designer | läuft, Ausbau je Phase |
+| 5 | Verbindungen: WLAN für Konfigurator/Designer, Update aus GitHub-Releases | umgesetzt (v0.5.x) |
+| 6 | Strom: Energiesparprofile, Schlafmodus | umgesetzt (v0.6.x) |
+| 7 | Extras: SOS-Einstellungen, Wecker, Umweltsensor, Bildschirmschoner, Uhrzeit | umgesetzt (v0.7.x) |
+| 8 | Webseite: Loader, Konfigurator, Designer, Karte | läuft, Ausbau je Phase |
 
 ## Installation
 
@@ -136,7 +165,7 @@ Eigenes Werkzeug, läuft auch ohne Gerät und offline (`thinkkira-designer.html`
 
 ### Firmware-Dateien direkt
 Im [neuesten Release](https://github.com/Kirakodo/ThinkKiraM5/releases/latest):
-`thinkkira-m5.factory.bin` (komplettes Abbild, Adresse 0x0) und `thinkkira-m5.bin` (nur Update).
+`thinkkira-m5.factory.bin` (komplettes Abbild mit Updater, Adresse 0x0), `thinkkira-m5.bin` (nur Update) und `thinkkira-updater.bin` (Update-Programm für die WLAN-Updates).
 Karten liegen im Release `karten`, die Original-Meshtastic-Firmware im Release `meshtastic`.
 
 ### Selbst bauen und flashen (PlatformIO)
