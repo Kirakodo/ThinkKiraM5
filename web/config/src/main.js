@@ -60,11 +60,19 @@ async function wlanTransport(host) {
   }
 }
 
-async function connect(kind) {
+async function connect(kind, port = null) {
   try {
     setStatus("verbinde …");
     const transport =
-      kind === "serial" ? await TransportWebSerial.create(115200) : kind === "wlan" ? await wlanTransport(state.wlanHost) : await TransportWebBluetooth.create();
+      kind === "serial"
+        ? port
+          ? await TransportWebSerial.createFromPort(port, 115200)
+          : await TransportWebSerial.create(115200)
+        : kind === "wlan"
+          ? await wlanTransport(state.wlanHost)
+          : await TransportWebBluetooth.create();
+    state.kind = kind;
+    state.lastFrame = Date.now();
     const device = new MeshDevice(transport);
     state.device = device;
     state.transport = transport;
@@ -141,7 +149,10 @@ async function connect(kind) {
     device.events.onMeshPacket.subscribe(onKiraPacket);
     // Diagnose fürs Fehlerprotokoll: was kommt überhaupt vom Gerät an?
     state.diag = { frames: 0, packets: 0, kira: 0, logs: [] };
-    device.events.onFromRadio.subscribe(() => state.diag.frames++);
+    device.events.onFromRadio.subscribe(() => {
+      state.diag.frames++;
+      state.lastFrame = Date.now();
+    });
     device.events.onMeshPacket.subscribe(() => state.diag.packets++);
     device.events.onLogRecord.subscribe((r) => {
       if (/rate|queue|full|drop|ignore|kira|error|fail/i.test(r.message ?? "")) {
@@ -174,6 +185,49 @@ async function closeConnection(device, transport) {
   try {
     await transport?.disconnect();
   } catch {}
+}
+
+// Nach dem Speichern startet das Gerät oft neu. 15 s lang alle 2 s nachfragen; kommt 6 s nichts mehr, ist es ein
+// Neustart: Verbindung sauber trennen und (bei USB/WLAN) nach dem Neustart selbst wieder verbinden.
+async function watchReboot(dev) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < 15000) {
+    if (state.device !== dev) return;
+    kiraSend("get");
+    await new Promise((r) => setTimeout(r, 2000));
+    if (state.device === dev && Date.now() - state.lastFrame > 6000) {
+      const kind = state.kind,
+        port = state.transport?.connection ?? null;
+      await closeConnection(dev, state.transport);
+      resetConnection(kind === "ble" ? "Gerät startet neu. Bitte danach neu verbinden." : "Gerät startet neu … verbinde gleich wieder.");
+      if (kind !== "ble") reconnectAfterReboot(kind, port);
+      return;
+    }
+  }
+}
+
+async function reconnectAfterReboot(kind, port) {
+  await new Promise((r) => setTimeout(r, 6000));
+  for (let i = 0; i < 12 && !state.device; i++) {
+    try {
+      let p = port;
+      if (kind === "serial") {
+        const ports = await navigator.serial.getPorts(); // nach dem Neustart ist es evtl. ein neuer Anschluss
+        p = ports.includes(port) ? port : (ports[0] ?? null);
+        if (!p) throw new Error("kein Anschluss");
+      }
+      // Gerät noch im Start: dann bleibt das Einlesen hängen. Nach 12 s ohne „verbunden“ trennen und neu versuchen.
+      await Promise.race([connect(kind, p), new Promise((r) => setTimeout(r, 12000))]);
+      if (state.device && state.status === "verbunden") return;
+      if (state.device) {
+        const d = state.device;
+        await closeConnection(d, state.transport);
+        resetConnection("Gerät startet neu … verbinde gleich wieder.");
+      }
+    } catch {}
+    await new Promise((r) => setTimeout(r, 2500));
+  }
+  if (!state.device) setStatus("Gerät nach Neustart nicht gefunden. Bitte neu verbinden.");
 }
 
 function resetConnection(status) {
@@ -252,6 +306,7 @@ async function withEdit(fn) {
     }
     toast("Gespeichert und ans Gerät übertragen. Es übernimmt die Einstellungen (startet ggf. neu).");
     state.dirty = false;
+    watchReboot(d);
     if (b) {
       b.replaceChildren(icon("fa-check"), "Gespeichert");
       b.classList.add("btn-success");
