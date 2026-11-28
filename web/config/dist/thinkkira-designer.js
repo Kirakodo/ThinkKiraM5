@@ -7468,7 +7468,7 @@ function su() {
 function cu() {
 	try {
 		let e = localStorage.getItem(Jl);
-		if (e) return Pe(e);
+		if (e) return m(Pe(e));
 	} catch {}
 	return m(f);
 }
@@ -7513,7 +7513,12 @@ function $() {
 			uu("Design hochladen (weiter bearbeiten)", "fa-upload", "outline-secondary", async () => {
 				let e = await Fe();
 				if (e) try {
-					Y = Pe(await e.text()), Xl = 0, lu(), $(), Q("Design „" + e.name + "“ geladen.");
+					let t = Pe(await e.text());
+					Y = m({
+						...t,
+						tips: t.tips ?? Y.tips,
+						saver: t.saver ?? Y.saver
+					}), Xl = 0, lu(), $(), Q("Design „" + e.name + "“ geladen.");
 				} catch (e) {
 					Q(e.message, !0);
 				}
@@ -7526,6 +7531,13 @@ function $() {
 	Yl.replaceChildren(t("p", { class: "text-muted" }, "Hier stellst du die Oberfläche des ThinkKira ein, mit oder ohne Gerät. Der Entwurf bleibt in diesem Browser gespeichert."), su(), Yl.querySelector(".tk-msg") ?? t("div", { class: "tk-msg" }), e);
 }
 function du() {
-	Yl = document.getElementById("tk-designer"), Yl && (Y = cu(), $());
+	if (Yl = document.getElementById("tk-designer"), Yl) {
+		Y = cu();
+		try {
+			$();
+		} catch (e) {
+			console.error("ThinkKira Designer:", e), Y = m(f), lu(), $(), Q("Der gespeicherte Entwurf ließ sich nicht öffnen. Der Designer startet mit dem Standard-Design.", !0);
+		}
+	}
 }
 document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", du) : du();

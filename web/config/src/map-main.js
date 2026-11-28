@@ -689,19 +689,24 @@ function deviceBox() {
     "fa-plug",
     "Gerät",
     el("span", { class: "badge " + (connected ? "text-bg-success" : "text-bg-secondary") }, connected ? "verbunden" : "nicht verbunden"),
-    el(
-      "div",
-      { class: "d-flex flex-wrap gap-2 align-items-center" },
-      ...(connected || busy
-        ? []
-        : [
-            button("USB", "fa-plug", "primary", need("serial", "serial")),
-            button("Bluetooth", "fa-broadcast-tower", "primary", need("bluetooth", "ble")),
-            el("div", { class: "input-group input-group-sm w-auto mt-2" }, hostInp, el("button", { type: "button", class: "btn btn-primary", onclick: go("wlan") }, el("i", { class: "fas fa-wifi me-1" }), "WLAN")),
-          ]),
-      connected || busy ? button("Trennen", "fa-times", "outline-secondary", () => link.disconnect()) : null,
-      el("span", { class: "small text-muted mt-2" }, live.status + (connected && live.version ? " · ThinkKira " + live.version : "")),
-    ),
+    connected || busy
+      ? el(
+          "div",
+          { class: "d-flex align-items-center gap-2 mt-2" },
+          el("span", { class: "small flex-grow-1" }, live.status + (connected && live.version ? " · ThinkKira " + live.version : "")),
+          el("button", { type: "button", class: "btn btn-sm btn-outline-secondary", onclick: () => link.disconnect() }, el("i", { class: "fas fa-times me-1" }), "Trennen"),
+        )
+      : el(
+          "div",
+          { class: "mt-2" },
+          el(
+            "div",
+            { class: "d-flex gap-2 mb-2" },
+            el("button", { type: "button", class: "btn btn-sm btn-primary flex-fill", onclick: need("serial", "serial") }, el("i", { class: "fas fa-plug me-1" }), "USB"),
+            el("button", { type: "button", class: "btn btn-sm btn-primary flex-fill", onclick: need("bluetooth", "ble") }, el("i", { class: "fas fa-broadcast-tower me-1" }), "Bluetooth"),
+          ),
+          el("div", { class: "input-group input-group-sm" }, hostInp, el("button", { type: "button", class: "btn btn-primary", onclick: go("wlan") }, el("i", { class: "fas fa-wifi me-1" }), "WLAN")),
+        ),
     connected
       ? el(
           "div",
@@ -710,7 +715,7 @@ function deviceBox() {
           button("Vom Gerät holen", "fa-download", "outline-secondary", fromDevice, live.uploading),
           el("div", { class: "form-text" }, onDev + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt."),
         )
-      : el("div", { class: "form-text" }, "Optional: Gerät verbinden, um Wegpunkte und Track auszutauschen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web. Bereiche lassen sich mit einem Klick auf die Überschrift einklappen."),
+      : el("div", { class: "form-text" }, "Optional. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web."),
   );
 }
 

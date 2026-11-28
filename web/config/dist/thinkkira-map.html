@@ -11768,15 +11768,23 @@ function Wu() {
 			Q(e.unreachable ? e.message + " Gerät und Computer im selben WLAN? Einmal https://" + Y.host + " öffnen und die Zertifikats-Warnung bestätigen, dann nochmal verbinden." : "Verbindung fehlgeschlagen: " + (e.message ?? e), !0);
 		}
 	}, i = Y.dev ? `${Y.dev.length} von ${Nl} Wegpunkten auf dem Gerät` : e ? "Wegpunkte werden gelesen …" : "", a = (e, t) => (e === "serial" ? "serial" in navigator : "bluetooth" in navigator) ? r(t) : () => Q((t === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden.", !0);
-	return Hu("device", "fa-plug", "Gerät", f("span", { class: "badge " + (e ? "text-bg-success" : "text-bg-secondary") }, e ? "verbunden" : "nicht verbunden"), f("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, ...e || t ? [] : [
-		Uu("USB", "fa-plug", "primary", a("serial", "serial")),
-		Uu("Bluetooth", "fa-broadcast-tower", "primary", a("bluetooth", "ble")),
-		f("div", { class: "input-group input-group-sm w-auto mt-2" }, n, f("button", {
-			type: "button",
-			class: "btn btn-primary",
-			onclick: r("wlan")
-		}, f("i", { class: "fas fa-wifi me-1" }), "WLAN"))
-	], e || t ? Uu("Trennen", "fa-times", "outline-secondary", () => Bl.disconnect()) : null, f("span", { class: "small text-muted mt-2" }, Y.status + (e && Y.version ? " · ThinkKira " + Y.version : ""))), e ? f("div", {}, Uu(Y.uploading ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", Wl, Y.uploading || !J.length), Uu("Vom Gerät holen", "fa-download", "outline-secondary", Gl, Y.uploading), f("div", { class: "form-text" }, i + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")) : f("div", { class: "form-text" }, "Optional: Gerät verbinden, um Wegpunkte und Track auszutauschen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web. Bereiche lassen sich mit einem Klick auf die Überschrift einklappen."));
+	return Hu("device", "fa-plug", "Gerät", f("span", { class: "badge " + (e ? "text-bg-success" : "text-bg-secondary") }, e ? "verbunden" : "nicht verbunden"), e || t ? f("div", { class: "d-flex align-items-center gap-2 mt-2" }, f("span", { class: "small flex-grow-1" }, Y.status + (e && Y.version ? " · ThinkKira " + Y.version : "")), f("button", {
+		type: "button",
+		class: "btn btn-sm btn-outline-secondary",
+		onclick: () => Bl.disconnect()
+	}, f("i", { class: "fas fa-times me-1" }), "Trennen")) : f("div", { class: "mt-2" }, f("div", { class: "d-flex gap-2 mb-2" }, f("button", {
+		type: "button",
+		class: "btn btn-sm btn-primary flex-fill",
+		onclick: a("serial", "serial")
+	}, f("i", { class: "fas fa-plug me-1" }), "USB"), f("button", {
+		type: "button",
+		class: "btn btn-sm btn-primary flex-fill",
+		onclick: a("bluetooth", "ble")
+	}, f("i", { class: "fas fa-broadcast-tower me-1" }), "Bluetooth")), f("div", { class: "input-group input-group-sm" }, n, f("button", {
+		type: "button",
+		class: "btn btn-primary",
+		onclick: r("wlan")
+	}, f("i", { class: "fas fa-wifi me-1" }), "WLAN"))), e ? f("div", {}, Uu(Y.uploading ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", Wl, Y.uploading || !J.length), Uu("Vom Gerät holen", "fa-download", "outline-secondary", Gl, Y.uploading), f("div", { class: "form-text" }, i + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")) : f("div", { class: "form-text" }, "Optional. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
 }
 function Gu(e) {
 	let t = f("input", {

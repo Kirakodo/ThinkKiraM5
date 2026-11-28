@@ -226,7 +226,8 @@ function liveBar() {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return parseDesign(raw);
+    // copy(): ältere Entwürfe ohne Bildschirmschoner/Tipps bekommen die Standardwerte (sonst lädt der Designer nicht)
+    if (raw) return copy(parseDesign(raw));
   } catch {}
   return copy(DEFAULT_UI);
 }
@@ -282,7 +283,9 @@ function render() {
         const f = await pickFile();
         if (!f) return;
         try {
-          d = parseDesign(await f.text());
+          const u = parseDesign(await f.text());
+          // ältere Dateien ohne Tipps/Bildschirmschoner: die bisherigen behalten
+          d = copy({ ...u, tips: u.tips ?? d.tips, saver: u.saver ?? d.saver });
           preview = 0;
           save();
           render();
@@ -311,7 +314,16 @@ function start() {
   root = document.getElementById("tk-designer");
   if (!root) return;
   d = load();
-  render();
+  try {
+    render();
+  } catch (e) {
+    // gespeicherter Entwurf passt nicht (mehr): mit dem Standard neu beginnen statt hängen zu bleiben
+    console.error("ThinkKira Designer:", e);
+    d = copy(DEFAULT_UI);
+    save();
+    render();
+    msg("Der gespeicherte Entwurf ließ sich nicht öffnen. Der Designer startet mit dem Standard-Design.", true);
+  }
 }
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
