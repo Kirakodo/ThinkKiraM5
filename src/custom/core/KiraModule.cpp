@@ -124,6 +124,10 @@ void KiraModule::handleLocal(char *cmd)
         if (kiraNav)
             kiraNav->clearTrack();
         reply("t|cleared");
+    } else if (!strncmp(cmd, "mapfollow|", 10)) {
+        settings().mapFollow = (uint8_t)(atoi(cmd + 10) % 3);
+        saveSettings();
+        sendWaypoints();
     } else if (!strncmp(cmd, "arrive|", 7)) {
         settings().arrive = (uint16_t)std::max(5, std::min(500, atoi(cmd + 7)));
         if (kiraNav)
@@ -288,8 +292,8 @@ void KiraModule::sendWaypoints()
         snprintf(b, sizeof(b), "p|%u|%s|%ld|%ld|%lu", (unsigned)i, w[i].name, (long)w[i].lat, (long)w[i].lon, (unsigned long)w[i].time);
         reply(b);
     }
-    snprintf(b, sizeof(b), "p|end|%u|%u|%s", (unsigned)w.size(), (unsigned)settings().arrive,
-             kiraNav->target().kind == TARGET_NONE ? "" : kiraNav->target().name);
+    snprintf(b, sizeof(b), "p|end|%u|%u|%s|%u", (unsigned)w.size(), (unsigned)settings().arrive,
+             kiraNav->target().kind == TARGET_NONE ? "" : kiraNav->target().name, (unsigned)settings().mapFollow);
     reply(b);
 }
 
@@ -399,7 +403,7 @@ void KiraModule::sendTrack()
 {
     if (!kiraNav)
         return reply("err|Navigation nicht verfügbar");
-    for (size_t off = 0, n = 0; n < 2000; off += 200, n++) {
+    for (size_t off = 0, n = 0; n < 380; off += 200, n++) { // Warteschlange fasst 400: Ende-Meldung muss noch hinein
         std::string c = kiraNav->trackChunk(off, 200);
         if (c.empty())
             break;

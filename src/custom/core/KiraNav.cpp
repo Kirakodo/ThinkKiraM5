@@ -101,9 +101,24 @@ KiraNav::KiraNav() : OSThread("KiraNav")
 {
     kiraNav = this;
     arrivalRadius = settings().arrive;
+#ifdef BUTTON_PIN_ALT
+    // Abgesicherter Start: Zweittaste beim Einschalten halten → gespeichertes Ziel, Route und Track werden gelöscht,
+    // falls eine kaputte Datei den Start verhindert
+    pinMode(BUTTON_PIN_ALT, INPUT_PULLUP);
+    delay(2);
+    if (digitalRead(BUTTON_PIN_ALT) == LOW) {
+        LOG_WARN("[Kira] Abgesicherter Start: Navigationsdaten werden verworfen");
+        concurrency::LockGuard g(spiLock);
+        FSCom.remove(TARGET_PATH);
+        FSCom.remove(ROUTE_POS_PATH);
+        FSCom.remove(ROUTE_PATH);
+        FSCom.remove(TRACK_PATH);
+        safeStart = true;
+    }
+#endif
     loadTarget();
     loadRoute();
-    for (size_t off = 0;; off += 512) { // Punkte zählen, ohne die ganze Datei in den Speicher zu laden
+    for (size_t off = 0; off < 4u * 1024 * 1024; off += 512) { // Punkte zählen, ohne die ganze Datei zu laden
         std::string t = trackChunk(off, 512);
         if (t.empty())
             break;
@@ -485,14 +500,20 @@ bool KiraNav::clearTrack()
 
 std::string KiraNav::trackChunk(size_t offset, size_t len)
 {
+    // Nur innerhalb der Dateigröße lesen: hinter dem Ende meldet available() einen negativen Wert (= „wahr“) und
+    // read() liefert -1. Das ergab früher endlos Datenmüll (Track-Abruf hing, Gerät startete nicht mehr).
     std::string t;
 #ifdef FSCom
     concurrency::LockGuard g(spiLock);
     File f = FSCom.open(TRACK_PATH, FILE_O_READ);
     if (f) {
-        if (f.seek(offset))
-            while (f.available() && t.size() < len)
-                t += (char)f.read();
+        size_t size = f.size();
+        if (offset < size && f.seek(offset)) {
+            size_t n = std::min(len, size - offset);
+            t.resize(n);
+            int got = f.read((uint8_t *)&t[0], n);
+            t.resize(got > 0 ? (size_t)got : 0);
+        }
         f.close();
     }
 #endif

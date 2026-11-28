@@ -71,7 +71,8 @@ class KiraNav : private concurrency::OSThread
     bool routeCommit();                                        // Puffer wird die Route (speichert)
     bool startRoute(size_t from);                              // ab Punkt from (0 = erster)
     int routeIndex() const { return rteIdx; }                  // -1 = keine Route aktiv
-    bool legFlag = false;                                      // Zwischenpunkt erreicht → Oberfläche zeigt Hinweis
+    bool legFlag = false;
+    bool safeStart = false; // beim Start Zweittaste gehalten: Navigationsdaten verworfen                                      // Zwischenpunkt erreicht → Oberfläche zeigt Hinweis
 
     uint16_t arrivalRadius = 20; // m (Einstellung „arrive“)
     uint8_t rev = 0;             // ändert sich bei neuen Daten → Oberfläche zeichnet neu

@@ -389,6 +389,23 @@ int32_t Shell::runOnce()
         redraw(true);
     }
 
+    // Karte: neu zeichnen, wenn sich der eigene Punkt sichtbar bewegt hat; „am Rand“: Ausschnitt neu ausrichten
+    if (isForeground() && stack.empty() && !saverOn && !screenOff && !infoOpen && page == P_MAP && !mapPan && !mapFree &&
+        (localPosition.latitude_i || localPosition.longitude_i)) {
+        const float scale = MAP_SCALES[mapZoom];
+        auto meters = [](int32_t la1, int32_t lo1, int32_t la2, int32_t lo2) {
+            return GeoCoord::latLongToMeter(la1 * 1e-7, lo1 * 1e-7, la2 * 1e-7, lo2 * 1e-7);
+        };
+        uint8_t follow = ThinkKira::settings().mapFollow;
+        if (follow == 1 && (followLat || followLon) &&
+            meters(followLat, followLon, localPosition.latitude_i, localPosition.longitude_i) > scale * 70) {
+            followLat = localPosition.latitude_i; // fast am Rand: neu mittig
+            followLon = localPosition.longitude_i;
+            redrawPassive();
+        } else if (meters(lastMapLat, lastMapLon, localPosition.latitude_i, localPosition.longitude_i) > scale * 6)
+            redrawPassive(); // eigener Punkt (bzw. bei „immer“ der Ausschnitt) hat sich bewegt
+    }
+
     // Richtung und Tempo brauchen häufige GPS-Positionen: solange so eine Seite zu sehen ist, GPS schnell
     if (isForeground() && stack.empty() && !saverOn && !screenOff && (page == P_NAV || page == P_COMPASS || page == P_MAP))
         ThinkKira::gpsFastFor(20000);
@@ -419,6 +436,10 @@ int32_t Shell::runOnce()
                 redrawPassive();
             }
         }
+    }
+    if (kiraNav && kiraNav->safeStart) {
+        kiraNav->safeStart = false;
+        showInfo("Abgesicherter Start", {"Ziel, Route und Track", "wurden gelöscht."});
     }
     if (kiraNav && kiraNav->legFlag) { // Routenpunkt erreicht, geht automatisch weiter
         kiraNav->legFlag = false;
@@ -637,6 +658,9 @@ Shell::Menu Shell::buildMenu(const std::string &title, const std::vector<MenuEnt
             m.items.push_back({t, [this, t, sub]() { pushMenu(buildMenu(t, sub)); }});
         } else {
             std::string id = e.action, custom = e.label;
+            // „Navigation beenden“ nur zeigen, wenn eine läuft
+            if (id == "nav.stop" && !(kiraNav && kiraNav->target().kind != ThinkKira::TARGET_NONE))
+                continue;
             m.items.push_back({custom.empty() ? actionLabel(id) : custom, [this, id, custom]() {
                                    size_t depth = stack.size();
                                    int sel = depth ? stack.back().sel : 0;
@@ -672,12 +696,20 @@ std::string Shell::actionLabel(const std::string &id)
         return "Bildschirm aus";
     if (id == "home")
         return "Zur Startseite";
+    if (id == "map.follow") {
+        static const char *const F[] = {"Karte folgt: immer", "Karte folgt: am Rand", "Karte folgt: nie"};
+        return F[ThinkKira::settings().mapFollow % 3];
+    }
     if (id == "map.rotate")
         return mapCourseUp ? "Ausrichtung: Norden oben" : "Ausrichtung: Laufrichtung";
     if (id == "nav.track")
         return kiraNav && kiraNav->tracking() ? "Track stoppen" : "Track starten";
     if (id == "sos")
         return "SOS auslösen";
+    if (id == "sys.update") {
+        const ThinkKira::UpdateInfo &u = ThinkKira::updateInfo();
+        return u.state == ThinkKira::UpdState::AVAILABLE ? "Update " + u.latest + " installieren" : std::string("Update suchen");
+    }
     if (id == "nav.route")
         return kiraNav && kiraNav->routeIndex() >= 0 ? "Route beenden" : "Route navigieren";
     if (id == "display.refresh") {
@@ -831,6 +863,11 @@ bool Shell::runAction(const std::string &id)
     } else if (id == "map.center") {
         mapFree = mapPan = false;
         closeMenus();
+    } else if (id == "map.follow") {
+        s.mapFollow = (s.mapFollow + 1) % 3;
+        saveSettings();
+        mapCenterHere();
+        return true;
     } else if (id == "map.rotate") {
         mapCourseUp = !mapCourseUp;
         closeMenus();
@@ -1571,6 +1608,14 @@ void Shell::drawArrow(int16_t cx, int16_t cy, int16_t r, float angle)
     fillTriangle(tx, ty, rx, ry, bx, by, BLACK);
 }
 
+// Himmelsrichtung (8 Richtungen) statt Gradzahl
+static const char *dirName(float deg)
+{
+    static const char *const D[] = {"Norden", "Nordost", "Osten", "Südost", "Süden", "Südwest", "Westen", "Nordwest"};
+    int i = (int)lroundf(fmodf(fmodf(deg, 360) + 360, 360) / 45.0f) % 8;
+    return D[i];
+}
+
 void Shell::drawNav()
 {
     drawTopBar(kiraNav && kiraNav->tracking() ? "Navigation  [Track]" : "Navigation");
@@ -1601,11 +1646,11 @@ void Shell::drawNav()
         if (n.moving) {
             uint32_t m = n.etaSec / 60;
             if (m >= 60)
-                snprintf(b, sizeof(b), "%u°  ·  %.1f km/h  ·  %uh %02um", (unsigned)n.bearing, n.speedKmh, (unsigned)(m / 60), (unsigned)(m % 60));
+                snprintf(b, sizeof(b), "Ziel %s  ·  %.1f km/h  ·  %uh %02um", dirName(n.bearing), n.speedKmh, (unsigned)(m / 60), (unsigned)(m % 60));
             else
-                snprintf(b, sizeof(b), "%u°  ·  %.1f km/h  ·  %u min", (unsigned)n.bearing, n.speedKmh, (unsigned)m);
+                snprintf(b, sizeof(b), "Ziel %s  ·  %.1f km/h  ·  %u min", dirName(n.bearing), n.speedKmh, (unsigned)m);
         } else
-            snprintf(b, sizeof(b), "%u° (Norden oben) · Gehe los für Richtung", (unsigned)n.bearing);
+            snprintf(b, sizeof(b), "Ziel Richtung %s · Gehe los", dirName(n.bearing));
         printAt(cx, y, parse(b), CENTER);
         return;
     }
@@ -1616,8 +1661,7 @@ void Shell::drawNav()
         drawArrow(cx, cy + 6, r - 6, -n.course);
         printAt(cx, cy + 6 - r - 2, "N", CENTER);
         setFont(fontLarge);
-        snprintf(b, sizeof(b), "%u°", (unsigned)n.course);
-        printAt(cx, cy + r + 4, b, CENTER);
+        printAt(cx, cy + r + 4, parse(dirName(n.course)), CENTER);
     } else {
         setFont(fontLarge);
         printAt(cx, cy, "Stand", CENTER, MIDDLE);
@@ -1695,7 +1739,7 @@ void Shell::drawCompass()
         snprintf(b, sizeof(b), "%s", n && n->havePos ? "Losgehen, dann dreht sich die Rose" : "Unter freiem Himmel warten …");
     printAt(cx, y, parse(b), CENTER);
     if (n && n->haveTarget && n->havePos) {
-        snprintf(b, sizeof(b), "Ziel (Raute): %u°, %s", (unsigned)lroundf(n->bearing) % 360, formatDistance(n->distance).c_str());
+        snprintf(b, sizeof(b), "Ziel (Raute): %s, %s", dirName(n->bearing), formatDistance(n->distance).c_str());
         printAt(cx, y + fontSmall.lineHeight() + 2, parse(b), CENTER);
     }
 }
@@ -1709,8 +1753,13 @@ bool Shell::mapCenter(int32_t &lat, int32_t &lon)
         return true;
     }
     if (localPosition.latitude_i || localPosition.longitude_i) {
-        lat = localPosition.latitude_i;
-        lon = localPosition.longitude_i;
+        // „Karte folgt: immer“ oder noch kein Ausschnitt: auf die eigene Position; sonst fester Ausschnitt (runOnce verschiebt)
+        if (ThinkKira::settings().mapFollow == 0 || !(followLat || followLon)) {
+            followLat = localPosition.latitude_i;
+            followLon = localPosition.longitude_i;
+        }
+        lat = followLat;
+        lon = followLon;
         return true;
     }
     KiraMapFile &mf = mapFile();
@@ -1723,6 +1772,8 @@ bool Shell::mapCenter(int32_t &lat, int32_t &lon)
 
 void Shell::mapCenterHere()
 {
+    followLat = localPosition.latitude_i;
+    followLon = localPosition.longitude_i;
     mapCenter(mapLat, mapLon);
 }
 
@@ -1730,6 +1781,8 @@ void Shell::drawMap()
 {
     static const char *const DIRS[] = {"Nord", "Ost", "Süd", "West"};
     KiraMapFile &mf = mapFile();
+    lastMapLat = localPosition.latitude_i; // Stand dieses Bildes (runOnce zeichnet neu, wenn man sich bewegt)
+    lastMapLon = localPosition.longitude_i;
     int32_t cLat, cLon;
     bool haveCenter = mapCenter(cLat, cLon);
     const float scale = MAP_SCALES[mapZoom]; // Meter pro Pixel
@@ -1842,6 +1895,14 @@ void Shell::drawMap()
             fillCircle(x, y, 5, WHITE);
             drawCircle(x, y, 5, BLACK);
             fillCircle(x, y, 2, BLACK);
+            if (nav && nav->moving) { // Laufrichtung: Spitze vor dem Punkt
+                float a = nav->course * (float)M_PI / 180 - rot;
+                float dx = sinf(a), dy = -cosf(a);
+                int16_t tx = x + (int16_t)(dx * 16), ty = y + (int16_t)(dy * 16);
+                int16_t bx = x + (int16_t)(dx * 7), by = y + (int16_t)(dy * 7);
+                int16_t px = (int16_t)(-dy * 5), py = (int16_t)(dx * 5);
+                fillTriangle(tx, ty, bx + px, by + py, bx - px, by - py, BLACK);
+            }
         }
         if (mapFree) { // Fadenkreuz in der Mitte
             drawLine(cx - 6, cy, cx + 6, cy, BLACK);

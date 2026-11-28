@@ -676,6 +676,7 @@ function onKiraPacket(p) {
       state.wpBuf = null;
       state.arrive = +rest[0] || 20;
       state.navTarget = rest[1] ?? "";
+      state.mapFollow = rest[2] === undefined ? null : +rest[2];
       renderSoon();
     } else (state.wpBuf ??= []).push({ idx: +a, name: b, lat: +rest[0] * 1e-7, lon: +rest[1] * 1e-7, time: +rest[2] });
     return;
@@ -1104,6 +1105,25 @@ function pageWaypoints() {
         el("label", { class: "form-label small mb-1", for: "tk-arrive" }, "Ankunftsradius (Meter)"),
         el("div", { class: "input-group input-group-sm mb-2" }, arrive, el("button", { type: "button", class: "btn btn-outline-secondary", onclick: () => kiraSend("arrive|" + Math.round(+arrive.value || 20)) }, "Speichern")),
         hint("Innerhalb dieses Abstands meldet das Gerät „Ziel erreicht“ (Ton + LED) und beendet die Navigation."),
+        state.mapFollow === null || state.mapFollow === undefined
+          ? null
+          : el(
+              "div",
+              { class: "mb-2" },
+              el("label", { class: "form-label small mb-1", for: "tk-mapfollow" }, "Karte am Gerät folgt deiner Position"),
+              (() => {
+                const sel = el("select", { class: "form-select form-select-sm", id: "tk-mapfollow" });
+                ["immer (Ausschnitt läuft mit)", "erst am Rand (Ausschnitt springt, wenn du fast am Rand bist)", "nie (nur über Menü „Zur eigenen Position“)"].forEach((t, i) =>
+                  sel.append(el("option", { value: String(i), selected: i === state.mapFollow ? "" : null }, t)),
+                );
+                sel.addEventListener("change", () => {
+                  state.mapFollow = +sel.value;
+                  kiraSend("mapfollow|" + sel.value);
+                  toast("Gespeichert.");
+                });
+                return sel;
+              })(),
+            ),
         btn("Track herunterladen (GPX)", () => {
           state.trackBuf = "";
           kiraSend("trk");

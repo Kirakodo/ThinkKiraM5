@@ -15,7 +15,7 @@ static const char *const ACTIONS[] = {
     "msg.chats",  "msg.clear",    "nav.goto",    "nav.wpsave",   "nav.track",   "map.offline", "nodes.list", "ping",
     "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
-    "map.wphere", "map.gohere", "nav.route"};
+    "map.wphere", "map.gohere", "nav.route", "map.follow"};
 
 const char *const DEFAULT_MENU = "P0\n"
                                  "Ipos.send|Position senden\n"
@@ -41,6 +41,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Imap.zoomout|Herauszoomen\n"
                                  "Imap.center|Zur eigenen Position\n"
                                  "Imap.rotate|\n"
+                                 "Imap.follow|\n"
                                  "Imap.wphere|Wegpunkt in Kartenmitte\n"
                                  "Imap.gohere|Hierhin navigieren\n"
                                  "Imap.offline|Karten-Info\n"
@@ -53,6 +54,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Inav.wpsave|Wegpunkt hier speichern\n"
                                  "Inav.stop|Navigation beenden\n"
                                  "P5\n"
+                                 "Isys.update|\n"
                                  "SFunk\n"
                                  "Iradio.mode|\n"
                                  "Iradio.stats|Statistik\n"
@@ -79,8 +81,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Isensor.toggle|\n"
                                  "Isys.info|Info\n"
                                  "Isys.time|Uhrzeit & Zeitzone\n"
-                                 "Isys.update|Update\n"
-                                 "Isys.reboot|Neustart\n"
+                                                                  "Isys.reboot|Neustart\n"
                                  "Isys.off|Ausschalten\n"
                                  "E\n";
 

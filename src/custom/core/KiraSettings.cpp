@@ -37,6 +37,8 @@ static void parseLine(char *s)
         setStart(val);
     else if (!strcmp(key, "replies"))
         setReplies(val);
+    else if (!strcmp(key, "mapfollow"))
+        current.mapFollow = (uint8_t)(atoi(val) % 3);
     else if (!strcmp(key, "arrive"))
         current.arrive = (uint16_t)std::max(5, std::min(500, atoi(val)));
     else if (!strcmp(key, "keys"))
@@ -235,6 +237,7 @@ bool saveSettings()
     f.printf("sos=%u,%u,%u,%s\n", (unsigned)current.sosDelay, (unsigned)current.sosRepeat, (unsigned)current.sosChannel, current.sosText);
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);
+    f.printf("mapfollow=%u\n", (unsigned)current.mapFollow);
     f.close();
     return true;
 #else

@@ -149,6 +149,8 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     // Karte
     uint8_t mapZoom = 0, mapDir = 0;
     bool mapFree = false, mapPan = false, mapCourseUp = false;
+    int32_t followLat = 0, followLon = 0;   // Mitte der Karte, wenn sie nicht immer folgt
+    int32_t lastMapLat = 0, lastMapLon = 0; // eigene Position beim letzten Zeichnen
     int32_t mapLat = 0, mapLon = 0;
 };
 

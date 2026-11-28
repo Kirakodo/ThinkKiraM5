@@ -11920,7 +11920,7 @@ function pd(e, t, n, r, ...i) {
 }
 function Q(e, t = !1) {
 	let n = Rl.querySelector(".tk-msg");
-	n.replaceChildren(f("div", { class: "alert py-2 mb-2 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(Vl), Vl = setTimeout(() => n.replaceChildren(), 6e3);
+	n.replaceChildren(f("div", { class: "alert py-2 mb-2 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(Vl), Vl = setTimeout(() => n.replaceChildren(), t ? 2e4 : 6e3);
 }
 var md = (e, t, n, r, i = !1) => f("button", {
 	type: "button",

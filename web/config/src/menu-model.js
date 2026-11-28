@@ -15,6 +15,7 @@ export const ACTIONS = {
   "msg.clear": ["Nachrichten löschen", "msg.clear"],
   "nav.goto": ["Navigieren zu … (Wegpunkt/Knoten)", "nav.goto"],
   "nav.wpsave": ["Wegpunkt hier speichern", "nav.wpsave"],
+  "map.follow": ["Karte folgt: immer / erst am Rand / nie (ab 0.7.8)", "Karte folgt: immer"],
   "nav.route": ["Route navigieren/beenden (Route aus der Karte, ab 0.7.7)", "Route navigieren"],
   "wp.manage": ["Wegpunkte verwalten", "wp.manage"],
   "nav.stop": ["Navigation beenden", "nav.stop"],
@@ -77,6 +78,7 @@ Imap.zoomin|Hineinzoomen
 Imap.zoomout|Herauszoomen
 Imap.center|Zur eigenen Position
 Imap.rotate|
+Imap.follow|
 Imap.wphere|Wegpunkt in Kartenmitte
 Imap.gohere|Hierhin navigieren
 Imap.offline|Karten-Info
@@ -89,6 +91,7 @@ Inav.route|
 Inav.wpsave|Wegpunkt hier speichern
 Inav.stop|Navigation beenden
 P5
+Isys.update|
 SFunk
 Iradio.mode|
 Iradio.stats|Statistik
@@ -115,7 +118,6 @@ Ialarm.list|Wecker
 Isensor.toggle|
 Isys.info|Info
 Isys.time|Uhrzeit & Zeitzone
-Isys.update|Update
 Isys.reboot|Neustart
 Isys.off|Ausschalten
 E

@@ -887,7 +887,7 @@ function msg(text, bad = false) {
   const t = root.querySelector(".tk-msg");
   t.replaceChildren(el("div", { class: "alert py-2 mb-2 " + (bad ? "alert-danger" : "alert-success") }, text));
   clearTimeout(msgTimer);
-  msgTimer = setTimeout(() => t.replaceChildren(), 6000);
+  msgTimer = setTimeout(() => t.replaceChildren(), bad ? 20000 : 6000); // Fehler länger zeigen
 }
 
 const button = (text, ic, kind, onclick, disabled = false) =>
