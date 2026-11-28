@@ -75,11 +75,18 @@ Drivers::EInk::UpdateTypes InkHUD::DisplayHealth::decideUpdateType()
         else
             debt += stressMultiplier * (1.0 / fastPerFull); // More debt if too many consecutive FAST refreshes
 
+#ifdef THINKKIRA
+        // ThinkKira: nie unaufgefordert voll auffrischen (blinkt sonst scheinbar grundlos, z. B. 60 s nach jeder
+        // Uhr-Aktualisierung). Die Schuld wird beim nächsten Tastendruck mit einem vollen Auffrischen bezahlt.
+        if (debt > 1.5)
+            debt = 1.5;
+#else
         // If *significant debt*, begin occasionally refreshing *unprovoked*
         // This maintenance behavior is only triggered here, by periods of user interaction
         // Debt would otherwise not be able to climb above 1.0
         if (debt >= 2.0)
             beginMaintenance();
+#endif
 
         return UpdateTypes::FAST; // Give them what the asked for
     }

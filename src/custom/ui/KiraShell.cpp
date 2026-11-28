@@ -213,7 +213,7 @@ int32_t Shell::runOnce()
         if (sec != lastSec) {
             lastSec = sec;
             playBeep();
-            redraw();
+            redrawPassive();
         }
         if (left == 0) {
             sos = SOS_ACTIVE;
@@ -222,7 +222,7 @@ int32_t Shell::runOnce()
         }
     } else if (sos == SOS_ACTIVE && now - sosLastSend >= SOS_REPEAT_MS) {
         sendSos();
-        redraw();
+        redrawPassive();
     }
 
     // Licht nach Tastendruck wieder aus
@@ -256,7 +256,7 @@ int32_t Shell::runOnce()
     if (toastUntil && (int32_t)(now - toastUntil) >= 0) {
         toastUntil = 0;
         toastText.clear();
-        redraw();
+        redrawPassive();
     }
 
     // Inhalte aktualisieren (nur wenn sich etwas geändert hat; E-Ink schonen)
@@ -276,12 +276,13 @@ int32_t Shell::runOnce()
             lastUnread = unread;
             if (page == P_MSG && kiraMessages)
                 kiraMessages->markRead();
-            redraw();
+            redrawPassive();
         } else if (page == P_START && minute != lastMinute) {
             lastMinute = minute;
-            redraw();
+            redrawPassive();
         } else if (!(page == P_MAP && mapPan) && barSig() != lastBarSig) {
-            redraw(); // Uhrzeit, Akku, GPS, WLAN, Bluetooth in der Statuszeile
+            lastBarSig = barSig(); // nicht erst beim Zeichnen: sonst jede Sekunde neu, falls nicht gezeichnet wird
+            redrawPassive();       // Uhrzeit, Akku, GPS, WLAN, Bluetooth in der Statuszeile
         } else if (kiraNav && (page == P_NAV || page == P_START || (page == P_MAP && !mapPan))) {
             // Navigation: nur neu zeichnen, wenn sich die Anzeige sichtbar ändert (höchstens 1×/s)
             const NavInfo &n = kiraNav->info();
@@ -290,7 +291,7 @@ int32_t Shell::runOnce()
                            ((uint32_t)n.havePos << 29);
             if (sig != lastNavSig) {
                 lastNavSig = sig;
-                redraw();
+                redrawPassive();
             }
         }
     }
@@ -302,9 +303,17 @@ int32_t Shell::runOnce()
     return needFast ? 100 : 1000;
 }
 
+// Nach Tastendruck: die Anzeige wählt selbst (meist schnell, ab und zu ein vollständiges Auffrischen gegen Schlieren).
+// So passiert das Auffrischen (kurzes Schwarz-Weiß-Blinken) nur, wenn man ohnehin gerade bedient.
 void Shell::redraw(bool full)
 {
-    requestUpdate(full ? Drivers::EInk::UpdateTypes::FULL : Drivers::EInk::UpdateTypes::FAST);
+    requestUpdate(full ? Drivers::EInk::UpdateTypes::FULL : Drivers::EInk::UpdateTypes::UNSPECIFIED);
+}
+
+// Von selbst (Uhr, Statuszeile, Navigation, neue Nachricht): immer schnell, nie Blinken
+void Shell::redrawPassive()
+{
+    requestUpdate(Drivers::EInk::UpdateTypes::FAST);
 }
 
 // Seitenreihenfolge aus dem Designer (Ziffern 0–5); ausgeschaltete Seiten werden übersprungen
@@ -958,9 +967,22 @@ uint32_t Shell::barSig()
     uint32_t sig = 0;
     if (strchr(b, 'c'))
         sig ^= getValidTime(RTCQualityDevice, true) / 60;
-    if (powerStatus && (strchr(b, 'b') || strchr(b, 'B')))
-        sig ^= ((uint32_t)(powerStatus->getBatteryChargePercent() / 5) << 20) ^ ((uint32_t)powerStatus->getHasUSB() << 27);
-    sig ^= ((uint32_t)gpsFix() << 28) ^ ((uint32_t)wifiConnected() << 29) ^ ((uint32_t)btConnected() << 30);
+    // Akku und GPS schwanken (Messrauschen, Fix kommt und geht): erst bei deutlicher bzw. stabiler Änderung neu zeichnen
+    static int battShown = -100;
+    if (powerStatus && (strchr(b, 'b') || strchr(b, 'B'))) {
+        int pct = powerStatus->getBatteryChargePercent();
+        if (abs(pct - battShown) >= 4 || (pct == 100 && battShown != 100))
+            battShown = pct;
+        sig ^= ((uint32_t)(battShown & 0x7F) << 20) ^ ((uint32_t)powerStatus->getHasUSB() << 27);
+    }
+    static bool fixShown = false;
+    static uint32_t fixSince = 0;
+    bool fix = gpsFix();
+    if (fix == fixShown)
+        fixSince = millis();
+    else if (millis() - fixSince > 15000)
+        fixShown = fix;
+    sig ^= ((uint32_t)fixShown << 28) ^ ((uint32_t)wifiConnected() << 29) ^ ((uint32_t)btConnected() << 30);
     if (strchr(b, 'k'))
         sig ^= (uint32_t)nodeDB->getNumOnlineMeshNodes() << 12;
     if (strchr(b, 'm') && kiraMessages)

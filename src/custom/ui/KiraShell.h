@@ -57,6 +57,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void toast(const std::string &text);
     bool consumeSpecial(); // SOS abbrechen, Info schließen, Bildschirm wecken
     void redraw(bool full = false);
+    void redrawPassive();
 
     // Menüs der Seiten
     Menu buildMenu(const std::string &title, const std::vector<MenuEntry> &entries);

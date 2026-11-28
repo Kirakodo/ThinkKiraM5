@@ -155,18 +155,20 @@ bool KiraMapFile::finishUpload(std::string &error)
     }
     uploading = false;
 #ifdef FSCom
-    concurrency::LockGuard g(spiLock);
-    if (upFile)
-        upFile.close();
-    if (upBytes != upExpected) {
-        FSCom.remove(PART_PATH);
-        error = "unvollständig (" + std::to_string(upBytes) + " von " + std::to_string(upExpected) + " Byte)";
-        return false;
-    }
-    FSCom.remove(MAP_PATH);
-    if (!FSCom.rename(PART_PATH, MAP_PATH)) {
-        error = "Umbenennen fehlgeschlagen";
-        return false;
+    { // Sperre nur für die Dateiarbeit: available() unten sperrt selbst (sonst Verklemmung, Gerät hängt)
+        concurrency::LockGuard g(spiLock);
+        if (upFile)
+            upFile.close();
+        if (upBytes != upExpected) {
+            FSCom.remove(PART_PATH);
+            error = "unvollständig (" + std::to_string(upBytes) + " von " + std::to_string(upExpected) + " Byte)";
+            return false;
+        }
+        FSCom.remove(MAP_PATH);
+        if (!FSCom.rename(PART_PATH, MAP_PATH)) {
+            error = "Umbenennen fehlgeschlagen";
+            return false;
+        }
     }
 #endif
     checked = false;
