@@ -1,4 +1,7 @@
 #include "GPSUpdateScheduling.h"
+#ifdef THINKKIRA
+#include "custom/core/KiraGps.h"
+#endif
 
 #include "Default.h"
 #include "UptimeClock.h"
@@ -87,6 +90,10 @@ uint32_t GPSUpdateScheduling::msUntilNextSearch()
 
     // Target interval (seconds), between GPS updates
     uint32_t updateInterval = Default::getConfiguredOrDefaultMs(config.position.gps_update_interval, default_gps_update_interval);
+#ifdef THINKKIRA
+    if (ThinkKira::gpsFast())
+        updateInterval = ThinkKira::GPS_FAST_MS;
+#endif
 
     // After a failed search, back off: indoors / no-sky environments will keep failing,
     // so wake at most once per broadcast interval rather than once per gps_update_interval.

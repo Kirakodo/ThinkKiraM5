@@ -11266,7 +11266,7 @@ var Ml = "thinkkira-waypoints", Nl = 64, Pl = 19, Fl, Il, Ll, Rl, J = Kl(), zl =
 	buf: [],
 	uploading: !1
 }, Bl = new rl(Vl, (e, t) => {
-	Y.status = e, Y.dev = null, t && ["get", "wpl"].forEach((e) => Bl.send(e)), $();
+	Y.status = e, Y.dev = null, Cu = null, t && ["get", "wpl"].forEach((e) => Bl.send(e)), $();
 });
 function Vl(e) {
 	let t = e.split("|");
@@ -11277,7 +11277,7 @@ function Vl(e) {
 		lat: t[3] * 1e-7,
 		lon: t[4] * 1e-7
 	});
-	else if (t[0] === "t") return Ou(e.slice(2));
+	else if (t[0] === "t") return Au(e.slice(2));
 	else if (t[0] === "err") Q("Gerät meldet: " + t[1], !0);
 	else return;
 	$();
@@ -11356,8 +11356,8 @@ function eu() {
 	e.addEventListener("change", async () => {
 		let t = e.files[0];
 		if (t) try {
-			let e = await t.text(), n = Ql(e), r = Eu(e);
-			if (r.length >= 2 && Du(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Q(`Track mit ${r.length} Punkten geladen.`) : Q("In der Datei sind keine Wegpunkte und kein Track.", !0);
+			let e = await t.text(), n = Ql(e), r = Ou(e);
+			if (r.length >= 2 && ku(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Q(`Track mit ${r.length} Punkten geladen.`) : Q("In der Datei sind keine Wegpunkte und kein Track.", !0);
 			let i = n.filter((e) => !J.some((t) => Ul(t, e)));
 			J.push(...i), ql(), nu(), iu(), $(), Q(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
 		} catch (e) {
@@ -11553,9 +11553,9 @@ function yu() {
 		"Straßen und Wege",
 		"alle Wege und Pfade"
 	], r = e ? f("div", { class: "small tk-area-info " + (su(e) ? "text-danger" : "text-muted") }, gu(e)) : t ? f("div", { class: "small text-warning-emphasis" }, X.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.") : null;
-	return Hu("offline", "fa-map", "Eigene Offline-Karte erstellen", null, f("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), als Datei speichern. Aufs Gerät kommt sie im Konfigurator unter Offline-Karte → „Datei wählen“."), f("div", {}, Uu(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
+	return Wu("offline", "fa-map", "Eigene Offline-Karte erstellen", null, f("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), als Datei speichern. Aufs Gerät kommt sie im Konfigurator unter Offline-Karte → „Datei wählen“."), f("div", {}, Gu(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
 		pu(), t || (X.area = { pick: [] }, Q("Erste Ecke des Gebiets auf der Karte anklicken.")), $();
-	}, X.busy), Uu("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
+	}, X.busy), Gu("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
 		let e = Il.getBounds(), t = e.getCenter(), n = Math.min(Cl.lat, e.getNorth() - e.getSouth()) / 2, r = Math.min(Cl.lon, e.getEast() - e.getWest()) / 2;
 		mu([
 			t.lat - n,
@@ -11563,10 +11563,15 @@ function yu() {
 			t.lat + n,
 			t.lng + r
 		]), (n * 2 >= Cl.lat || r * 2 >= Cl.lon) && Q("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
-	}, X.busy)), r, e ? Uu("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (pu(), $()), X.busy) : null, e ? Uu(X.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", _u, X.busy || su(e)) : null, X.status ? f("div", { class: "small mt-2" }, f("i", { class: "fas fa-spinner fa-spin me-1" }), X.status) : null, X.result ? f("div", { class: "mt-2" }, f("div", { class: "small" }, `Fertig: ${X.result.place ? X.result.place + ", " : ""}${Math.round(X.result.bytes.length / 1024)} KB, Detail: ${n[X.result.level]}.`), Uu("Karte speichern (.tkm)", "fa-save", "success", vu)) : null, f("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
+	}, X.busy)), r, e ? Gu("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (pu(), $()), X.busy) : null, e ? Gu(X.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", _u, X.busy || su(e)) : null, X.status ? f("div", { class: "small mt-2" }, f("i", { class: "fas fa-spinner fa-spin me-1" }), X.status) : null, X.result ? f("div", { class: "mt-2" }, f("div", { class: "small" }, `Fertig: ${X.result.place ? X.result.place + ", " : ""}${Math.round(X.result.bytes.length / 1024)} KB, Detail: ${n[X.result.level]}.`), Gu("Karte speichern (.tkm)", "fa-save", "success", vu)) : null, f("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
 }
-var bu = "thinkkira-track", Z = Tu(), xu, Su, Cu = null, wu = 0;
-function Tu() {
+var bu = "thinkkira-track", Z = Du(), xu, Su, Cu = null, wu = 0, Tu;
+function Eu() {
+	clearTimeout(Tu), Tu = setTimeout(() => {
+		Cu !== null && (Cu = null, Q("Das Gerät hat den Track nicht geschickt. Bitte nochmal versuchen; hilft das nicht, kurz trennen und neu verbinden.", !0), $());
+	}, 15e3);
+}
+function Du() {
 	try {
 		let e = JSON.parse(localStorage.getItem(bu) ?? "null");
 		return e && Array.isArray(e.pts) && e.pts.length >= 2 ? e : null;
@@ -11574,7 +11579,7 @@ function Tu() {
 		return null;
 	}
 }
-function Eu(e) {
+function Ou(e) {
 	return [...new DOMParser().parseFromString(e, "application/xml").querySelectorAll("trkpt, rtept")].map((e) => {
 		let t = Date.parse(e.querySelector("time")?.textContent ?? "");
 		return [
@@ -11584,7 +11589,7 @@ function Eu(e) {
 		];
 	}).filter(([e, t]) => isFinite(e) && isFinite(t) && Math.abs(e) <= 90 && Math.abs(t) <= 180 && (e || t));
 }
-function Du(e, t = "ThinkKira Track") {
+function ku(e, t = "ThinkKira Track") {
 	Z = {
 		name: t,
 		pts: e
@@ -11594,45 +11599,46 @@ function Du(e, t = "ThinkKira Track") {
 	} catch {
 		Q("Der Track ist zu groß, um ihn im Browser zu behalten. Er wird nur bis zum Neuladen angezeigt.", !0);
 	}
-	Iu(!0), $();
+	Ru(!0), $();
 }
-function Ou(e) {
+function Au(e) {
 	if (e === "cleared") return Q("Track im Gerät gelöscht.");
 	if (Cu === null) return;
 	if (!e.startsWith("end|")) {
-		Cu = (Cu ?? "") + e;
+		Cu = (Cu ?? "") + e, Eu();
 		return;
 	}
+	clearTimeout(Tu);
 	let t = (Cu ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number)).filter((e) => e.length >= 2 && (e[0] || e[1])).map(([e, t, n]) => [
 		e * 1e-7,
 		t * 1e-7,
 		n || 0
 	]);
 	if (Cu = null, t.length < 2) return Q(t.length ? "Im Track ist erst ein Punkt. Etwas laufen und später nochmal holen." : "Der Track im Gerät ist leer.", !0), $();
-	Du(t, "ThinkKira Track " + (/* @__PURE__ */ new Date((t[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE")), Q(`${t.length} Track-Punkte vom Gerät geholt.`);
+	ku(t, "ThinkKira Track " + (/* @__PURE__ */ new Date((t[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE")), Q(`${t.length} Track-Punkte vom Gerät geholt.`);
 }
-var ku = (e, t) => {
+var ju = (e, t) => {
 	let n = Math.PI / 180, r = (t[0] - e[0]) * n, i = (t[1] - e[1]) * n, a = Math.sin(r / 2) ** 2 + Math.cos(e[0] * n) * Math.cos(t[0] * n) * Math.sin(i / 2) ** 2;
 	return 12742e3 * Math.asin(Math.sqrt(a));
-}, Au = (e) => e.reduce((t, n, r) => (t.push(r ? t[r - 1] + ku(e[r - 1], n) : 0), t), []), ju = (e) => e < 1e3 ? Math.round(e) + " m" : (e / 1e3).toFixed(e < 1e4 ? 2 : 1).replace(".", ",") + " km", Mu = (e) => e >= 3600 ? `${Math.floor(e / 3600)} h ${String(Math.floor(e % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(e / 60))} min`, Nu = (e) => e ? (/* @__PURE__ */ new Date(e * 1e3)).toLocaleString("de-DE", {
+}, Mu = (e) => e.reduce((t, n, r) => (t.push(r ? t[r - 1] + ju(e[r - 1], n) : 0), t), []), Nu = (e) => e < 1e3 ? Math.round(e) + " m" : (e / 1e3).toFixed(e < 1e4 ? 2 : 1).replace(".", ",") + " km", Pu = (e) => e >= 3600 ? `${Math.floor(e / 3600)} h ${String(Math.floor(e % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(e / 60))} min`, Fu = (e) => e ? (/* @__PURE__ */ new Date(e * 1e3)).toLocaleString("de-DE", {
 	day: "2-digit",
 	month: "2-digit",
 	hour: "2-digit",
 	minute: "2-digit",
 	second: "2-digit"
-}) : "ohne Zeit", Pu = (e, t) => l.default.divIcon({
+}) : "ohne Zeit", Iu = (e, t) => l.default.divIcon({
 	className: "",
 	html: `<div style="padding:1px 6px;border-radius:10px;background:${t};color:#fff;font-weight:bold;font-size:12px;border:2px solid #fff;box-shadow:0 0 3px #000;white-space:nowrap">${e}</div>`,
 	iconSize: null,
 	iconAnchor: [10, 10]
 });
-function Fu(e) {
+function Lu(e) {
 	let t = Z.pts[e], n = Z.cum, r = Z.pts[0][2];
-	return `Punkt ${e + 1} von ${Z.pts.length}<br>${Nu(t[2])}${t[2] && r ? " · nach " + Mu(t[2] - r) : ""}<br>${ju(n[e])} ab Start`;
+	return `Punkt ${e + 1} von ${Z.pts.length}<br>${Fu(t[2])}${t[2] && r ? " · nach " + Pu(t[2] - r) : ""}<br>${Nu(n[e])} ab Start`;
 }
-function Iu(e = !1) {
+function Ru(e = !1) {
 	if (xu?.remove(), xu = null, Su = null, !Z || !Il) return;
-	Z.cum = Au(Z.pts);
+	Z.cum = Mu(Z.pts);
 	let t = Z.pts.map((e) => [e[0], e[1]]);
 	xu = l.default.layerGroup().addTo(Il), l.default.polyline(t, {
 		color: "#fff",
@@ -11652,17 +11658,17 @@ function Iu(e = !1) {
 		fillColor: "#fff",
 		fillOpacity: 1,
 		bubblingMouseEvents: !1
-	}).bindTooltip(() => Fu(t)).on("click", () => Lu(t)).addTo(xu)), n.on("mousemove", (e) => {
+	}).bindTooltip(() => Lu(t)).on("click", () => zu(t)).addTo(xu)), n.on("mousemove", (e) => {
 		let t = 0, r = 1e400;
 		Z.pts.forEach((n, i) => {
 			let a = (n[0] - e.latlng.lat) ** 2 + (n[1] - e.latlng.lng) ** 2;
 			a < r && (r = a, t = i);
-		}), n.bindTooltip(Fu(t), { sticky: !0 }).openTooltip(e.latlng);
+		}), n.bindTooltip(Lu(t), { sticky: !0 }).openTooltip(e.latlng);
 	}), l.default.marker(t[0], {
-		icon: Pu("Start", "#198754"),
+		icon: Iu("Start", "#198754"),
 		interactive: !1
 	}).addTo(xu), l.default.marker(t[t.length - 1], {
-		icon: Pu("Ende", "#dc3545"),
+		icon: Iu("Ende", "#dc3545"),
 		interactive: !1
 	}).addTo(xu), Su = l.default.circleMarker(t[wu] ?? t[0], {
 		radius: 8,
@@ -11676,15 +11682,15 @@ function Iu(e = !1) {
 		maxZoom: 17
 	});
 }
-function Lu(e, t = !1) {
+function zu(e, t = !1) {
 	if (wu = e, !Su) return;
 	Su.setLatLng([Z.pts[e][0], Z.pts[e][1]]), xu.hasLayer(Su) || Su.addTo(xu), t && Il.panTo(Su.getLatLng(), { animate: !1 });
 	let n = Fl.querySelector(".tk-trk-pos");
-	n && (n.innerHTML = Fu(e));
+	n && (n.innerHTML = Lu(e));
 	let r = Fl.querySelector(".tk-trk-slider");
 	r && +r.value !== e && (r.value = String(e));
 }
-function Ru() {
+function Bu() {
 	let e = Z.pts.map(([e, t, n]) => `    <trkpt lat="${e.toFixed(7)}" lon="${t.toFixed(7)}">${n ? `<time>${(/* @__PURE__ */ new Date(n * 1e3)).toISOString()}</time>` : ""}</trkpt>`).join("\n"), t = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${((e) => String(e).replace(/[<>&]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
@@ -11695,12 +11701,12 @@ function Ru() {
 	});
 	document.body.append(n), n.click(), n.remove(), setTimeout(() => URL.revokeObjectURL(n.href), 5e3);
 }
-function zu() {
-	let e = Bl.connected, t = e ? Uu(Cu === null ? "Track vom Gerät holen" : "Wird gelesen …", "fa-download", "primary", () => {
-		Cu = "", Bl.send("trk"), $();
+function Vu() {
+	let e = Bl.connected, t = e ? Gu(Cu === null ? "Track vom Gerät holen" : "Wird gelesen …", "fa-download", "primary", () => {
+		Cu = "", Bl.send("trk"), Eu(), $();
 	}, Cu !== null) : null;
-	if (!Z) return Hu("track", "fa-route", "Track (aufgezeichneter Weg)", null, t, f("div", { class: "form-text" }, e ? "Holt den im Gerät aufgezeichneten Weg und zeigt ihn auf der Karte." : "Gerät oben verbinden und „Track vom Gerät holen“ – oder eine GPX-Datei mit Track über „GPX laden“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."));
-	let n = Z.pts, r = n.length, i = Z.cum ?? Au(n), a = n[0][2], o = n[r - 1][2], s = a && o > a ? o - a : 0, c = f("input", {
+	if (!Z) return Wu("track", "fa-route", "Track (aufgezeichneter Weg)", null, t, f("div", { class: "form-text" }, e ? "Holt den im Gerät aufgezeichneten Weg und zeigt ihn auf der Karte." : "Gerät oben verbinden und „Track vom Gerät holen“ – oder eine GPX-Datei mit Track über „GPX laden“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."));
+	let n = Z.pts, r = n.length, i = Z.cum ?? Mu(n), a = n[0][2], o = n[r - 1][2], s = a && o > a ? o - a : 0, c = f("input", {
 		type: "range",
 		class: "form-range tk-trk-slider",
 		min: "0",
@@ -11708,22 +11714,22 @@ function zu() {
 		value: String(wu),
 		"aria-label": "Punkt im Track wählen"
 	});
-	c.addEventListener("input", () => Lu(+c.value, !0));
+	c.addEventListener("input", () => zu(+c.value, !0));
 	let l = f("div", { class: "small tk-trk-pos" }, "Regler bewegen oder auf die Linie bzw. einen Punkt zeigen, um Zeit und Strecke zu sehen.");
-	return wu && Z.cum && (l.innerHTML = Fu(wu)), Hu("track", "fa-route", "Track (aufgezeichneter Weg)", f("span", { class: "badge text-bg-primary" }, r + " Punkte"), f("div", { class: "small" }, f("b", {}, Z.name)), f("div", { class: "small text-muted" }, `${r} Punkte · ${ju(i[r - 1])}` + (s ? ` · ${Mu(s)} · Ø ${(i[r - 1] / s * 3.6).toFixed(1).replace(".", ",")} km/h` : ""), a ? f("br") : null, a ? `${Nu(a)} bis ${Nu(o)}` : null), f("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"), c, l, f("div", {}, Uu("Zeigen", "fa-expand", "outline-secondary", () => Iu(!0)), Uu("Als GPX speichern", "fa-save", "outline-primary", Ru), t, Uu("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
-		Z = null, localStorage.removeItem(bu), Iu(), $();
+	return wu && Z.cum && (l.innerHTML = Lu(wu)), Wu("track", "fa-route", "Track (aufgezeichneter Weg)", f("span", { class: "badge text-bg-primary" }, r + " Punkte"), f("div", { class: "small" }, f("b", {}, Z.name)), f("div", { class: "small text-muted" }, `${r} Punkte · ${Nu(i[r - 1])}` + (s ? ` · ${Pu(s)} · Ø ${(i[r - 1] / s * 3.6).toFixed(1).replace(".", ",")} km/h` : ""), a ? f("br") : null, a ? `${Fu(a)} bis ${Fu(o)}` : null), f("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"), c, l, f("div", {}, Gu("Zeigen", "fa-expand", "outline-secondary", () => Ru(!0)), Gu("Als GPX speichern", "fa-save", "outline-primary", Bu), t, Gu("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
+		Z = null, localStorage.removeItem(bu), Ru(), $();
 	})));
 }
-var Bu = "tk-map-fold", Vu = new Set(JSON.parse(localStorage.getItem(Bu) ?? "[]"));
-function Hu(e, t, n, r, ...i) {
-	let a = Vu.has(e);
+var Hu = "tk-map-fold", Uu = new Set(JSON.parse(localStorage.getItem(Hu) ?? "[]"));
+function Wu(e, t, n, r, ...i) {
+	let a = Uu.has(e);
 	return f("div", { class: "card card-body mb-3 py-2" }, f("button", {
 		type: "button",
 		class: "btn btn-link p-0 text-start text-decoration-none fw-bold w-100 d-flex align-items-center gap-1",
 		style: "color:inherit",
 		"aria-expanded": a ? "false" : "true",
 		onclick: () => {
-			a ? Vu.delete(e) : Vu.add(e), localStorage.setItem(Bu, JSON.stringify([...Vu])), $();
+			a ? Uu.delete(e) : Uu.add(e), localStorage.setItem(Hu, JSON.stringify([...Uu])), $();
 		}
 	}, f("i", { class: "fas " + t + " me-1" }), f("span", { class: "flex-grow-1" }, n), r ?? null, f("i", { class: "fas " + (a ? "fa-chevron-down" : "fa-chevron-up") + " small text-muted" })), ...a ? [] : i.filter(Boolean));
 }
@@ -11731,13 +11737,13 @@ function Q(e, t = !1) {
 	let n = Fl.querySelector(".tk-msg");
 	n.replaceChildren(f("div", { class: "alert py-2 mb-2 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(Rl), Rl = setTimeout(() => n.replaceChildren(), 6e3);
 }
-var Uu = (e, t, n, r, i = !1) => f("button", {
+var Gu = (e, t, n, r, i = !1) => f("button", {
 	type: "button",
 	class: "btn btn-sm btn-" + n + " me-2 mt-2",
 	onclick: r,
 	disabled: i ? "" : null
 }, f("i", { class: "fas " + t + " me-1" }), e);
-function Wu() {
+function Ku() {
 	let e = Bl.connected, t = !!Bl.device && !e, n = f("input", {
 		type: "text",
 		class: "form-control form-control-sm",
@@ -11753,7 +11759,7 @@ function Wu() {
 			Q(e.unreachable ? e.message + " Gerät und Computer im selben WLAN? Einmal https://" + Y.host + " öffnen und die Zertifikats-Warnung bestätigen, dann nochmal verbinden." : "Verbindung fehlgeschlagen: " + (e.message ?? e), !0);
 		}
 	}, i = Y.dev ? `${Y.dev.length} von ${Nl} Wegpunkten auf dem Gerät` : e ? "Wegpunkte werden gelesen …" : "", a = (e, t) => (e === "serial" ? "serial" in navigator : "bluetooth" in navigator) ? r(t) : () => Q((t === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden.", !0);
-	return Hu("device", "fa-plug", "Gerät", f("span", { class: "badge " + (e ? "text-bg-success" : "text-bg-secondary") }, e ? "verbunden" : "nicht verbunden"), e || t ? f("div", { class: "d-flex align-items-center gap-2 mt-2" }, f("span", { class: "small flex-grow-1" }, Y.status + (e && Y.version ? " · ThinkKira " + Y.version : "")), f("button", {
+	return Wu("device", "fa-plug", "Gerät", f("span", { class: "badge " + (e ? "text-bg-success" : "text-bg-secondary") }, e ? "verbunden" : "nicht verbunden"), e || t ? f("div", { class: "d-flex align-items-center gap-2 mt-2" }, f("span", { class: "small flex-grow-1" }, Y.status + (e && Y.version ? " · ThinkKira " + Y.version : "")), f("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
 		onclick: () => Bl.disconnect()
@@ -11769,9 +11775,9 @@ function Wu() {
 		type: "button",
 		class: "btn btn-primary",
 		onclick: r("wlan")
-	}, f("i", { class: "fas fa-wifi me-1" }), "WLAN"))), e ? f("div", {}, Uu(Y.uploading ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", Wl, Y.uploading || !J.length), Uu("Vom Gerät holen", "fa-download", "outline-secondary", Gl, Y.uploading), f("div", { class: "form-text" }, i + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")) : f("div", { class: "form-text" }, "Optional. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
+	}, f("i", { class: "fas fa-wifi me-1" }), "WLAN"))), e ? f("div", {}, Gu(Y.uploading ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", Wl, Y.uploading || !J.length), Gu("Vom Gerät holen", "fa-download", "outline-secondary", Gl, Y.uploading), f("div", { class: "form-text" }, i + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")) : f("div", { class: "form-text" }, "Optional. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
 }
-function Gu(e) {
+function qu(e) {
 	let t = f("input", {
 		type: "text",
 		class: "form-control form-control-sm",
@@ -11804,16 +11810,16 @@ function $() {
 	let e = Fl.querySelector(".tk-side");
 	if (!e) return;
 	let t = e.querySelector(".list-group")?.scrollTop ?? 0;
-	e.replaceChildren(Wu(), Hu("wps", "fa-map-marker-alt", "Wegpunkte", f("span", { class: "badge text-bg-primary" }, String(J.length)), f("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), Uu("Als GPX speichern", "fa-save", "primary", $l, !J.length), Uu("GPX laden", "fa-folder-open", "outline-secondary", eu), Uu("Alle zeigen", "fa-expand", "outline-secondary", iu, !J.length), J.length ? Uu("Alle löschen", "fa-trash", "outline-danger", () => {
+	e.replaceChildren(Ku(), Wu("wps", "fa-map-marker-alt", "Wegpunkte", f("span", { class: "badge text-bg-primary" }, String(J.length)), f("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), Gu("Als GPX speichern", "fa-save", "primary", $l, !J.length), Gu("GPX laden", "fa-folder-open", "outline-secondary", eu), Gu("Alle zeigen", "fa-expand", "outline-secondary", iu, !J.length), J.length ? Gu("Alle löschen", "fa-trash", "outline-danger", () => {
 		Fl.querySelector(".tk-confirm") ? (J = [], ql(), nu(), $()) : (Q("Nochmal auf „Alle löschen“ klicken, um alle Wegpunkte in diesem Browser zu entfernen. Das Gerät bleibt unverändert.", !0), Fl.querySelector(".tk-msg").firstChild.classList.add("tk-confirm"));
 	}) : null, J.length ? f("ul", {
 		class: "list-group mt-2",
 		style: "max-height:50vh;overflow:auto"
-	}, ...J.map(Gu)) : f("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben.")), zu(), yu());
+	}, ...J.map(qu)) : f("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben.")), Vu(), yu());
 	let n = e.querySelector(".list-group");
 	n && (n.scrollTop = t);
 }
-function Ku(e) {
+function Ju(e) {
 	Fl = e, document.getElementById("tk-leaflet-css") || document.head.append(f("style", { id: "tk-leaflet-css" }, u));
 	let t = f("input", {
 		type: "search",
@@ -11842,9 +11848,9 @@ function Ku(e) {
 			lon: +e.latlng.lng.toFixed(7)
 		};
 		J.push(t), ql(), ru(t.id);
-	}), nu(), Z ? Iu(!0) : J.length && iu(), $(), Z && wu && Lu(wu), window.addEventListener("storage", (e) => {
-		e.key === bu && (Z = Tu(), wu = 0, Iu(!0), $());
+	}), nu(), Z ? Ru(!0) : J.length && iu(), $(), Z && wu && zu(wu), window.addEventListener("storage", (e) => {
+		e.key === bu && (Z = Du(), wu = 0, Ru(!0), $());
 	});
 }
-var qu = document.getElementById("tk-map");
-qu && Ku(qu);
+var Yu = document.getElementById("tk-map");
+Yu && Ju(Yu);

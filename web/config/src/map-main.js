@@ -22,6 +22,7 @@ const live = { status: "nicht verbunden", host: localStorage.getItem("tk-wlan-ho
 const link = new KiraLink(onDeviceText, (text, ok) => {
   live.status = text;
   live.dev = null;
+  trackBuf = null; // Verbindung neu/weg: eine laufende Abfrage ist hinfällig
   if (ok) ["get", "wpl"].forEach((c) => link.send(c));
   renderSide();
 });
@@ -440,7 +441,17 @@ function offlineBox() {
 // gespeichert unter TRACK_KEY als { name, pts: [[lat, lon, zeit_s], …] }; der Konfigurator legt ihn dort ebenfalls ab
 const TRACK_KEY = "thinkkira-track";
 let track = loadTrack();
-let trackLayer, trackPos, trackBuf = null, trackIdx = 0;
+let trackLayer, trackPos, trackBuf = null, trackIdx = 0, trackTimer;
+// Kommt 15 s lang nichts vom Gerät, aufgeben statt ewig „Wird gelesen …“ zu zeigen
+function armTrackTimeout() {
+  clearTimeout(trackTimer);
+  trackTimer = setTimeout(() => {
+    if (trackBuf === null) return;
+    trackBuf = null;
+    msg("Das Gerät hat den Track nicht geschickt. Bitte nochmal versuchen; hilft das nicht, kurz trennen und neu verbinden.", true);
+    renderSide();
+  }, 15000);
+}
 
 function loadTrack() {
   try {
@@ -479,8 +490,10 @@ function onTrackChunk(chunk) {
   if (trackBuf === null) return;
   if (!chunk.startsWith("end|")) {
     trackBuf = (trackBuf ?? "") + chunk;
+    armTrackTimeout(); // läuft noch: Frist verlängern
     return;
   }
+  clearTimeout(trackTimer);
   const pts = (trackBuf ?? "")
     .split("\n")
     .filter(Boolean)
@@ -575,6 +588,7 @@ function trackBox() {
     ? button(trackBuf !== null ? "Wird gelesen …" : "Track vom Gerät holen", "fa-download", "primary", () => {
         trackBuf = "";
         link.send("trk");
+        armTrackTimeout();
         renderSide();
       }, trackBuf !== null)
     : null;

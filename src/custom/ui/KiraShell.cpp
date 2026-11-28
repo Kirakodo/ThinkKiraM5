@@ -23,6 +23,7 @@
 #include "custom/core/KiraAlarm.h"
 #include "custom/core/KiraDiag.h"
 #include "custom/ui/KiraLogo.h"
+#include "custom/core/KiraGps.h"
 #include "custom/core/KiraSaver.h"
 #if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
 #include "modules/Telemetry/EnvironmentTelemetry.h"
@@ -388,6 +389,10 @@ int32_t Shell::runOnce()
         redraw(true);
     }
 
+    // Richtung und Tempo brauchen häufige GPS-Positionen: solange so eine Seite zu sehen ist, GPS schnell
+    if (isForeground() && stack.empty() && !saverOn && !screenOff && (page == P_NAV || page == P_COMPASS || page == P_MAP))
+        ThinkKira::gpsFastFor(20000);
+
     if (isForeground() && stack.empty() && !infoOpen && !screenOff && sos == SOS_OFF) {
         int cnt = kiraMessages ? kiraMessages->count() : 0, unread = kiraMessages ? kiraMessages->unread() : 0;
         uint32_t minute = getValidTime(RTCQualityDevice, true) / 60;
@@ -403,12 +408,12 @@ int32_t Shell::runOnce()
         } else if (!(page == P_MAP && mapPan) && barSig() != lastBarSig) {
             lastBarSig = barSig(); // nicht erst beim Zeichnen: sonst jede Sekunde neu, falls nicht gezeichnet wird
             redrawPassive();       // Uhrzeit, Akku, GPS, WLAN, Bluetooth in der Statuszeile
-        } else if (kiraNav && (page == P_NAV || page == P_START || (page == P_MAP && !mapPan))) {
+        } else if (kiraNav && (page == P_NAV || page == P_COMPASS || page == P_START || (page == P_MAP && !mapPan))) {
             // Navigation: nur neu zeichnen, wenn sich die Anzeige sichtbar ändert (höchstens 1×/s)
             const NavInfo &n = kiraNav->info();
             uint32_t sig = (uint32_t)(n.course / 10) ^ ((uint32_t)(n.bearing / 10) << 6) ^ ((uint32_t)(n.distance / 10) << 12) ^
                            ((uint32_t)n.moving << 30) ^ ((uint32_t)n.haveTarget << 31) ^ ((uint32_t)kiraNav->rev << 24) ^
-                           ((uint32_t)n.havePos << 29);
+                           ((uint32_t)n.havePos << 29) ^ ((uint32_t)n.speedKmh << 18);
             if (sig != lastNavSig) {
                 lastNavSig = sig;
                 redrawPassive();

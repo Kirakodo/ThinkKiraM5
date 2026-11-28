@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #ifdef THINKKIRA
 #include "KiraNav.h"
+#include "KiraGps.h"
 #include "FSCommon.h"
 #include "KiraSettings.h"
 #include "MeshService.h"
@@ -24,6 +25,19 @@ namespace ThinkKira
 {
 
 KiraNav *kiraNav = nullptr;
+
+// GPS schnell (alle 2 s, bleibt an): beim Navigieren, Aufzeichnen und kurz nachdem Navigation/Kompass/Karte angezeigt wurden
+static uint32_t fastUntil = 0;
+void gpsFastFor(uint32_t ms)
+{
+    fastUntil = millis() + ms;
+}
+bool gpsFast()
+{
+    if (kiraNav && (kiraNav->tracking() || kiraNav->target().kind != TARGET_NONE))
+        return true;
+    return fastUntil && (int32_t)(fastUntil - millis()) > 0;
+}
 
 static const char *WP_PATH = "/kira/wp.txt";
 static const char *TARGET_PATH = "/kira/target.txt";
@@ -361,32 +375,28 @@ int32_t KiraNav::runOnce()
     nav.havePos = localPosition.latitude_i || localPosition.longitude_i;
     if (nav.havePos) {
         double la = localPosition.latitude_i * 1e-7, lo = localPosition.longitude_i * 1e-7;
-        // Kurs: vom GPS, sonst aus zwei Positionen
+        // Tempo und Richtung aus der zurückgelegten Strecke seit einem Ankerpunkt: erst ab 8 m (GPS-Zittern im Stand
+        // liegt bei ein paar Metern) bzw. nach 15 s. GPS-Tempo/-Kurs werden nicht genutzt (Einheit im GPS-Code uneinheitlich,
+        // beim Gehen zu unruhig).
         float speed = -1;
-        if (localPosition.has_ground_speed)
-            speed = localPosition.ground_speed * 3.6f; // m/s → km/h
-        if (lastFixMs && (localPosition.latitude_i != lastLat || localPosition.longitude_i != lastLon)) {
+        if (!lastFixMs) {
+            lastLat = localPosition.latitude_i;
+            lastLon = localPosition.longitude_i;
+            lastFixMs = now;
+        } else {
             float moved = GeoCoord::latLongToMeter(lastLat * 1e-7, lastLon * 1e-7, la, lo);
             float dt = (now - lastFixMs) / 1000.0f;
-            if (speed < 0 && dt > 0.5f)
+            if ((moved >= 8 && dt >= 1) || dt >= 15) {
                 speed = moved / dt * 3.6f;
-            if (moved >= 3) {
-                if (localPosition.has_ground_track && localPosition.ground_track)
-                    nav.course = localPosition.ground_track * 1e-5f;
-                else
+                if (moved >= 8)
                     nav.course = toDeg(GeoCoord::bearing(lastLat * 1e-7, lastLon * 1e-7, la, lo));
+                lastLat = localPosition.latitude_i;
+                lastLon = localPosition.longitude_i;
+                lastFixMs = now;
             }
-            lastLat = localPosition.latitude_i;
-            lastLon = localPosition.longitude_i;
-            lastFixMs = now;
-        } else if (!lastFixMs) {
-            lastLat = localPosition.latitude_i;
-            lastLon = localPosition.longitude_i;
-            lastFixMs = now;
-        } else if (now - lastFixMs > 10000)
-            speed = 0; // seit 10 s keine Bewegung
+        }
         if (speed >= 0)
-            nav.speedKmh = nav.speedKmh * 0.7f + speed * 0.3f;
+            nav.speedKmh = nav.speedKmh * 0.4f + speed * 0.6f;
         nav.moving = nav.speedKmh >= MIN_SPEED_KMH;
 
         // Ziel
