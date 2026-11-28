@@ -98,6 +98,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void drawSos();
     void drawOff();
     void drawSaver();
+    void drawPixel(int16_t x, int16_t y, uint16_t color) override;
     void applyRefresh();
 
     // Aktionen
@@ -123,6 +124,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     uint32_t toastUntil = 0;
     bool screenOff = false;
     bool saverOn = false, forceFull = false;
+    bool invertDraw = false; // Schoner dunkel: Farben beim Zeichnen tauschen
     uint32_t lastKeyAt = 0, saverMinute = 0;
     std::vector<uint8_t> saverImg; // Bild des Bildschirmschoners (5000 Byte, nur geladen wenn gebraucht)
     uint8_t saverImgRev = 0xFF, lastRefresh = 0xFF;
@@ -135,6 +137,9 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
 
     uint32_t mainDownAt = 0, auxDownAt = 0;
     bool holdHandled = false;
+    int8_t pendingTap = -1;   // Doppelklick: wartender einfacher Druck (0 Haupt, 1 Zweit)
+    uint32_t pendingAt = 0;
+    void tap(uint8_t btn);   // kurzer Druck, ggf. Doppelklick erkennen
     uint32_t lastMinute = 0;
     int lastMsgCount = -1;
     int lastUnread = -1;

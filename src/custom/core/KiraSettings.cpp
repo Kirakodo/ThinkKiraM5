@@ -153,17 +153,26 @@ bool setBar(const char *b)
 
 bool setKeys(const char *k)
 {
-    // 4 Tasten-Rollen + 2 Halte-Aktionen; Menü und Weiter müssen belegt sein, sonst ist das Gerät nicht bedienbar
-    if (strlen(k) != 6)
+    // 4 Tasten-Rollen + 2 Halte-Aktionen [+ 2 Doppelklicks]; Menü und Weiter müssen auf den ersten 4 liegen
+    // Rollen: n weiter, p zurück, m Menü, h Startseite, l Licht, x nichts, v Bildschirmschoner, a Bildschirm aus,
+    //         r Bildschirm auffrischen, g Position senden, w Wegpunkt hier speichern
+    size_t n = strlen(k);
+    if (n != 6 && n != 8)
         return false;
-    for (int i = 0; i < 4; i++)
-        if (!strchr("nmphlx", k[i]))
+    static const char *const ROLES = "nmphlxvargw";
+    for (size_t i = 0; i < n; i++) {
+        if (i == 4 || i == 5) {
+            if (!strchr("osx", k[i]))
+                return false;
+        } else if (!strchr(ROLES, k[i]))
             return false;
-    if (!strchr("osx", k[4]) || !strchr("osx", k[5]))
-        return false;
+    }
     if (!memchr(k, 'm', 4) || !memchr(k, 'n', 4))
         return false;
-    memcpy(current.keys, k, 7);
+    memcpy(current.keys, k, n);
+    if (n == 6)
+        memcpy(current.keys + 6, "xx", 2); // ältere Belegung: kein Doppelklick
+    current.keys[8] = 0;
     return true;
 }
 

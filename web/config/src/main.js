@@ -1405,7 +1405,7 @@ function pageThinkKira() {
           // Reihenfolge bleibt erhalten (Sendewarteschlange); das Gerät bestätigt am Ende mit „M|ok“
           // Tipps nur, wenn die Datei welche festlegt (ältere Design-Dateien haben keine)
           const old = !versionAtLeastK("0.7.2"); // vor 0.7.2: nur 6 Seiten
-          for (const c of [uiCommand(d, old), ...menuCommands(d.menus, old), ...(d.tips ? tipsCommands(d.tips) : [])]) kiraSend(c);
+          for (const c of [uiCommand(d, old, !versionAtLeastK("0.7.4")), ...menuCommands(d.menus, old), ...(d.tips ? tipsCommands(d.tips) : [])]) kiraSend(c);
           toast("Design „" + f.name + "“ wird übertragen …");
         } catch (e) {
           toast(e.message, true);

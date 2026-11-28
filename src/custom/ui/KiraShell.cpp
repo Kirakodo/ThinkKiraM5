@@ -123,7 +123,34 @@ void Shell::keyDown()
 // Rollen: n weiter, p zurück, m Menü/Auswählen, h Startseite, l Licht, x nichts; Halten: o Ausschalten, s SOS, x nichts
 void Shell::onButtonShortPress()
 {
-    gesture(ThinkKira::settings().keys[0]);
+    tap(0);
+}
+
+// Kurzer Druck: ist für die Taste ein Doppelklick belegt, kurz auf den zweiten Druck warten
+static constexpr uint32_t DOUBLE_MS = 400;
+void Shell::tap(uint8_t btn)
+{
+    const char *k = ThinkKira::settings().keys;
+    char single = k[btn ? 2 : 0], dbl = k[6 + btn];
+    uint32_t now = millis();
+    if (pendingTap >= 0 && pendingTap != (int8_t)btn) { // andere Taste: wartenden Druck erst ausführen
+        int8_t b = pendingTap;
+        pendingTap = -1;
+        gesture(k[b ? 2 : 0]);
+    }
+    bool special = saverOn || screenOff || alarmRing >= 0 || sos != SOS_OFF || infoOpen;
+    if (dbl == 'x' || !dbl || special) {
+        gesture(single);
+        return;
+    }
+    if (pendingTap == (int8_t)btn && now - pendingAt < DOUBLE_MS) {
+        pendingTap = -1;
+        gesture(dbl);
+        return;
+    }
+    pendingTap = (int8_t)btn;
+    pendingAt = now;
+    setIntervalFromNow(50);
 }
 
 void Shell::onButtonLongPress()
@@ -134,7 +161,7 @@ void Shell::onButtonLongPress()
 void Shell::auxShort()
 {
     playChirp();
-    gesture(ThinkKira::settings().keys[2]);
+    tap(1);
 }
 
 void Shell::auxLong()
@@ -154,6 +181,18 @@ void Shell::gesture(char role)
     if (role == 'l') {
         runAction("light.toggle");
         toast(actionLabel("light.toggle"));
+        return;
+    }
+    if (role == 'v') { // Bildschirmschoner sofort
+        stack.clear();
+        saverOn = true;
+        saverMinute = 0;
+        redrawPassive();
+        return;
+    }
+    if (role == 'a' || role == 'r' || role == 'g' || role == 'w') {
+        static const char *const IDS[] = {"screen.off", "display.clean", "pos.send", "nav.wpsave"};
+        runAction(IDS[role == 'a' ? 0 : role == 'r' ? 1 : role == 'g' ? 2 : 3]);
         return;
     }
     if (stack.empty() && mapPan && page == P_MAP) {
@@ -202,6 +241,14 @@ int32_t Shell::runOnce()
     uint32_t now = millis();
     bool needFast = false;
     ThinkKira::diagTick(); // Neustart-Protokoll: Lebenszeichen
+    if (pendingTap >= 0) { // kein zweiter Druck gekommen: einfacher Druck
+        if (now - pendingAt >= DOUBLE_MS) {
+            int8_t b = pendingTap;
+            pendingTap = -1;
+            gesture(ThinkKira::settings().keys[b ? 2 : 0]);
+        } else
+            needFast = true;
+    }
     if (now > 15000) {
         ThinkKira::diagSaveBoot();       // einmal: letzten Lauf ins Protokoll
         ThinkKira::renameDefaultOwner(); // einmal: alten Standardnamen ersetzen
@@ -380,9 +427,11 @@ int32_t Shell::runOnce()
 // So passiert das Auffrischen (kurzes Schwarz-Weiß-Blinken) nur, wenn man ohnehin gerade bedient.
 void Shell::redraw(bool full)
 {
-    if (!ThinkKira::settings().refresh && !forceFull) // Auffrischen aus: nie blinken
+    // „Bildschirm auffrischen“ gilt bis zum nächsten Zeichnen, auch wenn danach noch redraw() kommt (z. B. nach der Menüaktion)
+    if (forceFull)
+        return requestUpdate(Drivers::EInk::UpdateTypes::FULL);
+    if (!ThinkKira::settings().refresh) // Auffrischen aus: nie blinken
         return requestUpdate(Drivers::EInk::UpdateTypes::FAST);
-    forceFull = false;
     requestUpdate(full ? Drivers::EInk::UpdateTypes::FULL : Drivers::EInk::UpdateTypes::UNSPECIFIED);
 }
 
@@ -396,7 +445,7 @@ void Shell::applyRefresh()
 // Von selbst (Uhr, Statuszeile, Navigation, neue Nachricht): immer schnell, nie Blinken
 void Shell::redrawPassive()
 {
-    requestUpdate(Drivers::EInk::UpdateTypes::FAST);
+    requestUpdate(forceFull ? Drivers::EInk::UpdateTypes::FULL : Drivers::EInk::UpdateTypes::FAST);
 }
 
 // Seitenreihenfolge aus dem Designer (Ziffern 0–5); ausgeschaltete Seiten werden übersprungen
@@ -629,13 +678,11 @@ std::string Shell::actionLabel(const std::string &id)
     if (id == "display.clean")
         return "Bildschirm jetzt auffrischen";
     if (id == "display.saverstyle")
-        return std::string("Schoner: ") + ThinkKira::saverStyleName(s.saverStyle);
+        return std::string("Schoner: ") + ThinkKira::saverChoiceName(ThinkKira::saverChoice(s.saverStyle, s.saverLogo));
     if (id == "display.saverdemo")
         return "Bildschirmschoner zeigen";
-    if (id == "display.saverlogo") {
-        static const char *const X[] = {"nur Logo", "Uhr", "Uhr + Datum", "Name + Akku"};
-        return std::string("Logo: ") + X[s.saverLogo & 3] + ((s.saverLogo & 0x10) ? ", dunkel" : "");
-    }
+    if (id == "display.saverlogo")
+        return (s.saverLogo & 0x10) ? "Schoner dunkel" : "Schoner hell";
     if (id == "sensor.toggle")
         return moduleConfig.telemetry.environment_measurement_enabled ? "Umweltsensor aus (Neustart)" : "Umweltsensor an (Neustart)";
     return id;
@@ -873,14 +920,12 @@ bool Shell::runAction(const std::string &id)
         saveSettings();
         return true;
     } else if (id == "display.saverstyle") {
-        s.saverStyle = (s.saverStyle + 1) % ThinkKira::SAVER_STYLES;
+        // eine Liste für alles: Uhr, Logo (+ Uhr / Datum / Name), Bild, Bild + Uhr, Infos, Text
+        ThinkKira::saverFromChoice(ThinkKira::saverChoice(s.saverStyle, s.saverLogo) + 1, s.saverStyle, s.saverLogo);
         saveSettings();
         return true;
     } else if (id == "display.saverlogo") {
-        // nacheinander: 4 Zusätze hell, dann 4 Zusätze dunkel
-        uint8_t step = ((s.saverLogo & 0x10) ? 4 : 0) + (s.saverLogo & 3);
-        step = (step + 1) % 8;
-        s.saverLogo = (uint8_t)((step & 3) | (step >= 4 ? 0x10 : 0));
+        s.saverLogo ^= 0x10; // hell ↔ dunkel
         saveSettings();
         return true;
     } else if (id == "display.saverdemo") {
@@ -1287,8 +1332,14 @@ void Shell::onRender(bool)
     };
     static const char *const PAGE_CRUMB[] = {"Zeichnen Start", "Zeichnen Nachr.", "Zeichnen Nav", "Zeichnen Karte", "Zeichnen Knoten", "Zeichnen Einst.", "Zeichnen Kompass"};
     Crumb crumb(saverOn ? "Zeichnen Schoner" : !stack.empty() ? "Zeichnen Menue" : page < P_COUNT ? PAGE_CRUMB[page] : "Zeichnen");
+    forceFull = false; // ein verlangtes volles Auffrischen ist mit diesem Bild erledigt
     if (saverOn) {
+        // „Schoner dunkel“: alles hell auf schwarz (jede Zeichnung läuft über drawPixel)
+        invertDraw = ThinkKira::settings().saverLogo & 0x10;
+        if (invertDraw)
+            fillRect(0, 0, width(), height(), WHITE);
         drawSaver();
+        invertDraw = false;
         return;
     }
     if (screenOff) {
@@ -2116,6 +2167,12 @@ void Shell::showTimeMenu(int sel)
     redraw();
 }
 
+// Alle Zeichnungen laufen hier durch; beim dunklen Schoner werden Schwarz und Weiß getauscht
+void Shell::drawPixel(int16_t x, int16_t y, uint16_t color)
+{
+    Applet::drawPixel(x, y, invertDraw ? (color == BLACK ? WHITE : BLACK) : color);
+}
+
 // Bildschirmschoner (Stil aus den Einstellungen): Uhr, Logo, eigenes Bild (mit/ohne Uhr), Infos, eigener Text. Jede Taste weckt.
 void Shell::drawSaver()
 {
@@ -2153,16 +2210,11 @@ void Shell::drawSaver()
 
     switch (style) {
     case SAVER_LOGO: {
-        // devsven-Logo wie beim Start; darunter wahlweise Uhr, Uhr + Datum oder Name + Akku; wahlweise hell auf dunkel
+        // devsven-Logo wie beim Start; darunter wahlweise Uhr, Uhr + Datum oder Name + Akku
         const uint8_t extra = st.saverLogo & 3;
-        const bool inv = st.saverLogo & 0x10;
-        const uint16_t fg = inv ? WHITE : BLACK;
-        if (inv)
-            fillRect(0, 0, width(), height(), BLACK);
         const int16_t ly = extra ? 8 : (height() - KIRA_LOGO_H) / 2;
-        drawXBitmap(cx - KIRA_LOGO_W / 2, ly, KIRA_LOGO, KIRA_LOGO_W, KIRA_LOGO_H, fg);
+        drawXBitmap(cx - KIRA_LOGO_W / 2, ly, KIRA_LOGO, KIRA_LOGO_W, KIRA_LOGO_H, BLACK);
         int16_t y = ly + KIRA_LOGO_H + 6;
-        setTextColor(fg);
         if (extra == 1 || extra == 2) {
             setFont(fontLarge);
             snprintf(b, sizeof(b), t ? "%02d:%02d" : "--:--", lt.tm_hour, lt.tm_min);
@@ -2185,7 +2237,6 @@ void Shell::drawSaver()
                 sub += (sub.empty() ? "" : "  ·  ") + std::to_string(unread) + " neu";
             printAt(cx, y + fontSmall.lineHeight() / 2, parse(sub), CENTER, MIDDLE);
         }
-        setTextColor(BLACK);
         break;
     }
     case SAVER_IMAGE:

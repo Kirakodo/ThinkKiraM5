@@ -37,8 +37,8 @@ export const ACTIONS = {
   "sys.info": ["System-Info", "sys.info"],
   "display.refresh": ["Volles Auffrischen (Blinken): aus/selten/normal/oft", "Auffrischen: normal"],
   "display.saver": ["Bildschirmschoner: aus/1/5/15/30 min", "Bildschirmschoner: aus"],
-  "display.saverstyle": ["Stil des Bildschirmschoners wechseln", "Schoner: Uhr"],
-  "display.saverlogo": ["Logo-Schoner: Zusatz (Uhr, Datum, Name) und hell/dunkel", "Logo: Uhr"],
+  "display.saverstyle": ["Bildschirmschoner: was er zeigt (Uhr, Logo mit Uhr/Datum/Name, Bild, Infos, Text)", "Schoner: Uhr"],
+  "display.saverlogo": ["Bildschirmschoner hell oder dunkel (weißer oder schwarzer Hintergrund)", "Schoner hell"],
   "display.saverdemo": ["Bildschirmschoner jetzt zeigen", "Bildschirmschoner zeigen"],
   "display.clean": ["Bildschirm jetzt auffrischen", "Bildschirm auffrischen"],
   "alarm.list": ["Wecker & Erinnerungen", "Wecker"],
@@ -181,14 +181,34 @@ export function menuToText(menus, pages = MENU_PAGES) {
 export const cloneMenus = (m) => m.map((page) => page.map((e) => (e.sub ? { label: e.label, sub: e.sub.map((s) => ({ ...s })) } : { ...e })));
 
 // Tastenbelegung: 6 Zeichen [Haupt kurz, Haupt lang, Zweit kurz, Zweit lang, Haupt 4 s, Zweit 3 s]
-export const DEFAULT_KEYS = "nmphos";
-export const KEY_SLOTS = ["Haupttaste kurz", "Haupttaste lang (0,5 s)", "Zweittaste kurz", "Zweittaste lang (0,5 s)", "Haupttaste 4 s halten", "Zweittaste 3 s halten"];
-export const KEY_ROLES = { n: "Weiter / nächster Eintrag", p: "Zurück / eine Ebene zurück", m: "Menü öffnen / auswählen", h: "Zur Startseite", l: "Licht an/aus", x: "nichts" };
+export const DEFAULT_KEYS = "nmphosxx"; // + Doppelklick Haupt/Zweit (ab ThinkKira 0.7.4), Standard: nichts
+export const KEY_SLOTS = ["Haupttaste kurz", "Haupttaste lang (0,5 s)", "Zweittaste kurz", "Zweittaste lang (0,5 s)", "Haupttaste 4 s halten", "Zweittaste 3 s halten", "Haupttaste doppelt", "Zweittaste doppelt"];
+export const KEY_ROLES = {
+  n: "Weiter / nächster Eintrag",
+  p: "Zurück / eine Ebene zurück",
+  m: "Menü öffnen / auswählen",
+  h: "Zur Startseite",
+  l: "Licht an/aus",
+  v: "Bildschirmschoner starten",
+  a: "Bildschirm aus",
+  r: "Bildschirm auffrischen",
+  g: "Position senden",
+  w: "Wegpunkt hier speichern",
+  x: "nichts",
+};
+// Geräte vor 0.7.4 kennen nur 6 Plätze und die ersten Rollen
+export const OLD_KEY_ROLES = "nmphlx";
+export function keysForDevice(k, legacy) {
+  if (!legacy) return k;
+  return [...k.slice(0, 6)].map((c, i) => (i < 4 && !OLD_KEY_ROLES.includes(c) ? "x" : c)).join("");
+}
+// ältere Belegung (6 Zeichen) auf 8 bringen
+export const normKeys = (k) => (typeof k === "string" && k.length === 6 ? k + "xx" : k);
 export const HOLD_ROLES = { o: "Ausschalten", s: "SOS (5 s Countdown)", x: "nichts" };
 
 export function checkKeys(k) {
-  if (typeof k !== "string" || k.length !== 6) return "Tastenbelegung ungültig.";
-  if ([...k.slice(0, 4)].some((c) => !KEY_ROLES[c]) || [...k.slice(4)].some((c) => !HOLD_ROLES[c])) return "Tastenbelegung ungültig.";
+  if (typeof k !== "string" || (k.length !== 6 && k.length !== 8)) return "Tastenbelegung ungültig.";
+  if ([...k].some((c, i) => !(i === 4 || i === 5 ? HOLD_ROLES[c] : KEY_ROLES[c]))) return "Tastenbelegung ungültig.";
   if (!k.slice(0, 4).includes("m")) return "„Menü öffnen / auswählen“ muss auf einer Taste liegen.";
   if (!k.slice(0, 4).includes("n")) return "„Weiter / nächster Eintrag“ muss auf einer Taste liegen.";
   return null;

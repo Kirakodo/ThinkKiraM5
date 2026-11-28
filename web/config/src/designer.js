@@ -4,7 +4,7 @@
 // Gerätebefehle auf Port 287: "ui" → "u|reihenfolge|seitenbits|bausteine|antwort;antwort;…", "ui|…" setzt.
 // SPDX-License-Identifier: GPL-3.0-only
 import { el, group } from "./form.js";
-import { ACTIONS, DEFAULT_KEYS, DEFAULT_MENU_TEXT, HOLD_ROLES, KEY_ROLES, KEY_SLOTS, MENU_MAX_TEXT, checkKeys, cloneMenus, menuToText, parseMenu } from "./menu-model.js";
+import { ACTIONS, DEFAULT_KEYS, DEFAULT_MENU_TEXT, HOLD_ROLES, KEY_ROLES, KEY_SLOTS, MENU_MAX_TEXT, checkKeys, keysForDevice, normKeys, cloneMenus, menuToText, parseMenu } from "./menu-model.js";
 
 export const PAGES = ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass"];
 // Reihenfolge auf 7 Seiten bringen: ältere Angaben (6 Ziffern, vor dem Kompass) bekommen den Kompass hinten angehängt
@@ -81,6 +81,25 @@ export const DEFAULT_UI = {
 export const SAVER_TIMEOUTS = ["aus", "nach 1 min", "nach 5 min", "nach 15 min", "nach 30 min"];
 export const SAVER_STYLES = ["Uhr", "Logo", "Eigenes Bild", "Bild mit Uhr", "Infos (Uhr, Akku, Nachrichten, GPS, Wecker)", "Eigener Text"];
 export const SAVER_LOGO_EXTRA = ["nur Logo", "Uhr", "Uhr und Datum", "Name und Akku"];
+// Eine gemeinsame Auswahl wie am Gerät („Schoner: …“): Stil und Logo-Zusatz in einer Liste
+export const SAVER_CHOICES = [
+  "Uhr (groß, mit Datum)",
+  "Logo",
+  "Logo + Uhr",
+  "Logo + Uhr + Datum",
+  "Logo + Name + Akku",
+  "Eigenes Bild",
+  "Eigenes Bild + Uhr",
+  "Infos (Uhr, Akku, Nachrichten, GPS, Wecker)",
+  "Eigener Text",
+];
+export const saverChoice = (sv) => (sv.style === 1 ? 1 + ((sv.logo ?? 1) & 3) : sv.style === 0 ? 0 : Math.min(8, sv.style + 3));
+export const setSaverChoice = (sv, c) => {
+  if (c >= 1 && c <= 4) {
+    sv.style = 1;
+    sv.logo = ((sv.logo ?? 1) & 0x10) | (c - 1);
+  } else sv.style = c === 0 ? 0 : c - 3;
+};
 export const REFRESH = ["aus (nie blinken)", "selten (alle 30 Bildwechsel)", "normal (alle 10)", "oft (alle 5)"];
 export const SAVER_W = 200;
 export const SAVER_BYTES = (200 * 200) / 8;
@@ -195,16 +214,17 @@ export function parseUi(fields) {
     pages: (+pages & 127) | (old ? 64 : 0),
     start: start ?? "",
     replies: (replies ?? "").split(";").filter(Boolean),
-    keys: keys || DEFAULT_KEYS,
+    keys: normKeys(keys || DEFAULT_KEYS),
     bar: bar || DEFAULT_BAR,
   };
 }
 
 // legacy = Gerät vor 0.7.2: nur 6 Seiten (ohne Kompass)
-export function uiCommand(d, legacy = false) {
+// legacyKeys = Gerät vor 0.7.4 (ohne Doppelklick)
+export function uiCommand(d, legacy = false, legacyKeys = legacy) {
   const order = legacy ? d.order.replace("6", "") : d.order;
   const pages = (legacy ? d.pages & 63 : d.pages & 127) | 0x21;
-  return ["ui", order, String(pages), d.start, d.replies.join(";"), d.keys, d.bar ?? DEFAULT_BAR].join("|");
+  return ["ui", order, String(pages), d.start, d.replies.join(";"), keysForDevice(d.keys, legacyKeys), d.bar ?? DEFAULT_BAR].join("|");
 }
 
 // Befehle, um das Menü in Stücken zu übertragen (eine Nachricht höchstens ~230 Byte)
@@ -221,7 +241,7 @@ export const copy = (u) => ({
   pages: u.pages,
   start: u.start,
   replies: [...u.replies],
-  keys: u.keys ?? DEFAULT_KEYS,
+  keys: normKeys(u.keys ?? DEFAULT_KEYS),
   bar: u.bar ?? DEFAULT_BAR,
   menus: cloneMenus(u.menus ?? DEFAULT_UI.menus),
   tips: (u.tips ?? []).map((t) => ({ title: t.title, text: t.text })),
@@ -268,7 +288,7 @@ export function parseDesign(text) {
   if (start.length > 11 || [...start].some((w) => !WIDGETS[w])) throw new Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
   const replies = (Array.isArray(j.replies) ? j.replies : []).map((r) => String(r).replace(/[;|\n]/g, "").trim()).filter(Boolean);
   if (!replies.length || replies.join(";").length > MAX_REPLIES_LEN) throw new Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
-  const keys = j.keys ?? DEFAULT_KEYS;
+  const keys = normKeys(j.keys ?? DEFAULT_KEYS);
   const kErr = checkKeys(keys);
   if (kErr) throw new Error(kErr);
   const menus = j.menu ? parseMenu(Array.isArray(j.menu) ? j.menu.join("\n") : j.menu) : parseMenu(DEFAULT_MENU_TEXT);
@@ -790,7 +810,7 @@ export function designerView(v) {
 
   // --- Tasten
   const keyRows = KEY_SLOTS.map((name, i) => {
-    const roles = i < 4 ? KEY_ROLES : HOLD_ROLES;
+    const roles = i === 4 || i === 5 ? HOLD_ROLES : KEY_ROLES;
     const sel = el("select", { class: "form-select form-select-sm", id: "tk-key" + i });
     for (const [c, t] of Object.entries(roles)) sel.append(el("option", { value: c }, t));
     sel.value = d.keys[i];
@@ -803,7 +823,7 @@ export function designerView(v) {
   const kErr = checkKeys(d.keys);
   const keysBox = group(
     "Tasten",
-    hint("Auf den Seiten und in den Menüs gleich: Weiter = nächste Seite bzw. nächster Eintrag, Zurück = vorige Seite bzw. eine Ebene zurück."),
+    hint("Auf den Seiten und in den Menüs gleich: Weiter = nächste Seite bzw. nächster Eintrag, Zurück = vorige Seite bzw. eine Ebene zurück. Ist ein Doppelklick belegt, wartet das Gerät nach einem kurzen Druck einen Moment auf den zweiten (ab ThinkKira 0.7.4)."),
     ...keyRows,
     kErr ? el("div", { class: "alert alert-danger py-1 px-2 mt-2 mb-0 small" }, kErr) : null,
   );
@@ -918,16 +938,10 @@ export function designerView(v) {
     "Bildschirm & Bildschirmschoner",
     sel("tk-sv-ref", "Volles Auffrischen (kurzes Schwarz-Weiß-Blinken gegen Schlieren)", REFRESH, sv.refresh, (x) => (sv.refresh = x)),
     sel("tk-sv-to", "Bildschirmschoner", SAVER_TIMEOUTS, sv.timeout, (x) => (sv.timeout = x)),
-    sel("tk-sv-st", "Stil", SAVER_STYLES, sv.style, (x) => (sv.style = x)),
-    sv.style === 1
-      ? el(
-          "div",
-          { class: "row g-2" },
-          el("div", { class: "col-7" }, sel("tk-sv-lx", "Unter dem Logo", SAVER_LOGO_EXTRA, (sv.logo ?? 1) & 3, (x) => (sv.logo = (sv.logo & 0x10) | x))),
-          el("div", { class: "col-5" }, sel("tk-sv-li", "Farben", ["dunkel auf hell", "hell auf dunkel"], sv.logo & 0x10 ? 1 : 0, (x) => (sv.logo = (sv.logo & 3) | (x ? 0x10 : 0)))),
-        )
-      : null,
-    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sv-text" }, "Eigener Text (Stil „Eigener Text“, ; = neue Zeile)"), svText),
+    sel("tk-sv-st", "Was der Schoner zeigt", SAVER_CHOICES, saverChoice(sv), (x) => setSaverChoice(sv, x)),
+    sel("tk-sv-li", "Schoner hell oder dunkel", ["hell (schwarz auf weiß)", "dunkel (weiß auf schwarz)"], (sv.logo ?? 1) & 0x10 ? 1 : 0, (x) => (sv.logo = ((sv.logo ?? 1) & 3) | (x ? 0x10 : 0))),
+    hint("E-Paper leuchtet nicht selbst und lässt sich nicht dimmen; „dunkel“ zeigt den Schoner mit schwarzem Hintergrund. Das Bild bleibt auch ohne Strom stehen, der Schoner braucht also keinen Akku."),
+    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sv-text" }, "Eigener Text (für „Eigener Text“, ; = neue Zeile)"), svText),
     el("div", { class: "small fw-bold mb-1" }, "Eigenes Bild (200 × 200, schwarz/weiß)"),
     svCanvas,
     el(
