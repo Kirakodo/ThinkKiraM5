@@ -6,7 +6,14 @@
 import { el, group } from "./form.js";
 import { ACTIONS, DEFAULT_KEYS, DEFAULT_MENU_TEXT, HOLD_ROLES, KEY_ROLES, KEY_SLOTS, MENU_MAX_TEXT, checkKeys, cloneMenus, menuToText, parseMenu } from "./menu-model.js";
 
-export const PAGES = ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen"];
+export const PAGES = ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass"];
+// Reihenfolge auf 7 Seiten bringen: ältere Angaben (6 Ziffern, vor dem Kompass) bekommen den Kompass hinten angehängt
+export function normOrder(o) {
+  o = String(o ?? "");
+  if (o.length === 6 && [...o].sort().join("") === "012345") return o + "6";
+  if (o.length === 7 && [...o].sort().join("") === "0123456") return o;
+  return null;
+}
 const FIXED = [0, 5]; // Start und Einstellungen sind immer an
 export const WIDGETS = {
   c: "Uhr (groß)",
@@ -59,20 +66,21 @@ export function checkBar(b) {
 const MAX_REPLIES_LEN = 169;
 export const MAX_LEN = 169;
 export const DEFAULT_UI = {
-  order: "012345",
-  pages: 63,
+  order: "0126345",
+  pages: 127,
   start: "cbtgsknm",
   replies: ["OK", "Ja", "Nein", "Bin unterwegs", "Komme gleich", "Alles gut", "Wo bist du?", "Brauche Hilfe"],
   keys: DEFAULT_KEYS,
   bar: DEFAULT_BAR,
   menus: parseMenu(DEFAULT_MENU_TEXT),
   tips: [],
-  saver: { timeout: 0, style: 0, refresh: 2, text: "", image: "" },
+  saver: { timeout: 0, style: 0, refresh: 2, text: "", image: "", logo: 1 },
 };
 
 // Bildschirmschoner und Auffrischen (muss zu KiraSettings.cpp / KiraSaver.h passen)
 export const SAVER_TIMEOUTS = ["aus", "nach 1 min", "nach 5 min", "nach 15 min", "nach 30 min"];
 export const SAVER_STYLES = ["Uhr", "Logo", "Eigenes Bild", "Bild mit Uhr", "Infos (Uhr, Akku, Nachrichten, GPS, Wecker)", "Eigener Text"];
+export const SAVER_LOGO_EXTRA = ["nur Logo", "Uhr", "Uhr und Datum", "Name und Akku"];
 export const REFRESH = ["aus (nie blinken)", "selten (alle 30 Bildwechsel)", "normal (alle 10)", "oft (alle 5)"];
 export const SAVER_W = 200;
 export const SAVER_BYTES = (200 * 200) / 8;
@@ -82,8 +90,10 @@ const cleanSaver = (sv) => ({
   refresh: Math.min(3, Math.max(0, sv?.refresh === undefined ? 2 : +sv.refresh || 0)),
   text: String(sv?.text ?? "").replace(/[|\n\r]/g, " ").slice(0, 63),
   image: typeof sv?.image === "string" ? sv.image : "",
+  logo: (+sv?.logo || (sv?.logo === undefined ? 1 : 0)) & 0x13, // Bit 0–1 Zusatz, Bit 4 hell auf dunkel
 });
-export const saverCommand = (sv) => `ss|${sv.timeout}|${sv.style}|${sv.refresh}|${sv.text}`;
+// legacy = Gerät vor 0.7.2 (kennt die Logo-Einstellung nicht)
+export const saverCommand = (sv, legacy = false) => `ss|${sv.timeout}|${sv.style}|${sv.refresh}|${sv.text}` + (legacy ? "" : `|${sv.logo ?? 1}`);
 // Bild (Base64 von 5000 Byte) in Stücken aufs Gerät: sib, sid|offset|base64 …, sie
 export function saverImageCommands(b64) {
   if (!b64) return ["six"];
@@ -179,16 +189,27 @@ export function tipsCommands(tips) {
 // "u|…"-Antwort vom Gerät lesen
 export function parseUi(fields) {
   const [order, pages, start, replies, keys, bar] = fields;
-  return { order, pages: +pages, start: start ?? "", replies: (replies ?? "").split(";").filter(Boolean), keys: keys || DEFAULT_KEYS, bar: bar || DEFAULT_BAR };
+  const old = String(order ?? "").length === 6; // Gerät vor 0.7.2: Kompass gibt es dort nicht, im Entwurf an lassen
+  return {
+    order: normOrder(order) ?? DEFAULT_UI.order,
+    pages: (+pages & 127) | (old ? 64 : 0),
+    start: start ?? "",
+    replies: (replies ?? "").split(";").filter(Boolean),
+    keys: keys || DEFAULT_KEYS,
+    bar: bar || DEFAULT_BAR,
+  };
 }
 
-export function uiCommand(d) {
-  return ["ui", d.order, String(d.pages | 0x21), d.start, d.replies.join(";"), d.keys, d.bar ?? DEFAULT_BAR].join("|");
+// legacy = Gerät vor 0.7.2: nur 6 Seiten (ohne Kompass)
+export function uiCommand(d, legacy = false) {
+  const order = legacy ? d.order.replace("6", "") : d.order;
+  const pages = (legacy ? d.pages & 63 : d.pages & 127) | 0x21;
+  return ["ui", order, String(pages), d.start, d.replies.join(";"), d.keys, d.bar ?? DEFAULT_BAR].join("|");
 }
 
 // Befehle, um das Menü in Stücken zu übertragen (eine Nachricht höchstens ~230 Byte)
-export function menuCommands(menus) {
-  const t = menuToText(menus);
+export function menuCommands(menus, legacy = false) {
+  const t = menuToText(menus, legacy ? 6 : 7);
   const cmds = ["mb"];
   for (let i = 0; i < t.length; i += 200) cmds.push("ml|" + t.slice(i, i + 200));
   cmds.push("me");
@@ -240,8 +261,9 @@ export function parseDesign(text) {
     throw new Error("Die Datei ist keine gültige Design-Datei (kein JSON).");
   }
   if (j?.format !== "thinkkira-design") throw new Error("Das ist keine ThinkKira-Design-Datei.");
-  const order = String(j.order ?? "");
-  if (order.length !== 6 || [...order].sort().join("") !== "012345") throw new Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
+  const order = normOrder(j.order);
+  if (!order) throw new Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
+  const oldOrder = String(j.order).length === 6;
   const start = String(j.start ?? "");
   if (start.length > 11 || [...start].some((w) => !WIDGETS[w])) throw new Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
   const replies = (Array.isArray(j.replies) ? j.replies : []).map((r) => String(r).replace(/[;|\n]/g, "").trim()).filter(Boolean);
@@ -262,7 +284,7 @@ export function parseDesign(text) {
   // Bildschirmschoner gibt es erst ab Version 5
   const saver = j.saver ? cleanSaver(j.saver) : undefined;
   if (saver?.image && atob(saver.image).length !== SAVER_BYTES) throw new Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
-  return { order, pages: (+j.pages & 63) | 0x21, start, replies, keys, bar, menus, tips, saver };
+  return { order, pages: (+j.pages & 127) | 0x21 | (oldOrder ? 64 : 0), start, replies, keys, bar, menus, tips, saver };
 }
 
 export function pickFile(accept = ".json,application/json") {
@@ -353,6 +375,41 @@ function drawPreview(canvas, d, pageIdx, menu) {
       c.fillText(SAMPLE[w] ?? "", 4, y);
       y += 18;
     }
+  } else if (page === 6) {
+    // Kompass: Rose mit Laufrichtung oben (Beispiel: 30°)
+    const cx = 100, cy = 92, r = 62, up = 30;
+    c.beginPath();
+    c.arc(cx, cy, r, 0, Math.PI * 2);
+    c.lineWidth = 2;
+    c.stroke();
+    c.lineWidth = 1;
+    for (let d2 = 0; d2 < 360; d2 += 15) {
+      const a = ((d2 - up) * Math.PI) / 180, l = d2 % 45 ? 5 : 10;
+      c.beginPath();
+      c.moveTo(cx + (r - 1) * Math.sin(a), cy - (r - 1) * Math.cos(a));
+      c.lineTo(cx + (r - l) * Math.sin(a), cy - (r - l) * Math.cos(a));
+      c.stroke();
+    }
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    ["N", "O", "S", "W"].forEach((t, i) => {
+      const a = ((i * 90 - up) * Math.PI) / 180;
+      c.font = i ? "12px sans-serif" : "bold 16px sans-serif";
+      c.fillText(t, cx + (r - 20) * Math.sin(a), cy - (r - 20) * Math.cos(a));
+    });
+    c.beginPath();
+    c.moveTo(cx - 7, cy - r - 9);
+    c.lineTo(cx + 7, cy - r - 9);
+    c.lineTo(cx, cy - r + 2);
+    c.fill();
+    c.font = "bold 20px sans-serif";
+    c.fillText("30°", cx, cy - 6);
+    c.font = "13px sans-serif";
+    c.fillText("NO", cx, cy + 14);
+    c.font = "10px sans-serif";
+    c.fillText("4,2 km/h  ·  Richtung aus GPS", cx, cy + r + 14);
+    c.textAlign = "left";
+    c.textBaseline = "top";
   } else {
     c.font = "13px sans-serif";
     c.textAlign = "center";
@@ -479,7 +536,13 @@ export function designerView(v) {
       "li",
       { class: "list-group-item d-flex align-items-center gap-2 py-1" + (i === state.uiPreview ? " active" : "") },
       el("span", { class: "badge text-bg-secondary" }, String(i + 1)),
-      el("div", { class: "form-check form-switch mb-0 flex-grow-1" }, sw, el("label", { class: "form-check-label", for: "tk-pg" + p }, PAGES[p] + (fixed ? " (immer an)" : ""))),
+      el(
+        "div",
+        { class: "form-check form-switch mb-0 flex-grow-1" },
+        sw,
+        el("label", { class: "form-check-label", for: "tk-pg" + p }, PAGES[p] + " "),
+        el("span", { class: "badge " + (fixed || d.pages & (1 << p) ? "text-bg-success" : "text-bg-secondary") }, fixed ? "immer an" : d.pages & (1 << p) ? "an" : "aus"),
+      ),
       smallBtn("fa-eye", "Vorschau", () => v.setPreview(i)),
       smallBtn("fa-arrow-up", "Nach oben", () => {
         d.order = move([...d.order], i, -1).join("");
@@ -488,12 +551,12 @@ export function designerView(v) {
       smallBtn("fa-arrow-down", "Nach unten", () => {
         d.order = move([...d.order], i, 1).join("");
         changed();
-      }, i === 5),
+      }, i === d.order.length - 1),
     );
   });
   const pagesBox = group(
     "Seiten & Reihenfolge",
-    hint("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten)."),
+    hint("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus."),
     el("ul", { class: "list-group mb-0" }, ...pageRows),
   );
 
@@ -856,6 +919,14 @@ export function designerView(v) {
     sel("tk-sv-ref", "Volles Auffrischen (kurzes Schwarz-Weiß-Blinken gegen Schlieren)", REFRESH, sv.refresh, (x) => (sv.refresh = x)),
     sel("tk-sv-to", "Bildschirmschoner", SAVER_TIMEOUTS, sv.timeout, (x) => (sv.timeout = x)),
     sel("tk-sv-st", "Stil", SAVER_STYLES, sv.style, (x) => (sv.style = x)),
+    sv.style === 1
+      ? el(
+          "div",
+          { class: "row g-2" },
+          el("div", { class: "col-7" }, sel("tk-sv-lx", "Unter dem Logo", SAVER_LOGO_EXTRA, (sv.logo ?? 1) & 3, (x) => (sv.logo = (sv.logo & 0x10) | x))),
+          el("div", { class: "col-5" }, sel("tk-sv-li", "Farben", ["dunkel auf hell", "hell auf dunkel"], sv.logo & 0x10 ? 1 : 0, (x) => (sv.logo = (sv.logo & 3) | (x ? 0x10 : 0)))),
+        )
+      : null,
     el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sv-text" }, "Eigener Text (Stil „Eigener Text“, ; = neue Zeile)"), svText),
     el("div", { class: "small fw-bold mb-1" }, "Eigenes Bild (200 × 200, schwarz/weiß)"),
     svCanvas,

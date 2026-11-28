@@ -13,7 +13,7 @@ namespace ThinkKira
 static const char *const ACTIONS[] = {
     "pos.send",   "light.toggle", "light.cycle", "sound.toggle", "leds.toggle", "screen.off", "msg.reply", "msg.new",
     "msg.chats",  "msg.clear",    "nav.goto",    "nav.wpsave",   "nav.track",   "map.offline", "nodes.list", "ping",
-    "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
+    "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
     "map.wphere", "map.gohere"};
 
@@ -46,6 +46,10 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "P4\n"
                                  "Inodes.list|Knoten wählen …\n"
                                  "Iping|Reichweitentest (Ping)\n"
+                                 "P6\n"
+                                 "Inav.goto|Navigieren zu …\n"
+                                 "Inav.wpsave|Wegpunkt hier speichern\n"
+                                 "Inav.stop|Navigation beenden\n"
                                  "P5\n"
                                  "SFunk\n"
                                  "Iradio.mode|\n"
@@ -59,6 +63,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Ipages|Seiten ein/aus\n"
                                  "Idisplay.saver|\n"
                                  "Idisplay.saverstyle|\n"
+                                 "Idisplay.saverlogo|\n"
                                  "Idisplay.refresh|\n"
                                  "Idisplay.clean|Bildschirm auffrischen\n"
                                  "E\n"
@@ -179,6 +184,12 @@ static void load()
         if (!text.empty())
             LOG_WARN("[Kira] Menüdatei fehlerhaft (%s), nutze Standard", err.c_str());
         loadDefault();
+    }
+    // ältere Menüdateien (vor dem Kompass) haben kein Menü für Seite 6: Standard nehmen
+    if (menus[6].empty()) {
+        std::vector<MenuEntry> def[MENU_PAGES];
+        parseMenu(DEFAULT_MENU, def, err);
+        menus[6] = def[6];
     }
 }
 

@@ -93,6 +93,7 @@ async function connect(kind) {
     state.wpAsked = false;
     state.mapInfo = undefined;
     state.mapAsked = false;
+    state.bootLog = state.bootLogBuf = null;
 
     device.events.onDeviceStatus.subscribe((s) => {
       if (s === STATUS_CONFIGURED) {
@@ -623,6 +624,15 @@ function onKiraPacket(p) {
     renderSoon();
     return;
   }
+  if (kind === "b") {
+    // Neustart-Protokoll: b|grund|laufzeit|min_heap|ablauf|ablauf_ms|merkpunkt|version … b|end
+    if (a === "end") {
+      state.bootLog = state.bootLogBuf ?? [];
+      state.bootLogBuf = null;
+    } else (state.bootLogBuf ??= []).push({ reason: a, up: b, heap: rest[0], thread: rest[1], at: rest[2], crumb: rest[3], version: rest[4] });
+    renderSoon();
+    return;
+  }
   if (kind === "B") {
     // Laufzeit und Grund des letzten Neustarts (Fehlersuche)
     state.boot = { reason: a, up: +b, heap: +rest[0], at: Date.now() };
@@ -636,6 +646,7 @@ function onKiraPacket(p) {
   }
   if (kind === "m") {
     state.kira = { mode: a, version: b };
+    if (versionAtLeastK("0.7.2") && !state.bootLog) kiraSend("bl");
     renderSoon();
     return;
   }
@@ -667,6 +678,7 @@ function onKiraPacket(p) {
       toast("Track im Gerät gelöscht.");
       return;
     }
+    if (state.trackBuf == null) return; // nicht angefragt (alte Antwort aus der Warteschlange des Geräts)
     if (chunk.startsWith("end|")) {
       const pts = (state.trackBuf ?? "")
         .split("\n")
@@ -1121,6 +1133,37 @@ function pageCanned() {
   );
 }
 
+// ThinkKira-Version im Gerät mindestens min?
+function versionAtLeastK(min) {
+  const a = (state.kira?.version ?? "0").split(".").map(Number),
+    b = min.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i];
+  return true;
+}
+
+// Neustart-Protokoll (ab 0.7.2): warum und wobei das Gerät zuletzt neu gestartet ist
+function bootLogBox() {
+  if (!versionAtLeastK("0.7.2")) return null;
+  const log = state.bootLog;
+  const rows = (log ?? []).map((r) => {
+    const up = r.up === "-" ? "?" : laufzeit(+r.up);
+    const where = [r.thread !== "-" ? "Ablauf: " + r.thread : "", r.crumb !== "-" ? "bei: " + r.crumb : ""].filter(Boolean).join(", ");
+    return el("li", {}, `${r.reason} nach ${up}` + (r.heap !== "-" && +r.heap ? ` · min. frei ${r.heap} KB` : "") + (where ? ` · ${where}` : "") + ` · ${r.version}`);
+  });
+  return el(
+    "details",
+    { class: "small mt-2" },
+    el("summary", {}, "Neustart-Protokoll (für die Fehlersuche)"),
+    log
+      ? rows.length
+        ? el("ol", { class: "mb-1 ps-3" }, ...rows)
+        : el("div", { class: "text-muted" }, "Noch keine Einträge.")
+      : el("div", { class: "text-muted" }, "Wird gelesen …"),
+    el("button", { type: "button", class: "btn btn-sm btn-outline-secondary mt-1", onclick: () => kiraSend("bl") }, "Neu lesen"),
+    el("div", { class: "form-text" }, "Neueste zuerst. „Ablauf“ zeigt, was im Gerät gerade lief, als es neu startete. Bei Problemen bitte diese Liste schicken."),
+  );
+}
+
 function laufzeit(s) {
   if (s < 3600) return Math.round(s / 60) + " min";
   if (s < 86400) return (s / 3600).toFixed(1).replace(".", ",") + " h";
@@ -1274,6 +1317,7 @@ function pageThinkKira() {
       ),
       el("div", { class: "small text-muted mt-2" }, "ThinkKira " + k.version),
       state.boot ? el("div", { class: "small text-muted" }, `Läuft seit ${laufzeit(state.boot.up)} · letzter Neustart: ${state.boot.reason} · frei ${state.boot.heap} KB`) : null,
+      bootLogBox(),
     );
   }
 
@@ -1346,7 +1390,7 @@ function pageThinkKira() {
       ? el(
           "div",
           { class: "small mb-1" },
-          el("div", {}, "Seiten: " + [...ui.order].filter((c) => ui.pages & (1 << +c)).map((c) => ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen"][+c]).join(" → ")),
+          el("div", {}, "Seiten: " + [...ui.order].filter((c) => ui.pages & (1 << +c)).map((c) => ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass"][+c]).join(" → ")),
           el("div", {}, "Schnellantworten: " + ui.replies.join(", ")),
         )
       : el("div", { class: "alert alert-warning py-2 mb-1" }, "Das Gerät kennt noch kein Design. Bitte ThinkKira 0.3.2 oder neuer über den Loader aufspielen."),
@@ -1360,7 +1404,8 @@ function pageThinkKira() {
           if (!state.device) return toast("Bitte zuerst das Gerät verbinden.", true);
           // Reihenfolge bleibt erhalten (Sendewarteschlange); das Gerät bestätigt am Ende mit „M|ok“
           // Tipps nur, wenn die Datei welche festlegt (ältere Design-Dateien haben keine)
-          for (const c of [uiCommand(d), ...menuCommands(d.menus), ...(d.tips ? tipsCommands(d.tips) : [])]) kiraSend(c);
+          const old = !versionAtLeastK("0.7.2"); // vor 0.7.2: nur 6 Seiten
+          for (const c of [uiCommand(d, old), ...menuCommands(d.menus, old), ...(d.tips ? tipsCommands(d.tips) : [])]) kiraSend(c);
           toast("Design „" + f.name + "“ wird übertragen …");
         } catch (e) {
           toast(e.message, true);

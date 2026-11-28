@@ -47,6 +47,8 @@ static void parseLine(char *s)
         current.refresh = (uint8_t)(atoi(val) % 4);
     else if (!strcmp(key, "saver"))
         current.saver = (uint8_t)(atoi(val) % 5);
+    else if (!strcmp(key, "saverlogo"))
+        current.saverLogo = (uint8_t)(atoi(val) & 0x13);
     else if (!strcmp(key, "saverstyle"))
         current.saverStyle = (uint8_t)(atoi(val) % 6);
     else if (!strcmp(key, "savertext") && strlen(val) < sizeof(current.saverText))
@@ -62,16 +64,22 @@ static void parseLine(char *s)
 
 bool setOrder(const char *o)
 {
-    // genau die Ziffern 0–5, jede einmal
-    if (strlen(o) != 6)
+    // die Ziffern 0–6, jede einmal; alte Reihenfolgen (0–5, vor dem Kompass) bekommen den Kompass hinten angehängt
+    size_t n = strlen(o);
+    if (n != 6 && n != 7)
         return false;
     uint8_t seen = 0;
-    for (int i = 0; i < 6; i++) {
-        if (o[i] < '0' || o[i] > '5' || (seen & (1 << (o[i] - '0'))))
+    for (size_t i = 0; i < n; i++) {
+        if (o[i] < '0' || o[i] > (char)('0' + n - 1) || (seen & (1 << (o[i] - '0'))))
             return false;
         seen |= 1 << (o[i] - '0');
     }
-    memcpy(current.order, o, 7);
+    memcpy(current.order, o, n);
+    if (n == 6) {
+        current.order[6] = '6';
+        current.pages |= 0x40; // neu dazugekommen: erst einmal an
+    }
+    current.order[7] = 0;
     return true;
 }
 
@@ -212,6 +220,7 @@ bool saveSettings()
     f.printf("radio=%s\n", current.radioMode == RADIO_KIRA ? "kira" : "meshtastic");
     f.printf("light=%u\nleds=%u\npages=%u\n", (unsigned)current.light, current.leds ? 1u : 0u, (unsigned)current.pages);
     f.printf("bar=%s\nprofile=%u\n", current.bar, (unsigned)current.profile);
+    f.printf("saverlogo=%u\n", (unsigned)current.saverLogo);
     f.printf("refresh=%u\nsaver=%u\nsaverstyle=%u\nsavertext=%s\n", (unsigned)current.refresh, (unsigned)current.saver,
              (unsigned)current.saverStyle, current.saverText);
     f.printf("sos=%u,%u,%u,%s\n", (unsigned)current.sosDelay, (unsigned)current.sosRepeat, (unsigned)current.sosChannel, current.sosText);

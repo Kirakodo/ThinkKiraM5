@@ -79,10 +79,11 @@ class FakePort {
       }
       this.wps ??= [{ name: "Haus", lat: 523906000, lon: 130645000 }];
       const f = cmd.split("|");
-      const zLine = () => `Z|${this.saverCfg ?? "0|0|2"}|${this.saverImg ? 1 : 0}|${this.saverText ?? ""}`;
+      const zLine = () => `Z|${this.saverCfg ?? "0|1|0"}|${this.saverImg ? 1 : 0}|${this.saverText ?? ""}|${this.saverLogo ?? 1}`;
       if (f[0] === "ss") {
         this.saverCfg = f.slice(1, 4).join("|");
-        this.saverText = f.slice(4).join("|");
+        this.saverText = f[4] ?? "";
+        if (f[5] !== undefined) this.saverLogo = +f[5];
         this.send(kiraPacket(zLine()));
         return;
       }
@@ -194,9 +195,10 @@ class FakePort {
           for (let o = 0; o < rows.length; o += 200) out.push("t|" + rows.slice(o, o + 200));
           return [...out, "t|end|40"];
         })(),
-        ui: [this.ui ?? "u|012345|63|cbgsknm|OK;Ja;Nein;Bin unterwegs"],
+        ui: [this.ui ?? "u|0126345|127|cbgsknm|OK;Ja;Nein;Bin unterwegs"],
+        bl: ["b|Watchdog (Task)|1834|142|ThinkKira|1834120|Zeichnen Schoner|0.7.2", "b|Einschalten|-|-|-|-|-|0.7.1", "b|end"],
         wifiscan: ["w|-55|0|Heimnetz", "w|-78|1|Cafe Gast", "w|end|2"],
-        get: ["m|meshtastic|0.7.0", "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), `Z|${this.saverCfg ?? "0|0|2"}|${this.saverImg ? 1 : 0}|${this.saverText ?? ""}`, "B|Watchdog (Task)|5400|180"],
+        get: ["m|meshtastic|0.7.2", "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
         info: ["i|0.2.1|v2|4096|4096|2244|2368|120|8|0|180|87|4012|1", "f|1024"],
         stats: ["s|12|1|5|2|1|1", "h|0a0b0c0d|-91|5.5|12", "r|1|0a0b0c0d|-95|4.0|-93|5.0|30", "s|end"],
         ping: ["r|2|0a0b0c0d|-96|3.5|-94|4.5|0"],

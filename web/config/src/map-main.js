@@ -395,10 +395,11 @@ function offlineBox() {
     : picking
       ? el("div", { class: "small text-warning-emphasis" }, off.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.")
       : null;
-  return el(
-    "div",
-    { class: "card card-body mb-3" },
-    el("div", { class: "fw-bold" }, el("i", { class: "fas fa-map me-1" }), "Eigene Offline-Karte erstellen"),
+  return card(
+    "offline",
+    "fa-map",
+    "Eigene Offline-Karte erstellen",
+    null,
     el("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), als Datei speichern. Aufs Gerät kommt sie im Konfigurator unter Offline-Karte → „Datei wählen“."),
     el(
       "div",
@@ -474,6 +475,8 @@ function setTrack(pts, name = "ThinkKira Track") {
 
 function onTrackChunk(chunk) {
   if (chunk === "cleared") return msg("Track im Gerät gelöscht.");
+  // nur auswerten, wenn hier angefragt (beim Verbinden können alte Antworten aus der Warteschlange des Geräts kommen)
+  if (trackBuf === null) return;
   if (!chunk.startsWith("end|")) {
     trackBuf = (trackBuf ?? "") + chunk;
     return;
@@ -567,7 +570,7 @@ function saveTrackGpx() {
 
 function trackBox() {
   const connected = link.connected;
-  const head = el("div", { class: "fw-bold" }, el("i", { class: "fas fa-route me-1" }), "Track (aufgezeichneter Weg)");
+
   const getBtn = connected
     ? button(trackBuf !== null ? "Wird gelesen …" : "Track vom Gerät holen", "fa-download", "primary", () => {
         trackBuf = "";
@@ -576,10 +579,11 @@ function trackBox() {
       }, trackBuf !== null)
     : null;
   if (!track)
-    return el(
-      "div",
-      { class: "card card-body mb-3" },
-      head,
+    return card(
+      "track",
+      "fa-route",
+      "Track (aufgezeichneter Weg)",
+      null,
       getBtn,
       el("div", { class: "form-text" }, connected ? "Holt den im Gerät aufgezeichneten Weg und zeigt ihn auf der Karte." : "Gerät oben verbinden und „Track vom Gerät holen“ – oder eine GPX-Datei mit Track über „GPX laden“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."),
     );
@@ -590,10 +594,11 @@ function trackBox() {
   slider.addEventListener("input", () => showTrackPoint(+slider.value, true));
   const pos = el("div", { class: "small tk-trk-pos" }, "Regler bewegen oder auf die Linie bzw. einen Punkt zeigen, um Zeit und Strecke zu sehen.");
   if (trackIdx && track.cum) pos.innerHTML = pointInfo(trackIdx);
-  return el(
-    "div",
-    { class: "card card-body mb-3" },
-    head,
+  return card(
+    "track",
+    "fa-route",
+    "Track (aufgezeichneter Weg)",
+    el("span", { class: "badge text-bg-primary" }, n + " Punkte"),
     el("div", { class: "small" }, el("b", {}, track.name)),
     el(
       "div",
@@ -622,6 +627,32 @@ function trackBox() {
 }
 
 // ---------- Oberfläche ----------
+// Aufklappbare Bereiche; welche zugeklappt sind, merkt sich der Browser
+const FOLD_KEY = "tk-map-fold";
+const folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) ?? "[]"));
+function card(id, ic, title, badge, ...body) {
+  const closed = folded.has(id);
+  const head = el(
+    "button",
+    {
+      type: "button",
+      class: "btn btn-link p-0 text-start text-decoration-none fw-bold w-100 d-flex align-items-center gap-1",
+      style: "color:inherit",
+      "aria-expanded": closed ? "false" : "true",
+      onclick: () => {
+        closed ? folded.delete(id) : folded.add(id);
+        localStorage.setItem(FOLD_KEY, JSON.stringify([...folded]));
+        renderSide();
+      },
+    },
+    el("i", { class: "fas " + ic + " me-1" }),
+    el("span", { class: "flex-grow-1" }, title),
+    badge ?? null,
+    el("i", { class: "fas " + (closed ? "fa-chevron-down" : "fa-chevron-up") + " small text-muted" }),
+  );
+  return el("div", { class: "card card-body mb-3 py-2" }, head, ...(closed ? [] : body.filter(Boolean)));
+}
+
 function msg(text, bad = false) {
   const t = root.querySelector(".tk-msg");
   t.replaceChildren(el("div", { class: "alert py-2 mb-2 " + (bad ? "alert-danger" : "alert-success") }, text));
@@ -651,22 +682,25 @@ function deviceBox() {
     }
   };
   const onDev = live.dev ? `${live.dev.length} von ${MAX_DEVICE} Wegpunkten auf dem Gerät` : connected ? "Wegpunkte werden gelesen …" : "";
-  return el(
-    "div",
-    { class: "card card-body mb-3" },
+  // Bluetooth und USB gibt es nur in Chrome/Edge; sonst beim Klick erklären statt den Knopf zu verstecken
+  const need = (api, kind) => ("serial" === api ? "serial" in navigator : "bluetooth" in navigator) ? go(kind) : () => msg((kind === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden.", true);
+  return card(
+    "device",
+    "fa-plug",
+    "Gerät",
+    el("span", { class: "badge " + (connected ? "text-bg-success" : "text-bg-secondary") }, connected ? "verbunden" : "nicht verbunden"),
     el(
       "div",
       { class: "d-flex flex-wrap gap-2 align-items-center" },
-      el("span", { class: "fw-bold me-1" }, "Gerät:"),
       ...(connected || busy
         ? []
         : [
-            "serial" in navigator ? button("USB", "fa-plug", "primary", go("serial")) : null,
-            "bluetooth" in navigator ? button("Bluetooth", "fa-plug", "primary", go("ble")) : null,
+            button("USB", "fa-plug", "primary", need("serial", "serial")),
+            button("Bluetooth", "fa-broadcast-tower", "primary", need("bluetooth", "ble")),
             el("div", { class: "input-group input-group-sm w-auto mt-2" }, hostInp, el("button", { type: "button", class: "btn btn-primary", onclick: go("wlan") }, el("i", { class: "fas fa-wifi me-1" }), "WLAN")),
           ]),
       connected || busy ? button("Trennen", "fa-times", "outline-secondary", () => link.disconnect()) : null,
-      el("span", { class: "badge mt-2 " + (connected ? "text-bg-success" : "text-bg-secondary") }, live.status + (connected && live.version ? " · ThinkKira " + live.version : "")),
+      el("span", { class: "small text-muted mt-2" }, live.status + (connected && live.version ? " · ThinkKira " + live.version : "")),
     ),
     connected
       ? el(
@@ -676,7 +710,7 @@ function deviceBox() {
           button("Vom Gerät holen", "fa-download", "outline-secondary", fromDevice, live.uploading),
           el("div", { class: "form-text" }, onDev + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt."),
         )
-      : el("div", { class: "form-text" }, "Optional: Gerät verbinden, um Wegpunkte aufs Gerät zu laden oder von dort zu holen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web."),
+      : el("div", { class: "form-text" }, "Optional: Gerät verbinden, um Wegpunkte und Track auszutauschen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web. Bereiche lassen sich mit einem Klick auf die Überschrift einklappen."),
   );
 }
 
@@ -722,9 +756,12 @@ function renderSide() {
   const keep = side.querySelector(".list-group")?.scrollTop ?? 0;
   side.replaceChildren(
     deviceBox(),
-    el(
-      "div",
-      { class: "mb-2" },
+    card(
+      "wps",
+      "fa-map-marker-alt",
+      "Wegpunkte",
+      el("span", { class: "badge text-bg-primary" }, String(wps.length)),
+      el("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."),
       button("Als GPX speichern", "fa-save", "primary", saveGpx, !wps.length),
       button("GPX laden", "fa-folder-open", "outline-secondary", loadGpx),
       button("Alle zeigen", "fa-expand", "outline-secondary", fitAll, !wps.length),
@@ -737,17 +774,16 @@ function renderSide() {
               renderSide();
               return;
             }
-            msg("Nochmal auf „Alle löschen“ klicken, um alle Wegpunkte auf der Karte zu entfernen. Das Gerät bleibt unverändert.", true);
+            msg("Nochmal auf „Alle löschen“ klicken, um alle Wegpunkte in diesem Browser zu entfernen. Das Gerät bleibt unverändert.", true);
             root.querySelector(".tk-msg").firstChild.classList.add("tk-confirm");
           })
         : null,
+      wps.length
+        ? el("ul", { class: "list-group mt-2", style: "max-height:50vh;overflow:auto" }, ...wps.map(wpRow))
+        : el("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben."),
     ),
     trackBox(),
     offlineBox(),
-    el("h2", { class: "h6 mt-2" }, `Wegpunkte (${wps.length})`),
-    wps.length
-      ? el("ul", { class: "list-group", style: "max-height:50vh;overflow:auto" }, ...wps.map(wpRow))
-      : el("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben."),
   );
   const lg = side.querySelector(".list-group");
   if (lg) lg.scrollTop = keep;

@@ -2422,6 +2422,8 @@ void NodeDB::installDefaultDeviceState()
     pickNewNodeNum(); // based on macaddr now
 #ifdef USERPREFS_CONFIG_OWNER_LONG_NAME
     snprintf(owner.long_name, sizeof(owner.long_name), (const char *)USERPREFS_CONFIG_OWNER_LONG_NAME);
+#elif defined(THINKKIRA)
+    snprintf(owner.long_name, sizeof(owner.long_name), "ThinkKira %04x", getNodeNum() & 0x0ffff);
 #else
     snprintf(owner.long_name, sizeof(owner.long_name), "Meshtastic %04x", getNodeNum() & 0x0ffff);
 #endif

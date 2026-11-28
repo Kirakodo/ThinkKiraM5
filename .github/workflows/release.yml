@@ -79,5 +79,11 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$TAG" dist/* --title "ThinkKira $TAG" --generate-notes || \
-          gh release upload "$TAG" dist/* --clobber
+          # erst als Entwurf mit allen Dateien, dann veröffentlichen: die Webseite sieht nie ein „neuestes“ Release ohne Dateien
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" --draft --title "ThinkKira $TAG" --generate-notes
+            gh release upload "$TAG" dist/* --clobber
+            gh release edit "$TAG" --draft=false --latest
+          fi

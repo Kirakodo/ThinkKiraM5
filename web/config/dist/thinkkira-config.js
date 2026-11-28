@@ -12537,6 +12537,7 @@ var fh = {
 	"display.refresh": ["Volles Auffrischen (Blinken): aus/selten/normal/oft", "Auffrischen: normal"],
 	"display.saver": ["Bildschirmschoner: aus/1/5/15/30 min", "Bildschirmschoner: aus"],
 	"display.saverstyle": ["Stil des Bildschirmschoners wechseln", "Schoner: Uhr"],
+	"display.saverlogo": ["Logo-Schoner: Zusatz (Uhr, Datum, Name) und hell/dunkel", "Logo: Uhr"],
 	"display.saverdemo": ["Bildschirmschoner jetzt zeigen", "Bildschirmschoner zeigen"],
 	"display.clean": ["Bildschirm jetzt auffrischen", "Bildschirm auffrischen"],
 	"alarm.list": ["Wecker & Erinnerungen", "Wecker"],
@@ -12548,9 +12549,10 @@ var fh = {
 	"sys.off": ["Ausschalten", "sys.off"],
 	home: ["Zur Startseite", "Zur Startseite"],
 	sos: ["SOS auslösen", "SOS auslösen"]
-}, ph = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nInav.goto|Navigieren zu …\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.stop|Navigation beenden\nInav.track|\nIpos.send|Position senden\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP5\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.update|Update\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
+}, ph = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nInav.goto|Navigieren zu …\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.stop|Navigation beenden\nInav.track|\nIpos.send|Position senden\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.goto|Navigieren zu …\nInav.wpsave|Wegpunkt hier speichern\nInav.stop|Navigation beenden\nP5\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.update|Update\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
 function mh(e) {
 	let t = [
+		[],
 		[],
 		[],
 		[],
@@ -12564,7 +12566,7 @@ function mh(e) {
 		let o = a[0], s = a.slice(1), c = (e) => {
 			throw Error("Menü, Zeile " + (i + 1) + ": " + e);
 		};
-		if (o === "P") n = +s, n >= 0 && n < 6 && s !== "" || c("ungültige Seite"), r = null;
+		if (o === "P") n = +s, n >= 0 && n < 7 && s !== "" || c("ungültige Seite"), r = null;
 		else if (n < 0) c("Eintrag ohne Seite");
 		else if (o === "I") {
 			let e = s.indexOf("|"), i = {
@@ -12577,19 +12579,19 @@ function mh(e) {
 			sub: []
 		}, t[n].push(r)) : o === "E" ? r = null : c("unbekannter Zeilentyp");
 	}), !t[5].length) throw Error("Das Menü der Einstellungen darf nicht leer sein.");
-	return t;
+	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nInav.goto|Navigieren zu …\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.stop|Navigation beenden\nInav.track|\nIpos.send|Position senden\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.goto|Navigieren zu …\nInav.wpsave|Wegpunkt hier speichern\nInav.stop|Navigation beenden\nP5\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.update|Update\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = mh(ph)[6]), t;
 }
 var hh = (e) => String(e ?? "").replace(/[\n\r|]/g, "").trim();
-function gh(e) {
-	let t = "";
-	return e.forEach((e, n) => {
-		t += "P" + n + "\n";
-		for (let n of e) if (n.sub) {
-			t += "S" + (hh(n.label) || "Untermenü") + "\n";
-			for (let e of n.sub) t += "I" + e.action + "|" + (hh(e.label) || (fh[e.action][1] === e.action ? fh[e.action][0] : "")) + "\n";
-			t += "E\n";
-		} else t += "I" + n.action + "|" + (hh(n.label) || (fh[n.action][1] === n.action ? fh[n.action][0] : "")) + "\n";
-	}), t;
+function gh(e, t = 7) {
+	let n = "";
+	return e.slice(0, t).forEach((e, t) => {
+		n += "P" + t + "\n";
+		for (let t of e) if (t.sub) {
+			n += "S" + (hh(t.label) || "Untermenü") + "\n";
+			for (let e of t.sub) n += "I" + e.action + "|" + (hh(e.label) || (fh[e.action][1] === e.action ? fh[e.action][0] : "")) + "\n";
+			n += "E\n";
+		} else n += "I" + t.action + "|" + (hh(t.label) || (fh[t.action][1] === t.action ? fh[t.action][0] : "")) + "\n";
+	}), n;
 }
 var _h = (e) => e.map((e) => e.map((e) => e.sub ? {
 	label: e.label,
@@ -12610,7 +12612,10 @@ function xh(e) {
 	return typeof e != "string" || e.length !== 6 || [...e.slice(0, 4)].some((e) => !yh[e]) || [...e.slice(4)].some((e) => !bh[e]) ? "Tastenbelegung ungültig." : e.slice(0, 4).includes("m") ? e.slice(0, 4).includes("n") ? null : "„Weiter / nächster Eintrag“ muss auf einer Taste liegen." : "„Menü öffnen / auswählen“ muss auf einer Taste liegen.";
 }
 // src/designer.js
-var Sh = {
+function Sh(e) {
+	return e = String(e ?? ""), e.length === 6 && [...e].sort().join("") === "012345" ? e + "6" : e.length === 7 && [...e].sort().join("") === "0123456" ? e : null;
+}
+var Ch = {
 	c: "Uhr (groß)",
 	b: "Akku",
 	t: "Ziel und Entfernung",
@@ -12621,7 +12626,7 @@ var Sh = {
 	m: "Funkmodus",
 	p: "Position (Koordinaten)",
 	e: "Umweltsensor (Temperatur, Feuchte, Druck)"
-}, Ch = {
+}, wh = {
 	n: "Seitenname",
 	f: "Schriftzug „ThinkKira“",
 	c: "Uhrzeit",
@@ -12633,13 +12638,13 @@ var Sh = {
 	m: "Ungelesene Nachrichten (Brief)",
 	k: "Knoten online",
 	r: "Funkmodus (M/K)"
-}, wh = "n|mgwlcB", Th = 15;
-function Eh(e) {
-	return typeof e != "string" || e.length > Th || e.split("|").length > 2 || [...e.replace("|", "")].some((e) => !Ch[e]) ? "Die Statuszeile ist ungültig." : null;
+}, Th = "n|mgwlcB", Eh = 15;
+function Dh(e) {
+	return typeof e != "string" || e.length > Eh || e.split("|").length > 2 || [...e.replace("|", "")].some((e) => !wh[e]) ? "Die Statuszeile ist ungültig." : null;
 }
-var Dh = 169, Oh = {
-	order: "012345",
-	pages: 63,
+var Oh = 169, kh = {
+	order: "0126345",
+	pages: 127,
 	start: "cbtgsknm",
 	replies: [
 		"OK",
@@ -12652,7 +12657,7 @@ var Dh = 169, Oh = {
 		"Brauche Hilfe"
 	],
 	keys: vh,
-	bar: wh,
+	bar: Th,
 	menus: mh(ph),
 	tips: [],
 	saver: {
@@ -12660,22 +12665,24 @@ var Dh = 169, Oh = {
 		style: 0,
 		refresh: 2,
 		text: "",
-		image: ""
+		image: "",
+		logo: 1
 	}
-}, kh = (e) => ({
+}, Ah = (e) => ({
 	timeout: Math.min(4, Math.max(0, +e?.timeout || 0)),
 	style: Math.min(5, Math.max(0, +e?.style || 0)),
 	refresh: Math.min(3, Math.max(0, e?.refresh === void 0 ? 2 : +e.refresh || 0)),
 	text: String(e?.text ?? "").replace(/[|\n\r]/g, " ").slice(0, 63),
-	image: typeof e?.image == "string" ? e.image : ""
-}), Ah = 2e3, jh = (e) => ({
+	image: typeof e?.image == "string" ? e.image : "",
+	logo: (+e?.logo || +(e?.logo === void 0)) & 19
+}), jh = 2e3, Mh = (e) => ({
 	title: String(e?.title ?? "").replace(/[\r\n]/g, " ").trim(),
 	text: String(e?.text ?? "").replace(/\r/g, "").trim()
 });
-function Mh(e) {
+function Nh(e) {
 	return e.map((e) => "T" + e.title + "\n" + (e.text ? e.text.split("\n").map((e) => "L" + e + "\n").join("") : "")).join("");
 }
-function Nh(e) {
+function Ph(e) {
 	let t = [];
 	for (let n of e.split("\n")) n[0] === "T" ? t.push({
 		title: n.slice(1),
@@ -12683,7 +12690,7 @@ function Nh(e) {
 	}) : n[0] === "L" && t.length && (t.at(-1).text += (t.at(-1).text ? "\n" : "") + n.slice(1));
 	return t;
 }
-function Ph(e) {
+function Fh(e) {
 	if (!Array.isArray(e)) return "Die Tipps sind ungültig.";
 	if (e.length > 8) return "Höchstens 8 Tipps.";
 	for (let [t, n] of e.entries()) {
@@ -12691,56 +12698,57 @@ function Ph(e) {
 		if (n.title.length > 40) return `Die Überschrift von Tipp ${t + 1} ist zu lang (höchstens 40 Zeichen).`;
 		if (n.text.length > 300) return `Der Text von Tipp ${t + 1} ist zu lang (höchstens 300 Zeichen).`;
 	}
-	return new TextEncoder().encode(Mh(e)).length > Ah ? "Die Tipps sind zusammen zu lang. Bitte kürzen." : null;
+	return new TextEncoder().encode(Nh(e)).length > jh ? "Die Tipps sind zusammen zu lang. Bitte kürzen." : null;
 }
-function Fh(e) {
-	let t = Mh(e.map(jh)), n = ["tb"];
+function Ih(e) {
+	let t = Nh(e.map(Mh)), n = ["tb"];
 	for (let e = 0; e < t.length; e += 70) n.push("tl|" + t.slice(e, e + 70));
 	return n.push("te"), n;
 }
-function Ih(e) {
-	let [t, n, r, i, a, o] = e;
+function Lh(e) {
+	let [t, n, r, i, a, o] = e, s = String(t ?? "").length === 6;
 	return {
-		order: t,
-		pages: +n,
+		order: Sh(t) ?? kh.order,
+		pages: n & 127 | (s ? 64 : 0),
 		start: r ?? "",
 		replies: (i ?? "").split(";").filter(Boolean),
 		keys: a || "nmphos",
 		bar: o || "n|mgwlcB"
 	};
 }
-function Lh(e) {
+function Rh(e, t = !1) {
+	let n = t ? e.order.replace("6", "") : e.order, r = (t ? e.pages & 63 : e.pages & 127) | 33;
 	return [
 		"ui",
-		e.order,
-		String(e.pages | 33),
+		n,
+		String(r),
 		e.start,
 		e.replies.join(";"),
 		e.keys,
 		e.bar ?? "n|mgwlcB"
 	].join("|");
 }
-function Rh(e) {
-	let t = gh(e), n = ["mb"];
-	for (let e = 0; e < t.length; e += 200) n.push("ml|" + t.slice(e, e + 200));
-	return n.push("me"), n;
+function zh(e, t = !1) {
+	let n = gh(e, t ? 6 : 7), r = ["mb"];
+	for (let e = 0; e < n.length; e += 200) r.push("ml|" + n.slice(e, e + 200));
+	return r.push("me"), r;
 }
-var zh = (e) => ({
+var Bh = (e) => ({
 	order: e.order,
 	pages: e.pages,
 	start: e.start,
 	replies: [...e.replies],
 	keys: e.keys ?? "nmphos",
 	bar: e.bar ?? "n|mgwlcB",
-	menus: _h(e.menus ?? Oh.menus),
+	menus: _h(e.menus ?? kh.menus),
 	tips: (e.tips ?? []).map((e) => ({
 		title: e.title,
 		text: e.text
 	})),
-	saver: kh(e.saver ?? Oh.saver)
+	saver: Ah(e.saver ?? kh.saver)
 });
-function Bh(e) {
-	let t = zh(e);
+function Vh(e) {
+	let t = Bh(e);
 	return {
 		format: "thinkkira-design",
 		version: 5,
@@ -12751,18 +12759,18 @@ function Bh(e) {
 		keys: t.keys,
 		bar: t.bar,
 		menu: gh(t.menus).split("\n").filter(Boolean),
-		tips: t.tips.map(jh),
+		tips: t.tips.map(Mh),
 		saver: t.saver
 	};
 }
-function Vh(e, t = "thinkkira-design.json") {
-	let n = JSON.stringify(Bh(e), null, 2), r = H("a", {
+function Hh(e, t = "thinkkira-design.json") {
+	let n = JSON.stringify(Vh(e), null, 2), r = H("a", {
 		href: URL.createObjectURL(new Blob([n], { type: "application/json" })),
 		download: t
 	});
 	r.click(), setTimeout(() => URL.revokeObjectURL(r.href), 1e3);
 }
-function Hh(e) {
+function Uh(e) {
 	let t;
 	try {
 		t = JSON.parse(e);
@@ -12770,36 +12778,36 @@ function Hh(e) {
 		throw Error("Die Datei ist keine gültige Design-Datei (kein JSON).");
 	}
 	if (t?.format !== "thinkkira-design") throw Error("Das ist keine ThinkKira-Design-Datei.");
-	let n = String(t.order ?? "");
-	if (n.length !== 6 || [...n].sort().join("") !== "012345") throw Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
-	let r = String(t.start ?? "");
-	if (r.length > 11 || [...r].some((e) => !Sh[e])) throw Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
-	let i = (Array.isArray(t.replies) ? t.replies : []).map((e) => String(e).replace(/[;|\n]/g, "").trim()).filter(Boolean);
-	if (!i.length || i.join(";").length > Dh) throw Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
-	let a = t.keys ?? "nmphos", o = xh(a);
-	if (o) throw Error(o);
-	let s = t.menu ? mh(Array.isArray(t.menu) ? t.menu.join("\n") : t.menu) : mh(ph), c = t.bar ?? "n|mgwlcB", l = Eh(c);
-	if (l) throw Error(l);
-	let u = Array.isArray(t.tips) ? t.tips.map(jh) : void 0;
-	if (u) {
-		let e = Ph(u);
+	let n = Sh(t.order);
+	if (!n) throw Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
+	let r = String(t.order).length === 6, i = String(t.start ?? "");
+	if (i.length > 11 || [...i].some((e) => !Ch[e])) throw Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
+	let a = (Array.isArray(t.replies) ? t.replies : []).map((e) => String(e).replace(/[;|\n]/g, "").trim()).filter(Boolean);
+	if (!a.length || a.join(";").length > Oh) throw Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
+	let o = t.keys ?? "nmphos", s = xh(o);
+	if (s) throw Error(s);
+	let c = t.menu ? mh(Array.isArray(t.menu) ? t.menu.join("\n") : t.menu) : mh(ph), l = t.bar ?? "n|mgwlcB", u = Dh(l);
+	if (u) throw Error(u);
+	let d = Array.isArray(t.tips) ? t.tips.map(Mh) : void 0;
+	if (d) {
+		let e = Fh(d);
 		if (e) throw Error(e);
 	}
-	let d = t.saver ? kh(t.saver) : void 0;
-	if (d?.image && atob(d.image).length !== 5e3) throw Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
+	let f = t.saver ? Ah(t.saver) : void 0;
+	if (f?.image && atob(f.image).length !== 5e3) throw Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
 	return {
 		order: n,
-		pages: t.pages & 63 | 33,
-		start: r,
-		replies: i,
-		keys: a,
-		bar: c,
-		menus: s,
-		tips: u,
-		saver: d
+		pages: t.pages & 127 | 33 | (r ? 64 : 0),
+		start: i,
+		replies: a,
+		keys: o,
+		bar: l,
+		menus: c,
+		tips: d,
+		saver: f
 	};
 }
-function Uh(e = ".json,application/json") {
+function Wh(e = ".json,application/json") {
 	return new Promise((t) => {
 		let n = H("input", {
 			type: "file",
@@ -12809,7 +12817,7 @@ function Uh(e = ".json,application/json") {
 	});
 }
 // src/main.js
-var W = zr, Wh = 7, G = {
+var W = zr, Gh = 7, G = {
 	device: null,
 	status: "getrennt",
 	myNodeNum: 0,
@@ -12829,8 +12837,8 @@ var W = zr, Wh = 7, G = {
 	kiraPending: null,
 	page: "device",
 	dirty: !1
-}, Gh;
-async function Kh(e) {
+}, Kh;
+async function qh(e) {
 	G.wlanHost = uh(e), localStorage.setItem("tk-wlan-host", G.wlanHost);
 	try {
 		let e = await dh(G.wlanHost);
@@ -12839,16 +12847,16 @@ async function Kh(e) {
 		throw e.unreachable ? (G.wlanHelp = !0, ch(e.message + " Siehe Hinweis unten.")) : e;
 	}
 }
-async function qh(e) {
+async function Jh(e) {
 	try {
-		Zh("verbinde …");
-		let t = e === "serial" ? await Wc.create(115200) : e === "wlan" ? await Kh(G.wlanHost) : await Kc.create(), n = new Uc(t);
+		Qh("verbinde …");
+		let t = e === "serial" ? await Wc.create(115200) : e === "wlan" ? await qh(G.wlanHost) : await Kc.create(), n = new Uc(t);
 		G.device = n, G.transport = t, G.transportKind = {
 			serial: "USB",
 			wlan: "WLAN",
 			ble: "Bluetooth"
-		}[e], G.config = {}, G.moduleConfig = {}, G.channels = [], G.nodes.clear(), G.kira = null, G.energy = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.boot = null, G.kiraStats = null, G.kiraStatsAsked = !1, G.wifiNets = null, G.wifi = null, G.ui = null, G.menuText = G.menuBuf = null, G.tips = G.tipsBuf = null, G.devWps = G.wpBuf = null, G.wpAsked = !1, G.mapInfo = void 0, G.mapAsked = !1, n.events.onDeviceStatus.subscribe((e) => {
-			e === Wh ? (Zh("verbunden"), J(`time|${Math.floor(Date.now() / 1e3)}`), J("get"), J("ui"), J("mg"), J("tg")) : e === 2 && G.device === n && !G.closing ? (Jh(n, t), Yh("Verbindung verloren")) : e === 6 && Zh("lese Einstellungen …");
+		}[e], G.config = {}, G.moduleConfig = {}, G.channels = [], G.nodes.clear(), G.kira = null, G.energy = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.boot = null, G.kiraStats = null, G.kiraStatsAsked = !1, G.wifiNets = null, G.wifi = null, G.ui = null, G.menuText = G.menuBuf = null, G.tips = G.tipsBuf = null, G.devWps = G.wpBuf = null, G.wpAsked = !1, G.mapInfo = void 0, G.mapAsked = !1, G.bootLog = G.bootLogBuf = null, n.events.onDeviceStatus.subscribe((e) => {
+			e === Gh ? (Qh("verbunden"), J(`time|${Math.floor(Date.now() / 1e3)}`), J("get"), J("ui"), J("mg"), J("tg")) : e === 2 && G.device === n && !G.closing ? (Yh(n, t), Xh("Verbindung verloren")) : e === 6 && Qh("lese Einstellungen …");
 		}), n.events.onMyNodeInfo.subscribe((e) => G.myNodeNum = e.myNodeNum), n.events.onDeviceMetadataPacket.subscribe((e) => {
 			G.metadata = e.data, $();
 		}), n.events.onConfigPacket.subscribe((e) => {
@@ -12859,7 +12867,7 @@ async function qh(e) {
 			G.channels[e.index] = e, K();
 		}), n.events.onNodeInfoPacket.subscribe((e) => {
 			G.nodes.set(e.num, e), K();
-		}), n.events.onMeshPacket.subscribe(Tg), G.diag = {
+		}), n.events.onMeshPacket.subscribe(Eg), G.diag = {
 			frames: 0,
 			packets: 0,
 			kira: 0,
@@ -12871,12 +12879,12 @@ async function qh(e) {
 				...e.data,
 				from: e.from
 			}), K();
-		}), await n.configure(), Zh("verbunden");
+		}), await n.configure(), Qh("verbunden");
 	} catch (e) {
-		console.error(e), G.device && await Jh(G.device, G.transport), Yh("Fehler: " + lh(e));
+		console.error(e), G.device && await Yh(G.device, G.transport), Xh("Fehler: " + lh(e));
 	}
 }
-async function Jh(e, t) {
+async function Yh(e, t) {
 	try {
 		e?.complete?.();
 	} catch {}
@@ -12887,25 +12895,25 @@ async function Jh(e, t) {
 		await t?.disconnect();
 	} catch {}
 }
-function Yh(e) {
-	G.device = null, G.transport = null, G.dirty = !1, G.kira = null, G.energy = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.kiraStats = null, G.wifiNets = null, G.wifiScanning = !1, G.ui = null, G.menuText = G.menuBuf = null, G.tips = G.tipsBuf = null, Zh(e);
+function Xh(e) {
+	G.device = null, G.transport = null, G.dirty = !1, G.kira = null, G.energy = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.kiraStats = null, G.wifiNets = null, G.wifiScanning = !1, G.ui = null, G.menuText = G.menuBuf = null, G.tips = G.tipsBuf = null, Qh(e);
 }
-async function Xh() {
-	G.device && (!G.dirty || confirm("Es gibt ungespeicherte Änderungen. Trotzdem trennen und verwerfen?")) && (G.closing = !0, Zh("trenne …"), await Jh(G.device, G.transport), G.closing = !1, Yh("getrennt – das Gerät kann jetzt abgezogen werden"));
+async function Zh() {
+	G.device && (!G.dirty || confirm("Es gibt ungespeicherte Änderungen. Trotzdem trennen und verwerfen?")) && (G.closing = !0, Qh("trenne …"), await Yh(G.device, G.transport), G.closing = !1, Xh("getrennt – das Gerät kann jetzt abgezogen werden"));
 }
 window.addEventListener("beforeunload", (e) => {
 	G.device && G.dirty && e.preventDefault();
 }), window.addEventListener("pagehide", () => {
-	G.device && Jh(G.device, G.transport);
+	G.device && Yh(G.device, G.transport);
 });
-function Zh(e) {
+function Qh(e) {
 	G.status = e, $();
 }
-var Qh;
+var $h;
 function K() {
-	clearTimeout(Qh), Qh = setTimeout($, 150);
+	clearTimeout($h), $h = setTimeout($, 150);
 }
-async function $h(e) {
+async function eg(e) {
 	let t = G.device;
 	if (!t) return Q("Bitte zuerst das Gerät verbinden.", !0);
 	let n = document.activeElement?.tagName === "BUTTON" ? document.activeElement : null, r = n?.innerHTML;
@@ -12921,23 +12929,23 @@ async function $h(e) {
 			if (Date.now() - i > 15e3) throw ch("Das Gerät nimmt keine Daten an.");
 			await new Promise((e) => setTimeout(e, 100));
 		}
-		Q("Gespeichert und ans Gerät übertragen. Es übernimmt die Einstellungen (startet ggf. neu)."), G.dirty = !1, n && (n.replaceChildren(kg("fa-check"), "Gespeichert"), n.classList.add("btn-success"));
+		Q("Gespeichert und ans Gerät übertragen. Es übernimmt die Einstellungen (startet ggf. neu)."), G.dirty = !1, n && (n.replaceChildren(Ag("fa-check"), "Gespeichert"), n.classList.add("btn-success"));
 	} catch (e) {
-		console.error(e), Q("Fehler beim Speichern: " + lh(e), !0), n && n.replaceChildren(kg("fa-exclamation-triangle"), "Fehler");
+		console.error(e), Q("Fehler beim Speichern: " + lh(e), !0), n && n.replaceChildren(Ag("fa-exclamation-triangle"), "Fehler");
 	} finally {
 		n && setTimeout(() => {
 			n.disabled = !1, n.classList.remove("btn-success"), n.innerHTML = r;
 		}, 3e3);
 	}
 }
-var eg = (e) => $h((t) => t.setConfig(R(W.Config.ConfigSchema, { payloadVariant: {
+var tg = (e) => eg((t) => t.setConfig(R(W.Config.ConfigSchema, { payloadVariant: {
 	case: e,
 	value: G.config[e]
-} }))), tg = (e) => $h((t) => t.setModuleConfig(R(W.ModuleConfig.ModuleConfigSchema, { payloadVariant: {
+} }))), ng = (e) => eg((t) => t.setModuleConfig(R(W.ModuleConfig.ModuleConfigSchema, { payloadVariant: {
 	case: e,
 	value: G.moduleConfig[e]
 } })));
-function ng() {
+function rg() {
 	let e = {
 		thinkkira: 1,
 		created: (/* @__PURE__ */ new Date()).toISOString(),
@@ -12958,17 +12966,17 @@ function ng() {
 	let t = G.nodes.get(G.myNodeNum);
 	return t?.user && (e.owner = Wp(W.Mesh.UserSchema, t.user)), e;
 }
-function rg() {
-	let e = new Blob([JSON.stringify(ng(), null, 2)], { type: "application/json" });
+function ig() {
+	let e = new Blob([JSON.stringify(rg(), null, 2)], { type: "application/json" });
 	H("a", {
 		href: URL.createObjectURL(e),
 		download: `thinkkira-backup-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`
 	}).click();
 }
-async function ig(e) {
+async function ag(e) {
 	let t = JSON.parse(await e.text());
 	if (!t.config) return Q("Keine gültige Sicherung", !0);
-	await $h((e) => {
+	await eg((e) => {
 		let n = [];
 		for (let r of Object.values(t.config)) n.push(e.setConfig(ym(W.Config.ConfigSchema, r)));
 		for (let r of Object.values(t.moduleConfig ?? {})) n.push(e.setModuleConfig(ym(W.ModuleConfig.ModuleConfigSchema, r)));
@@ -12976,7 +12984,7 @@ async function ig(e) {
 		return t.owner && n.push(e.setOwner(ym(W.Mesh.UserSchema, t.owner))), Promise.all(n);
 	});
 }
-function ag(e) {
+function og(e) {
 	return [...new DOMParser().parseFromString(e, "application/xml").querySelectorAll("wpt")].map((e) => ({
 		lat: parseFloat(e.getAttribute("lat")),
 		lon: parseFloat(e.getAttribute("lon")),
@@ -12984,7 +12992,7 @@ function ag(e) {
 		description: e.querySelector("desc")?.textContent ?? ""
 	}));
 }
-function og(e) {
+function sg(e) {
 	let t = (e) => String(e).replace(/[<>&"]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
@@ -12993,7 +13001,7 @@ function og(e) {
 	})[e]);
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n${e.map((e) => `  <wpt lat="${(e.latitudeI * 1e-7).toFixed(7)}" lon="${(e.longitudeI * 1e-7).toFixed(7)}"><name>${t(e.name)}</name><desc>${t(e.description ?? "")}</desc></wpt>`).join("\n")}\n</gpx>\n`;
 }
-var sg = [{
+var cg = [{
 	name: "potsdam-ludwigsfelde",
 	title: "Potsdam – Ludwigsfelde",
 	kind: "region",
@@ -13004,20 +13012,20 @@ var sg = [{
 		13.32
 	]
 }];
-function cg() {
-	G.mapList === void 0 && (G.mapList = null, fetch(mg() + "?maps=1").then((e) => e.ok ? e.json() : Promise.reject()).then((e) => {
+function lg() {
+	G.mapList === void 0 && (G.mapList = null, fetch(hg() + "?maps=1").then((e) => e.ok ? e.json() : Promise.reject()).then((e) => {
 		G.mapList = Array.isArray(e.maps) && e.maps.length ? e.maps : null, K();
 	}).catch(() => {}));
 }
-function lg(e) {
+function ug(e) {
 	let t = G.nodes.get(G.myNodeNum)?.position;
 	if (!t?.latitudeI) return null;
 	let n = t.latitudeI * 1e-7, r = t.longitudeI * 1e-7, i = e.filter((e) => n >= e.bbox[0] && n <= e.bbox[2] && r >= e.bbox[1] && r <= e.bbox[3]);
 	return i.sort((e, t) => (e.kind !== "region") - (t.kind !== "region") || (e.bbox[2] - e.bbox[0]) * (e.bbox[3] - e.bbox[1]) - (t.bbox[2] - t.bbox[0]) * (t.bbox[3] - t.bbox[1])), i[0] ?? null;
 }
-function ug() {
-	cg();
-	let e = G.mapList || sg, t = lg(e);
+function dg() {
+	lg();
+	let e = G.mapList || cg, t = ug(e);
 	G.mapPick && e.some((e) => e.name === G.mapPick) || (G.mapPick = (t ?? e[0]).name);
 	let n = H("select", {
 		class: "form-select form-select-sm mb-2",
@@ -13032,16 +13040,16 @@ function ug() {
 	}
 	return n.value = G.mapPick, H("div", {}, n, t ? H("div", { class: "small text-muted mb-2" }, "📍 = passt zur aktuellen Position des Geräts") : null);
 }
-var dg = null;
-function fg(e, t, n = () => !0) {
+var fg = null;
+function pg(e, t, n = () => !0) {
 	return new Promise((r, i) => {
-		dg = {
+		fg = {
 			resolve: (e) => n(e) && r(e),
 			reject: i
 		}, setTimeout(() => i(Error(t)), e);
-	}).finally(() => dg = null);
+	}).finally(() => fg = null);
 }
-async function pg(e) {
+async function mg(e) {
 	let t = G.device, n = t.queue, r = Date.now();
 	for (; n?.lock && Date.now() - r < 15e3;) await new Promise((e) => setTimeout(e, 20));
 	n && (n.lock = !0);
@@ -13054,7 +13062,7 @@ async function pg(e) {
 					case: "decoded",
 					value: {
 						payload: new TextEncoder().encode(t),
-						portnum: Cg
+						portnum: wg
 					}
 				},
 				from: G.myNodeNum,
@@ -13071,17 +13079,17 @@ async function pg(e) {
 		i?.releaseLock(), n && (n.lock = !1, n.queue?.some((e) => !e.sent) && n.processQueue(t.transport.toDevice).catch((e) => console.warn(e)));
 	}
 }
-var mg = () => Gh?.dataset.firmware || "/_scripts/php/keylink/thinkkira/firmware.php", hg = [], gg = 0;
+var hg = () => Kh?.dataset.firmware || "/_scripts/php/keylink/thinkkira/firmware.php", gg = [], _g = 0;
 function q(...e) {
-	hg.push(((Date.now() - gg) / 1e3).toFixed(1) + " s  " + e.join(" ")), hg.length > 300 && hg.splice(1, 1);
+	gg.push(((Date.now() - _g) / 1e3).toFixed(1) + " s  " + e.join(" ")), gg.length > 300 && gg.splice(1, 1);
 }
-function _g() {
+function vg() {
 	let e = G.diag;
 	return e ? `Empfangen: ${e.frames} Datenblöcke, ${e.packets} Pakete, ${e.kira} ThinkKira-Antworten (zuletzt: ${e.lastKira ?? "–"})` + (e.logs.length ? "\nGeräte-Log:\n" + e.logs.join("\n") : "") : "keine Diagnose";
 }
-async function vg() {
-	let e = fg(4e3, "keine Quittung", (e) => typeof e == "object");
-	await pg(["mapq"]);
+async function yg() {
+	let e = pg(4e3, "keine Quittung", (e) => typeof e == "object");
+	await mg(["mapq"]);
 	try {
 		let t = await e;
 		return typeof t == "object" ? t : {
@@ -13093,15 +13101,15 @@ async function vg() {
 		return null;
 	}
 }
-async function yg(e, t) {
+async function bg(e, t) {
 	if (!G.device) return Q("Bitte zuerst das Gerät verbinden.", !0);
 	if (G.status !== "verbunden") return Q("Das Gerät verbindet sich noch. Bitte warten, bis oben „verbunden“ steht.", !0);
 	if (!G.kira) {
-		await pg(["get"]).catch(() => {});
+		await mg(["get"]).catch(() => {});
 		for (let e = 0; e < 25 && !G.kira; e++) await new Promise((e) => setTimeout(e, 200));
 		if (!G.kira) {
 			let e = G.device.queue;
-			return G.mapLogText = `ThinkKira antwortet nicht (get). Status ${G.status}, über ${G.transportKind ?? "?"}, Warteschlange ${e?.queue?.length ?? "?"}, gesperrt ${e?.lock ?? "?"}\n${_g()}`, $(), Q("ThinkKira im Gerät antwortet nicht. Bitte Gerät neu starten (Taste lang drücken oder USB kurz trennen), neu verbinden und 10 Sekunden warten.", !0);
+			return G.mapLogText = `ThinkKira antwortet nicht (get). Status ${G.status}, über ${G.transportKind ?? "?"}, Warteschlange ${e?.queue?.length ?? "?"}, gesperrt ${e?.lock ?? "?"}\n${vg()}`, $(), Q("ThinkKira im Gerät antwortet nicht. Bitte Gerät neu starten (Taste lang drücken oder USB kurz trennen), neu verbinden und 10 Sekunden warten.", !0);
 		}
 	}
 	if (e.length < 40 || new TextDecoder().decode(e.subarray(0, 4)) !== "TKM1") return Q("Das ist keine ThinkKira-Kartendatei (.tkm).", !0);
@@ -13112,14 +13120,14 @@ async function yg(e, t) {
 		sent: 0,
 		label: t,
 		cancel: !1
-	}, G.mapLogText = null, hg.length = 0, gg = Date.now(), q("Start", t, e.length, "Byte, Gerät", G.kira?.version ?? "?", "über", G.transportKind ?? "?", "Warteschlange", G.device.queue?.queue?.length ?? "?", "gesperrt", G.device.queue?.lock ?? "?"), $();
+	}, G.mapLogText = null, gg.length = 0, _g = Date.now(), q("Start", t, e.length, "Byte, Gerät", G.kira?.version ?? "?", "über", G.transportKind ?? "?", "Warteschlange", G.device.queue?.queue?.length ?? "?", "gesperrt", G.device.queue?.lock ?? "?"), $();
 	let r = (e) => Math.round(e / 1024);
 	try {
-		let n = 0, i = await vg();
+		let n = 0, i = await yg();
 		if (q("Stand im Gerät:", i ? `${i.got}/${i.expected} läuft=${i.up} ${i.diag ?? ""}` : "keine Antwort"), i?.up && i.expected === e.length && i.got > 0 && i.got < e.length && G.mapResume === t) n = i.got, q("Setze fort bei", n);
 		else for (let t = 0;; t++) {
-			let n = fg(1e4, "Das Gerät antwortet nicht auf den Kartenstart. Bitte Gerät neu starten und erneut verbinden.", (e) => e === "ready");
-			await pg(["mapb|" + e.length]);
+			let n = pg(1e4, "Das Gerät antwortet nicht auf den Kartenstart. Bitte Gerät neu starten und erneut verbinden.", (e) => e === "ready");
+			await mg(["mapb|" + e.length]);
 			try {
 				await n, q("Gerät bereit");
 				break;
@@ -13133,8 +13141,8 @@ async function yg(e, t) {
 			if (G.mapUp.cancel) throw ch("Abgebrochen.");
 			let t = "";
 			for (let r of e.subarray(n, n + 162)) t += String.fromCharCode(r);
-			let i = fg(2500, "keine Quittung", (e) => typeof e == "number" && e > n);
-			await pg(["mapd|" + n + "|" + btoa(t)]);
+			let i = pg(2500, "keine Quittung", (e) => typeof e == "number" && e > n);
+			await mg(["mapd|" + n + "|" + btoa(t)]);
 			let o;
 			try {
 				o = await i;
@@ -13142,7 +13150,7 @@ async function yg(e, t) {
 				if (q("keine Quittung bei", n, "Versuch", a + 1), t.message !== "keine Quittung") throw t;
 				if (++a > 36) throw ch(`Das Gerät quittiert seit 90 Sekunden nicht mehr (bei ${r(n)} von ${r(e.length)} KB). Gerät neu starten, neu verbinden und nochmal „Karte laden“ drücken – die Übertragung macht dann an dieser Stelle weiter.`);
 				if (a % 3 == 0) {
-					let e = await vg();
+					let e = await yg();
 					if (q("Stand im Gerät:", e ? `${e.got}/${e.expected} läuft=${e.up} ${e.diag ?? ""}` : "keine Antwort"), e && !e.up) throw ch("Das Gerät hat den Kartenempfang abgebrochen. Bitte nochmal „Karte laden“ drücken.");
 					e && (n = e.got);
 				}
@@ -13153,8 +13161,8 @@ async function yg(e, t) {
 		q("alle Daten übertragen");
 		let o = !1;
 		for (let e = 0; e < 4 && !o; e++) {
-			let t = fg(15e3, "Das Gerät hat das Ende nicht bestätigt.", (e) => e === "ok");
-			await pg(["mape"]);
+			let t = pg(15e3, "Das Gerät hat das Ende nicht bestätigt.", (e) => e === "ok");
+			await mg(["mape"]);
 			try {
 				await t, o = !0;
 			} catch (t) {
@@ -13162,22 +13170,22 @@ async function yg(e, t) {
 			}
 		}
 		if (!o) {
-			let t = await vg();
+			let t = await yg();
 			q("Stand nach Abschluss:", t ? `${t.got}/${t.expected} läuft=${t.up} ${t.diag ?? ""}` : "keine Antwort"), o = !!t && !t.up && t.got === e.length && t.expected === e.length;
 		}
 		if (G.mapResume = null, J("mapi"), !o) throw ch("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Meist ist die Karte trotzdem fertig: Gerät trennen, neu verbinden und unter „Offline-Karte“ nachsehen.");
 		q("fertig"), Q("Karte „" + t + "“ übertragen (" + r(e.length) + " KB).");
 	} catch (e) {
-		q("Fehler:", e.message), q(_g()), G.mapLogText = hg.join("\n"), Q("Karte: " + lh(e), !0);
+		q("Fehler:", e.message), q(vg()), G.mapLogText = gg.join("\n"), Q("Karte: " + lh(e), !0);
 	} finally {
 		G.mapUp = null, $();
 	}
 }
-function bg(e) {
+function xg(e) {
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>ThinkKira Track</name><trkseg>\n${e.map(([e, t, n]) => `    <trkpt lat="${(e * 1e-7).toFixed(7)}" lon="${(t * 1e-7).toFixed(7)}">${n ? `<time>${(/* @__PURE__ */ new Date(n * 1e3)).toISOString()}</time>` : ""}</trkpt>`).join("\n")}\n</trkseg></trk>\n</gpx>\n`;
 }
-var xg = (e) => String(e).replace(/[|\n\r]/g, " ").trim().slice(0, 19) || "WP";
-async function Sg(e) {
+var Sg = (e) => String(e).replace(/[|\n\r]/g, " ").trim().slice(0, 19) || "WP";
+async function Cg(e) {
 	let t = R(W.Mesh.WaypointSchema, {
 		id: Math.floor(Math.random() * 0x7fffffff),
 		name: e.name.slice(0, 29),
@@ -13192,10 +13200,10 @@ async function Sg(e) {
 		from: G.myNodeNum
 	});
 }
-var Cg = 287, wg;
-function Tg(e) {
+var wg = 287, Tg;
+function Eg(e) {
 	let t = e?.payloadVariant?.case === "decoded" ? e.payloadVariant.value : null;
-	if (!t || t.portnum !== Cg) return;
+	if (!t || t.portnum !== wg) return;
 	let n = new TextDecoder().decode(t.payload);
 	G.diag && (G.diag.kira++, G.diag.lastKira = n.slice(0, 30));
 	let [r, i, a, ...o] = n.split("|");
@@ -13209,7 +13217,7 @@ function Tg(e) {
 		return;
 	}
 	if (r === "A") {
-		G.alarms = Vg(n.slice(2)), K();
+		G.alarms = Wg(n.slice(2)), K();
 		return;
 	}
 	if (r === "E") {
@@ -13218,6 +13226,18 @@ function Tg(e) {
 			battery: +a,
 			charging: o[0] === "1"
 		}, K();
+		return;
+	}
+	if (r === "b") {
+		i === "end" ? (G.bootLog = G.bootLogBuf ?? [], G.bootLogBuf = null) : (G.bootLogBuf ??= []).push({
+			reason: i,
+			up: a,
+			heap: o[0],
+			thread: o[1],
+			at: o[2],
+			crumb: o[3],
+			version: o[4]
+		}), K();
 		return;
 	}
 	if (r === "B") {
@@ -13241,7 +13261,7 @@ function Tg(e) {
 		G.kira = {
 			mode: i,
 			version: a
-		}, K();
+		}, Bg("0.7.2") && !G.bootLog && J("bl"), K();
 		return;
 	}
 	if (r === "k") {
@@ -13249,7 +13269,7 @@ function Tg(e) {
 			size: +a,
 			level: +o[0],
 			bbox: o.slice(1, 5).map((e) => e * 1e-7)
-		} : i === "none" ? G.mapInfo = !1 : i === "ready" ? dg?.resolve("ready") : i === "ok" ? (dg?.resolve("ok"), J("mapi")) : i === "a" && dg?.resolve(o.length >= 2 ? {
+		} : i === "none" ? G.mapInfo = !1 : i === "ready" ? fg?.resolve("ready") : i === "ok" ? (fg?.resolve("ok"), J("mapi")) : i === "a" && fg?.resolve(o.length >= 2 ? {
 			got: +a,
 			expected: +o[0],
 			up: o[1] === "1",
@@ -13273,10 +13293,11 @@ function Tg(e) {
 			Q("Track im Gerät gelöscht.");
 			return;
 		}
+		if (G.trackBuf == null) return;
 		if (e.startsWith("end|")) {
 			let e = (G.trackBuf ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number));
 			if (G.trackBuf = null, !e.length) return Q("Der Track im Gerät ist leer.", !0);
-			let t = new Blob([bg(e)], { type: "application/gpx+xml" });
+			let t = new Blob([xg(e)], { type: "application/gpx+xml" });
 			H("a", {
 				href: URL.createObjectURL(t),
 				download: "thinkkira-track.gpx"
@@ -13305,11 +13326,11 @@ function Tg(e) {
 	}
 	if (r === "T") {
 		let e = n.slice(2);
-		e === "end" ? (G.tips = Nh(G.tipsBuf ?? ""), G.tipsBuf = "", K()) : /^ok\|\d+$/.test(e) ? (Q(+e.slice(3) ? `${e.slice(3)} Tipps gespeichert.` : "Keine Tipps mehr im Gerät."), J("tg")) : G.tipsBuf = (G.tipsBuf ?? "") + e;
+		e === "end" ? (G.tips = Ph(G.tipsBuf ?? ""), G.tipsBuf = "", K()) : /^ok\|\d+$/.test(e) ? (Q(+e.slice(3) ? `${e.slice(3)} Tipps gespeichert.` : "Keine Tipps mehr im Gerät."), J("tg")) : G.tipsBuf = (G.tipsBuf ?? "") + e;
 		return;
 	}
 	if (r === "u") {
-		G.ui = Ih([
+		G.ui = Lh([
 			i,
 			a,
 			...o
@@ -13359,7 +13380,7 @@ function Tg(e) {
 			counters: null,
 			heard: [],
 			range: []
-		}, G.kiraStats.range.unshift(e), $(), Q("Antwort von " + Eg(a) + ": " + e.rssiUs + " dBm"));
+		}, G.kiraStats.range.unshift(e), $(), Q("Antwort von " + Dg(a) + ": " + e.rssiUs + " dBm"));
 		return;
 	}
 	if (r === "s" && i === "end") {
@@ -13367,12 +13388,12 @@ function Tg(e) {
 		return;
 	}
 	if (r === "err") {
-		i.startsWith("Karte") && (q("Gerät meldet:", i), dg?.reject(Error(i))), Q("Gerät meldet: " + i, !0);
+		i.startsWith("Karte") && (q("Gerät meldet:", i), fg?.reject(Error(i))), Q("Gerät meldet: " + i, !0);
 		return;
 	}
 	if (r !== "w") return;
 	if (i === "end") {
-		clearTimeout(wg), G.wifiScanning = !1, G.wifiNets.sort((e, t) => t.rssi - e.rssi), $(), a === "-1" ? Q("Diese Firmware kann keine WLAN-Suche.", !0) : Q(G.wifiNets.length ? G.wifiNets.length + " WLAN-Netze gefunden. Bitte unten auswählen." : "Keine WLAN-Netze gefunden.");
+		clearTimeout(Tg), G.wifiScanning = !1, G.wifiNets.sort((e, t) => t.rssi - e.rssi), $(), a === "-1" ? Q("Diese Firmware kann keine WLAN-Suche.", !0) : Q(G.wifiNets.length ? G.wifiNets.length + " WLAN-Netze gefunden. Bitte unten auswählen." : "Keine WLAN-Netze gefunden.");
 		return;
 	}
 	let s = o.join("|");
@@ -13385,29 +13406,29 @@ function Tg(e) {
 async function J(e) {
 	if (!G.device) return !1;
 	try {
-		return await G.device.sendPacket(new TextEncoder().encode(e), Cg, "self", 0, !1, !1), !0;
+		return await G.device.sendPacket(new TextEncoder().encode(e), wg, "self", 0, !1, !1), !0;
 	} catch (e) {
 		return console.error(e), !1;
 	}
 }
-function Eg(e) {
+function Dg(e) {
 	let t = G.nodes.get(parseInt(e, 16));
 	return t?.user?.shortName || t?.user?.longName || "!" + e;
 }
-async function Dg() {
+async function Og() {
 	if (G.device && !G.wifiScanning) {
 		G.wifiScanning = !0, G.wifiNets = [], $();
 		try {
-			await G.device.sendPacket(new TextEncoder().encode("wifiscan"), Cg, "self", 0, !1, !1);
+			await G.device.sendPacket(new TextEncoder().encode("wifiscan"), wg, "self", 0, !1, !1);
 		} catch (e) {
 			console.error(e);
 		}
-		clearTimeout(wg), wg = setTimeout(() => {
+		clearTimeout(Tg), Tg = setTimeout(() => {
 			G.wifiScanning && (G.wifiScanning = !1, $(), Q("Das Gerät antwortet nicht auf die WLAN-Suche. Bitte zuerst die neueste ThinkKira-Firmware über den Loader aufspielen.", !0));
 		}, 12e3);
 	}
 }
-function Og(e, t) {
+function kg(e, t) {
 	let n = "tk-ssid", r = "__manuell__", i = e() ?? "", a = G.wifiNets ?? [], o = H("select", {
 		id: n,
 		class: "form-select form-select-sm"
@@ -13431,18 +13452,18 @@ function Og(e, t) {
 	let c = H("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
-		onclick: Dg
-	}, G.wifiScanning ? H("span", { class: "spinner-border spinner-border-sm me-1" }) : kg("fa-search"), G.wifiScanning ? "Suche …" : "Netze suchen");
+		onclick: Og
+	}, G.wifiScanning ? H("span", { class: "spinner-border spinner-border-sm me-1" }) : Ag("fa-search"), G.wifiScanning ? "Suche …" : "Netze suchen");
 	return (G.wifiScanning || !G.device) && (c.disabled = !0), {
 		input: H("div", {}, H("div", { class: "input-group input-group-sm" }, o, c), s),
 		id: n
 	};
 }
-var kg = (e) => H("i", { class: "fas " + e + " me-1" }), Y = (e, t, n = "primary", r) => H("button", {
+var Ag = (e) => H("i", { class: "fas " + e + " me-1" }), Y = (e, t, n = "primary", r) => H("button", {
 	type: "button",
 	class: "btn btn-sm btn-" + n + " me-2 mt-2",
 	onclick: t
-}, r ? kg(r) : null, e), X = (...e) => H("div", { class: "row g-3 mb-3" }, ...e.filter(Boolean).map((e) => H("div", { class: "col-lg-6" }, e))), Z = (e) => H("div", { class: "form-text mb-2" }, e), Ag = [
+}, r ? Ag(r) : null, e), X = (...e) => H("div", { class: "row g-3 mb-3" }, ...e.filter(Boolean).map((e) => H("div", { class: "col-lg-6" }, e))), Z = (e) => H("div", { class: "form-text mb-2" }, e), jg = [
 	{
 		id: "device",
 		title: "Gerät",
@@ -13514,11 +13535,11 @@ var kg = (e) => H("i", { class: "fas " + e + " me-1" }), Y = (e, t, n = "primary
 		ic: "fa-cog"
 	}
 ];
-function jg() {
+function Mg() {
 	let e = G.metadata, t = G.nodes.get(G.myNodeNum), n = (e, t) => H("div", { class: "col-6 col-md-3" }, H("div", { class: "small text-muted" }, e), H("div", { class: "fw-bold" }, t));
 	return H("div", { class: "row g-2 mb-3" }, n("Name", t?.user?.longName ?? "–"), n("Knoten-Nr.", G.myNodeNum ? "!" + G.myNodeNum.toString(16).padStart(8, "0") : "–"), n("Firmware", e?.firmwareVersion ?? "–"), n("Knoten bekannt", String(G.nodes.size)));
 }
-function Mg() {
+function Ng() {
 	let e = G.nodes.get(G.myNodeNum), t = null;
 	if (e?.user) {
 		let n = Gu(W.Mesh.UserSchema, e.user);
@@ -13528,18 +13549,18 @@ function Mg() {
 			"hwModel",
 			"publicKey",
 			"role"
-		] }), Y("Name speichern", () => $h((e) => e.setOwner(n)), "primary", "fa-save"));
+		] }), Y("Name speichern", () => eg((e) => e.setOwner(n)), "primary", "fa-save"));
 	}
-	let n = G.config.device ? U("Geräte-Einstellungen", sh(W.Config.Config_DeviceConfigSchema, G.config.device), Y("Speichern", () => eg("device"), "primary", "fa-save")) : null;
+	let n = G.config.device ? U("Geräte-Einstellungen", sh(W.Config.Config_DeviceConfigSchema, G.config.device), Y("Speichern", () => tg("device"), "primary", "fa-save")) : null;
 	return X(t, n);
 }
-function Ng(e) {
+function Pg(e) {
 	let t = G.config[e];
 	if (!t) return H("div", { class: "alert alert-warning" }, "Noch nicht vom Gerät geladen.");
 	let n = W.Config.ConfigSchema.fields.find((t) => t.localName === e).message;
-	return X(U(Jm[e] ?? e, e === "lora" ? Z("Für Deutschland: Region EU_868. Der eigene ThinkKira-Funkmodus kommt mit Firmware-Phase 2.") : null, e === "network" ? Z("„Netze suchen“ lässt das Gerät die WLAN-Netze in der Nähe suchen (dauert ein paar Sekunden). Ist WLAN an, ist Bluetooth aus.") : null, e === "network" && G.wifi ? Pg() : null, sh(n, t, e === "network" ? { custom: { wifiSsid: Og } } : {}), Y("Speichern", () => eg(e), "primary", "fa-save")));
+	return X(U(Jm[e] ?? e, e === "lora" ? Z("Für Deutschland: Region EU_868. Der eigene ThinkKira-Funkmodus kommt mit Firmware-Phase 2.") : null, e === "network" ? Z("„Netze suchen“ lässt das Gerät die WLAN-Netze in der Nähe suchen (dauert ein paar Sekunden). Ist WLAN an, ist Bluetooth aus.") : null, e === "network" && G.wifi ? Fg() : null, sh(n, t, e === "network" ? { custom: { wifiSsid: kg } } : {}), Y("Speichern", () => tg(e), "primary", "fa-save")));
 }
-function Pg() {
+function Fg() {
 	let e = G.wifi;
 	return e.on ? e.up ? H("div", { class: "small mb-2 d-flex flex-wrap align-items-center gap-2" }, `WLAN am Gerät: verbunden, Adresse ${e.ip}`, G.wlanHost === e.ip ? H("span", { class: "badge text-bg-success" }, "für „Per WLAN verbinden“ gemerkt") : H("button", {
 		type: "button",
@@ -13549,23 +13570,23 @@ function Pg() {
 		}
 	}, "Adresse für „Per WLAN verbinden“ merken")) : H("div", { class: "small mb-2" }, "WLAN am Gerät: an, aber nicht verbunden") : H("div", { class: "small mb-2" }, "WLAN am Gerät: aus");
 }
-function Fg() {
+function Ig() {
 	let e = [];
 	for (let t = 0; t < 8; t++) {
 		let n = G.channels[t];
-		n && e.push(U(`Kanal ${t}${t === 0 ? " (primär)" : ""}`, sh(W.Channel.ChannelSchema, n, { skip: ["index"] }), Y(`Kanal ${t} speichern`, () => $h((e) => e.setChannel(n)), "primary", "fa-save")));
-	}
-	return X(...e);
-}
-function Ig() {
-	let e = [];
-	for (let t of W.ModuleConfig.ModuleConfigSchema.fields) {
-		let n = G.moduleConfig[t.localName];
-		n && e.push(U(Jm[t.localName] ?? t.localName, sh(t.message, n), Y("Speichern", () => tg(t.localName), "primary", "fa-save")));
+		n && e.push(U(`Kanal ${t}${t === 0 ? " (primär)" : ""}`, sh(W.Channel.ChannelSchema, n, { skip: ["index"] }), Y(`Kanal ${t} speichern`, () => eg((e) => e.setChannel(n)), "primary", "fa-save")));
 	}
 	return X(...e);
 }
 function Lg() {
+	let e = [];
+	for (let t of W.ModuleConfig.ModuleConfigSchema.fields) {
+		let n = G.moduleConfig[t.localName];
+		n && e.push(U(Jm[t.localName] ?? t.localName, sh(t.message, n), Y("Speichern", () => ng(t.localName), "primary", "fa-save")));
+	}
+	return X(...e);
+}
+function Rg() {
 	let e = !!G.kira;
 	e && !G.devWps && !G.wpAsked && (G.wpAsked = !0, setTimeout(() => J("wpl"), 0));
 	let t = H("input", {
@@ -13588,7 +13609,7 @@ function Lg() {
 		class: "form-check-input",
 		id: "tk-wp-mesh"
 	}), a = () => !t.value || !n.value || !r.value ? (Q("Name, Breite und Länge ausfüllen", !0), null) : {
-		name: xg(t.value),
+		name: Sg(t.value),
 		lat: parseFloat(n.value),
 		lon: parseFloat(r.value)
 	}, o = G.devWps ?? [], s = o.map((e) => {
@@ -13599,7 +13620,7 @@ function Lg() {
 			maxlength: "19",
 			"aria-label": "Name"
 		});
-		t.addEventListener("change", () => J("wpr|" + e.idx + "|" + xg(t.value)));
+		t.addEventListener("change", () => J("wpr|" + e.idx + "|" + Sg(t.value)));
 		let n = (e, t, n) => H("button", {
 			type: "button",
 			class: "btn btn-sm btn-outline-secondary",
@@ -13624,8 +13645,8 @@ function Lg() {
 		accept: ".gpx,application/gpx+xml"
 	});
 	c.addEventListener("change", async () => {
-		let e = ag(await c.files[0].text()), t = 64 - o.length;
-		for (let n of e.slice(0, t)) J(`wpa|${xg(n.name)}|${Math.round(n.lat * 1e7)}|${Math.round(n.lon * 1e7)}`);
+		let e = og(await c.files[0].text()), t = 64 - o.length;
+		for (let n of e.slice(0, t)) J(`wpa|${Sg(n.name)}|${Math.round(n.lat * 1e7)}|${Math.round(n.lon * 1e7)}`);
 		Q(e.length > t ? `${t} von ${e.length} Wegpunkten übernommen (Gerät hat Platz für 64).` : `${e.length} Wegpunkte ins Gerät übernommen.`);
 	});
 	let l = H("input", {
@@ -13635,12 +13656,12 @@ function Lg() {
 		max: "500",
 		value: String(G.arrive ?? 20),
 		id: "tk-arrive"
-	}), u = e ? U("Wegpunkte im Gerät (" + o.length + " von 64)", G.navTarget ? H("div", { class: "alert alert-info py-1 px-2 small" }, "Aktuelles Ziel: " + G.navTarget) : null, o.length ? Kg([
+	}), u = e ? U("Wegpunkte im Gerät (" + o.length + " von 64)", G.navTarget ? H("div", { class: "alert alert-info py-1 px-2 small" }, "Aktuelles Ziel: " + G.navTarget) : null, o.length ? Yg([
 		"Name",
 		"Position",
 		""
 	], s) : H("p", { class: "text-muted small" }, G.devWps ? "Noch keine Wegpunkte im Gerät." : "Lese Wegpunkte …"), H("div", { class: "mb-2" }, H("label", { class: "form-label small mb-1" }, "GPX-Datei ins Gerät übernehmen"), c), Y("Als GPX exportieren", () => {
-		let e = new Blob([og(o.map((e) => ({
+		let e = new Blob([sg(o.map((e) => ({
 			name: e.name,
 			latitudeI: e.lat * 1e7,
 			longitudeI: e.lon * 1e7
@@ -13654,10 +13675,10 @@ function Lg() {
 		for: "tk-wp-mesh"
 	}, "Auch als Meshtastic-Wegpunkt an alle senden")), e ? Y("Im Gerät speichern", async () => {
 		let e = a();
-		e && (J(`wpa|${e.name}|${Math.round(e.lat * 1e7)}|${Math.round(e.lon * 1e7)}`), i.checked && await Sg(e), Q("Wegpunkt gespeichert" + (i.checked ? " und gesendet" : "")));
+		e && (J(`wpa|${e.name}|${Math.round(e.lat * 1e7)}|${Math.round(e.lon * 1e7)}`), i.checked && await Cg(e), Q("Wegpunkt gespeichert" + (i.checked ? " und gesendet" : "")));
 	}, "primary", "fa-save") : null, Y("Nur an alle senden", async () => {
 		let e = a();
-		e && (await Sg(e), Q("Wegpunkt gesendet"), $());
+		e && (await Cg(e), Q("Wegpunkt gesendet"), $());
 	}, "outline-secondary", "fa-paper-plane")), f = e ? U("Navigation & Track", H("label", {
 		class: "form-label small mb-1",
 		for: "tk-arrive"
@@ -13670,18 +13691,35 @@ function Lg() {
 	}, "outline-secondary", "fa-route"), Z("Der Track wird als GPX-Datei gespeichert und erscheint zusätzlich im Bereich „Karte“: dort mit Start, Ende, Strecke, Dauer und Uhrzeit jedes Punkts."), Y("Track im Gerät löschen", () => confirm("Den aufgezeichneten Track im Gerät löschen?") && J("trc"), "outline-danger", "fa-trash")) : null;
 	return H("div", {}, X(u, d), X(f));
 }
-function Rg() {
+function zg() {
 	let e = H("textarea", {
 		rows: "6",
 		class: "form-control form-control-sm",
 		placeholder: "Eine Nachricht pro Zeile, z. B.\nOK\nBin unterwegs\nBrauche Hilfe"
 	});
-	return X(U("Schnellantworten", Z("Erscheinen auf dem Gerät unter Nachrichten → Antworten. Eine Nachricht pro Zeile."), e, Y("Speichern", () => $h((t) => t.setCannedMessages(R(W.CannedMessages.CannedMessageModuleConfigSchema, { messages: e.value.split("\n").map((e) => e.trim()).filter(Boolean).join("|") }))), "primary", "fa-save")));
+	return X(U("Schnellantworten", Z("Erscheinen auf dem Gerät unter Nachrichten → Antworten. Eine Nachricht pro Zeile."), e, Y("Speichern", () => eg((t) => t.setCannedMessages(R(W.CannedMessages.CannedMessageModuleConfigSchema, { messages: e.value.split("\n").map((e) => e.trim()).filter(Boolean).join("|") }))), "primary", "fa-save")));
 }
-function zg(e) {
+function Bg(e) {
+	let t = (G.kira?.version ?? "0").split(".").map(Number), n = e.split(".").map(Number);
+	for (let e = 0; e < 3; e++) if ((t[e] || 0) !== n[e]) return (t[e] || 0) > n[e];
+	return !0;
+}
+function Vg() {
+	if (!Bg("0.7.2")) return null;
+	let e = G.bootLog, t = (e ?? []).map((e) => {
+		let t = e.up === "-" ? "?" : Hg(+e.up), n = [e.thread === "-" ? "" : "Ablauf: " + e.thread, e.crumb === "-" ? "" : "bei: " + e.crumb].filter(Boolean).join(", ");
+		return H("li", {}, `${e.reason} nach ${t}` + (e.heap !== "-" && +e.heap ? ` · min. frei ${e.heap} KB` : "") + (n ? ` · ${n}` : "") + ` · ${e.version}`);
+	});
+	return H("details", { class: "small mt-2" }, H("summary", {}, "Neustart-Protokoll (für die Fehlersuche)"), e ? t.length ? H("ol", { class: "mb-1 ps-3" }, ...t) : H("div", { class: "text-muted" }, "Noch keine Einträge.") : H("div", { class: "text-muted" }, "Wird gelesen …"), H("button", {
+		type: "button",
+		class: "btn btn-sm btn-outline-secondary mt-1",
+		onclick: () => J("bl")
+	}, "Neu lesen"), H("div", { class: "form-text" }, "Neueste zuerst. „Ablauf“ zeigt, was im Gerät gerade lief, als es neu startete. Bei Problemen bitte diese Liste schicken."));
+}
+function Hg(e) {
 	return e < 3600 ? Math.round(e / 60) + " min" : e < 86400 ? (e / 3600).toFixed(1).replace(".", ",") + " h" : (e / 86400).toFixed(1).replace(".", ",") + " Tagen";
 }
-var Bg = [
+var Ug = [
 	"Mo",
 	"Di",
 	"Mi",
@@ -13690,7 +13728,7 @@ var Bg = [
 	"Sa",
 	"So"
 ];
-function Vg(e) {
+function Wg(e) {
 	return e.split(";").filter(Boolean).map((e) => {
 		let [t, n, r, ...i] = e.split(",");
 		return {
@@ -13701,8 +13739,8 @@ function Vg(e) {
 		};
 	});
 }
-var Hg = (e) => e.map((e) => `${e.time.replace(":", "")},${e.days},${+!!e.on},${e.label.replace(/[;|\n]/g, " ").slice(0, 24)}`).join(";");
-function Ug() {
+var Gg = (e) => e.map((e) => `${e.time.replace(":", "")},${e.days},${+!!e.on},${e.label.replace(/[;|\n]/g, " ").slice(0, 24)}`).join(";");
+function Kg() {
 	let e = G.sos;
 	if (!e) return U("SOS", Z(G.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
 	let t = (e, t, n, r, i, a) => {
@@ -13734,7 +13772,7 @@ function Ug() {
 		await J(`sos|${+r.value}|${+a.value}|${+s.value}|${e}`) && Q("SOS-Einstellungen gespeichert.");
 	}, "primary", "fa-save"));
 }
-function Wg() {
+function qg() {
 	if (!G.alarms) return U("Wecker & Erinnerungen", Z(G.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
 	let e = G.alarmsDraft ??= G.alarms.map((e) => ({ ...e })), t = e.map((t, n) => {
 		let r = H("input", {
@@ -13758,7 +13796,7 @@ function Wg() {
 			id: `tk-al-on-${n}`
 		});
 		a.checked = t.on, a.addEventListener("change", () => t.on = a.checked);
-		let o = Bg.map((e, r) => {
+		let o = Ug.map((e, r) => {
 			let i = H("input", {
 				type: "checkbox",
 				class: "btn-check",
@@ -13795,10 +13833,10 @@ function Wg() {
 			label: "Wecker"
 		}), K();
 	}, "outline-secondary", "fa-plus") : null, Y("Wecker speichern", async () => {
-		await J("al|" + Hg(e)) && (G.alarmsDraft = null, Q("Wecker gespeichert."));
+		await J("al|" + Gg(e)) && (G.alarmsDraft = null, Q("Wecker gespeichert."));
 	}, "primary", "fa-save"), Z("Im Schlafmodus („Maximal sparen“) kann ein Wecker bis zu einige Minuten später klingeln."));
 }
-function Gg() {
+function Jg() {
 	let e = G.kira, t;
 	if (!e) t = U("Funkmodus", H("div", { class: "alert alert-warning mb-0" }, "Keine Antwort vom ThinkKira-Modul. Bitte die neueste ThinkKira-Firmware über den Loader aufspielen."));
 	else {
@@ -13812,33 +13850,33 @@ function Gg() {
 		}, "Modus"), n), Z("Kira-Funk nutzt ein eigenes Sync-Word: Die Geräte hören nur noch andere ThinkKira-Geräte im Kira-Funk, nicht mehr das Meshtastic-Netz. Kanäle und Verschlüsselung bleiben gleich. Beim Wechsel startet das Gerät neu."), Y("Modus speichern", async () => {
 			if (n.value === e.mode) return Q("Der Modus ist schon eingestellt.");
 			await J("mode|" + n.value) && Q("Gespeichert. Das Gerät startet neu – danach bitte neu verbinden.");
-		}, "primary", "fa-save"), H("div", { class: "small text-muted mt-2" }, "ThinkKira " + e.version), G.boot ? H("div", { class: "small text-muted" }, `Läuft seit ${zg(G.boot.up)} · letzter Neustart: ${G.boot.reason} · frei ${G.boot.heap} KB`) : null);
+		}, "primary", "fa-save"), H("div", { class: "small text-muted mt-2" }, "ThinkKira " + e.version), G.boot ? H("div", { class: "small text-muted" }, `Läuft seit ${Hg(G.boot.up)} · letzter Neustart: ${G.boot.reason} · frei ${G.boot.heap} KB`) : null, Vg());
 	}
 	let n = G.kiraStats, r = [];
 	if (n?.counters) {
 		let e = n.counters, t = (e, t) => H("div", { class: "col-6 col-md-4" }, H("div", { class: "small text-muted" }, e), H("div", { class: "fw-bold" }, String(t)));
 		r.push(H("div", { class: "row g-2 mb-3" }, t("Empfangen", e.rxGood), t("Empfangsfehler", e.rxBad), t("Gesendet", e.tx), t("Weitergeleitet", e.relay), t("Pings", e.pings), t("Antworten", e.pongs)));
 	}
-	n?.heard?.length && (r.push(H("div", { class: "fw-bold small mb-1" }, "Zuletzt gehört")), r.push(Kg([
+	n?.heard?.length && (r.push(H("div", { class: "fw-bold small mb-1" }, "Zuletzt gehört")), r.push(Yg([
 		"Knoten",
 		"RSSI",
 		"SNR",
 		"vor"
 	], n.heard.map((e) => [
-		Eg(e.from),
+		Dg(e.from),
 		e.rssi + " dBm",
 		e.snr.toFixed(1) + " dB",
 		e.ago + " s"
 	])))), n || r.push(Z("Noch keine Werte geladen."));
 	let i = U("Funk-Statistik", ...r, Y("Aktualisieren", () => J("stats"), "outline-secondary", "fa-sync")), a = [Z("Sendet einen Ping an alle direkt erreichbaren ThinkKira-Geräte (ohne Weiterleitung). Jede Antwort zeigt, wie gut beide Seiten sich hören.")];
-	n?.range?.length && a.push(Kg([
+	n?.range?.length && a.push(Yg([
 		"#",
 		"Gerät",
 		"dort gehört",
 		"hier gehört"
 	], n.range.map((e) => [
 		String(e.seq),
-		Eg(e.from),
+		Dg(e.from),
 		e.rssiThem + " dBm / " + e.snrThem.toFixed(1) + " dB",
 		e.rssiUs + " dBm / " + e.snrUs.toFixed(1) + " dB"
 	])));
@@ -13852,16 +13890,18 @@ function Gg() {
 		"Navigation",
 		"Karte",
 		"Knoten",
-		"Einstellungen"
+		"Einstellungen",
+		"Kompass"
 	][+e]).join(" → ")), H("div", {}, "Schnellantworten: " + c.replies.join(", "))) : H("div", { class: "alert alert-warning py-2 mb-1" }, "Das Gerät kennt noch kein Design. Bitte ThinkKira 0.3.2 oder neuer über den Loader aufspielen."), Y("Design-Datei ans Gerät übertragen …", async () => {
-		let e = await Uh();
+		let e = await Wh();
 		if (e) try {
-			let t = Hh(await e.text());
+			let t = Uh(await e.text());
 			if (!G.device) return Q("Bitte zuerst das Gerät verbinden.", !0);
+			let n = !Bg("0.7.2");
 			for (let e of [
-				Lh(t),
-				...Rh(t.menus),
-				...t.tips ? Fh(t.tips) : []
+				Rh(t, n),
+				...zh(t.menus, n),
+				...t.tips ? Ih(t.tips) : []
 			]) J(e);
 			Q("Design „" + e.name + "“ wird übertragen …");
 		} catch (e) {
@@ -13872,7 +13912,7 @@ function Gg() {
 		try {
 			e = G.menuText ? mh(G.menuText) : null;
 		} catch {}
-		Vh({
+		Hh({
 			...c,
 			...e && e[5]?.length ? { menus: e } : {},
 			tips: G.tips ?? []
@@ -13886,19 +13926,19 @@ function Gg() {
 	}, H("div", {
 		class: "progress-bar",
 		style: `width:${Math.round(100 * d.sent / d.total)}%`
-	})), Y("Abbrechen", () => d.cancel = !0, "outline-danger", "fa-times")) : H("div", {}, ug(), Y("Karte laden", async () => {
-		let e = (G.mapList || sg).find((e) => e.name === G.mapPick) ?? sg[0];
+	})), Y("Abbrechen", () => d.cancel = !0, "outline-danger", "fa-times")) : H("div", {}, dg(), Y("Karte laden", async () => {
+		let e = (G.mapList || cg).find((e) => e.name === G.mapPick) ?? cg[0];
 		try {
 			Q("Lade Karte „" + e.title + "“ …");
-			let t = await fetch(mg() + "?map=" + encodeURIComponent(e.name));
+			let t = await fetch(hg() + "?map=" + encodeURIComponent(e.name));
 			if (!t.ok) throw ch("Karte nicht erreichbar (" + t.status + ").");
-			await yg(new Uint8Array(await t.arrayBuffer()), e.title);
+			await bg(new Uint8Array(await t.arrayBuffer()), e.title);
 		} catch (e) {
 			Q(lh(e), !0);
 		}
 	}, "primary", "fa-map"), Y("Kartendatei wählen …", async () => {
-		let e = await Uh(".tkm");
-		e && await yg(new Uint8Array(await e.arrayBuffer()), e.name);
+		let e = await Wh(".tkm");
+		e && await bg(new Uint8Array(await e.arrayBuffer()), e.name);
 	}, "outline-secondary", "fa-folder-open"), u ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, G.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(G.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Detailkarten zeigen auch Wege und Pfade, die groben Karten nur Hauptstraßen, Flüsse und Orte. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), ee = G.energy, te;
 	if (e && ee) {
 		let e = [
@@ -13919,31 +13959,31 @@ function Gg() {
 			await J("prof|" + t.value) && Q("Gespeichert. Falls nötig startet das Gerät neu – dann bitte neu verbinden.");
 		}, "primary", "fa-leaf"));
 	} else te = U("Energiesparen", Z(e ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
-	return H("div", {}, X(t, i), X(o, l), X(f, te), X(Ug(), Wg()), X(s));
+	return H("div", {}, X(t, i), X(o, l), X(f, te), X(Kg(), qg()), X(s));
 }
-function Kg(e, t) {
+function Yg(e, t) {
 	return H("div", { class: "table-responsive" }, H("table", { class: "table table-sm table-striped mb-2" }, H("thead", {}, H("tr", {}, ...e.map((e) => H("th", {}, e)))), H("tbody", {}, ...t.map((e) => H("tr", {}, ...e.map((e) => H("td", {}, e)))))));
 }
-function qg() {
+function Xg() {
 	let e = H("input", {
 		type: "file",
 		class: "form-control form-control-sm",
 		accept: "application/json,.json"
 	});
-	return e.addEventListener("change", () => ig(e.files[0])), X(U("Sicherung", Z("Alle Einstellungen, Kanäle und den Namen als Datei sichern oder zurückspielen."), Y("Alle Einstellungen sichern", rg, "primary", "fa-download"), H("div", { class: "mt-3" }, H("label", { class: "form-label small mb-1" }, "Sicherung wiederherstellen"), e)), U("Gerät", Y("Neustart", () => G.device?.reboot(2), "outline-secondary", "fa-redo"), Y("Werkseinstellungen", () => {
+	return e.addEventListener("change", () => ag(e.files[0])), X(U("Sicherung", Z("Alle Einstellungen, Kanäle und den Namen als Datei sichern oder zurückspielen."), Y("Alle Einstellungen sichern", ig, "primary", "fa-download"), H("div", { class: "mt-3" }, H("label", { class: "form-label small mb-1" }, "Sicherung wiederherstellen"), e)), U("Gerät", Y("Neustart", () => G.device?.reboot(2), "outline-secondary", "fa-redo"), Y("Werkseinstellungen", () => {
 		confirm("Alle Einstellungen auf Werkseinstellungen zurücksetzen?") && G.device?.factoryResetConfig();
 	}, "outline-danger", "fa-exclamation-triangle")));
 }
-function Jg() {
+function Zg() {
 	let e = G.page;
-	return e === "device" ? Mg() : e === "channels" ? Fg() : e.startsWith("cfg:") ? Ng(e.slice(4)) : e === "modules" ? Ig() : e === "waypoints" ? Lg() : e === "canned" ? Rg() : e === "thinkkira" ? Gg() : qg();
+	return e === "device" ? Ng() : e === "channels" ? Ig() : e.startsWith("cfg:") ? Pg(e.slice(4)) : e === "modules" ? Lg() : e === "waypoints" ? Rg() : e === "canned" ? zg() : e === "thinkkira" ? Jg() : Xg();
 }
-var Yg;
+var Qg;
 function Q(e, t = !1) {
-	let n = Gh.querySelector(".tk-msg");
-	n && (n.replaceChildren(H("div", { class: "alert shadow py-2 mb-0 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(Yg), Yg = setTimeout(() => n.replaceChildren(), 5e3));
+	let n = Kh.querySelector(".tk-msg");
+	n && (n.replaceChildren(H("div", { class: "alert shadow py-2 mb-0 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(Qg), Qg = setTimeout(() => n.replaceChildren(), 5e3));
 }
-function Xg() {
+function $g() {
 	let e = H("input", {
 		type: "text",
 		class: "form-control",
@@ -13952,13 +13992,13 @@ function Xg() {
 		"aria-label": "Adresse des Geräts im WLAN",
 		inputmode: "url"
 	});
-	return e.addEventListener("input", () => G.wlanHost = e.value), e.addEventListener("keydown", (e) => e.key === "Enter" && qh("wlan")), H("div", { class: "input-group w-auto" }, e, H("button", {
+	return e.addEventListener("input", () => G.wlanHost = e.value), e.addEventListener("keydown", (e) => e.key === "Enter" && Jh("wlan")), H("div", { class: "input-group w-auto" }, e, H("button", {
 		type: "button",
 		class: "btn btn-primary",
-		onclick: () => qh("wlan")
-	}, kg("fa-wifi"), "Per WLAN verbinden"));
+		onclick: () => Jh("wlan")
+	}, Ag("fa-wifi"), "Per WLAN verbinden"));
 }
-function Zg() {
+function e_() {
 	let e = "https://" + G.wlanHost;
 	return H("div", { class: "alert alert-info" }, H("div", { class: "fw-bold mb-1" }, "So klappt die Verbindung per WLAN:"), H("ol", { class: "mb-0" }, H("li", {}, "Gerät und Computer sind im selben WLAN. WLAN ist am Gerät eingeschaltet (Konfigurator → Einstellungen → WLAN). Bluetooth ist dann aus."), H("li", {}, "Die Adresse steht auf dem Gerät unter Menü → WLAN & Web."), H("li", {}, "Einmalig ", H("a", {
 		href: e,
@@ -13967,43 +14007,43 @@ function Zg() {
 	}, e + " öffnen"), " und die Zertifikats-Warnung bestätigen (Erweitert → Weiter zu …). Das Gerät hat ein eigenes Zertifikat."), H("li", {}, "Zurück hierher und nochmal „Per WLAN verbinden“ drücken. Fragt der Browser nach Zugriff auf Geräte im lokalen Netzwerk: Zulassen.")));
 }
 function $() {
-	if (!Gh) return;
+	if (!Kh) return;
 	let e = !!G.device, t = "serial" in navigator, n = "bluetooth" in navigator, r = G.status === "verbunden", i = [H("div", { class: "d-flex flex-wrap gap-2 align-items-center mb-3" }, e ? null : H("button", {
 		type: "button",
 		class: "btn btn-primary",
 		disabled: t ? null : "",
-		onclick: () => qh("serial")
-	}, kg("fa-plug"), "Per USB verbinden"), e ? null : H("button", {
+		onclick: () => Jh("serial")
+	}, Ag("fa-plug"), "Per USB verbinden"), e ? null : H("button", {
 		type: "button",
 		class: "btn btn-primary",
 		disabled: n ? null : "",
-		onclick: () => qh("ble")
-	}, kg("fa-plug"), "Per Bluetooth verbinden"), e ? null : Xg(), e ? H("button", {
+		onclick: () => Jh("ble")
+	}, Ag("fa-plug"), "Per Bluetooth verbinden"), e ? null : $g(), e ? H("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: Xh
-	}, kg("fa-times"), "Trennen") : null, H("span", { class: "badge " + (r ? "text-bg-success" : "text-bg-secondary") }, e ? G.status : G.status === "getrennt" ? "nicht verbunden" : G.status)), Gh.querySelector(".tk-msg") ?? H("div", {
+		onclick: Zh
+	}, Ag("fa-times"), "Trennen") : null, H("span", { class: "badge " + (r ? "text-bg-success" : "text-bg-secondary") }, e ? G.status : G.status === "getrennt" ? "nicht verbunden" : G.status)), Kh.querySelector(".tk-msg") ?? H("div", {
 		class: "tk-msg position-fixed bottom-0 end-0 p-3 z-3",
 		role: "status",
 		"aria-live": "polite"
 	})];
-	if (!e && G.wlanHelp && i.push(Zg()), !t && !n && i.push(H("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden.")), !e) i.push(H("p", { class: "text-muted" }, "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
+	if (!e && G.wlanHelp && i.push(e_()), !t && !n && i.push(H("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden.")), !e) i.push(H("p", { class: "text-muted" }, "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
 	else {
-		i.push(jg());
+		i.push(Mg());
 		let e = H("ul", { class: "nav nav-pills flex-wrap gap-1 mb-3" });
-		for (let t of Ag) e.append(H("li", { class: "nav-item" }, H("button", {
+		for (let t of jg) e.append(H("li", { class: "nav-item" }, H("button", {
 			type: "button",
 			class: "nav-link py-1 px-2" + (G.page === t.id ? " active" : ""),
 			onclick: () => {
 				G.page = t.id, $();
 			}
-		}, kg(t.ic), t.title)));
-		i.push(e, Jg());
+		}, Ag(t.ic), t.title)));
+		i.push(e, Zg());
 	}
-	Gh.replaceChildren(...i.filter(Boolean));
+	Kh.replaceChildren(...i.filter(Boolean));
 }
-function Qg(e = "#tk-config") {
-	Gh = typeof e == "string" ? document.querySelector(e) : e, Gh && $();
+function t_(e = "#tk-config") {
+	Kh = typeof e == "string" ? document.querySelector(e) : e, Kh && $();
 }
-typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => Qg()) : Qg());
-export { Qg as mount };
+typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => t_()) : t_());
+export { t_ as mount };

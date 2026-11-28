@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+#include "KiraDiag.h"
 #include "KiraUpdate.h"
 #include "NodeDB.h"
 #include "configuration.h"
@@ -117,8 +118,11 @@ void updateAutoCheck()
         wifiUpSinceMs = now;
     bool firstDue = !lastCheckMs && now - wifiUpSinceMs > 60 * 1000UL;
     bool againDue = lastCheckMs && now - lastCheckMs > 12 * 3600 * 1000UL;
-    if (firstDue || againDue)
+    if (firstDue || againDue) {
+        diagCrumb("Update-Pruefung");
         updateCheckNow();
+        diagCrumb("");
+    }
 #endif
 }
 

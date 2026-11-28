@@ -152,7 +152,7 @@ void InkHUD::LogoApplet::onShutdown()
     textLeft = "";
     textRight = "";
     #ifdef THINKKIRA
-    textTitle = "Fahre herunter …";
+    textTitle = "Fahre herunter ...";
 #else
     textTitle = "Shutting Down...";
 #endif
@@ -187,7 +187,7 @@ void InkHUD::LogoApplet::onApplyingChanges()
     textLeft = "";
     textRight = "";
     #ifdef THINKKIRA
-    textTitle = "Übernehme Änderungen …";
+    textTitle = "Uebernehme Aenderungen ...";
 #else
     textTitle = "Applying changes";
 #endif
@@ -203,7 +203,7 @@ void InkHUD::LogoApplet::onReboot()
     textLeft = "";
     textRight = "";
     #ifdef THINKKIRA
-    textTitle = "Neustart …";
+    textTitle = "Starte neu ...";
 #else
     textTitle = "Rebooting...";
 #endif

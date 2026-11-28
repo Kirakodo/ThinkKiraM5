@@ -1,3 +1,6 @@
+#ifdef THINKKIRA
+#include "custom/core/KiraDiag.h"
+#endif
 #include "OSThread.h"
 #include "configuration.h"
 #include "memGet.h"
@@ -91,7 +94,13 @@ void OSThread::run()
 #endif
     currentThread = this;
     fromNowDuringRun = false;
+#ifdef THINKKIRA
+    ThinkKira::diagThread(ThreadName.c_str()); // Neustart-Protokoll: was lief zuletzt
+#endif
     auto newDelay = runOnce();
+#ifdef THINKKIRA
+    ThinkKira::diagThread("");
+#endif
 #ifdef DEBUG_HEAP
     auto newHeap = memGet.getFreeHeap();
     if (newHeap < heap)

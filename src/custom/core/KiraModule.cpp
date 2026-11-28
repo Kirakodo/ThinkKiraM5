@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #ifdef THINKKIRA
+#include "KiraDiag.h"
 #include "KiraModule.h"
 #include "RTC.h"
 #include <algorithm>
@@ -19,6 +20,7 @@
 #include "PowerStatus.h"
 #include "MeshService.h"
 #include "NodeDB.h"
+#include "modules/NodeInfoModule.h"
 #include "configuration.h"
 #include "main.h"
 #include <cstdlib>
@@ -75,6 +77,20 @@ void KiraModule::handleLocal(char *cmd)
         waypointCommand(cmd);
     else if (!strcmp(cmd, "trk"))
         sendTrack();
+    // bl: Neustart-Protokoll → b|zeile … b|end (neueste zuerst)
+    else if (!strcmp(cmd, "bl")) {
+        std::string t = diagLog();
+        size_t pos = 0;
+        while (pos < t.size()) {
+            size_t e = t.find('\n', pos);
+            if (e == std::string::npos)
+                e = t.size();
+            if (e > pos)
+                reply(("b|" + t.substr(pos, e - pos)).c_str());
+            pos = e + 1;
+        }
+        reply("b|end");
+    }
     else if (!strcmp(cmd, "trc")) {
         if (kiraNav)
             kiraNav->clearTrack();
@@ -142,18 +158,22 @@ void KiraModule::handleLocal(char *cmd)
     }
     // Anzeige: ss|schoner(0–4)|stil(0–5)|auffrischen(0–3)|text → Z|…; Bild: sib (Beginn) · sid|offset|base64 → Z|ia|bytes · sie (fertig) · six (löschen)
     else if (!strncmp(cmd, "ss|", 3)) {
-        char *f[4] = {nullptr};
+        // ss|wartezeit|stil|auffrischen|text[|logo] – logo (ab 0.7.2): Zusatz 0–3, +16 = hell auf dunkel
+        char *f[5] = {nullptr};
         char *p = cmd + 3;
-        for (int i = 0; i < 4 && p; i++) {
+        for (int i = 0; i < 5 && p; i++) {
             f[i] = p;
-            p = i < 3 ? strchr(p, '|') : nullptr;
+            p = strchr(p, '|');
             if (p)
                 *p++ = 0;
         }
         if (!f[3] || !setSaver(atoi(f[0]), atoi(f[1]), atoi(f[2]), f[3]))
             reply("err|Bildschirmschoner: ungültige Werte");
-        else
+        else {
+            if (f[4] && *f[4])
+                settings().saverLogo = (uint8_t)(atoi(f[4]) & 0x13);
             saveSettings();
+        }
         sendSaver();
     } else if (!strcmp(cmd, "sib")) {
         saverImageBegin();
@@ -575,9 +595,10 @@ void KiraModule::sendSos()
 void KiraModule::sendSaver()
 {
     const Settings &s = settings();
-    char out[110];
-    snprintf(out, sizeof(out), "Z|%u|%u|%u|%d|%s", (unsigned)s.saver, (unsigned)s.saverStyle, (unsigned)s.refresh, saverImageExists() ? 1 : 0,
-             s.saverText);
+    char out[120];
+    // Z|wartezeit|stil|auffrischen|bild|text|logo (logo ab 0.7.2; text enthält nie „|“)
+    snprintf(out, sizeof(out), "Z|%u|%u|%u|%d|%s|%u", (unsigned)s.saver, (unsigned)s.saverStyle, (unsigned)s.refresh, saverImageExists() ? 1 : 0,
+             s.saverText, (unsigned)s.saverLogo);
     reply(out);
 }
 
@@ -655,6 +676,23 @@ void KiraModule::wifiScan()
 #else
     reply("w|end|-1");
 #endif
+}
+
+// Alter Standardname „Meshtastic abcd“ → „ThinkKira abcd“ (Kennung bleibt). Einmal nach dem Start.
+void renameDefaultOwner()
+{
+    static bool done = false;
+    if (done || !nodeDB || !service || !nodeInfoModule)
+        return;
+    done = true;
+    char old[40];
+    snprintf(old, sizeof(old), "Meshtastic %04x", nodeDB->getNodeNum() & 0x0ffff);
+    if (strcmp(owner.long_name, old) != 0)
+        return;
+    snprintf(owner.long_name, sizeof(owner.long_name), "ThinkKira %04x", nodeDB->getNodeNum() & 0x0ffff);
+    service->reloadOwner(true);
+    nodeDB->saveToDisk(SEGMENT_DEVICESTATE | SEGMENT_NODEDATABASE);
+    LOG_INFO("[Kira] Gerätename -> %s", owner.long_name);
 }
 
 void setupModule()

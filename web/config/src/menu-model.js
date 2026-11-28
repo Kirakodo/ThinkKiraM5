@@ -38,6 +38,7 @@ export const ACTIONS = {
   "display.refresh": ["Volles Auffrischen (Blinken): aus/selten/normal/oft", "Auffrischen: normal"],
   "display.saver": ["Bildschirmschoner: aus/1/5/15/30 min", "Bildschirmschoner: aus"],
   "display.saverstyle": ["Stil des Bildschirmschoners wechseln", "Schoner: Uhr"],
+  "display.saverlogo": ["Logo-Schoner: Zusatz (Uhr, Datum, Name) und hell/dunkel", "Logo: Uhr"],
   "display.saverdemo": ["Bildschirmschoner jetzt zeigen", "Bildschirmschoner zeigen"],
   "display.clean": ["Bildschirm jetzt auffrischen", "Bildschirm auffrischen"],
   "alarm.list": ["Wecker & Erinnerungen", "Wecker"],
@@ -80,6 +81,10 @@ Imap.offline|Karten-Info
 P4
 Inodes.list|Knoten wählen …
 Iping|Reichweitentest (Ping)
+P6
+Inav.goto|Navigieren zu …
+Inav.wpsave|Wegpunkt hier speichern
+Inav.stop|Navigation beenden
 P5
 SFunk
 Iradio.mode|
@@ -93,6 +98,7 @@ Isound.toggle|
 Ipages|Seiten ein/aus
 Idisplay.saver|
 Idisplay.saverstyle|
+Idisplay.saverlogo|
 Idisplay.refresh|
 Idisplay.clean|Bildschirm auffrischen
 E
@@ -114,9 +120,12 @@ E
 
 export const MENU_MAX_TEXT = 3000;
 
-// Text → [6 Listen]; Eintrag { action, label } oder Untermenü { label, sub: [...] }
+export const MENU_PAGES = 7; // 0–5 wie bisher, 6 = Kompass (ab ThinkKira 0.7.2)
+
+// Text → [7 Listen]; Eintrag { action, label } oder Untermenü { label, sub: [...] }
+// Fehlt das Kompass-Menü (ältere Dateien), kommt das Standard-Menü dafür hinein.
 export function parseMenu(text) {
-  const menus = [[], [], [], [], [], []];
+  const menus = [[], [], [], [], [], [], []];
   let page = -1,
     sub = null;
   String(text)
@@ -131,7 +140,7 @@ export function parseMenu(text) {
       };
       if (k === "P") {
         page = +rest;
-        if (!(page >= 0 && page < 6) || rest === "") fail("ungültige Seite");
+        if (!(page >= 0 && page < MENU_PAGES) || rest === "") fail("ungültige Seite");
         sub = null;
       } else if (page < 0) fail("Eintrag ohne Seite");
       else if (k === "I") {
@@ -147,14 +156,16 @@ export function parseMenu(text) {
       else fail("unbekannter Zeilentyp");
     });
   if (!menus[5].length) throw new Error("Das Menü der Einstellungen darf nicht leer sein.");
+  if (!menus[6].length && text !== DEFAULT_MENU_TEXT) menus[6] = parseMenu(DEFAULT_MENU_TEXT)[6];
   return menus;
 }
 
 const clean = (t) => String(t ?? "").replace(/[\n\r|]/g, "").trim();
 
-export function menuToText(menus) {
+// pages = 6 für Geräte vor 0.7.2 (kennen die Kompass-Seite noch nicht)
+export function menuToText(menus, pages = MENU_PAGES) {
   let t = "";
-  menus.forEach((m, p) => {
+  menus.slice(0, pages).forEach((m, p) => {
     t += "P" + p + "\n";
     for (const e of m) {
       if (e.sub) {

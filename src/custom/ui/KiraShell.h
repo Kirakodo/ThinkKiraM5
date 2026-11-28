@@ -33,7 +33,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void auxLong();                     // Zweittaste lang
     void keyDown();                     // jede Taste gedrückt (Licht, Halten messen)
 
-    enum Page : uint8_t { P_START, P_MSG, P_NAV, P_MAP, P_NODES, P_SET, P_COUNT };
+    enum Page : uint8_t { P_START, P_MSG, P_NAV, P_MAP, P_NODES, P_SET, P_COMPASS, P_COUNT };
   private:
     struct Item {
         std::string label;
@@ -86,6 +86,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void drawStart();
     void drawMessages();
     void drawNav();
+    void drawCompass();
     void drawArrow(int16_t cx, int16_t cy, int16_t r, float angle);
     void drawMap();
     bool mapCenter(int32_t &lat, int32_t &lon);

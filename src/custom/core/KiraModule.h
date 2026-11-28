@@ -62,4 +62,5 @@ class KiraModule : public SinglePortModule
 
 extern KiraModule *kiraModule;
 void setupModule();
+void renameDefaultOwner(); // „Meshtastic abcd“ → „ThinkKira abcd“
 } // namespace ThinkKira

@@ -21,6 +21,8 @@
 #include "custom/core/KiraTime.h"
 #include "custom/core/KiraPower.h"
 #include "custom/core/KiraAlarm.h"
+#include "custom/core/KiraDiag.h"
+#include "custom/ui/KiraLogo.h"
 #include "custom/core/KiraSaver.h"
 #if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
 #include "modules/Telemetry/EnvironmentTelemetry.h"
@@ -43,7 +45,7 @@ using namespace NicheGraphics;
 
 Shell *Shell::instance = nullptr;
 
-static const char *const PAGE_NAMES[] = {"Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen"};
+static const char *const PAGE_NAMES[] = {"Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass"};
 static constexpr uint32_t LIGHT_MS = 10 * 1000;      // Licht nach Tastendruck
 static constexpr uint32_t OFF_HOLD_MS = 4000;        // Haupttaste halten = Ausschalten
 static constexpr uint32_t SOS_HOLD_MS = 3000;        // Zweittaste halten = SOS
@@ -199,6 +201,11 @@ int32_t Shell::runOnce()
 {
     uint32_t now = millis();
     bool needFast = false;
+    ThinkKira::diagTick(); // Neustart-Protokoll: Lebenszeichen
+    if (now > 15000) {
+        ThinkKira::diagSaveBoot();       // einmal: letzten Lauf ins Protokoll
+        ThinkKira::renameDefaultOwner(); // einmal: alten Standardnamen ersetzen
+    }
 
     // Halten messen (4 s Ausschalten, 3 s SOS)
     if (mainDownAt || auxDownAt) {
@@ -396,7 +403,7 @@ void Shell::redrawPassive()
 static int orderPos(Shell::Page p)
 {
     const char *o = ThinkKira::settings().order;
-    for (int i = 0; i < 6; i++)
+    for (int i = 0; i < Shell::P_COUNT; i++)
         if (o[i] - '0' == p)
             return i;
     return 0;
@@ -625,6 +632,10 @@ std::string Shell::actionLabel(const std::string &id)
         return std::string("Schoner: ") + ThinkKira::saverStyleName(s.saverStyle);
     if (id == "display.saverdemo")
         return "Bildschirmschoner zeigen";
+    if (id == "display.saverlogo") {
+        static const char *const X[] = {"nur Logo", "Uhr", "Uhr + Datum", "Name + Akku"};
+        return std::string("Logo: ") + X[s.saverLogo & 3] + ((s.saverLogo & 0x10) ? ", dunkel" : "");
+    }
     if (id == "sensor.toggle")
         return moduleConfig.telemetry.environment_measurement_enabled ? "Umweltsensor aus (Neustart)" : "Umweltsensor an (Neustart)";
     return id;
@@ -820,7 +831,7 @@ bool Shell::runAction(const std::string &id)
         showInfo("Funk-Statistik", l);
     } else if (id == "pages") {
         Menu a{"Seiten ein/aus", {}};
-        for (int p = P_MSG; p <= P_NODES; p++) {
+        for (int p : {(int)P_MSG, (int)P_NAV, (int)P_COMPASS, (int)P_MAP, (int)P_NODES}) {
             auto label = [p]() {
                 return std::string(PAGE_NAMES[p]) + ((ThinkKira::settings().pages & (1 << p)) ? ": an" : ": aus");
             };
@@ -850,6 +861,7 @@ bool Shell::runAction(const std::string &id)
         snprintf(b, sizeof(b), "Speicher %u/%u KB", (unsigned)(i.fsUsed / 1024), (unsigned)(i.fsTotal / 1024));
         l.push_back(b);
         l.push_back(hexifyNodeNum(nodeDB->getNodeNum()));
+        l.push_back(parse("Karten © OpenStreetMap"));
         showInfo("Info", l);
     } else if (id == "display.refresh") {
         s.refresh = (s.refresh + 1) % 4;
@@ -862,6 +874,13 @@ bool Shell::runAction(const std::string &id)
         return true;
     } else if (id == "display.saverstyle") {
         s.saverStyle = (s.saverStyle + 1) % ThinkKira::SAVER_STYLES;
+        saveSettings();
+        return true;
+    } else if (id == "display.saverlogo") {
+        // nacheinander: 4 Zusätze hell, dann 4 Zusätze dunkel
+        uint8_t step = ((s.saverLogo & 0x10) ? 4 : 0) + (s.saverLogo & 3);
+        step = (step + 1) % 8;
+        s.saverLogo = (uint8_t)((step & 3) | (step >= 4 ? 0x10 : 0));
         saveSettings();
         return true;
     } else if (id == "display.saverdemo") {
@@ -1262,6 +1281,12 @@ void Shell::drawPageDots()
 
 void Shell::onRender(bool)
 {
+    struct Crumb {
+        Crumb(const char *w) { ThinkKira::diagCrumb(w); }
+        ~Crumb() { ThinkKira::diagCrumb(""); }
+    };
+    static const char *const PAGE_CRUMB[] = {"Zeichnen Start", "Zeichnen Nachr.", "Zeichnen Nav", "Zeichnen Karte", "Zeichnen Knoten", "Zeichnen Einst.", "Zeichnen Kompass"};
+    Crumb crumb(saverOn ? "Zeichnen Schoner" : !stack.empty() ? "Zeichnen Menue" : page < P_COUNT ? PAGE_CRUMB[page] : "Zeichnen");
     if (saverOn) {
         drawSaver();
         return;
@@ -1296,6 +1321,9 @@ void Shell::onRender(bool)
             break;
         case P_NODES:
             drawNodes();
+            break;
+        case P_COMPASS:
+            drawCompass();
             break;
         default:
             drawSettings();
@@ -1380,6 +1408,7 @@ void Shell::drawStart()
             static bool envOk = false;
             if (environmentTelemetryModule && (!readAt || millis() - readAt > 60000)) {
                 readAt = millis();
+                ThinkKira::diagCrumb("Sensor lesen");
                 envOk = environmentTelemetryModule->readForDisplay(&env);
             }
             const auto &m = env.variant.environment_metrics;
@@ -1520,6 +1549,77 @@ void Shell::drawNav()
     setFont(fontSmall);
     snprintf(b, sizeof(b), "%.5f  %.5f", localPosition.latitude_i * 1e-7, localPosition.longitude_i * 1e-7);
     printAt(cx, height() - 26, b, CENTER);
+}
+
+// Kompass-Seite: Rose dreht mit der Laufrichtung (aus dem GPS-Kurs, das Gerät hat keinen Magnetsensor).
+// Oben = wohin man geht; im Stand Norden oben. Ein Ziel erscheint als Raute auf dem Ring.
+void Shell::drawCompass()
+{
+    drawTopBar("Kompass");
+    const int16_t top = fontSmall.lineHeight() + 6;
+    const int16_t cx = width() / 2, r = 62, cy = top + 4 + r + 10;
+    char b[48];
+    const NavInfo *n = kiraNav ? &kiraNav->info() : nullptr;
+    bool moving = n && n->havePos && n->moving;
+    float up = moving ? n->course : 0; // Grad, die oben stehen
+    auto at = [&](float deg, float rad, int16_t &x, int16_t &y) {
+        float a = (deg - up) * (float)M_PI / 180;
+        x = cx + (int16_t)lroundf(rad * sinf(a));
+        y = cy - (int16_t)lroundf(rad * cosf(a));
+    };
+    drawCircle(cx, cy, r, BLACK);
+    drawCircle(cx, cy, r - 1, BLACK);
+    for (int d = 0; d < 360; d += 15) {
+        int16_t x1, y1, x2, y2;
+        at(d, r - 1, x1, y1);
+        at(d, r - (d % 45 ? 5 : 10), x2, y2);
+        drawLine(x1, y1, x2, y2, BLACK);
+    }
+    static const char *const CARD[] = {"N", "O", "S", "W"};
+    for (int i = 0; i < 4; i++) {
+        int16_t x, y;
+        at(i * 90, r - 20, x, y);
+        setFont(i == 0 ? fontLarge : fontMedium);
+        if (i == 0)
+            printThick(x, y, CARD[i], 1, 1);
+        else
+            printAt(x, y, CARD[i], CENTER, MIDDLE);
+    }
+    // Marke oben: Laufrichtung
+    fillTriangle(cx - 7, cy - r - 9, cx + 7, cy - r - 9, cx, cy - r + 2, BLACK);
+    // Ziel als Raute auf dem Ring
+    if (n && n->haveTarget && n->havePos) {
+        int16_t x, y;
+        at(n->bearing, r, x, y);
+        fillTriangle(x - 6, y, x + 6, y, x, y - 7, BLACK);
+        fillTriangle(x - 6, y, x + 6, y, x, y + 7, BLACK);
+    }
+    // Mitte: Richtung in Grad und Himmelsrichtung
+    static const char *const DIR8[] = {"N", "NO", "O", "SO", "S", "SW", "W", "NW"};
+    setFont(fontLarge);
+    if (moving) {
+        snprintf(b, sizeof(b), "%u°", (unsigned)lroundf(n->course) % 360);
+        printAt(cx, cy - 6, parse(b), CENTER, MIDDLE);
+        setFont(fontMedium);
+        printAt(cx, cy + 14, DIR8[((int)lroundf(n->course / 45.0f)) % 8], CENTER, MIDDLE);
+    } else {
+        setFont(fontMedium);
+        printAt(cx, cy - 6, n && n->havePos ? "Im Stand" : "Kein GPS", CENTER, MIDDLE);
+        setFont(fontSmall);
+        printAt(cx, cy + 12, parse("Norden oben"), CENTER, MIDDLE);
+    }
+    // unten: Tempo bzw. Hinweis, Ziel
+    setFont(fontSmall);
+    int16_t y = cy + r + 8;
+    if (moving)
+        snprintf(b, sizeof(b), "%.1f km/h  ·  Richtung aus GPS", n->speedKmh);
+    else
+        snprintf(b, sizeof(b), "%s", n && n->havePos ? "Losgehen, dann dreht sich die Rose" : "Unter freiem Himmel warten …");
+    printAt(cx, y, parse(b), CENTER);
+    if (n && n->haveTarget && n->havePos) {
+        snprintf(b, sizeof(b), "Ziel (Raute): %u°, %s", (unsigned)lroundf(n->bearing) % 360, formatDistance(n->distance).c_str());
+        printAt(cx, y + fontSmall.lineHeight() + 2, parse(b), CENTER);
+    }
 }
 
 // Kartenmitte: frei verschoben, sonst eigene Position, sonst Mitte der Karte
@@ -1680,7 +1780,6 @@ void Shell::drawMap()
     drawLine(4, height() - 7, 4, height() - 1, BLACK);
     drawLine(54, height() - 7, 54, height() - 1, BLACK);
     setFont(fontSmall);
-    printAt(width() - 2, height() - 2, parse("© OSM"), RIGHT, BOTTOM);
     if (mapPan) {
         std::string hint = std::string("Schieben: ") + DIRS[mapDir] + "  ·  Zurück = Richtung";
         fillRect(0, top + 1, width(), fontSmall.lineHeight() + 3, WHITE);
@@ -1781,7 +1880,7 @@ void Shell::drawInfo()
         y += h + 2;
     }
     setFont(fontSmall);
-    printAt(width() / 2, height() - 12, "Taste = zurück", CENTER);
+    printAt(width() / 2, height() - 12, parse("Taste = zurück"), CENTER);
 }
 
 void Shell::drawSos()
@@ -2044,15 +2143,6 @@ void Shell::drawSaver()
         printAt(cx, y, parse(b), CENTER, MIDDLE);
     };
     int unread = kiraMessages ? kiraMessages->unread() : 0;
-    auto footer = [&]() {
-        setFont(fontSmall);
-        std::string bottom = nodeName(nodeDB->getNodeNum());
-        if (powerStatus && powerStatus->getHasBattery())
-            bottom += "  ·  Akku " + std::to_string(powerStatus->getBatteryChargePercent()) + " %";
-        if (unread)
-            bottom += "  ·  " + std::to_string(unread) + " neu";
-        printAt(cx, height() - 8, parse(bottom), CENTER, MIDDLE);
-    };
     uint8_t style = st.saverStyle;
     if ((style == SAVER_IMAGE || style == SAVER_IMAGE_CLOCK) && (saverImgRev != saverRev || saverImg.empty())) {
         saverImgRev = saverRev;
@@ -2063,18 +2153,39 @@ void Shell::drawSaver()
 
     switch (style) {
     case SAVER_LOGO: {
-        // Antenne mit Funkwellen über dem Schriftzug
-        const int16_t ax = cx, ay = cy - 30;
-        fillRect(ax - 2, ay - 10, 5, 34, BLACK);
-        fillTriangle(ax - 14, ay + 24, ax + 14, ay + 24, ax, ay + 8, BLACK);
-        for (int r = 12; r <= 30; r += 9) // Funkwellen: Bögen oben (−60° … +60°)
-            for (int d = -60; d <= 60; d += 2)
-                for (int w = 0; w < 2; w++)
-                    drawPixel(ax + (int16_t)((r + w) * sinf(d * (float)M_PI / 180)), ay - 10 - (int16_t)((r + w) * cosf(d * (float)M_PI / 180)),
-                              BLACK);
-        setFont(fontLarge);
-        printThick(cx, cy + 22, "ThinkKira", 2, 1);
-        footer();
+        // devsven-Logo wie beim Start; darunter wahlweise Uhr, Uhr + Datum oder Name + Akku; wahlweise hell auf dunkel
+        const uint8_t extra = st.saverLogo & 3;
+        const bool inv = st.saverLogo & 0x10;
+        const uint16_t fg = inv ? WHITE : BLACK;
+        if (inv)
+            fillRect(0, 0, width(), height(), BLACK);
+        const int16_t ly = extra ? 8 : (height() - KIRA_LOGO_H) / 2;
+        drawXBitmap(cx - KIRA_LOGO_W / 2, ly, KIRA_LOGO, KIRA_LOGO_W, KIRA_LOGO_H, fg);
+        int16_t y = ly + KIRA_LOGO_H + 6;
+        setTextColor(fg);
+        if (extra == 1 || extra == 2) {
+            setFont(fontLarge);
+            snprintf(b, sizeof(b), t ? "%02d:%02d" : "--:--", lt.tm_hour, lt.tm_min);
+            printThick(cx, y + fontLarge.lineHeight() / 2, b, 2, 1);
+            y += fontLarge.lineHeight() + 6;
+            if (extra == 2 && t) {
+                setFont(fontMedium);
+                snprintf(b, sizeof(b), "%s, %d.%d.", WD[lt.tm_wday], lt.tm_mday, lt.tm_mon + 1);
+                printAt(cx, y + fontMedium.lineHeight() / 2, parse(b), CENTER, MIDDLE);
+            }
+        } else if (extra == 3) {
+            setFont(fontMedium);
+            printAt(cx, y + fontMedium.lineHeight() / 2, parse(nodeName(nodeDB->getNodeNum())), CENTER, MIDDLE);
+            y += fontMedium.lineHeight() + 6;
+            setFont(fontSmall);
+            std::string sub;
+            if (powerStatus && powerStatus->getHasBattery())
+                sub = "Akku " + std::to_string(powerStatus->getBatteryChargePercent()) + " %";
+            if (unread)
+                sub += (sub.empty() ? "" : "  ·  ") + std::to_string(unread) + " neu";
+            printAt(cx, y + fontSmall.lineHeight() / 2, parse(sub), CENTER, MIDDLE);
+        }
+        setTextColor(BLACK);
         break;
     }
     case SAVER_IMAGE:
@@ -2120,7 +2231,6 @@ void Shell::drawSaver()
         }
         if (kiraNav && kiraNav->info().haveTarget)
             line(std::string("Ziel ") + kiraNav->target().name + ": " + formatDistance(kiraNav->info().distance));
-        footer();
         break;
     }
     case SAVER_TEXT: {
@@ -2131,7 +2241,6 @@ void Shell::drawSaver()
         bigClock(30, 1);
         setFont(fontMedium);
         printWrapped(8, 62, width() - 16, parse(txt));
-        footer();
         break;
     }
     default: // Uhr
@@ -2142,7 +2251,6 @@ void Shell::drawSaver()
             snprintf(b, sizeof(b), "%d neue Nachricht%s", unread, unread == 1 ? "" : "en");
             printAt(cx, cy + 36, parse(b), CENTER, MIDDLE);
         }
-        footer();
         break;
     }
 }

@@ -60,6 +60,7 @@ const versionAtLeast = (v, min) => {
 };
 const hasTips = () => versionAtLeast(live.version, "0.4.4");
 const hasSaver = () => versionAtLeast(live.version, "0.7.0");
+const legacy = () => !versionAtLeast(live.version, "0.7.2"); // vor 0.7.2: 6 Seiten, keine Logo-Einstellung
 
 function onDeviceText(text) {
   const [kind, a, b] = text.split("|");
@@ -69,7 +70,9 @@ function onDeviceText(text) {
   else if (kind === "Z" && a === "ia") return;
   else if (kind === "Z") {
     const f = text.split("|");
-    live.dev.saver = { timeout: +f[1], style: +f[2], refresh: +f[3], hasImage: f[4] === "1", text: f.slice(5).join("|") };
+    // ab 0.7.2 folgt nach dem Text noch die Logo-Einstellung (Text enthält nie „|“)
+    const withLogo = !legacy() && f.length >= 7;
+    live.dev.saver = { timeout: +f[1], style: +f[2], refresh: +f[3], hasImage: f[4] === "1", text: (withLogo ? f.slice(5, -1) : f.slice(5)).join("|"), logo: withLogo ? +f[f.length - 1] : 1 };
   }
   else if (kind === "M") {
     if (chunk === "end") {
@@ -93,13 +96,20 @@ function onDeviceText(text) {
       menus = parseMenu(g.menuText);
     } catch {}
     live.sent = {
-      ui: uiCommand(g.ui),
-      menu: menus ? menuToText(menus) : g.menuText,
+      ui: uiCommand(g.ui, legacy()),
+      menu: menus ? menuToText(menus, legacy() ? 6 : 7) : g.menuText,
       tips: g.tips ?? "",
-      saver: g.saver ? saverCommand(g.saver) : "",
+      saver: g.saver ? saverCommand(g.saver, legacy()) : "",
       // Bild: nur bekannt, ob eins da ist („device“); ein Bild im Entwurf wird dann einmal übertragen
       img: g.saver?.hasImage ? "device" : "",
     };
+    // Bildschirmschoner und Auffrischen sind Geräte-Einstellungen: die vom Gerät übernehmen,
+    // sonst würde der Entwurf sie beim Verbinden überschreiben (z. B. „Auffrischen: aus“ wieder auf „normal“)
+    if (g.saver) {
+      const { timeout, style, refresh, text, logo } = g.saver;
+      d.saver = { ...d.saver, timeout, style, refresh, text, ...(legacy() ? {} : { logo }) };
+      save();
+    }
   }
   render();
 }
@@ -123,11 +133,12 @@ function pushToDevice(all = false) {
   const c = copy(d);
   const err = checkDesign(c);
   if (err) return msg("Nicht übertragen: " + err, true);
-  const now = { ui: uiCommand(c), menu: menuToText(c.menus), tips: tipsToText(c.tips), saver: saverCommand(c.saver), img: c.saver.image };
+  const old = legacy();
+  const now = { ui: uiCommand(c, old), menu: menuToText(c.menus, old ? 6 : 7), tips: tipsToText(c.tips), saver: saverCommand(c.saver, old), img: c.saver.image };
   const last = all ? {} : (live.sent ?? {});
   const cmds = [];
   if (now.ui !== last.ui) cmds.push(now.ui);
-  if (now.menu !== last.menu) cmds.push(...menuCommands(c.menus));
+  if (now.menu !== last.menu) cmds.push(...menuCommands(c.menus, old));
   if (hasTips() && now.tips !== last.tips) cmds.push(...tipsCommands(c.tips));
   if (hasSaver() && now.saver !== last.saver) cmds.push(now.saver);
   // Bild nur löschen, wenn es hier ausdrücklich entfernt wurde (nicht nur, weil der Entwurf keins hat)
