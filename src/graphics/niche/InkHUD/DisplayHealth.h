@@ -32,6 +32,10 @@ class DisplayHealth : protected concurrency::OSThread
 
     uint8_t fastPerFull = 5;      // Ideal number of fast refreshes between full refreshes
     float stressMultiplier = 2.0; // How bad for the display are extra fast refreshes beyond fastPerFull?
+#ifdef THINKKIRA
+    // ThinkKira: fastPerFull == 255 heißt „Auffrischen aus“ – dann nur noch volles Auffrischen, wenn es ausdrücklich verlangt wird
+    static uint32_t kiraFullCount, kiraFastCount; // Zähler seit dem Start (für die Fehlersuche, B|…)
+#endif
 
   private:
     int32_t runOnce() override;

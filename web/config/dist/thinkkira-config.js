@@ -13245,6 +13245,8 @@ function Eg(e) {
 			reason: i,
 			up: +a,
 			heap: +o[0],
+			full: o[1],
+			fast: o[2],
 			at: Date.now()
 		}, K();
 		return;
@@ -13850,7 +13852,7 @@ function Jg() {
 		}, "Modus"), n), Z("Kira-Funk nutzt ein eigenes Sync-Word: Die Geräte hören nur noch andere ThinkKira-Geräte im Kira-Funk, nicht mehr das Meshtastic-Netz. Kanäle und Verschlüsselung bleiben gleich. Beim Wechsel startet das Gerät neu."), Y("Modus speichern", async () => {
 			if (n.value === e.mode) return Q("Der Modus ist schon eingestellt.");
 			await J("mode|" + n.value) && Q("Gespeichert. Das Gerät startet neu – danach bitte neu verbinden.");
-		}, "primary", "fa-save"), H("div", { class: "small text-muted mt-2" }, "ThinkKira " + e.version), G.boot ? H("div", { class: "small text-muted" }, `Läuft seit ${Hg(G.boot.up)} · letzter Neustart: ${G.boot.reason} · frei ${G.boot.heap} KB`) : null, Vg());
+		}, "primary", "fa-save"), H("div", { class: "small text-muted mt-2" }, "ThinkKira " + e.version), G.boot ? H("div", { class: "small text-muted" }, `Läuft seit ${Hg(G.boot.up)} · letzter Neustart: ${G.boot.reason} · frei ${G.boot.heap} KB` + (G.boot.full === void 0 ? "" : ` · Bildwechsel seit Start: ${G.boot.full} voll (Blinken), ${G.boot.fast} schnell`)) : null, Vg());
 	}
 	let n = G.kiraStats, r = [];
 	if (n?.counters) {

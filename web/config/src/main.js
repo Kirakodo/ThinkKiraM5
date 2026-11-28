@@ -635,7 +635,7 @@ function onKiraPacket(p) {
   }
   if (kind === "B") {
     // Laufzeit und Grund des letzten Neustarts (Fehlersuche)
-    state.boot = { reason: a, up: +b, heap: +rest[0], at: Date.now() };
+    state.boot = { reason: a, up: +b, heap: +rest[0], full: rest[1], fast: rest[2], at: Date.now() };
     renderSoon();
     return;
   }
@@ -1316,7 +1316,7 @@ function pageThinkKira() {
         "fa-save",
       ),
       el("div", { class: "small text-muted mt-2" }, "ThinkKira " + k.version),
-      state.boot ? el("div", { class: "small text-muted" }, `Läuft seit ${laufzeit(state.boot.up)} · letzter Neustart: ${state.boot.reason} · frei ${state.boot.heap} KB`) : null,
+      state.boot ? el("div", { class: "small text-muted" }, `Läuft seit ${laufzeit(state.boot.up)} · letzter Neustart: ${state.boot.reason} · frei ${state.boot.heap} KB` + (state.boot.full !== undefined ? ` · Bildwechsel seit Start: ${state.boot.full} voll (Blinken), ${state.boot.fast} schnell` : "")) : null,
       bootLogBox(),
     );
   }

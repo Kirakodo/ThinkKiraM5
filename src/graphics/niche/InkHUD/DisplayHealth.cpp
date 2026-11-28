@@ -9,6 +9,10 @@ using namespace NicheGraphics;
 // Paying off full-refresh debt with unprovoked updates, if the display is not very active
 static constexpr uint32_t MAINTENANCE_MS_INITIAL = 60 * 1000UL;
 static constexpr uint32_t MAINTENANCE_MS = 60 * 60 * 1000UL;
+#ifdef THINKKIRA
+uint32_t InkHUD::DisplayHealth::kiraFullCount = 0;
+uint32_t InkHUD::DisplayHealth::kiraFastCount = 0;
+#endif
 
 InkHUD::DisplayHealth::DisplayHealth() : concurrency::OSThread("Mediator")
 {
@@ -60,6 +64,16 @@ Drivers::EInk::UpdateTypes InkHUD::DisplayHealth::decideUpdateType()
         endMaintenance();
 
     // Explicitly requested FULL
+#ifdef THINKKIRA
+    // Auffrischen aus: alles außer ausdrücklich verlangtem FULL wird FAST, ohne „Schulden“ für spätere FULL-Updates
+    if (fastPerFull == 255 && finalDecision != UpdateTypes::FULL) {
+        debt = 0;
+        kiraFastCount++;
+        return UpdateTypes::FAST;
+    }
+    if (finalDecision == UpdateTypes::FULL)
+        kiraFullCount++;
+#endif
     if (finalDecision == UpdateTypes::FULL) {
         LOG_DEBUG("Explicit FULL");
         debt = max(debt - 1.0, 0.0); // Record that we have paid back (some of) the FULL refresh debt
@@ -69,6 +83,9 @@ Drivers::EInk::UpdateTypes InkHUD::DisplayHealth::decideUpdateType()
     // Explicitly requested FAST
     if (finalDecision == UpdateTypes::FAST) {
         LOG_DEBUG("Explicit FAST");
+#ifdef THINKKIRA
+        kiraFastCount++;
+#endif
         // Add to the FULL refresh debt
         if (debt < 1.0)
             debt += 1.0 / fastPerFull;
@@ -98,6 +115,9 @@ Drivers::EInk::UpdateTypes InkHUD::DisplayHealth::decideUpdateType()
     // Not much debt: suggest FAST
     if (debt < 1.0) {
         LOG_DEBUG("UNSPECIFIED: using FAST");
+#ifdef THINKKIRA
+        kiraFastCount++;
+#endif
         debt += 1.0 / fastPerFull;
         return UpdateTypes::FAST;
     }
@@ -105,6 +125,9 @@ Drivers::EInk::UpdateTypes InkHUD::DisplayHealth::decideUpdateType()
     // In debt: suggest FULL
     else {
         LOG_DEBUG("UNSPECIFIED: using FULL");
+#ifdef THINKKIRA
+        kiraFullCount++;
+#endif
         debt = max(debt - 1.0, 0.0); // Record that we have paid back (some of) the FULL refresh debt
 
         // When maintenance begins, the first refresh happens shortly after user interaction ceases (a minute or so)

@@ -21,6 +21,9 @@
 #include "MeshService.h"
 #include "NodeDB.h"
 #include "modules/NodeInfoModule.h"
+#if defined(MESHTASTIC_INCLUDE_INKHUD)
+#include "graphics/niche/InkHUD/DisplayHealth.h"
+#endif
 #include "configuration.h"
 #include "main.h"
 #include <cstdlib>
@@ -578,8 +581,14 @@ void KiraModule::sendMode()
     static const char *const REASONS[] = {"unbekannt", "Einschalten", "extern", "Software", "Absturz", "Watchdog (Interrupt)",
                                           "Watchdog (Task)", "Watchdog", "Tiefschlaf", "Spannungsabfall", "SDIO"};
     int rr = (int)esp_reset_reason();
-    snprintf(out, sizeof(out), "B|%s|%lu|%lu", rr >= 0 && rr < 11 ? REASONS[rr] : "unbekannt", (unsigned long)(millis() / 1000),
-             (unsigned long)(ESP.getFreeHeap() / 1024));
+    // ab 0.7.3 zusätzlich: volle und schnelle Bildwechsel seit dem Start
+    unsigned long fullN = 0, fastN = 0;
+#if defined(MESHTASTIC_INCLUDE_INKHUD)
+    fullN = NicheGraphics::InkHUD::DisplayHealth::kiraFullCount;
+    fastN = NicheGraphics::InkHUD::DisplayHealth::kiraFastCount;
+#endif
+    snprintf(out, sizeof(out), "B|%s|%lu|%lu|%lu|%lu", rr >= 0 && rr < 11 ? REASONS[rr] : "unbekannt", (unsigned long)(millis() / 1000),
+             (unsigned long)(ESP.getFreeHeap() / 1024), fullN, fastN);
     reply(out);
 #endif
 }
