@@ -15,6 +15,7 @@
 #include "KiraTime.h"
 #include "KiraPower.h"
 #include "KiraAlarm.h"
+#include "KiraSaver.h"
 #include "PowerStatus.h"
 #include "MeshService.h"
 #include "NodeDB.h"
@@ -138,6 +139,40 @@ void KiraModule::handleLocal(char *cmd)
         if (!setAlarmsText(cmd + 3, err))
             reply(("err|Wecker: " + err).c_str());
         sendAlarms();
+    }
+    // Anzeige: ss|schoner(0–4)|stil(0–5)|auffrischen(0–3)|text → Z|…; Bild: sib (Beginn) · sid|offset|base64 → Z|ia|bytes · sie (fertig) · six (löschen)
+    else if (!strncmp(cmd, "ss|", 3)) {
+        char *f[4] = {nullptr};
+        char *p = cmd + 3;
+        for (int i = 0; i < 4 && p; i++) {
+            f[i] = p;
+            p = i < 3 ? strchr(p, '|') : nullptr;
+            if (p)
+                *p++ = 0;
+        }
+        if (!f[3] || !setSaver(atoi(f[0]), atoi(f[1]), atoi(f[2]), f[3]))
+            reply("err|Bildschirmschoner: ungültige Werte");
+        else
+            saveSettings();
+        sendSaver();
+    } else if (!strcmp(cmd, "sib")) {
+        saverImageBegin();
+        replyNow("Z|ia|0");
+    } else if (!strncmp(cmd, "sid|", 4)) {
+        char *data = strchr(cmd + 4, '|');
+        if (data)
+            saverImageAppend(strtoul(cmd + 4, nullptr, 10), data + 1);
+        char b[24];
+        snprintf(b, sizeof(b), "Z|ia|%lu", (unsigned long)saverImageReceived());
+        replyNow(b);
+    } else if (!strcmp(cmd, "sie")) {
+        std::string err;
+        if (!saverImageFinish(err))
+            replyNow(("err|Bild: " + err).c_str());
+        sendSaver();
+    } else if (!strcmp(cmd, "six")) {
+        saverImageRemove();
+        sendSaver();
     }
     // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen); startet bei Bedarf neu
     else if (!strncmp(cmd, "prof|", 5)) {
@@ -513,6 +548,7 @@ void KiraModule::sendMode()
     reply(out);
     sendSos();
     sendAlarms();
+    sendSaver();
     // Energie: E|profil (255 = eigene)|akku %|lädt
     snprintf(out, sizeof(out), "E|%u|%d|%d", (unsigned)currentProfile(), powerStatus ? powerStatus->getBatteryChargePercent() : -1,
              powerStatus && powerStatus->getIsCharging() ? 1 : 0);
@@ -533,6 +569,15 @@ void KiraModule::sendSos()
     const Settings &s = settings();
     char out[96];
     snprintf(out, sizeof(out), "O|%u|%u|%u|%s", (unsigned)s.sosDelay, (unsigned)s.sosRepeat, (unsigned)s.sosChannel, s.sosText);
+    reply(out);
+}
+
+void KiraModule::sendSaver()
+{
+    const Settings &s = settings();
+    char out[110];
+    snprintf(out, sizeof(out), "Z|%u|%u|%u|%d|%s", (unsigned)s.saver, (unsigned)s.saverStyle, (unsigned)s.refresh, saverImageExists() ? 1 : 0,
+             s.saverText);
     reply(out);
 }
 

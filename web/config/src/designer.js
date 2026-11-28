@@ -67,7 +67,77 @@ export const DEFAULT_UI = {
   bar: DEFAULT_BAR,
   menus: parseMenu(DEFAULT_MENU_TEXT),
   tips: [],
+  saver: { timeout: 0, style: 0, refresh: 2, text: "", image: "" },
 };
+
+// Bildschirmschoner und Auffrischen (muss zu KiraSettings.cpp / KiraSaver.h passen)
+export const SAVER_TIMEOUTS = ["aus", "nach 1 min", "nach 5 min", "nach 15 min", "nach 30 min"];
+export const SAVER_STYLES = ["Uhr", "Logo", "Eigenes Bild", "Bild mit Uhr", "Infos (Uhr, Akku, Nachrichten, GPS, Wecker)", "Eigener Text"];
+export const REFRESH = ["aus (nie blinken)", "selten (alle 30 Bildwechsel)", "normal (alle 10)", "oft (alle 5)"];
+export const SAVER_W = 200;
+export const SAVER_BYTES = (200 * 200) / 8;
+const cleanSaver = (sv) => ({
+  timeout: Math.min(4, Math.max(0, +sv?.timeout || 0)),
+  style: Math.min(5, Math.max(0, +sv?.style || 0)),
+  refresh: Math.min(3, Math.max(0, sv?.refresh === undefined ? 2 : +sv.refresh || 0)),
+  text: String(sv?.text ?? "").replace(/[|\n\r]/g, " ").slice(0, 63),
+  image: typeof sv?.image === "string" ? sv.image : "",
+});
+export const saverCommand = (sv) => `ss|${sv.timeout}|${sv.style}|${sv.refresh}|${sv.text}`;
+// Bild (Base64 von 5000 Byte) in Stücken aufs Gerät: sib, sid|offset|base64 …, sie
+export function saverImageCommands(b64) {
+  if (!b64) return ["six"];
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const cmds = ["sib"];
+  for (let off = 0; off < bytes.length; off += 120) cmds.push(`sid|${off}|${btoa(String.fromCharCode(...bytes.subarray(off, off + 120)))}`);
+  cmds.push("sie");
+  return cmds;
+}
+// Bilddatei → 200×200, schwarz/weiß (Floyd-Steinberg), als Base64 der 5000 Byte
+export function imageToSaver(img, { invert = false, contrast = 0, fit = "cover" } = {}) {
+  const c = document.createElement("canvas");
+  c.width = c.height = SAVER_W;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, SAVER_W, SAVER_W);
+  const sc = (fit === "cover" ? Math.max : Math.min)(SAVER_W / img.width, SAVER_W / img.height);
+  const w = img.width * sc, h = img.height * sc;
+  g.drawImage(img, (SAVER_W - w) / 2, (SAVER_W - h) / 2, w, h);
+  const px = g.getImageData(0, 0, SAVER_W, SAVER_W).data;
+  const lum = new Float32Array(SAVER_W * SAVER_W);
+  const k = (259 * (contrast + 255)) / (255 * (259 - contrast));
+  for (let i = 0; i < lum.length; i++) {
+    let v = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+    v = k * (v - 128) + 128;
+    lum[i] = invert ? 255 - v : v;
+  }
+  const out = new Uint8Array(SAVER_BYTES);
+  for (let y = 0; y < SAVER_W; y++)
+    for (let x = 0; x < SAVER_W; x++) {
+      const i = y * SAVER_W + x;
+      const old = lum[i];
+      const black = old < 128;
+      const err = old - (black ? 0 : 255);
+      if (black) out[y * 25 + (x >> 3)] |= 0x80 >> (x & 7);
+      if (x + 1 < SAVER_W) lum[i + 1] += (err * 7) / 16;
+      if (y + 1 < SAVER_W) {
+        if (x > 0) lum[i + SAVER_W - 1] += (err * 3) / 16;
+        lum[i + SAVER_W] += (err * 5) / 16;
+        if (x + 1 < SAVER_W) lum[i + SAVER_W + 1] += err / 16;
+      }
+    }
+  return btoa(String.fromCharCode(...out));
+}
+export function drawSaverImage(canvas, b64) {
+  const g = canvas.getContext("2d");
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, canvas.width, canvas.height);
+  if (!b64) return;
+  const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const s = canvas.width / SAVER_W;
+  g.fillStyle = "#000";
+  for (let y = 0; y < SAVER_W; y++) for (let x = 0; x < SAVER_W; x++) if (bytes[y * 25 + (x >> 3)] & (0x80 >> (x & 7))) g.fillRect(x * s, y * s, s, s);
+}
 
 // Eigene Tipps, die das Gerät nach jedem Start nacheinander zeigt (muss zu KiraTips.cpp passen)
 export const TIPS_MAX = 8;
@@ -134,13 +204,14 @@ export const copy = (u) => ({
   bar: u.bar ?? DEFAULT_BAR,
   menus: cloneMenus(u.menus ?? DEFAULT_UI.menus),
   tips: (u.tips ?? []).map((t) => ({ title: t.title, text: t.text })),
+  saver: cleanSaver(u.saver ?? DEFAULT_UI.saver),
 });
 
 export function designJson(d) {
   const c = copy(d);
   return {
     format: "thinkkira-design",
-    version: 4,
+    version: 5,
     order: c.order,
     pages: c.pages,
     start: c.start,
@@ -149,6 +220,7 @@ export function designJson(d) {
     bar: c.bar,
     menu: menuToText(c.menus).split("\n").filter(Boolean),
     tips: c.tips.map(cleanTip),
+    saver: c.saver,
   };
 }
 
@@ -187,7 +259,10 @@ export function parseDesign(text) {
     const tErr = checkTips(tips);
     if (tErr) throw new Error(tErr);
   }
-  return { order, pages: (+j.pages & 63) | 0x21, start, replies, keys, bar, menus, tips };
+  // Bildschirmschoner gibt es erst ab Version 5
+  const saver = j.saver ? cleanSaver(j.saver) : undefined;
+  if (saver?.image && atob(saver.image).length !== SAVER_BYTES) throw new Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
+  return { order, pages: (+j.pages & 63) | 0x21, start, replies, keys, bar, menus, tips, saver };
 }
 
 export function pickFile(accept = ".json,application/json") {
@@ -382,6 +457,10 @@ function drawBar(c, bar, title) {
 
 // Baut die Designer-Ansicht. v: { d (Entwurf, wird direkt geändert), preview (Seitenindex), changed(), setPreview(i),
 // hint(text), actions: [Elemente unter der Vorschau] }
+// Bildquelle und Umwandlungs-Optionen bleiben über Neuzeichnen hinweg erhalten
+const saverOpt = { invert: false, contrast: 0, fit: "cover" };
+let saverSrc = null;
+
 export function designerView(v) {
   const { d, changed, hint } = v;
   const state = { uiPreview: v.preview };
@@ -725,6 +804,88 @@ export function designerView(v) {
       : null,
   );
 
+  // --- Bildschirm & Bildschirmschoner
+  const sv = d.saver;
+  const sel = (id, label, opts, val, set) => {
+    const x = el("select", { id, class: "form-select form-select-sm" }, ...opts.map((o, i) => el("option", { value: String(i) }, o)));
+    x.value = String(val);
+    x.addEventListener("change", () => {
+      set(+x.value);
+      changed();
+    });
+    return el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: id }, label), x);
+  };
+  const svText = el("input", { id: "tk-sv-text", type: "text", class: "form-control form-control-sm", maxlength: "63", value: sv.text, placeholder: "z. B. Gehört Sven; Tel. 0170 …" });
+  svText.addEventListener("input", () => {
+    sv.text = svText.value.replace(/[|\n\r]/g, " ");
+    v.typed();
+  });
+  const svCanvas = el("canvas", { width: "200", height: "200", class: "border rounded d-block mb-2", "aria-label": "Bild des Bildschirmschoners" });
+  drawSaverImage(svCanvas, sv.image);
+  const opt = saverOpt;
+  const loadImage = async () => {
+    const f = await pickFile("image/*");
+    if (!f) return;
+    const img = new Image();
+    img.src = URL.createObjectURL(f);
+    await img.decode();
+    saverSrc = img;
+    sv.image = imageToSaver(img, opt);
+    sv.removed = false;
+    changed();
+  };
+  const reconvert = () => {
+    if (saverSrc) {
+      sv.image = imageToSaver(saverSrc, opt);
+      changed();
+    }
+  };
+  const inv = el("input", { type: "checkbox", class: "form-check-input", id: "tk-sv-inv" });
+  inv.checked = opt.invert;
+  inv.addEventListener("change", () => {
+    opt.invert = inv.checked;
+    reconvert();
+  });
+  const con = el("input", { type: "range", class: "form-range", id: "tk-sv-con", min: "-120", max: "120", step: "10", value: String(opt.contrast) });
+  con.addEventListener("change", () => {
+    opt.contrast = +con.value;
+    reconvert();
+  });
+  const saverBox = group(
+    "Bildschirm & Bildschirmschoner",
+    sel("tk-sv-ref", "Volles Auffrischen (kurzes Schwarz-Weiß-Blinken gegen Schlieren)", REFRESH, sv.refresh, (x) => (sv.refresh = x)),
+    sel("tk-sv-to", "Bildschirmschoner", SAVER_TIMEOUTS, sv.timeout, (x) => (sv.timeout = x)),
+    sel("tk-sv-st", "Stil", SAVER_STYLES, sv.style, (x) => (sv.style = x)),
+    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sv-text" }, "Eigener Text (Stil „Eigener Text“, ; = neue Zeile)"), svText),
+    el("div", { class: "small fw-bold mb-1" }, "Eigenes Bild (200 × 200, schwarz/weiß)"),
+    svCanvas,
+    el(
+      "div",
+      { class: "d-flex flex-wrap gap-2 align-items-center mb-1" },
+      el("button", { type: "button", class: "btn btn-sm btn-outline-secondary", onclick: loadImage }, el("i", { class: "fas fa-image me-1" }), sv.image ? "Anderes Bild" : "Bild wählen"),
+      sv.image
+        ? el(
+            "button",
+            {
+              type: "button",
+              class: "btn btn-sm btn-outline-danger",
+              onclick: () => {
+                sv.image = "";
+                sv.removed = true;
+                saverSrc = null;
+                changed();
+              },
+            },
+            el("i", { class: "fas fa-trash me-1" }),
+            "Bild entfernen",
+          )
+        : null,
+      el("div", { class: "form-check mb-0" }, inv, el("label", { class: "form-check-label small", for: "tk-sv-inv" }, "Umkehren")),
+    ),
+    saverSrc ? el("div", {}, el("label", { class: "form-label small mb-0", for: "tk-sv-con" }, "Kontrast"), con) : null,
+    hint("Jede Taste beendet den Bildschirmschoner. Am Gerät: Einstellungen → Anzeige & Töne."),
+  );
+
   // --- Vorschau + Speichern
   const canvas = el("canvas", { width: "400", height: "400", class: "border rounded d-block mx-auto mw-100", "aria-label": "Vorschau des Bildschirms" });
   drawPreview(canvas, d, state.uiPreview, v.previewMenu);
@@ -748,5 +909,6 @@ export function designerView(v) {
     el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, menuBox), el("div", { class: "col-lg-6" }, keysBox)),
     el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, startBox), el("div", { class: "col-lg-6" }, barBox)),
     el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, repliesBox), el("div", { class: "col-lg-6" }, tipsBox)),
+    el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, saverBox)),
   );
 }

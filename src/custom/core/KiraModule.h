@@ -45,6 +45,7 @@ class KiraModule : public SinglePortModule
     void sendMode();
     void sendSos();
     void sendAlarms();
+    void sendSaver();
     void sendInfo();
     void sendUi();
     void sendMenu();

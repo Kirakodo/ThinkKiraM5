@@ -96,6 +96,8 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void drawInfo();
     void drawSos();
     void drawOff();
+    void drawSaver();
+    void applyRefresh();
 
     // Aktionen
     void setLight(bool on);
@@ -119,6 +121,10 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     std::string toastText;
     uint32_t toastUntil = 0;
     bool screenOff = false;
+    bool saverOn = false, forceFull = false;
+    uint32_t lastKeyAt = 0, saverMinute = 0;
+    std::vector<uint8_t> saverImg; // Bild des Bildschirmschoners (5000 Byte, nur geladen wenn gebraucht)
+    uint8_t saverImgRev = 0xFF, lastRefresh = 0xFF;
 
     SosState sos = SOS_OFF;
     uint32_t sosStart = 0, sosLastSend = 0;

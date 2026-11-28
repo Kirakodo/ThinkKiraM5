@@ -43,6 +43,14 @@ static void parseLine(char *s)
         setKeys(val);
     else if (!strcmp(key, "bar"))
         setBar(val);
+    else if (!strcmp(key, "refresh"))
+        current.refresh = (uint8_t)(atoi(val) % 4);
+    else if (!strcmp(key, "saver"))
+        current.saver = (uint8_t)(atoi(val) % 5);
+    else if (!strcmp(key, "saverstyle"))
+        current.saverStyle = (uint8_t)(atoi(val) % 6);
+    else if (!strcmp(key, "savertext") && strlen(val) < sizeof(current.saverText))
+        strcpy(current.saverText, val);
     else if (!strcmp(key, "sos")) {
         // sos=countdown,wiederholung,kanal,text
         int d = 5, r = 60, c = 0, n = 0;
@@ -90,6 +98,31 @@ bool setSos(int delay, int repeat, int channel, const char *text)
     current.sosChannel = (uint8_t)channel;
     memcpy(current.sosText, text, n + 1);
     return true;
+}
+
+bool setSaver(int timeout, int style, int refresh, const char *text)
+{
+    size_t n = strlen(text);
+    if (timeout < 0 || timeout > 4 || style < 0 || style > 5 || refresh < 0 || refresh > 3 || n >= sizeof(current.saverText) ||
+        strchr(text, '|') || strchr(text, '\n'))
+        return false;
+    current.saver = (uint8_t)timeout;
+    current.saverStyle = (uint8_t)style;
+    current.refresh = (uint8_t)refresh;
+    memcpy(current.saverText, text, n + 1);
+    return true;
+}
+
+uint8_t refreshEvery(uint8_t r)
+{
+    static const uint8_t N[] = {0, 30, 10, 5};
+    return N[r % 4];
+}
+
+uint32_t saverMinutes(uint8_t sv)
+{
+    static const uint8_t M[] = {0, 1, 5, 15, 30};
+    return M[sv % 5];
 }
 
 bool setBar(const char *b)
@@ -179,6 +212,8 @@ bool saveSettings()
     f.printf("radio=%s\n", current.radioMode == RADIO_KIRA ? "kira" : "meshtastic");
     f.printf("light=%u\nleds=%u\npages=%u\n", (unsigned)current.light, current.leds ? 1u : 0u, (unsigned)current.pages);
     f.printf("bar=%s\nprofile=%u\n", current.bar, (unsigned)current.profile);
+    f.printf("refresh=%u\nsaver=%u\nsaverstyle=%u\nsavertext=%s\n", (unsigned)current.refresh, (unsigned)current.saver,
+             (unsigned)current.saverStyle, current.saverText);
     f.printf("sos=%u,%u,%u,%s\n", (unsigned)current.sosDelay, (unsigned)current.sosRepeat, (unsigned)current.sosChannel, current.sosText);
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);

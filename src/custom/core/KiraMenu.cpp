@@ -13,7 +13,7 @@ namespace ThinkKira
 static const char *const ACTIONS[] = {
     "pos.send",   "light.toggle", "light.cycle", "sound.toggle", "leds.toggle", "screen.off", "msg.reply", "msg.new",
     "msg.chats",  "msg.clear",    "nav.goto",    "nav.wpsave",   "nav.track",   "map.offline", "nodes.list", "ping",
-    "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
+    "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
     "map.wphere", "map.gohere"};
 
@@ -57,6 +57,10 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Ileds.toggle|\n"
                                  "Isound.toggle|\n"
                                  "Ipages|Seiten ein/aus\n"
+                                 "Idisplay.saver|\n"
+                                 "Idisplay.saverstyle|\n"
+                                 "Idisplay.refresh|\n"
+                                 "Idisplay.clean|Bildschirm auffrischen\n"
                                  "E\n"
                                  "SVerbindungen\n"
                                  "Ibt.toggle|\n"

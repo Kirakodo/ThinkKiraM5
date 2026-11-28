@@ -21,6 +21,7 @@
 #include "custom/core/KiraTime.h"
 #include "custom/core/KiraPower.h"
 #include "custom/core/KiraAlarm.h"
+#include "custom/core/KiraSaver.h"
 #if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
 #include "modules/Telemetry/EnvironmentTelemetry.h"
 #define KIRA_SENSORS 1
@@ -61,6 +62,8 @@ Shell::Shell(uint8_t mainPin, uint8_t auxPin, std::function<void(bool)> backligh
 
 void Shell::onActivate()
 {
+    applyRefresh();
+    lastKeyAt = millis();
     setIntervalFromNow(1000);
 }
 
@@ -73,6 +76,11 @@ void Shell::onForeground()
 
 bool Shell::consumeSpecial()
 {
+    if (saverOn) {
+        saverOn = false;
+        redraw();
+        return true;
+    }
     if (alarmRing >= 0) {
         alarmRing = -1;
         infoOpen = false;
@@ -100,6 +108,7 @@ void Shell::keyDown()
 {
     lightActivity();
     uint32_t now = millis();
+    lastKeyAt = now;
     if (digitalRead(mainPin) == LOW && !mainDownAt)
         mainDownAt = now;
     if (digitalRead(auxPin) == LOW && !auxDownAt)
@@ -294,6 +303,28 @@ int32_t Shell::runOnce()
         redrawPassive();
     }
 
+    if (s.refresh != lastRefresh) { // Einstellung kann auch vom Konfigurator kommen
+        lastRefresh = s.refresh;
+        applyRefresh();
+    }
+    // Bildschirmschoner nach einigen Minuten ohne Tastendruck
+    uint32_t saverMs = ThinkKira::saverMinutes(s.saver) * 60000UL;
+    if (saverMs && !saverOn && !screenOff && sos == SOS_OFF && alarmRing < 0 && now - lastKeyAt > saverMs) {
+        saverOn = true;
+        saverMinute = 0;
+        redrawPassive();
+    }
+    if (saverOn) {
+        uint32_t minute = getValidTime(RTCQualityDevice, true) / 60;
+        int unread = kiraMessages ? kiraMessages->unread() : 0;
+        if (minute != saverMinute || unread != lastUnread) {
+            saverMinute = minute;
+            lastUnread = unread;
+            redrawPassive();
+        }
+        return 1000;
+    }
+
     // Inhalte aktualisieren (nur wenn sich etwas geändert hat; E-Ink schonen)
     if (s.uiRev != lastUiRev) {
         lastUiRev = s.uiRev;
@@ -342,7 +373,17 @@ int32_t Shell::runOnce()
 // So passiert das Auffrischen (kurzes Schwarz-Weiß-Blinken) nur, wenn man ohnehin gerade bedient.
 void Shell::redraw(bool full)
 {
+    if (!ThinkKira::settings().refresh && !forceFull) // Auffrischen aus: nie blinken
+        return requestUpdate(Drivers::EInk::UpdateTypes::FAST);
+    forceFull = false;
     requestUpdate(full ? Drivers::EInk::UpdateTypes::FULL : Drivers::EInk::UpdateTypes::UNSPECIFIED);
+}
+
+// Einstellung „Auffrischen“ an die Anzeige weitergeben
+void Shell::applyRefresh()
+{
+    uint8_t n = ThinkKira::refreshEvery(ThinkKira::settings().refresh);
+    NicheGraphics::InkHUD::InkHUD::getInstance()->setDisplayResilience(n ? n : 255, 1.5);
 }
 
 // Von selbst (Uhr, Statuszeile, Navigation, neue Nachricht): immer schnell, nie Blinken
@@ -570,6 +611,20 @@ std::string Shell::actionLabel(const std::string &id)
         return kiraNav && kiraNav->tracking() ? "Track stoppen" : "Track starten";
     if (id == "sos")
         return "SOS auslösen";
+    if (id == "display.refresh") {
+        static const char *const R[] = {"Auffrischen: aus", "Auffrischen: selten", "Auffrischen: normal", "Auffrischen: oft"};
+        return R[s.refresh % 4];
+    }
+    if (id == "display.saver") {
+        uint32_t m = ThinkKira::saverMinutes(s.saver);
+        return m ? "Bildschirmschoner: " + std::to_string(m) + " min" : "Bildschirmschoner: aus";
+    }
+    if (id == "display.clean")
+        return "Bildschirm jetzt auffrischen";
+    if (id == "display.saverstyle")
+        return std::string("Schoner: ") + ThinkKira::saverStyleName(s.saverStyle);
+    if (id == "display.saverdemo")
+        return "Bildschirmschoner zeigen";
     if (id == "sensor.toggle")
         return moduleConfig.telemetry.environment_measurement_enabled ? "Umweltsensor aus (Neustart)" : "Umweltsensor an (Neustart)";
     return id;
@@ -796,6 +851,27 @@ bool Shell::runAction(const std::string &id)
         l.push_back(b);
         l.push_back(hexifyNodeNum(nodeDB->getNodeNum()));
         showInfo("Info", l);
+    } else if (id == "display.refresh") {
+        s.refresh = (s.refresh + 1) % 4;
+        saveSettings();
+        applyRefresh();
+        return true;
+    } else if (id == "display.saver") {
+        s.saver = (s.saver + 1) % 5;
+        saveSettings();
+        return true;
+    } else if (id == "display.saverstyle") {
+        s.saverStyle = (s.saverStyle + 1) % ThinkKira::SAVER_STYLES;
+        saveSettings();
+        return true;
+    } else if (id == "display.saverdemo") {
+        closeMenus();
+        saverOn = true;
+        redraw();
+    } else if (id == "display.clean") {
+        closeMenus();
+        forceFull = true;
+        redraw(true);
     } else if (id == "alarm.list") {
         showAlarmMenu(0);
     } else if (id == "sensor.toggle") {
@@ -1186,6 +1262,10 @@ void Shell::drawPageDots()
 
 void Shell::onRender(bool)
 {
+    if (saverOn) {
+        drawSaver();
+        return;
+    }
     if (screenOff) {
         drawOff();
         return;
@@ -1935,6 +2015,136 @@ void Shell::showTimeMenu(int sel)
     else
         stack.push_back(m);
     redraw();
+}
+
+// Bildschirmschoner (Stil aus den Einstellungen): Uhr, Logo, eigenes Bild (mit/ohne Uhr), Infos, eigener Text. Jede Taste weckt.
+void Shell::drawSaver()
+{
+    using namespace ThinkKira;
+    const Settings &st = settings();
+    uint32_t t = getValidTime(RTCQualityDevice, true);
+    char b[48];
+    const int16_t cx = width() / 2, cy = height() / 2;
+    struct tm lt = {};
+    if (t) {
+        time_t tt = t;
+        gmtime_r(&tt, &lt);
+    }
+    static const char *const WD[] = {"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"};
+    auto bigClock = [&](int16_t y, uint8_t thick) {
+        setFont(fontLarge);
+        snprintf(b, sizeof(b), t ? "%02d:%02d" : "--:--", lt.tm_hour, lt.tm_min);
+        printThick(cx, y, b, thick, thick);
+    };
+    auto date = [&](int16_t y) {
+        if (!t)
+            return;
+        setFont(fontMedium);
+        snprintf(b, sizeof(b), "%s, %d.%d.", WD[lt.tm_wday], lt.tm_mday, lt.tm_mon + 1);
+        printAt(cx, y, parse(b), CENTER, MIDDLE);
+    };
+    int unread = kiraMessages ? kiraMessages->unread() : 0;
+    auto footer = [&]() {
+        setFont(fontSmall);
+        std::string bottom = nodeName(nodeDB->getNodeNum());
+        if (powerStatus && powerStatus->getHasBattery())
+            bottom += "  ·  Akku " + std::to_string(powerStatus->getBatteryChargePercent()) + " %";
+        if (unread)
+            bottom += "  ·  " + std::to_string(unread) + " neu";
+        printAt(cx, height() - 8, parse(bottom), CENTER, MIDDLE);
+    };
+    uint8_t style = st.saverStyle;
+    if ((style == SAVER_IMAGE || style == SAVER_IMAGE_CLOCK) && (saverImgRev != saverRev || saverImg.empty())) {
+        saverImgRev = saverRev;
+        saverImage(saverImg);
+    }
+    if ((style == SAVER_IMAGE || style == SAVER_IMAGE_CLOCK) && saverImg.empty())
+        style = SAVER_LOGO; // noch kein Bild hochgeladen
+
+    switch (style) {
+    case SAVER_LOGO: {
+        // Antenne mit Funkwellen über dem Schriftzug
+        const int16_t ax = cx, ay = cy - 30;
+        fillRect(ax - 2, ay - 10, 5, 34, BLACK);
+        fillTriangle(ax - 14, ay + 24, ax + 14, ay + 24, ax, ay + 8, BLACK);
+        for (int r = 12; r <= 30; r += 9) // Funkwellen: Bögen oben (−60° … +60°)
+            for (int d = -60; d <= 60; d += 2)
+                for (int w = 0; w < 2; w++)
+                    drawPixel(ax + (int16_t)((r + w) * sinf(d * (float)M_PI / 180)), ay - 10 - (int16_t)((r + w) * cosf(d * (float)M_PI / 180)),
+                              BLACK);
+        setFont(fontLarge);
+        printThick(cx, cy + 22, "ThinkKira", 2, 1);
+        footer();
+        break;
+    }
+    case SAVER_IMAGE:
+    case SAVER_IMAGE_CLOCK: {
+        const int16_t ox = (width() - SAVER_W) / 2, oy = (height() - SAVER_H) / 2;
+        for (int y = 0; y < SAVER_H; y++)
+            for (int x = 0; x < SAVER_W; x++)
+                if (saverImg[y * (SAVER_W / 8) + x / 8] & (0x80 >> (x & 7)))
+                    drawPixel(ox + x, oy + y, BLACK);
+        if (style == SAVER_IMAGE_CLOCK) {
+            setFont(fontLarge);
+            snprintf(b, sizeof(b), t ? "%02d:%02d" : "--:--", lt.tm_hour, lt.tm_min);
+            int16_t w = getTextWidth(b) + 16, h = fontLarge.lineHeight() + 10;
+            fillRect(cx - w / 2, height() - h - 4, w, h, WHITE);
+            drawRect(cx - w / 2, height() - h - 4, w, h, BLACK);
+            printThick(cx, height() - 4 - h / 2, b, 1, 1);
+        }
+        break;
+    }
+    case SAVER_INFO: {
+        bigClock(36, 2);
+        date(70);
+        setFont(fontSmall);
+        int16_t y = 92;
+        auto line = [&](const std::string &x) {
+            printAt(8, y, parse(x));
+            y += fontSmall.lineHeight() + 4;
+        };
+        if (powerStatus && powerStatus->getHasBattery())
+            line("Akku: " + std::to_string(powerStatus->getBatteryChargePercent()) + " %" + (powerStatus->getIsCharging() ? " (lädt)" : ""));
+        line(unread ? "Neue Nachrichten: " + std::to_string(unread) : "Keine neuen Nachrichten");
+        line("Knoten online: " + std::to_string(nodeDB->getNumOnlineMeshNodes()));
+        if (gpsStatus)
+            line(gpsStatus->getHasLock() ? "GPS: Fix, " + std::to_string(gpsStatus->getNumSatellites()) + " Sat." : "GPS: kein Fix");
+        // nächster Wecker
+        int best = -1;
+        for (const Alarm &a : alarms())
+            if (a.on && (best < 0 || (a.hour * 60 + a.minute - lt.tm_hour * 60 - lt.tm_min + 1440) % 1440 < best))
+                best = (a.hour * 60 + a.minute - lt.tm_hour * 60 - lt.tm_min + 1440) % 1440;
+        if (best >= 0) {
+            snprintf(b, sizeof(b), "Wecker: %02d:%02d", ((lt.tm_hour * 60 + lt.tm_min + best) / 60) % 24, (lt.tm_min + best) % 60);
+            line(b);
+        }
+        if (kiraNav && kiraNav->info().haveTarget)
+            line(std::string("Ziel ") + kiraNav->target().name + ": " + formatDistance(kiraNav->info().distance));
+        footer();
+        break;
+    }
+    case SAVER_TEXT: {
+        std::string txt = st.saverText[0] ? st.saverText : "ThinkKira";
+        for (char &c : txt)
+            if (c == ';')
+                c = '\n';
+        bigClock(30, 1);
+        setFont(fontMedium);
+        printWrapped(8, 62, width() - 16, parse(txt));
+        footer();
+        break;
+    }
+    default: // Uhr
+        bigClock(cy - 28, 3);
+        date(cy + 8);
+        if (unread) {
+            setFont(fontMedium);
+            snprintf(b, sizeof(b), "%d neue Nachricht%s", unread, unread == 1 ? "" : "en");
+            printAt(cx, cy + 36, parse(b), CENTER, MIDDLE);
+        }
+        footer();
+        break;
+    }
 }
 
 void Shell::drawOff()

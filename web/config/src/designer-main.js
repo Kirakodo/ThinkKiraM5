@@ -19,6 +19,8 @@ import {
   tipsCommands,
   tipsToText,
   parseTipsText,
+  saverCommand,
+  saverImageCommands,
 } from "./designer.js";
 import { menuToText, parseMenu } from "./menu-model.js";
 import { KiraLink, cleanHost } from "./live.js";
@@ -57,12 +59,18 @@ const versionAtLeast = (v, min) => {
   return true;
 };
 const hasTips = () => versionAtLeast(live.version, "0.4.4");
+const hasSaver = () => versionAtLeast(live.version, "0.7.0");
 
 function onDeviceText(text) {
   const [kind, a, b] = text.split("|");
   const chunk = text.slice(2);
   if (kind === "m") live.version = b;
   else if (kind === "u") live.dev.ui = parseUi(text.split("|").slice(1));
+  else if (kind === "Z" && a === "ia") return;
+  else if (kind === "Z") {
+    const f = text.split("|");
+    live.dev.saver = { timeout: +f[1], style: +f[2], refresh: +f[3], hasImage: f[4] === "1", text: f.slice(5).join("|") };
+  }
   else if (kind === "M") {
     if (chunk === "end") {
       live.dev.menuText = live.buf.M;
@@ -79,12 +87,19 @@ function onDeviceText(text) {
   else return;
   // alles vom Gerät da: als „zuletzt übertragen“ merken, damit live nur Änderungen geschickt werden
   const g = live.dev;
-  if (!live.sent && g.ui && g.menuText !== undefined && (g.tips !== undefined || !hasTips())) {
+  if (!live.sent && g.ui && g.menuText !== undefined && (g.tips !== undefined || !hasTips()) && (g.saver || !hasSaver())) {
     let menus = null;
     try {
       menus = parseMenu(g.menuText);
     } catch {}
-    live.sent = { ui: uiCommand(g.ui), menu: menus ? menuToText(menus) : g.menuText, tips: g.tips ?? "" };
+    live.sent = {
+      ui: uiCommand(g.ui),
+      menu: menus ? menuToText(menus) : g.menuText,
+      tips: g.tips ?? "",
+      saver: g.saver ? saverCommand(g.saver) : "",
+      // Bild: nur bekannt, ob eins da ist („device“); ein Bild im Entwurf wird dann einmal übertragen
+      img: g.saver?.hasImage ? "device" : "",
+    };
   }
   render();
 }
@@ -98,7 +113,8 @@ function deviceDesign() {
   } catch {
     menus = null;
   }
-  return { ...g.ui, menus: menus && menus[5]?.length ? menus : copy(DEFAULT_UI).menus, tips: parseTipsText(g.tips ?? "") };
+  const saver = g.saver ? { ...g.saver, image: g.saver.hasImage ? d.saver.image : "" } : d.saver;
+  return { ...g.ui, menus: menus && menus[5]?.length ? menus : copy(DEFAULT_UI).menus, tips: parseTipsText(g.tips ?? ""), saver };
 }
 
 // Entwurf aufs Gerät: nur die Teile, die sich geändert haben
@@ -107,12 +123,19 @@ function pushToDevice(all = false) {
   const c = copy(d);
   const err = checkDesign(c);
   if (err) return msg("Nicht übertragen: " + err, true);
-  const now = { ui: uiCommand(c), menu: menuToText(c.menus), tips: tipsToText(c.tips) };
+  const now = { ui: uiCommand(c), menu: menuToText(c.menus), tips: tipsToText(c.tips), saver: saverCommand(c.saver), img: c.saver.image };
   const last = all ? {} : (live.sent ?? {});
   const cmds = [];
   if (now.ui !== last.ui) cmds.push(now.ui);
   if (now.menu !== last.menu) cmds.push(...menuCommands(c.menus));
   if (hasTips() && now.tips !== last.tips) cmds.push(...tipsCommands(c.tips));
+  if (hasSaver() && now.saver !== last.saver) cmds.push(now.saver);
+  // Bild nur löschen, wenn es hier ausdrücklich entfernt wurde (nicht nur, weil der Entwurf keins hat)
+  if (hasSaver() && now.img && now.img !== last.img) cmds.push(...saverImageCommands(now.img));
+  else if (hasSaver() && !now.img && last.img && d.saver.removed) {
+    cmds.push("six");
+    d.saver.removed = false;
+  }
   if (!cmds.length) return all ? msg("Das Gerät hat schon diesen Stand.") : null;
   cmds.forEach((x) => link.send(x));
   live.sent = now;

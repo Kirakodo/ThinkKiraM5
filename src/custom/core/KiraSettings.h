@@ -29,6 +29,10 @@ struct Settings {
     uint16_t sosRepeat = 60;
     uint8_t sosChannel = 0;
     char sosText[48] = "SOS! Notfall";
+    uint8_t refresh = 2; // volles Auffrischen (Blinken): 0 aus, 1 selten, 2 normal, 3 oft – siehe refreshEvery()
+    uint8_t saver = 0;   // Bildschirmschoner: 0 aus, 1/2/3/4 = 1/5/15/30 min ohne Tastendruck
+    uint8_t saverStyle = 0;     // KiraSaver.h: Uhr, Logo, Bild, Bild mit Uhr, Infos, Text
+    char saverText[64] = "";    // für „Eigener Text“ (z. B. Name und Telefonnummer)
     uint8_t profile = 0xFF; // Energiesparprofil (KiraPower.h), 0xFF = keins gewählt
     char keys[7] = "nmphos"; // Tastenbelegung, siehe KiraShell.cpp
     // Statuszeile oben: links|rechts. n Seitenname, f ThinkKira, c Uhrzeit, b Akku %, B Akku-Symbol, g GPS, w WLAN,
@@ -45,6 +49,9 @@ bool setReplies(const char *replies);
 bool setKeys(const char *keys);
 bool setBar(const char *bar);
 bool setSos(int delay, int repeat, int channel, const char *text);
+uint8_t refreshEvery(uint8_t refresh); // schnelle Bildwechsel je vollem Auffrischen (0 = nie)
+uint32_t saverMinutes(uint8_t saver);  // 0 = aus
+bool setSaver(int timeout, int style, int refresh, const char *text);
 
 Settings &settings();   // lädt beim ersten Aufruf aus dem Dateisystem
 bool saveSettings();    // schreibt die aktuelle Einstellung

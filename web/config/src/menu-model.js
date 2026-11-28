@@ -35,6 +35,11 @@ export const ACTIONS = {
   "bt.toggle": ["Bluetooth an/aus", "Bluetooth aus (Neustart)"],
   wifi: ["WLAN & Web (Adresse anzeigen)", "wifi"],
   "sys.info": ["System-Info", "sys.info"],
+  "display.refresh": ["Volles Auffrischen (Blinken): aus/selten/normal/oft", "Auffrischen: normal"],
+  "display.saver": ["Bildschirmschoner: aus/1/5/15/30 min", "Bildschirmschoner: aus"],
+  "display.saverstyle": ["Stil des Bildschirmschoners wechseln", "Schoner: Uhr"],
+  "display.saverdemo": ["Bildschirmschoner jetzt zeigen", "Bildschirmschoner zeigen"],
+  "display.clean": ["Bildschirm jetzt auffrischen", "Bildschirm auffrischen"],
   "alarm.list": ["Wecker & Erinnerungen", "Wecker"],
   "sensor.toggle": ["Umweltsensor an/aus (BME280 o. ä.)", "Umweltsensor an (Neustart)"],
   "power.profile": ["Energiesparprofil wählen", "Energiesparen"],
@@ -86,6 +91,10 @@ Ilight.cycle|
 Ileds.toggle|
 Isound.toggle|
 Ipages|Seiten ein/aus
+Idisplay.saver|
+Idisplay.saverstyle|
+Idisplay.refresh|
+Idisplay.clean|Bildschirm auffrischen
 E
 SVerbindungen
 Ibt.toggle|
