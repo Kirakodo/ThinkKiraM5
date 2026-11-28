@@ -51,7 +51,10 @@ static void checkTask(void *)
         c.setInsecure();
         c.setTimeout(15);
         if (!c.connect("github.com", 443)) {
-            err = "GitHub weg";
+            // meist zu wenig zusammenhängender Speicher für die Verschlüsselung (ab 0.7.5 hilft der PSRAM)
+            char b[32];
+            snprintf(b, sizeof(b), "kein Netz, RAM %uK", (unsigned)(ESP.getMaxAllocHeap() / 1024));
+            err = b;
             continue;
         }
         c.printf("HEAD %s HTTP/1.1\r\nHost: github.com\r\nUser-Agent: ThinkKira/%s\r\nConnection: close\r\n\r\n", REPO_PATH,
