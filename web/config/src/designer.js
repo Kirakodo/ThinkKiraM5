@@ -18,6 +18,7 @@ export const WIDGETS = {
   n: "Ungelesene Nachrichten",
   m: "Funkmodus",
   p: "Position (Koordinaten)",
+  e: "Umweltsensor (Temperatur, Feuchte, Druck)",
 };
 const SAMPLE = {
   t: "→ WP03 1,2 km",
@@ -28,6 +29,7 @@ const SAMPLE = {
   n: "Ungelesen: 2",
   m: "Funk: Meshtastic",
   p: "52.3906 N  13.0645 O",
+  e: "21.4°C 48% 1013 hPa",
 };
 // Statuszeile oben: "links|rechts", je Zeichen ein Baustein (muss zu setBar in KiraSettings.cpp passen)
 export const BAR_ITEMS = {

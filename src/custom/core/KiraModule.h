@@ -43,6 +43,8 @@ class KiraModule : public SinglePortModule
     void wifiScan();
     void sendStats();
     void sendMode();
+    void sendSos();
+    void sendAlarms();
     void sendInfo();
     void sendUi();
     void sendMenu();

@@ -35,6 +35,8 @@ export const ACTIONS = {
   "bt.toggle": ["Bluetooth an/aus", "Bluetooth aus (Neustart)"],
   wifi: ["WLAN & Web (Adresse anzeigen)", "wifi"],
   "sys.info": ["System-Info", "sys.info"],
+  "alarm.list": ["Wecker & Erinnerungen", "Wecker"],
+  "sensor.toggle": ["Umweltsensor an/aus (BME280 o. ä.)", "Umweltsensor an (Neustart)"],
   "power.profile": ["Energiesparprofil wählen", "Energiesparen"],
   "sys.time": ["Uhrzeit, Zeitzone, Sommerzeit", "Uhrzeit & Zeitzone"],
   "sys.update": ["Update suchen und installieren", "Update"],
@@ -91,6 +93,8 @@ Iwifi|WLAN & Web
 E
 SSystem
 Ipower.profile|Energiesparen
+Ialarm.list|Wecker
+Isensor.toggle|
 Isys.info|Info
 Isys.time|Uhrzeit & Zeitzone
 Isys.update|Update

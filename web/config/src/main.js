@@ -75,6 +75,12 @@ async function connect(kind) {
     state.nodes.clear();
     state.kira = null;
     state.energy = null;
+  state.sos = null;
+  state.alarms = null;
+  state.alarmsDraft = null;
+    state.sos = null;
+    state.alarms = null;
+    state.alarmsDraft = null;
     state.boot = null;
     state.kiraStats = null;
     state.kiraStatsAsked = false;
@@ -169,6 +175,9 @@ function resetConnection(status) {
   state.dirty = false;
   state.kira = null;
   state.energy = null;
+  state.sos = null;
+  state.alarms = null;
+  state.alarmsDraft = null;
   state.kiraStats = null;
   state.wifiNets = null;
   state.wifiScanning = false;
@@ -599,6 +608,16 @@ function onKiraPacket(p) {
     state.diag.lastKira = text.slice(0, 30);
   }
   const [kind, a, b, ...rest] = text.split("|");
+  if (kind === "O") {
+    state.sos = { delay: +a, repeat: +b, channel: +rest[0], text: rest.slice(1).join("|") };
+    renderSoon();
+    return;
+  }
+  if (kind === "A") {
+    state.alarms = parseAlarms(text.slice(2));
+    renderSoon();
+    return;
+  }
   if (kind === "E") {
     state.energy = { profile: +a, battery: +b, charging: rest[0] === "1" };
     renderSoon();
@@ -1096,6 +1115,122 @@ function laufzeit(s) {
   return (s / 86400).toFixed(1).replace(".", ",") + " Tagen";
 }
 
+// Wecker: "HHMM,tage,an,text;…" (siehe src/custom/core/KiraAlarm.h)
+const DAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+function parseAlarms(t) {
+  return t
+    .split(";")
+    .filter(Boolean)
+    .map((e) => {
+      const [hm, days, on, ...label] = e.split(",");
+      return { time: hm.slice(0, 2) + ":" + hm.slice(2, 4), days: +days, on: on === "1", label: label.join(",") };
+    });
+}
+const alarmsText = (list) => list.map((a) => `${a.time.replace(":", "")},${a.days},${a.on ? 1 : 0},${a.label.replace(/[;|\n]/g, " ").slice(0, 24)}`).join(";");
+
+function sosBox() {
+  const s = state.sos;
+  if (!s) return group("SOS", hint(state.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
+  const num = (id, label, v, min, max, unit) => {
+    const i = el("input", { id, type: "number", class: "form-control form-control-sm", min: String(min), max: String(max), value: String(v) });
+    return [el("div", { class: "col-4" }, el("label", { class: "form-label small mb-1", for: id }, `${label} (${unit})`), i), i];
+  };
+  const [dCol, d] = num("tk-sos-d", "Countdown", s.delay, 0, 30, "s");
+  const [rCol, r] = num("tk-sos-r", "Wiederholen alle", s.repeat, 30, 3600, "s");
+  const [cCol, c] = num("tk-sos-c", "Kanal", s.channel, 0, 7, "0–7");
+  const t = el("input", { id: "tk-sos-t", type: "text", class: "form-control form-control-sm", maxlength: "47", value: s.text });
+  return group(
+    "SOS",
+    hint("Zweittaste 3 s halten startet den Countdown (jede Taste bricht ab). Dann geht der Text mit deiner Position an alle im Kanal, wiederholt bis zum Abbruch."),
+    el("div", { class: "row g-2 mb-2" }, dCol, rCol, cCol),
+    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sos-t" }, "Text vor der Position"), t),
+    btn(
+      "SOS speichern",
+      async () => {
+        const text = t.value.replace(/[|\n]/g, " ").trim();
+        if (!text) return toast("Bitte einen Text eingeben.", true);
+        if (await kiraSend(`sos|${+d.value}|${+r.value}|${+c.value}|${text}`)) toast("SOS-Einstellungen gespeichert.");
+      },
+      "primary",
+      "fa-save",
+    ),
+  );
+}
+
+function alarmBox() {
+  if (!state.alarms) return group("Wecker & Erinnerungen", hint(state.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
+  const list = state.alarmsDraft ?? (state.alarmsDraft = state.alarms.map((a) => ({ ...a })));
+  const rows = list.map((a, i) => {
+    const time = el("input", { type: "time", class: "form-control form-control-sm", value: a.time, "aria-label": `Wecker ${i + 1}: Uhrzeit` });
+    time.addEventListener("change", () => (a.time = time.value || "07:00"));
+    const label = el("input", { type: "text", class: "form-control form-control-sm", value: a.label, maxlength: "24", "aria-label": `Wecker ${i + 1}: Text` });
+    label.addEventListener("input", () => (a.label = label.value));
+    const on = el("input", { type: "checkbox", class: "form-check-input", id: `tk-al-on-${i}` });
+    on.checked = a.on;
+    on.addEventListener("change", () => (a.on = on.checked));
+    const days = DAYS.map((n, b) => {
+      const cb = el("input", { type: "checkbox", class: "btn-check", id: `tk-al-${i}-${b}`, autocomplete: "off" });
+      cb.checked = !!(a.days & (1 << b));
+      cb.addEventListener("change", () => (a.days = cb.checked ? a.days | (1 << b) : a.days & ~(1 << b)));
+      return [cb, el("label", { class: "btn btn-sm btn-outline-secondary px-1 py-0", for: cb.id }, n)];
+    }).flat();
+    return el(
+      "li",
+      { class: "list-group-item px-0" },
+      el(
+        "div",
+        { class: "d-flex flex-wrap gap-2 align-items-center" },
+        el("div", { class: "form-check form-switch mb-0" }, on, el("label", { class: "form-check-label small", for: on.id }, "an")),
+        el("div", { style: "width:7rem" }, time),
+        el("div", { class: "flex-grow-1" }, label),
+        el(
+          "button",
+          {
+            type: "button",
+            class: "btn btn-sm btn-light",
+            title: "Löschen",
+            "aria-label": `Wecker ${i + 1} löschen`,
+            onclick: () => {
+              list.splice(i, 1);
+              renderSoon();
+            },
+          },
+          el("i", { class: "fas fa-trash" }),
+        ),
+      ),
+      el("div", { class: "btn-group mt-1", role: "group", "aria-label": "Tage" }, ...days),
+    );
+  });
+  return group(
+    "Wecker & Erinnerungen",
+    hint("Bis zu 4 Wecker. Ohne gewählten Tag klingelt er einmal und schaltet sich dann aus. Eine Taste beendet das Klingeln."),
+    rows.length ? el("ul", { class: "list-group list-group-flush mb-2" }, ...rows) : hint("Noch kein Wecker."),
+    list.length < 4
+      ? btn(
+          "Wecker hinzufügen",
+          () => {
+            list.push({ time: "07:00", days: 31, on: true, label: "Wecker" });
+            renderSoon();
+          },
+          "outline-secondary",
+          "fa-plus",
+        )
+      : null,
+    btn(
+      "Wecker speichern",
+      async () => {
+        if (await kiraSend("al|" + alarmsText(list))) {
+          state.alarmsDraft = null;
+          toast("Wecker gespeichert.");
+        }
+      },
+      "primary",
+      "fa-save",
+    ),
+    hint("Im Schlafmodus („Maximal sparen“) kann ein Wecker bis zu einige Minuten später klingeln."),
+  );
+}
+
 function pageThinkKira() {
   const k = state.kira;
   // Funkmodus
@@ -1180,13 +1315,12 @@ function pageThinkKira() {
     ),
   );
 
-  const later = [
-    ["SOS-Einstellungen", 7],
-    ["Wecker & Erinnerungen", 7],
-  ];
-  const ul = el("ul", { class: "list-group list-group-flush" });
-  for (const [t, ph] of later)
-    ul.append(el("li", { class: "list-group-item px-0 d-flex justify-content-between align-items-center gap-2" }, t, el("span", { class: "badge text-bg-secondary" }, `ab Phase ${ph}`)));
+  const sensorBox = group(
+    "Umweltsensor",
+    hint(
+      "Ein BME280, BME680, SHT31 o. ä. am I2C-Anschluss wird von Meshtastic erkannt. Einschalten am Gerät unter System → Umweltsensor oder hier unter Module → Telemetrie (Umweltmessung). Die Werte zeigt der Baustein „Umweltsensor“ auf der Startseite (Designer) und sie gehen als Telemetrie ins Mesh.",
+    ),
+  );
   if (state.device && k && !st && !state.kiraStatsAsked) {
     state.kiraStatsAsked = true;
     setTimeout(() => kiraSend("stats"), 0);
@@ -1333,7 +1467,7 @@ function pageThinkKira() {
       ),
     );
   } else energyBox = group("Energiesparen", hint(k ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
-  return el("div", {}, grid(modeBox, statBox), grid(rangeBox, designBox), grid(mapBox, energyBox), grid(group("Kommt noch", ul)));
+  return el("div", {}, grid(modeBox, statBox), grid(rangeBox, designBox), grid(mapBox, energyBox), grid(sosBox(), alarmBox()), grid(sensorBox));
 }
 
 function table(head, rows) {

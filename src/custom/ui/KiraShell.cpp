@@ -20,6 +20,11 @@
 #include "custom/core/KiraUpdate.h"
 #include "custom/core/KiraTime.h"
 #include "custom/core/KiraPower.h"
+#include "custom/core/KiraAlarm.h"
+#if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
+#include "modules/Telemetry/EnvironmentTelemetry.h"
+#define KIRA_SENSORS 1
+#endif
 #include "gps/GeoCoord.h"
 #include "main.h"
 #if HAS_WIFI
@@ -41,8 +46,9 @@ static const char *const PAGE_NAMES[] = {"Start", "Nachrichten", "Navigation", "
 static constexpr uint32_t LIGHT_MS = 10 * 1000;      // Licht nach Tastendruck
 static constexpr uint32_t OFF_HOLD_MS = 4000;        // Haupttaste halten = Ausschalten
 static constexpr uint32_t SOS_HOLD_MS = 3000;        // Zweittaste halten = SOS
-static constexpr uint32_t SOS_COUNTDOWN_MS = 5000;   // Countdown vor dem Senden
-static constexpr uint32_t SOS_REPEAT_MS = 60 * 1000; // SOS wiederholen
+// Countdown und Wiederholung kommen aus den Einstellungen (Konfigurator: ThinkKira → SOS)
+static uint32_t sosCountdownMs() { return ThinkKira::settings().sosDelay * 1000UL; }
+static uint32_t sosRepeatMs() { return ThinkKira::settings().sosRepeat * 1000UL; }
 static constexpr int MAP_ZOOMS = 3;
 static const float MAP_SCALES[MAP_ZOOMS] = {3, 8, 20}; // Meter pro Pixel
 
@@ -67,6 +73,12 @@ void Shell::onForeground()
 
 bool Shell::consumeSpecial()
 {
+    if (alarmRing >= 0) {
+        alarmRing = -1;
+        infoOpen = false;
+        redraw();
+        return true;
+    }
     if (sos != SOS_OFF) {
         stopSos();
         return true;
@@ -207,7 +219,7 @@ int32_t Shell::runOnce()
     // SOS
     if (sos == SOS_COUNTDOWN) {
         needFast = true;
-        uint32_t left = SOS_COUNTDOWN_MS - std::min(SOS_COUNTDOWN_MS, now - sosStart);
+        uint32_t left = sosCountdownMs() - std::min(sosCountdownMs(), now - sosStart);
         static uint32_t lastSec = 0;
         uint32_t sec = (left + 999) / 1000;
         if (sec != lastSec) {
@@ -220,7 +232,7 @@ int32_t Shell::runOnce()
             sendSos();
             redraw(true);
         }
-    } else if (sos == SOS_ACTIVE && now - sosLastSend >= SOS_REPEAT_MS) {
+    } else if (sos == SOS_ACTIVE && now - sosLastSend >= sosRepeatMs()) {
         sendSos();
         redrawPassive();
     }
@@ -250,6 +262,29 @@ int32_t Shell::runOnce()
             toast("Update " + ThinkKira::updateInfo().latest + ": Menü → Update");
         if (!stack.empty() && stack.back().title == "Update")
             showUpdateMenu(); // Menü mit neuem Stand zeigen
+    }
+
+    // Wecker: zur eingestellten Minute klingeln, bis eine Taste gedrückt wird (höchstens 2 min)
+    int due = ThinkKira::alarmDue(getValidTime(RTCQualityDevice, true));
+    if (due >= 0 && sos == SOS_OFF) {
+        const ThinkKira::Alarm &a = ThinkKira::alarms()[due];
+        char hm[8];
+        snprintf(hm, sizeof(hm), "%02u:%02u", a.hour, a.minute);
+        alarmRing = due;
+        alarmStart = now;
+        alarmBeep = 0;
+        screenOff = false;
+        stack.clear();
+        lightActivity();
+        showInfo("Wecker " + std::string(hm), {a.label, "", "Taste drücken = aus"});
+    }
+    if (alarmRing >= 0) {
+        if (now - alarmStart > 120000) {
+            alarmRing = -1;
+        } else if (now - alarmBeep >= 3000) {
+            alarmBeep = now;
+            playLongBeep();
+        }
     }
 
     // Kurzmeldung ausblenden
@@ -428,15 +463,15 @@ void Shell::stopSos()
 
 void Shell::sendSos()
 {
-    char text[110];
+    char text[160];
+    const ThinkKira::Settings &st = ThinkKira::settings();
     if (localPosition.latitude_i || localPosition.longitude_i)
-        snprintf(text, sizeof(text), "SOS! Notfall bei %.5f, %.5f (https://osm.org/?mlat=%.5f&mlon=%.5f)",
-                 localPosition.latitude_i * 1e-7, localPosition.longitude_i * 1e-7, localPosition.latitude_i * 1e-7,
-                 localPosition.longitude_i * 1e-7);
+        snprintf(text, sizeof(text), "%s bei %.5f, %.5f (https://osm.org/?mlat=%.5f&mlon=%.5f)", st.sosText, localPosition.latitude_i * 1e-7,
+                 localPosition.longitude_i * 1e-7, localPosition.latitude_i * 1e-7, localPosition.longitude_i * 1e-7);
     else
-        snprintf(text, sizeof(text), "SOS! Notfall - Position unbekannt (kein GPS)");
+        snprintf(text, sizeof(text), "%s - Position unbekannt (kein GPS)", st.sosText);
     if (kiraMessages)
-        kiraMessages->send(text, NODENUM_BROADCAST, 0);
+        kiraMessages->send(text, NODENUM_BROADCAST, st.sosChannel);
     if (positionModule)
         positionModule->sendOurPosition();
     sosLastSend = millis();
@@ -535,6 +570,8 @@ std::string Shell::actionLabel(const std::string &id)
         return kiraNav && kiraNav->tracking() ? "Track stoppen" : "Track starten";
     if (id == "sos")
         return "SOS auslösen";
+    if (id == "sensor.toggle")
+        return moduleConfig.telemetry.environment_measurement_enabled ? "Umweltsensor aus (Neustart)" : "Umweltsensor an (Neustart)";
     return id;
 }
 
@@ -759,6 +796,18 @@ bool Shell::runAction(const std::string &id)
         l.push_back(b);
         l.push_back(hexifyNodeNum(nodeDB->getNodeNum()));
         showInfo("Info", l);
+    } else if (id == "alarm.list") {
+        showAlarmMenu(0);
+    } else if (id == "sensor.toggle") {
+        auto &t = moduleConfig.telemetry;
+        bool on = !t.environment_measurement_enabled;
+        moduleConfig.has_telemetry = true;
+        t.environment_measurement_enabled = on;
+        t.environment_screen_enabled = on;
+        nodeDB->saveToDisk(SEGMENT_MODULECONFIG);
+        closeMenus();
+        showInfo("Umweltsensor", {on ? "Ein: BME280 & Co. am I2C" : "Aus", "Neustart …"});
+        rebootAtMsec = millis() + 2500;
     } else if (id == "power.profile") {
         showProfileMenu();
     } else if (id == "sys.time") {
@@ -1244,6 +1293,34 @@ void Shell::drawStart()
             snprintf(b, sizeof(b), "Ziel %s: %s", kiraNav->target().name,
                      kiraNav->info().havePos ? formatDistance(kiraNav->info().distance).c_str() : "");
             break;
+        case 'e': { // Umweltsensor (BME280 o. ä.), höchstens 1× pro Minute gelesen
+#ifdef KIRA_SENSORS
+            static uint32_t readAt = 0;
+            static meshtastic_Telemetry env = meshtastic_Telemetry_init_zero;
+            static bool envOk = false;
+            if (environmentTelemetryModule && (!readAt || millis() - readAt > 60000)) {
+                readAt = millis();
+                envOk = environmentTelemetryModule->getEnvironmentTelemetry(&env);
+            }
+            const auto &m = env.variant.environment_metrics;
+            if (!environmentTelemetryModule)
+                snprintf(b, sizeof(b), "Sensor: aus");
+            else if (!envOk)
+                snprintf(b, sizeof(b), "Sensor: nicht gefunden");
+            else {
+                int n = 0;
+                if (m.has_temperature)
+                    n += snprintf(b + n, sizeof(b) - n, "%.1f°C ", m.temperature);
+                if (m.has_relative_humidity && n < (int)sizeof(b))
+                    n += snprintf(b + n, sizeof(b) - n, "%.0f%% ", m.relative_humidity);
+                if (m.has_barometric_pressure && n < (int)sizeof(b))
+                    snprintf(b + n, sizeof(b) - n, "%.0f hPa", m.barometric_pressure);
+            }
+            break;
+#else
+            continue;
+#endif
+        }
         case 'p':
             if (localPosition.latitude_i || localPosition.longitude_i)
                 snprintf(b, sizeof(b), "%.4f N  %.4f O", localPosition.latitude_i * 1e-7, localPosition.longitude_i * 1e-7);
@@ -1635,7 +1712,7 @@ void Shell::drawSos()
     printThick(width() / 2, height() / 3, "SOS", 3, 3);
     setFont(fontMedium);
     if (sos == SOS_COUNTDOWN) {
-        uint32_t left = SOS_COUNTDOWN_MS - std::min(SOS_COUNTDOWN_MS, millis() - sosStart);
+        uint32_t left = sosCountdownMs() - std::min(sosCountdownMs(), millis() - sosStart);
         char b[40];
         snprintf(b, sizeof(b), "Sende in %u s", (unsigned)((left + 999) / 1000));
         printAt(width() / 2, height() / 2 + 10, b, CENTER, MIDDLE);
@@ -1687,6 +1764,85 @@ void Shell::showUpdateMenu()
     if (!stack.empty() && stack.back().title == "Update")
         stack.pop_back(); // ersetzen statt stapeln
     pushMenu(m);
+}
+
+// Wecker: Liste (Auswahl öffnet Bearbeiten). Bearbeiten ersetzt die Liste, damit es bei 2 Ebenen bleibt.
+void Shell::showAlarmMenu(int sel)
+{
+    using namespace ThinkKira;
+    Menu m{"Wecker", {}};
+    auto &l = alarms();
+    char b[48];
+    for (size_t i = 0; i < l.size(); i++) {
+        snprintf(b, sizeof(b), "%02u:%02u %s %s", l[i].hour, l[i].minute, alarmDays(l[i].days).c_str(), l[i].on ? "an" : "aus");
+        m.items.push_back({b, [this, i]() { showAlarmEdit(i, 0); }});
+    }
+    if (l.size() < (size_t)ALARM_MAX)
+        m.items.push_back({"Neuer Wecker", [this]() {
+                               alarms().push_back(Alarm());
+                               saveAlarms();
+                               showAlarmEdit(alarms().size() - 1, 0);
+                           }});
+    if (l.empty())
+        m.items.push_back({"Noch kein Wecker", nullptr});
+    m.sel = sel < (int)m.items.size() ? sel : 0;
+    replaceMenu(m, {"Wecker", "Wecker bearbeiten"});
+}
+
+void Shell::showAlarmEdit(size_t i, int sel)
+{
+    using namespace ThinkKira;
+    auto &l = alarms();
+    if (i >= l.size())
+        return showAlarmMenu(0);
+    Alarm &a = l[i];
+    Menu m{"Wecker bearbeiten", {}};
+    char b[48];
+    snprintf(b, sizeof(b), "%02u:%02u  %s", a.hour, a.minute, a.label.c_str());
+    m.items.push_back({b, nullptr});
+    auto change = [this, i](int at, std::function<void(Alarm &)> f) {
+        return [this, i, at, f]() {
+            f(alarms()[i]);
+            saveAlarms();
+            showAlarmEdit(i, at);
+        };
+    };
+    m.items.push_back({std::string("Wecker: ") + (a.on ? "an" : "aus"), change(1, [](Alarm &x) { x.on = !x.on; })});
+    m.items.push_back({"Stunde +1", change(2, [](Alarm &x) { x.hour = (x.hour + 1) % 24; })});
+    m.items.push_back({"Stunde -1", change(3, [](Alarm &x) { x.hour = (x.hour + 23) % 24; })});
+    m.items.push_back({"Minute +5", change(4, [](Alarm &x) { x.minute = (x.minute / 5 * 5 + 5) % 60; })});
+    m.items.push_back({"Minute -5", change(5, [](Alarm &x) { x.minute = (x.minute / 5 * 5 + 55) % 60; })});
+    m.items.push_back({"Tage: " + alarmDays(a.days), change(6, [](Alarm &x) {
+                           static const uint8_t P[] = {0x1F, 0x7F, 0x60, 0};
+                           int k = 0;
+                           while (k < 4 && P[k] != x.days)
+                               k++;
+                           x.days = P[(k + 1) % 4];
+                       })});
+    m.items.push_back({"Löschen", [this, i]() {
+                           alarms().erase(alarms().begin() + i);
+                           saveAlarms();
+                           showAlarmMenu(0);
+                       }});
+    m.items.push_back({"Fertig", [this, i]() { showAlarmMenu((int)i); }});
+    m.sel = sel < (int)m.items.size() ? sel : 0;
+    replaceMenu(m, {"Wecker", "Wecker bearbeiten"});
+}
+
+// Menü zeigen und dabei ein eigenes, schon offenes Menü (Titel in titles) ersetzen statt zu stapeln
+void Shell::replaceMenu(const Menu &m, std::initializer_list<const char *> titles)
+{
+    if (!stack.empty())
+        for (const char *t : titles)
+            if (stack.back().title == t) {
+                stack.pop_back();
+                break;
+            }
+    if (stack.size() >= 2)
+        stack.back() = m;
+    else
+        stack.push_back(m);
+    redraw();
 }
 
 // Energiesparprofile: Auswahl, danach (falls nötig) Neustart

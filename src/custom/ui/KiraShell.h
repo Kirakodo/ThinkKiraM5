@@ -11,6 +11,7 @@
 #include "custom/core/KiraMenu.h"
 #include "graphics/niche/InkHUD/Applet.h"
 #include <functional>
+#include <initializer_list>
 #include <string>
 #include <vector>
 
@@ -69,6 +70,9 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void showUpdateMenu();
     void showTimeMenu(int sel);
     void showProfileMenu();
+    void showAlarmMenu(int sel);
+    void showAlarmEdit(size_t i, int sel);
+    void replaceMenu(const Menu &m, std::initializer_list<const char *> titles);
     Menu menuWaypoints(bool manage);
     Menu menuTargets();
     void targetWaypoint(size_t i);
@@ -119,6 +123,8 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     SosState sos = SOS_OFF;
     uint32_t sosStart = 0, sosLastSend = 0;
     uint32_t sosCount = 0;
+    int alarmRing = -1; // klingelnder Wecker
+    uint32_t alarmStart = 0, alarmBeep = 0;
 
     uint32_t mainDownAt = 0, auxDownAt = 0;
     bool holdHandled = false;

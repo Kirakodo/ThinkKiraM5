@@ -14,6 +14,7 @@
 #include "KiraTips.h"
 #include "KiraTime.h"
 #include "KiraPower.h"
+#include "KiraAlarm.h"
 #include "PowerStatus.h"
 #include "MeshService.h"
 #include "NodeDB.h"
@@ -116,6 +117,27 @@ void KiraModule::handleLocal(char *cmd)
             reply(("T|ok|" + std::to_string(tips().size())).c_str());
         else
             reply(("err|Tipps: " + err).c_str());
+    }
+    // sos|countdown|wiederholung|kanal|text → O|… ; al|text (Wecker, Format in KiraAlarm.h) → A|text
+    else if (!strncmp(cmd, "sos|", 4)) {
+        char *f[4] = {nullptr};
+        char *p = cmd + 4;
+        for (int i = 0; i < 4 && p; i++) {
+            f[i] = p;
+            p = i < 3 ? strchr(p, '|') : nullptr;
+            if (p)
+                *p++ = 0;
+        }
+        if (!f[3] || !setSos(atoi(f[0]), atoi(f[1]), atoi(f[2]), f[3]))
+            reply("err|SOS: ungültige Werte (Countdown 0–30 s, Wiederholung 30–3600 s, Kanal 0–7, Text ohne |)");
+        else
+            saveSettings();
+        sendSos();
+    } else if (!strncmp(cmd, "al|", 3)) {
+        std::string err;
+        if (!setAlarmsText(cmd + 3, err))
+            reply(("err|Wecker: " + err).c_str());
+        sendAlarms();
     }
     // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen); startet bei Bedarf neu
     else if (!strncmp(cmd, "prof|", 5)) {
@@ -489,6 +511,8 @@ void KiraModule::sendMode()
     snprintf(out, sizeof(out), "W|0|0|");
 #endif
     reply(out);
+    sendSos();
+    sendAlarms();
     // Energie: E|profil (255 = eigene)|akku %|lädt
     snprintf(out, sizeof(out), "E|%u|%d|%d", (unsigned)currentProfile(), powerStatus ? powerStatus->getBatteryChargePercent() : -1,
              powerStatus && powerStatus->getIsCharging() ? 1 : 0);
@@ -502,6 +526,19 @@ void KiraModule::sendMode()
              (unsigned long)(ESP.getFreeHeap() / 1024));
     reply(out);
 #endif
+}
+
+void KiraModule::sendSos()
+{
+    const Settings &s = settings();
+    char out[96];
+    snprintf(out, sizeof(out), "O|%u|%u|%u|%s", (unsigned)s.sosDelay, (unsigned)s.sosRepeat, (unsigned)s.sosChannel, s.sosText);
+    reply(out);
+}
+
+void KiraModule::sendAlarms()
+{
+    reply(("A|" + alarmsText()).c_str());
 }
 
 void KiraModule::sendInfo()

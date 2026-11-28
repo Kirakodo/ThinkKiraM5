@@ -66,6 +66,8 @@ var r = (e) => Object.assign(Error(e), { de: !0 }), i = {
 	"bt.toggle": ["Bluetooth an/aus", "Bluetooth aus (Neustart)"],
 	wifi: ["WLAN & Web (Adresse anzeigen)", "wifi"],
 	"sys.info": ["System-Info", "sys.info"],
+	"alarm.list": ["Wecker & Erinnerungen", "Wecker"],
+	"sensor.toggle": ["Umweltsensor an/aus (BME280 o. ä.)", "Umweltsensor an (Neustart)"],
 	"power.profile": ["Energiesparprofil wählen", "Energiesparen"],
 	"sys.time": ["Uhrzeit, Zeitzone, Sommerzeit", "Uhrzeit & Zeitzone"],
 	"sys.update": ["Update suchen und installieren", "Update"],
@@ -73,7 +75,7 @@ var r = (e) => Object.assign(Error(e), { de: !0 }), i = {
 	"sys.off": ["Ausschalten", "sys.off"],
 	home: ["Zur Startseite", "Zur Startseite"],
 	sos: ["SOS auslösen", "SOS auslösen"]
-}, a = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nInav.goto|Navigieren zu …\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.stop|Navigation beenden\nInav.track|\nIpos.send|Position senden\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP5\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.update|Update\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
+}, a = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nInav.goto|Navigieren zu …\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.stop|Navigation beenden\nInav.track|\nIpos.send|Position senden\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP5\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.update|Update\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
 function o(e) {
 	let t = [
 		[],
@@ -158,7 +160,8 @@ var ae = [
 	k: "Knoten online",
 	n: "Ungelesene Nachrichten",
 	m: "Funkmodus",
-	p: "Position (Koordinaten)"
+	p: "Position (Koordinaten)",
+	e: "Umweltsensor (Temperatur, Feuchte, Druck)"
 }, ce = {
 	t: "→ WP03 1,2 km",
 	b: "Akku 87%",
@@ -167,7 +170,8 @@ var ae = [
 	k: "Knoten online: 4",
 	n: "Ungelesen: 2",
 	m: "Funk: Meshtastic",
-	p: "52.3906 N  13.0645 O"
+	p: "52.3906 N  13.0645 O",
+	e: "21.4°C 48% 1013 hPa"
 }, le = {
 	n: "Seitenname",
 	f: "Schriftzug „ThinkKira“",

@@ -4,6 +4,7 @@
 #include "FSCommon.h"
 #include "SPILock.h"
 #include "configuration.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <algorithm>
 #include <string.h>
@@ -42,7 +43,12 @@ static void parseLine(char *s)
         setKeys(val);
     else if (!strcmp(key, "bar"))
         setBar(val);
-    else if (!strcmp(key, "profile"))
+    else if (!strcmp(key, "sos")) {
+        // sos=countdown,wiederholung,kanal,text
+        int d = 5, r = 60, c = 0, n = 0;
+        if (sscanf(val, "%d,%d,%d,%n", &d, &r, &c, &n) == 3 && n)
+            setSos(d, r, c, val + n);
+    } else if (!strcmp(key, "profile"))
         current.profile = (uint8_t)atoi(val);
 }
 
@@ -67,9 +73,22 @@ bool setStart(const char *st)
     if (n >= sizeof(current.start))
         return false;
     for (size_t i = 0; i < n; i++)
-        if (!strchr("cbgsknmpt", st[i]))
+        if (!strchr("cbgsknmpte", st[i]))
             return false;
     memcpy(current.start, st, n + 1);
+    return true;
+}
+
+bool setSos(int delay, int repeat, int channel, const char *text)
+{
+    size_t n = strlen(text);
+    if (delay < 0 || delay > 30 || repeat < 30 || repeat > 3600 || channel < 0 || channel > 7 || !n || n >= sizeof(current.sosText) ||
+        strchr(text, '|') || strchr(text, '\n'))
+        return false;
+    current.sosDelay = (uint8_t)delay;
+    current.sosRepeat = (uint16_t)repeat;
+    current.sosChannel = (uint8_t)channel;
+    memcpy(current.sosText, text, n + 1);
     return true;
 }
 
@@ -160,6 +179,7 @@ bool saveSettings()
     f.printf("radio=%s\n", current.radioMode == RADIO_KIRA ? "kira" : "meshtastic");
     f.printf("light=%u\nleds=%u\npages=%u\n", (unsigned)current.light, current.leds ? 1u : 0u, (unsigned)current.pages);
     f.printf("bar=%s\nprofile=%u\n", current.bar, (unsigned)current.profile);
+    f.printf("sos=%u,%u,%u,%s\n", (unsigned)current.sosDelay, (unsigned)current.sosRepeat, (unsigned)current.sosChannel, current.sosText);
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);
     f.close();

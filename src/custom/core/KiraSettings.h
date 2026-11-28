@@ -24,6 +24,11 @@ struct Settings {
     char order[7] = "012345";
     char start[12] = "cbtgsknm"; // c Uhr, b Akku, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus, p Position
     uint16_t arrive = 20; // Ankunftsradius in m
+    // SOS: Countdown (s), Wiederholung (s), Kanal, Text vor der Position
+    uint8_t sosDelay = 5;
+    uint16_t sosRepeat = 60;
+    uint8_t sosChannel = 0;
+    char sosText[48] = "SOS! Notfall";
     uint8_t profile = 0xFF; // Energiesparprofil (KiraPower.h), 0xFF = keins gewählt
     char keys[7] = "nmphos"; // Tastenbelegung, siehe KiraShell.cpp
     // Statuszeile oben: links|rechts. n Seitenname, f ThinkKira, c Uhrzeit, b Akku %, B Akku-Symbol, g GPS, w WLAN,
@@ -39,6 +44,7 @@ bool setStart(const char *start);
 bool setReplies(const char *replies);
 bool setKeys(const char *keys);
 bool setBar(const char *bar);
+bool setSos(int delay, int repeat, int channel, const char *text);
 
 Settings &settings();   // lädt beim ersten Aufruf aus dem Dateisystem
 bool saveSettings();    // schreibt die aktuelle Einstellung
