@@ -24,6 +24,7 @@ const link = new KiraLink(onDeviceText, (text, ok) => {
   live.dev = null;
   routeBuf = null;
   routeBusy = false;
+  routeQueue = [];
   trackBuf = null; // Verbindung neu/weg: eine laufende Abfrage ist hinfällig
   if (ok) ["get", "wpl"].forEach((c) => link.send(c));
   renderSide();
@@ -42,6 +43,7 @@ function onDeviceText(text) {
   else if (f[0] === "R") return onRouteText(f);
   else if (f[0] === "err") {
     routeBusy = false;
+    routeQueue = [];
     msg("Gerät meldet: " + f[1], true);
   }
   else return;
@@ -665,22 +667,47 @@ function trackBox() {
 }
 
 // ---------- Route planen ----------
-// Punkte in Reihenfolge; das Gerät führt Punkt für Punkt in Luftlinie hin (ab 0.7.7) und schaltet am Punkt weiter.
-const ROUTE_KEY = "thinkkira-route";
+// Mehrere Routen mit Namen. Punkte in Reihenfolge; das Gerät führt Punkt für Punkt in Luftlinie hin und schaltet am Punkt weiter.
+// Gerät ab 0.7.9: bis 12 Routen mit Namen; 0.7.7–0.7.8: nur eine Route.
+const ROUTES_KEY = "thinkkira-routes";
 const ROUTE_MAX = 40;
-let route = loadRoute(); // { name, lat, lon }[]
+const ROUTES_MAX = 12;
+let routes = loadRoutes(); // { name, pts: { name, lat, lon }[] }[]
+let routeSel = Math.min(+(localStorage.getItem(ROUTES_KEY + "-sel") ?? 0) || 0, routes.length - 1);
+let route = routes[routeSel].pts; // Punkte der gewählten Route
 let routePlan = false; // Klick auf die Karte setzt Routenpunkte statt Wegpunkte
-let routeLayer, routeBuf = null, routeBusy = false;
-function loadRoute() {
+let routeLayer, routeBuf = null, routeBusy = false, routeQueue = [], routeSent = 0;
+const rName = (n) => String(n ?? "").replace(/[|\n\r]/g, " ").replace(/^#+/, "").trim().slice(0, NAME_MAX);
+function cleanPts(r) {
+  return Array.isArray(r) ? r.filter((p) => isFinite(p?.lat) && isFinite(p?.lon)).slice(0, ROUTE_MAX) : [];
+}
+function loadRoutes() {
+  let list = [];
   try {
-    const r = JSON.parse(localStorage.getItem(ROUTE_KEY) ?? "[]");
-    return Array.isArray(r) ? r.filter((p) => isFinite(p?.lat) && isFinite(p?.lon)).slice(0, ROUTE_MAX) : [];
-  } catch {
-    return [];
-  }
+    const r = JSON.parse(localStorage.getItem(ROUTES_KEY) ?? "null");
+    if (Array.isArray(r)) list = r.filter((x) => x && typeof x.name === "string").map((x) => ({ name: rName(x.name) || "Route", pts: cleanPts(x.pts) }));
+    else {
+      const old = cleanPts(JSON.parse(localStorage.getItem("thinkkira-route") ?? "[]")); // bis 0.7.8: eine Route
+      if (old.length) list = [{ name: "Route", pts: old }];
+    }
+  } catch {}
+  return list.length ? list.slice(0, ROUTES_MAX) : [{ name: "Route 1", pts: [] }];
 }
 function saveRoute() {
-  localStorage.setItem(ROUTE_KEY, JSON.stringify(route));
+  localStorage.setItem(ROUTES_KEY, JSON.stringify(routes));
+  localStorage.setItem(ROUTES_KEY + "-sel", String(routeSel));
+}
+function selectRoute(i) {
+  routeSel = Math.max(0, Math.min(i, routes.length - 1));
+  route = routes[routeSel].pts;
+  saveRoute();
+  drawRoute();
+  renderSide();
+}
+function uniqueRouteName(base) {
+  let n = rName(base) || "Route";
+  for (let i = 2; routes.some((r) => r.name === n); i++) n = `${rName(base).slice(0, NAME_MAX - 3)} ${i}`;
+  return n;
 }
 const routeLen = () => route.reduce((m, p, i) => m + (i ? dist([route[i - 1].lat, route[i - 1].lon], [p.lat, p.lon]) : 0), 0);
 const routeIcon = (n) => L.divIcon({ className: "", html: `<div style="background:#6f42c1;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font:bold 12px sans-serif;box-shadow:0 0 3px #000">${n}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
@@ -713,34 +740,76 @@ function routeClick(ll) {
   renderSide();
   return true;
 }
-async function routeUpload() {
-  routeBusy = true;
-  renderSide();
-  link.send("rtb");
-  for (const p of route) link.send(`rta|${cleanName(p.name)}|${Math.round(p.lat * 1e7)}|${Math.round(p.lon * 1e7)}`);
+const multiRoutes = () => versionAtLeast(live.version, "0.7.9");
+function sendRoute(r) {
+  link.send(multiRoutes() ? `rtb|${rName(r.name)}` : "rtb");
+  for (const p of r.pts) link.send(`rta|${cleanName(p.name)}|${Math.round(p.lat * 1e7)}|${Math.round(p.lon * 1e7)}`);
   link.send("rte");
-  setTimeout(() => {
+}
+let routeTimer;
+function routeWait() {
+  clearTimeout(routeTimer);
+  routeTimer = setTimeout(() => {
     if (!routeBusy) return;
     routeBusy = false;
+    routeQueue = [];
     msg("Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", true);
     renderSide();
   }, 20000);
 }
+// all: alle Routen mit Punkten nacheinander (je eine Bestätigung R|ok abwarten)
+function routeUpload(all = false) {
+  routeQueue = (all ? routes : [routes[routeSel]]).filter((r) => r.pts.length);
+  if (!routeQueue.length) return;
+  routeSent = routeQueue.length;
+  routeBusy = true;
+  renderSide();
+  sendRoute(routeQueue[0]);
+  routeWait();
+}
 function onRouteText(f) {
   if (f[1] === "ok") {
+    const done = routeQueue.shift();
+    if (routeQueue.length) {
+      sendRoute(routeQueue[0]);
+      routeWait();
+      return;
+    }
     routeBusy = false;
-    msg(`Route mit ${f[2]} Punkten aufs Gerät geladen. Am Gerät: Navigation → Menü → „Route navigieren“.`);
+    clearTimeout(routeTimer);
+    const nRoutes = (n) => (+n === 1 ? "1 Route" : `${n} Routen`);
+    if (done) {
+      const what = routeSent > 1 ? `${routeSent} Routen` : `„${done.name}“`;
+      const onDev = f[3] ? ` Auf dem Gerät: ${nRoutes(f[3])}.` : "";
+      msg(`${what} aufs Gerät geladen.${onDev} Am Gerät: Navigation → Menü → „Route navigieren“.`);
+    } else if (f[2] === "0") msg(`Route auf dem Gerät gelöscht. Noch ${nRoutes(f[3] ?? 0)}.`);
   } else if (f[1] === "end") {
     if (routeBuf === null) return;
-    if (routeBuf.length) {
-      route = routeBuf;
+    const got = routeBuf.filter((r) => r.pts.length);
+    if (got.length) {
+      for (const r of got) {
+        const i = routes.findIndex((x) => x.name === r.name);
+        if (i >= 0) routes[i].pts = r.pts;
+        else if (routes.length < ROUTES_MAX) {
+          if (routes.length === 1 && !routes[0].pts.length) routes[0] = r; // leere Start-Route ersetzen
+          else routes.push(r);
+        }
+      }
+      routeSel = Math.max(0, routes.findIndex((x) => x.name === got[0].name));
+      route = routes[routeSel].pts;
       saveRoute();
       drawRoute();
       fitRoute();
-      msg(`Route mit ${route.length} Punkten vom Gerät geholt.`);
+      msg(got.length === 1 ? `Route „${got[0].name}“ mit ${got[0].pts.length} Punkten vom Gerät geholt.` : `${got.length} Routen vom Gerät geholt.`);
     } else msg("Auf dem Gerät ist keine Route gespeichert.", true);
     routeBuf = null;
-  } else if (routeBuf !== null) routeBuf.push({ name: f[1], lat: +f[2] * 1e-7, lon: +f[3] * 1e-7 });
+  } else if (routeBuf !== null) {
+    if (f[1] === "#") routeBuf.push({ name: rName(f[2]) || "Route", pts: [] });
+    else {
+      if (!routeBuf.length) routeBuf.push({ name: "Route", pts: [] }); // Gerät bis 0.7.8: Route ohne Namen
+      routeBuf.at(-1).pts.push({ name: f[1], lat: +f[2] * 1e-7, lon: +f[3] * 1e-7 });
+    }
+  }
   renderSide();
 }
 function fitRoute() {
@@ -749,8 +818,8 @@ function fitRoute() {
 function saveRouteGpx() {
   const pts = route.map((p) => `  <rtept lat="${p.lat.toFixed(7)}" lon="${p.lon.toFixed(7)}"><name>${p.name.replace(/[<&>"]/g, "")}</name></rtept>`).join("\n");
   const a = el("a", {
-    href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>ThinkKira Route</name>\n${pts}\n</rte>\n</gpx>\n`], { type: "application/gpx+xml" })),
-    download: "thinkkira-route.gpx",
+    href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>${routes[routeSel].name.replace(/[<&>"]/g, "")}</name>\n${pts}\n</rte>\n</gpx>\n`], { type: "application/gpx+xml" })),
+    download: `thinkkira-${routes[routeSel].name.replace(/[^\w-]+/g, "_")}.gpx`,
   });
   document.body.append(a);
   a.click();
@@ -800,6 +869,67 @@ function routeRow(p, i) {
     i ? el("div", { class: "small text-muted" }, `${fmtKm(legM)} ab Punkt ${i}`) : null,
   );
 }
+function routePicker() {
+  const sel = el(
+    "select",
+    { class: "form-select form-select-sm", "aria-label": "Route wählen", onchange: (e) => selectRoute(+e.target.value) },
+    ...routes.map((r, i) => el("option", { value: String(i), selected: i === routeSel ? "" : null }, `${r.name} (${r.pts.length})`)),
+  );
+  const name = el("input", { type: "text", class: "form-control form-control-sm", value: routes[routeSel].name, maxlength: String(NAME_MAX), "aria-label": "Name der Route", placeholder: "Name der Route" });
+  name.addEventListener("change", () => {
+    const n = rName(name.value);
+    if (!n || routes.some((r, i) => i !== routeSel && r.name === n)) {
+      msg(n ? `Es gibt schon eine Route „${n}“.` : "Die Route braucht einen Namen.", true);
+      name.value = routes[routeSel].name;
+      return;
+    }
+    routes[routeSel].name = n;
+    saveRoute();
+    renderSide();
+  });
+  return el(
+    "div",
+    { class: "mt-1" },
+    el(
+      "div",
+      { class: "d-flex gap-1" },
+      sel,
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-sm btn-outline-secondary text-nowrap",
+          title: "Neue Route",
+          disabled: routes.length >= ROUTES_MAX ? "" : null,
+          onclick: () => {
+            routes.push({ name: uniqueRouteName(`Route ${routes.length + 1}`), pts: [] });
+            routePlan = true;
+            selectRoute(routes.length - 1);
+          },
+        },
+        el("i", { class: "fas fa-plus" }),
+        " Neu",
+      ),
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-sm btn-outline-danger",
+          title: "Route hier löschen",
+          "aria-label": "Route hier löschen",
+          onclick: () => {
+            if (routes[routeSel].pts.length && !confirm(`Route „${routes[routeSel].name}“ hier im Browser löschen?`)) return;
+            routes.splice(routeSel, 1);
+            if (!routes.length) routes.push({ name: "Route 1", pts: [] });
+            selectRoute(Math.min(routeSel, routes.length - 1));
+          },
+        },
+        el("i", { class: "fas fa-trash" }),
+      ),
+    ),
+    el("div", { class: "input-group input-group-sm mt-1" }, el("span", { class: "input-group-text" }, "Name"), name),
+  );
+}
 function routeBox() {
   const connected = link.connected;
   const canDev = connected && versionAtLeast(live.version, "0.7.7");
@@ -808,6 +938,7 @@ function routeBox() {
     "fa-map-signs",
     "Route planen",
     route.length ? el("span", { class: "badge", style: "background:#6f42c1" }, `${route.length} · ${fmtKm(routeLen())}`) : null,
+    routePicker(),
     el(
       "div",
       { class: "form-check form-switch mt-1" },
@@ -833,8 +964,8 @@ function routeBox() {
     route.length ? button("Zeigen", "fa-expand", "outline-secondary", fitRoute) : null,
     route.length ? button("Als GPX speichern", "fa-save", "outline-primary", saveRouteGpx) : null,
     route.length
-      ? button("Leeren", "fa-trash", "outline-danger", () => {
-          route = [];
+      ? button("Punkte leeren", "fa-eraser", "outline-danger", () => {
+          route.length = 0;
           saveRoute();
           drawRoute();
           renderSide();
@@ -844,12 +975,22 @@ function routeBox() {
       ? el(
           "div",
           {},
-          button(routeBusy ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", routeUpload, !canDev || routeBusy || route.length < 1),
+          button(routeBusy ? "Lädt …" : "Diese aufs Gerät", "fa-upload", "primary", () => routeUpload(false), !canDev || routeBusy || route.length < 1),
+          canDev && multiRoutes() && routes.filter((r) => r.pts.length).length > 1
+            ? button("Alle aufs Gerät", "fa-upload", "outline-primary", () => routeUpload(true), routeBusy)
+            : null,
           button("Vom Gerät holen", "fa-download", "outline-secondary", () => {
             routeBuf = [];
             link.send("rtl");
-          }, !canDev),
+          }, !canDev || routeBusy),
+          canDev && multiRoutes()
+            ? button("Auf dem Gerät löschen", "fa-trash", "outline-danger", () => {
+                if (!confirm(`Route „${routes[routeSel].name}“ auf dem Gerät löschen? Hier im Browser bleibt sie erhalten.`)) return;
+                link.send(`rtd|${rName(routes[routeSel].name)}`);
+              }, routeBusy)
+            : null,
           canDev ? null : el("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren."),
+          canDev && !multiRoutes() ? el("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null,
         )
       : null,
     route.length ? el("ul", { class: "list-group mt-2", style: "max-height:40vh;overflow:auto" }, ...route.map(routeRow)) : el("div", { class: "form-text" }, "Schalter oben einschalten und nacheinander auf die Karte klicken."),

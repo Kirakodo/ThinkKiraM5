@@ -12525,7 +12525,7 @@ var ph = {
 	"nav.goto": ["Navigieren zu … (Wegpunkt/Knoten)", "nav.goto"],
 	"nav.wpsave": ["Wegpunkt hier speichern", "nav.wpsave"],
 	"map.follow": ["Karte folgt: immer / erst am Rand / nie (ab 0.7.8)", "Karte folgt: immer"],
-	"nav.route": ["Route navigieren/beenden (Route aus der Karte, ab 0.7.7)", "Route navigieren"],
+	"nav.route": ["Route navigieren/beenden: bei mehreren Routen Auswahl nach Name (Routen aus der Karte, ab 0.7.7)", "Route navigieren"],
 	"wp.manage": ["Wegpunkte verwalten", "wp.manage"],
 	"nav.stop": ["Navigation beenden", "nav.stop"],
 	"nav.track": ["Track starten/stoppen", "Track starten"],

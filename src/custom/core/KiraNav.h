@@ -28,6 +28,12 @@ struct Target {
 
 constexpr int WP_MAX = 64;
 constexpr int ROUTE_MAX = 40;
+constexpr size_t ROUTES_MAX = 12;
+
+struct Route {
+    char name[20] = {0};
+    std::vector<Waypoint> pts;
+};
 constexpr float MIN_SPEED_KMH = 1.5f;
 
 struct NavInfo {
@@ -64,13 +70,15 @@ class KiraNav : private concurrency::OSThread
     bool clearTrack();
     std::string trackChunk(size_t offset, size_t len); // Teil von /kira/track.txt (leer = Ende)
 
-    // Route (aus der Karte): Punkte nacheinander in Luftlinie ansteuern, am Punkt automatisch zum nächsten
-    const std::vector<Waypoint> &route();
-    void routeBegin();                                         // Hochladen beginnt: Puffer leeren
-    bool routeAdd(const char *name, int32_t lat, int32_t lon); // in den Puffer
-    bool routeCommit();                                        // Puffer wird die Route (speichert)
-    bool startRoute(size_t from);                              // ab Punkt from (0 = erster)
-    int routeIndex() const { return rteIdx; }                  // -1 = keine Route aktiv
+    // Routen (aus der Karte, mit Namen): Punkte nacheinander in Luftlinie ansteuern, am Punkt automatisch weiter
+    const std::vector<Route> &routes();
+    void routeBegin(const char *name);                         // Hochladen beginnt
+    bool routeAdd(const char *name, int32_t lat, int32_t lon); // Punkt in den Puffer
+    int routeCommit();                                         // speichert (gleicher Name = ersetzen); Punkte oder -1
+    bool routeDelete(const char *name);                        // "" = alle
+    bool startRoute(size_t no, size_t from = 0);
+    int routeIndex() const { return rteIdx; } // angesteuerter Punkt, -1 = keine Route aktiv
+    int activeRoute() const { return rteNo; }
     bool legFlag = false;
     bool safeStart = false; // beim Start Zweittaste gehalten: Navigationsdaten verworfen                                      // Zwischenpunkt erreicht → Oberfläche zeigt Hinweis
 
@@ -88,6 +96,8 @@ class KiraNav : private concurrency::OSThread
     void loadRoute();
     void aimRoute(); // Ziel = aktueller Routenpunkt
     void saveRoutePos();
+    bool saveRoutes();
+    void stopRouteIf(int no); // -1 = jede
 
     NavInfo nav;
     Target tgt;
@@ -99,7 +109,10 @@ class KiraNav : private concurrency::OSThread
     uint32_t trackCount = 0;
     int32_t trackLat = 0, trackLon = 0;
     uint32_t trackMs = 0;
-    std::vector<Waypoint> rte, rteBuf;
+    std::vector<Waypoint> rte; // Punkte der laufenden Route
+    std::vector<Route> rtes;
+    Route rteBuf;
+    int16_t rteNo = -1;
     bool rteLoaded = false;
     int16_t rteIdx = -1;
 };

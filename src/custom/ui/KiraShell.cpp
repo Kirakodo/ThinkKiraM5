@@ -813,12 +813,17 @@ bool Shell::runAction(const std::string &id)
         if (kiraNav->routeIndex() >= 0) {
             kiraNav->clearTarget();
             toast("Route beendet");
-        } else if (kiraNav->route().empty()) {
+        } else if (kiraNav->routes().empty()) {
             toast("Keine Route geplant");
+        } else if (kiraNav->routes().size() == 1) {
+            startRouteNo(0);
         } else {
-            kiraNav->startRoute(0);
-            page = P_NAV;
-            toast("Route: " + std::to_string(kiraNav->route().size()) + " Punkte");
+            Menu m{"Route wählen", {}};
+            const auto &r = kiraNav->routes();
+            for (size_t i = 0; i < r.size(); i++)
+                m.items.push_back({std::string(r[i].name) + "  " + std::to_string(r[i].pts.size()) + " P.",
+                                   [this, i]() { startRouteNo(i); }});
+            pushMenu(m);
         }
     } else if (id == "nav.stop") {
         if (kiraNav)
@@ -1058,6 +1063,17 @@ Shell::Menu Shell::menuQuickReplies(uint32_t to, uint8_t channel, const std::str
 }
 
 // Wegpunkte, nächste zuerst. manage = Verwalten-Menü statt direkt als Ziel
+void Shell::startRouteNo(size_t no)
+{
+    closeMenus();
+    if (!kiraNav || no >= kiraNav->routes().size() || !kiraNav->startRoute(no)) {
+        toast("Route leer");
+        return;
+    }
+    page = P_NAV;
+    toast(std::string(kiraNav->routes()[no].name) + ": " + std::to_string(kiraNav->routes()[no].pts.size()) + " Punkte");
+}
+
 Shell::Menu Shell::menuWaypoints(bool manage)
 {
     Menu m{manage ? "Wegpunkte" : "Ziel: Wegpunkt", {}};

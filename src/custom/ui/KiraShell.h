@@ -74,6 +74,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void showAlarmEdit(size_t i, int sel);
     void replaceMenu(const Menu &m, std::initializer_list<const char *> titles);
     Menu menuWaypoints(bool manage);
+    void startRouteNo(size_t no);
     Menu menuTargets();
     void targetWaypoint(size_t i);
     Menu menuNode(uint32_t num);

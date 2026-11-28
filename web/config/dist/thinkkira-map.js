@@ -712,7 +712,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			}
 		}
 		function Ot(e, t) {
-			t.MSPOINTER_TYPE_TOUCH && t.pointerType === t.MSPOINTER_TYPE_TOUCH && gn(t), Dt(e, t);
+			t.MSPOINTER_TYPE_TOUCH && t.pointerType === t.MSPOINTER_TYPE_TOUCH && _n(t), Dt(e, t);
 		}
 		function kt(e) {
 			var t = {}, n, r;
@@ -726,7 +726,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			function i(e) {
 				if (e.detail !== 1) r = e.detail;
 				else if (!(e.pointerType === "mouse" || e.sourceCapabilities && !e.sourceCapabilities.firesTouchEvents)) {
-					var i = vn(e);
+					var i = yn(e);
 					if (!i.some(function(e) {
 						return e instanceof HTMLLabelElement && e.attributes.for;
 					}) || i.some(function(e) {
@@ -745,13 +745,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 		function Mt(e, t) {
 			e.removeEventListener("dblclick", t.dblclick), e.removeEventListener("click", t.simDblclick);
 		}
-		var Nt = Kt([
+		var Nt = qt([
 			"transform",
 			"webkitTransform",
 			"OTransform",
 			"MozTransform",
 			"msTransform"
-		]), Pt = Kt([
+		]), Pt = qt([
 			"webkitTransition",
 			"transition",
 			"OTransition",
@@ -790,29 +790,29 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 		}
 		function Vt(e, t) {
 			if (e.classList !== void 0) return e.classList.contains(t);
-			var n = Ut(e);
+			var n = Wt(e);
 			return n.length > 0 && RegExp("(^|\\s)" + t + "(\\s|$)").test(n);
 		}
 		function T(e, t) {
 			if (e.classList !== void 0) for (var n = f(t), r = 0, i = n.length; r < i; r++) e.classList.add(n[r]);
 			else if (!Vt(e, t)) {
-				var a = Ut(e);
-				Ht(e, (a ? a + " " : "") + t);
+				var a = Wt(e);
+				Ut(e, (a ? a + " " : "") + t);
 			}
 		}
-		function E(e, t) {
-			e.classList === void 0 ? Ht(e, d((" " + Ut(e) + " ").replace(" " + t + " ", " "))) : e.classList.remove(t);
-		}
 		function Ht(e, t) {
+			e.classList === void 0 ? Ut(e, d((" " + Wt(e) + " ").replace(" " + t + " ", " "))) : e.classList.remove(t);
+		}
+		function Ut(e, t) {
 			e.className.baseVal === void 0 ? e.className = t : e.className.baseVal = t;
 		}
-		function Ut(e) {
+		function Wt(e) {
 			return e.correspondingElement && (e = e.correspondingElement), e.className.baseVal === void 0 ? e.className : e.className.baseVal;
 		}
-		function Wt(e, t) {
-			"opacity" in e.style ? e.style.opacity = t : "filter" in e.style && Gt(e, t);
-		}
 		function Gt(e, t) {
+			"opacity" in e.style ? e.style.opacity = t : "filter" in e.style && Kt(e, t);
+		}
+		function Kt(e, t) {
 			var n = !1, r = "DXImageTransform.Microsoft.Alpha";
 			try {
 				n = e.filters.item(r);
@@ -821,64 +821,64 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			}
 			t = Math.round(t * 100), n ? (n.Enabled = t !== 100, n.Opacity = t) : e.style.filter += " progid:" + r + "(opacity=" + t + ")";
 		}
-		function Kt(e) {
+		function qt(e) {
 			for (var t = document.documentElement.style, n = 0; n < e.length; n++) if (e[n] in t) return e[n];
 			return !1;
 		}
-		function qt(e, t, n) {
+		function Jt(e, t, n) {
 			var r = t || new m(0, 0);
 			e.style[Nt] = (S.ie3d ? "translate(" + r.x + "px," + r.y + "px)" : "translate3d(" + r.x + "px," + r.y + "px,0)") + (n ? " scale(" + n + ")" : "");
 		}
-		function D(e, t) {
-			e._leaflet_pos = t, S.any3d ? qt(e, t) : (e.style.left = t.x + "px", e.style.top = t.y + "px");
+		function E(e, t) {
+			e._leaflet_pos = t, S.any3d ? Jt(e, t) : (e.style.left = t.x + "px", e.style.top = t.y + "px");
 		}
-		function Jt(e) {
+		function Yt(e) {
 			return e._leaflet_pos || new m(0, 0);
 		}
-		var O, Yt, Xt;
-		if ("onselectstart" in document) O = function() {
-			k(window, "selectstart", gn);
-		}, Yt = function() {
-			A(window, "selectstart", gn);
+		var D, Xt, Zt;
+		if ("onselectstart" in document) D = function() {
+			O(window, "selectstart", _n);
+		}, Xt = function() {
+			k(window, "selectstart", _n);
 		};
 		else {
-			var Zt = Kt([
+			var Qt = qt([
 				"userSelect",
 				"WebkitUserSelect",
 				"OUserSelect",
 				"MozUserSelect",
 				"msUserSelect"
 			]);
-			O = function() {
-				if (Zt) {
+			D = function() {
+				if (Qt) {
 					var e = document.documentElement.style;
-					Xt = e[Zt], e[Zt] = "none";
+					Zt = e[Qt], e[Qt] = "none";
 				}
-			}, Yt = function() {
-				Zt && (document.documentElement.style[Zt] = Xt, Xt = void 0);
+			}, Xt = function() {
+				Qt && (document.documentElement.style[Qt] = Zt, Zt = void 0);
 			};
 		}
-		function Qt() {
-			k(window, "dragstart", gn);
-		}
 		function $t() {
-			A(window, "dragstart", gn);
+			O(window, "dragstart", _n);
 		}
-		var en, tn;
-		function nn(e) {
+		function en() {
+			k(window, "dragstart", _n);
+		}
+		var tn, nn;
+		function rn(e) {
 			for (; e.tabIndex === -1;) e = e.parentNode;
-			e.style && (rn(), en = e, tn = e.style.outlineStyle, e.style.outlineStyle = "none", k(window, "keydown", rn));
+			e.style && (an(), tn = e, nn = e.style.outlineStyle, e.style.outlineStyle = "none", O(window, "keydown", an));
 		}
-		function rn() {
-			en && (en.style.outlineStyle = tn, en = void 0, tn = void 0, A(window, "keydown", rn));
+		function an() {
+			tn && (tn.style.outlineStyle = nn, tn = void 0, nn = void 0, k(window, "keydown", an));
 		}
-		function an(e) {
+		function on(e) {
 			do
 				e = e.parentNode;
 			while ((!e.offsetWidth || !e.offsetHeight) && e !== document.body);
 			return e;
 		}
-		function on(e) {
+		function sn(e) {
 			var t = e.getBoundingClientRect();
 			return {
 				x: t.width / e.offsetWidth || 1,
@@ -886,7 +886,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				boundingClientRect: t
 			};
 		}
-		var sn = {
+		var cn = {
 			__proto__: null,
 			TRANSFORM: Nt,
 			TRANSITION: Pt,
@@ -900,102 +900,102 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			toBack: Bt,
 			hasClass: Vt,
 			addClass: T,
-			removeClass: E,
-			setClass: Ht,
-			getClass: Ut,
-			setOpacity: Wt,
-			testProp: Kt,
-			setTransform: qt,
-			setPosition: D,
-			getPosition: Jt,
+			removeClass: Ht,
+			setClass: Ut,
+			getClass: Wt,
+			setOpacity: Gt,
+			testProp: qt,
+			setTransform: Jt,
+			setPosition: E,
+			getPosition: Yt,
 			get disableTextSelection() {
-				return O;
+				return D;
 			},
 			get enableTextSelection() {
-				return Yt;
+				return Xt;
 			},
-			disableImageDrag: Qt,
-			enableImageDrag: $t,
-			preventOutline: nn,
-			restoreOutline: rn,
-			getSizedParentNode: an,
-			getScale: on
+			disableImageDrag: $t,
+			enableImageDrag: en,
+			preventOutline: rn,
+			restoreOutline: an,
+			getSizedParentNode: on,
+			getScale: sn
 		};
-		function k(e, t, n, r) {
-			if (t && typeof t == "object") for (var i in t) dn(e, i, t[i], n);
+		function O(e, t, n, r) {
+			if (t && typeof t == "object") for (var i in t) fn(e, i, t[i], n);
 			else {
 				t = f(t);
-				for (var a = 0, o = t.length; a < o; a++) dn(e, t[a], n, r);
+				for (var a = 0, o = t.length; a < o; a++) fn(e, t[a], n, r);
 			}
 			return this;
 		}
-		var cn = "_leaflet_events";
-		function A(e, t, n, r) {
-			if (arguments.length === 1) ln(e), delete e[cn];
-			else if (t && typeof t == "object") for (var i in t) fn(e, i, t[i], n);
-			else if (t = f(t), arguments.length === 2) ln(e, function(e) {
+		var ln = "_leaflet_events";
+		function k(e, t, n, r) {
+			if (arguments.length === 1) un(e), delete e[ln];
+			else if (t && typeof t == "object") for (var i in t) pn(e, i, t[i], n);
+			else if (t = f(t), arguments.length === 2) un(e, function(e) {
 				return ie(t, e) !== -1;
 			});
-			else for (var a = 0, o = t.length; a < o; a++) fn(e, t[a], n, r);
+			else for (var a = 0, o = t.length; a < o; a++) pn(e, t[a], n, r);
 			return this;
 		}
-		function ln(e, t) {
-			for (var n in e[cn]) {
+		function un(e, t) {
+			for (var n in e[ln]) {
 				var r = n.split(/\d/)[0];
-				(!t || t(r)) && fn(e, r, null, null, n);
+				(!t || t(r)) && pn(e, r, null, null, n);
 			}
 		}
-		var un = {
+		var dn = {
 			mouseenter: "mouseover",
 			mouseleave: "mouseout",
 			wheel: !("onwheel" in window) && "mousewheel"
 		};
-		function dn(e, t, n, r) {
+		function fn(e, t, n, r) {
 			var i = t + o(n) + (r ? "_" + o(r) : "");
-			if (e[cn] && e[cn][i]) return this;
+			if (e[ln] && e[ln][i]) return this;
 			var a = function(t) {
 				return n.call(r || e, t || window.event);
 			}, s = a;
-			!S.touchNative && S.pointer && t.indexOf("touch") === 0 ? a = xt(e, t, a) : S.touch && t === "dblclick" ? a = jt(e, a) : "addEventListener" in e ? t === "touchstart" || t === "touchmove" || t === "wheel" || t === "mousewheel" ? e.addEventListener(un[t] || t, a, S.passiveEvents ? { passive: !1 } : !1) : t === "mouseenter" || t === "mouseleave" ? (a = function(t) {
-				t ||= window.event, xn(e, t) && s(t);
-			}, e.addEventListener(un[t], a, !1)) : e.addEventListener(t, s, !1) : e.attachEvent("on" + t, a), e[cn] = e[cn] || {}, e[cn][i] = a;
+			!S.touchNative && S.pointer && t.indexOf("touch") === 0 ? a = xt(e, t, a) : S.touch && t === "dblclick" ? a = jt(e, a) : "addEventListener" in e ? t === "touchstart" || t === "touchmove" || t === "wheel" || t === "mousewheel" ? e.addEventListener(dn[t] || t, a, S.passiveEvents ? { passive: !1 } : !1) : t === "mouseenter" || t === "mouseleave" ? (a = function(t) {
+				t ||= window.event, Sn(e, t) && s(t);
+			}, e.addEventListener(dn[t], a, !1)) : e.addEventListener(t, s, !1) : e.attachEvent("on" + t, a), e[ln] = e[ln] || {}, e[ln][i] = a;
 		}
-		function fn(e, t, n, r, i) {
+		function pn(e, t, n, r, i) {
 			i ||= t + o(n) + (r ? "_" + o(r) : "");
-			var a = e[cn] && e[cn][i];
+			var a = e[ln] && e[ln][i];
 			if (!a) return this;
-			!S.touchNative && S.pointer && t.indexOf("touch") === 0 ? St(e, t, a) : S.touch && t === "dblclick" ? Mt(e, a) : "removeEventListener" in e ? e.removeEventListener(un[t] || t, a, !1) : e.detachEvent("on" + t, a), e[cn][i] = null;
-		}
-		function pn(e) {
-			return e.stopPropagation ? e.stopPropagation() : e.originalEvent ? e.originalEvent._stopped = !0 : e.cancelBubble = !0, this;
+			!S.touchNative && S.pointer && t.indexOf("touch") === 0 ? St(e, t, a) : S.touch && t === "dblclick" ? Mt(e, a) : "removeEventListener" in e ? e.removeEventListener(dn[t] || t, a, !1) : e.detachEvent("on" + t, a), e[ln][i] = null;
 		}
 		function mn(e) {
-			return dn(e, "wheel", pn), this;
+			return e.stopPropagation ? e.stopPropagation() : e.originalEvent ? e.originalEvent._stopped = !0 : e.cancelBubble = !0, this;
 		}
 		function hn(e) {
-			return k(e, "mousedown touchstart dblclick contextmenu", pn), e._leaflet_disable_click = !0, this;
+			return fn(e, "wheel", mn), this;
 		}
 		function gn(e) {
-			return e.preventDefault ? e.preventDefault() : e.returnValue = !1, this;
+			return O(e, "mousedown touchstart dblclick contextmenu", mn), e._leaflet_disable_click = !0, this;
 		}
 		function _n(e) {
-			return gn(e), pn(e), this;
+			return e.preventDefault ? e.preventDefault() : e.returnValue = !1, this;
 		}
 		function vn(e) {
+			return _n(e), mn(e), this;
+		}
+		function yn(e) {
 			if (e.composedPath) return e.composedPath();
 			for (var t = [], n = e.target; n;) t.push(n), n = n.parentNode;
 			return t;
 		}
-		function yn(e, t) {
+		function bn(e, t) {
 			if (!t) return new m(e.clientX, e.clientY);
-			var n = on(t), r = n.boundingClientRect;
+			var n = sn(t), r = n.boundingClientRect;
 			return new m((e.clientX - r.left) / n.x - t.clientLeft, (e.clientY - r.top) / n.y - t.clientTop);
 		}
-		var bn = S.linux && S.chrome ? window.devicePixelRatio : S.mac ? window.devicePixelRatio * 3 : window.devicePixelRatio > 0 ? 2 * window.devicePixelRatio : 1;
-		function j(e) {
-			return S.edge ? e.wheelDeltaY / 2 : e.deltaY && e.deltaMode === 0 ? -e.deltaY / bn : e.deltaY && e.deltaMode === 1 ? -e.deltaY * 20 : e.deltaY && e.deltaMode === 2 ? -e.deltaY * 60 : e.deltaX || e.deltaZ ? 0 : e.wheelDelta ? (e.wheelDeltaY || e.wheelDelta) / 2 : e.detail && Math.abs(e.detail) < 32765 ? -e.detail * 20 : e.detail ? e.detail / -32765 * 60 : 0;
+		var xn = S.linux && S.chrome ? window.devicePixelRatio : S.mac ? window.devicePixelRatio * 3 : window.devicePixelRatio > 0 ? 2 * window.devicePixelRatio : 1;
+		function A(e) {
+			return S.edge ? e.wheelDeltaY / 2 : e.deltaY && e.deltaMode === 0 ? -e.deltaY / xn : e.deltaY && e.deltaMode === 1 ? -e.deltaY * 20 : e.deltaY && e.deltaMode === 2 ? -e.deltaY * 60 : e.deltaX || e.deltaZ ? 0 : e.wheelDelta ? (e.wheelDeltaY || e.wheelDelta) / 2 : e.detail && Math.abs(e.detail) < 32765 ? -e.detail * 20 : e.detail ? e.detail / -32765 * 60 : 0;
 		}
-		function xn(e, t) {
+		function Sn(e, t) {
 			var n = t.relatedTarget;
 			if (!n) return !0;
 			try {
@@ -1005,24 +1005,24 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			}
 			return n !== e;
 		}
-		var Sn = {
+		var Cn = {
 			__proto__: null,
-			on: k,
-			off: A,
-			stopPropagation: pn,
-			disableScrollPropagation: mn,
-			disableClickPropagation: hn,
-			preventDefault: gn,
-			stop: _n,
-			getPropagationPath: vn,
-			getMousePosition: yn,
-			getWheelDelta: j,
-			isExternalTarget: xn,
-			addListener: k,
-			removeListener: A
-		}, Cn = _e.extend({
+			on: O,
+			off: k,
+			stopPropagation: mn,
+			disableScrollPropagation: hn,
+			disableClickPropagation: gn,
+			preventDefault: _n,
+			stop: vn,
+			getPropagationPath: yn,
+			getMousePosition: bn,
+			getWheelDelta: A,
+			isExternalTarget: Sn,
+			addListener: O,
+			removeListener: k
+		}, wn = _e.extend({
 			run: function(e, t, n, r) {
-				this.stop(), this._el = e, this._inProgress = !0, this._duration = n || .25, this._easeOutPower = 1 / Math.max(r || .5, .2), this._startPos = Jt(e), this._offset = t.subtract(this._startPos), this._startTime = +/* @__PURE__ */ new Date(), this.fire("start"), this._animate();
+				this.stop(), this._el = e, this._inProgress = !0, this._duration = n || .25, this._easeOutPower = 1 / Math.max(r || .5, .2), this._startPos = Yt(e), this._offset = t.subtract(this._startPos), this._startTime = +/* @__PURE__ */ new Date(), this.fire("start"), this._animate();
 			},
 			stop: function() {
 				this._inProgress && (this._step(!0), this._complete());
@@ -1036,7 +1036,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_runFrame: function(e, t) {
 				var n = this._startPos.add(this._offset.multiplyBy(e));
-				t && n._round(), D(this._el, n), this.fire("step");
+				t && n._round(), E(this._el, n), this.fire("step");
 			},
 			_complete: function() {
 				fe(this._animId), this._inProgress = !1, this.fire("end");
@@ -1044,7 +1044,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_easeOut: function(e) {
 				return 1 - (1 - e) ** this._easeOutPower;
 			}
-		}), M = _e.extend({
+		}), j = _e.extend({
 			options: {
 				crs: De,
 				center: void 0,
@@ -1064,7 +1064,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				trackResize: !0
 			},
 			initialize: function(e, t) {
-				t = p(this, t), this._handlers = [], this._layers = {}, this._zoomBoundLayers = {}, this._sizeChanged = !0, this._initContainer(e), this._initLayout(), this._onResize = i(this._onResize, this), this._initEvents(), t.maxBounds && this.setMaxBounds(t.maxBounds), t.zoom !== void 0 && (this._zoom = this._limitZoom(t.zoom)), t.center && t.zoom !== void 0 && this.setView(y(t.center), t.zoom, { reset: !0 }), this.callInitHooks(), this._zoomAnimated = Pt && S.any3d && !S.mobileOpera && this.options.zoomAnimation, this._zoomAnimated && (this._createAnimProxy(), k(this._proxy, Ft, this._catchTransitionEnd, this)), this._addLayers(this.options.layers);
+				t = p(this, t), this._handlers = [], this._layers = {}, this._zoomBoundLayers = {}, this._sizeChanged = !0, this._initContainer(e), this._initLayout(), this._onResize = i(this._onResize, this), this._initEvents(), t.maxBounds && this.setMaxBounds(t.maxBounds), t.zoom !== void 0 && (this._zoom = this._limitZoom(t.zoom)), t.center && t.zoom !== void 0 && this.setView(y(t.center), t.zoom, { reset: !0 }), this.callInitHooks(), this._zoomAnimated = Pt && S.any3d && !S.mobileOpera && this.options.zoomAnimation, this._zoomAnimated && (this._createAnimProxy(), O(this._proxy, Ft, this._catchTransitionEnd, this)), this._addLayers(this.options.layers);
 			},
 			setView: function(e, t, r) {
 				return t = t === void 0 ? this._zoom : this._limitZoom(t), e = this._limitCenter(y(e), t, this.options.maxBounds), r ||= {}, this._stop(), this._loaded && !r.reset && r !== !0 && (r.animate !== void 0 && (r.zoom = n({ animate: r.animate }, r.zoom), r.pan = n({
@@ -1112,7 +1112,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			panBy: function(e, t) {
 				if (e = h(e).round(), t ||= {}, !e.x && !e.y) return this.fire("moveend");
 				if (t.animate !== !0 && !this.getSize().contains(e)) return this._resetView(this.unproject(this.project(this.getCenter()).add(e)), this.getZoom()), this;
-				if (this._panAnim || (this._panAnim = new Cn(), this._panAnim.on({
+				if (this._panAnim || (this._panAnim = new wn(), this._panAnim.on({
 					step: this._onPanTransitionStep,
 					end: this._onPanTransitionEnd
 				}, this)), t.noMoveStart || this.fire("movestart"), t.animate !== !1) {
@@ -1353,7 +1353,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return this.layerPointToContainerPoint(this.latLngToLayerPoint(y(e)));
 			},
 			mouseEventToContainerPoint: function(e) {
-				return yn(e, this._container);
+				return bn(e, this._container);
 			},
 			mouseEventToLayerPoint: function(e) {
 				return this.containerPointToLayerPoint(this.mouseEventToContainerPoint(e));
@@ -1365,7 +1365,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var t = this._container = It(e);
 				if (!t) throw Error("Map container not found.");
 				if (t._leaflet_id) throw Error("Map container is already initialized.");
-				k(t, "scroll", this._onScroll, this), this._containerId = o(t);
+				O(t, "scroll", this._onScroll, this), this._containerId = o(t);
 			},
 			_initLayout: function() {
 				var e = this._container;
@@ -1375,10 +1375,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_initPanes: function() {
 				var e = this._panes = {};
-				this._paneRenderers = {}, this._mapPane = this.createPane("mapPane", this._container), D(this._mapPane, new m(0, 0)), this.createPane("tilePane"), this.createPane("overlayPane"), this.createPane("shadowPane"), this.createPane("markerPane"), this.createPane("tooltipPane"), this.createPane("popupPane"), this.options.markerZoomAnimation || (T(e.markerPane, "leaflet-zoom-hide"), T(e.shadowPane, "leaflet-zoom-hide"));
+				this._paneRenderers = {}, this._mapPane = this.createPane("mapPane", this._container), E(this._mapPane, new m(0, 0)), this.createPane("tilePane"), this.createPane("overlayPane"), this.createPane("shadowPane"), this.createPane("markerPane"), this.createPane("tooltipPane"), this.createPane("popupPane"), this.options.markerZoomAnimation || (T(e.markerPane, "leaflet-zoom-hide"), T(e.shadowPane, "leaflet-zoom-hide"));
 			},
 			_resetView: function(e, t, n) {
-				D(this._mapPane, new m(0, 0));
+				E(this._mapPane, new m(0, 0));
 				var r = !this._loaded;
 				this._loaded = !0, t = this._limitZoom(t), this.fire("viewprereset");
 				var i = this._zoom !== t;
@@ -1399,7 +1399,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return fe(this._flyToFrame), this._panAnim && this._panAnim.stop(), this;
 			},
 			_rawPanBy: function(e) {
-				D(this._mapPane, this._getMapPanePos().subtract(e));
+				E(this._mapPane, this._getMapPanePos().subtract(e));
 			},
 			_getZoomSpan: function() {
 				return this.getMaxZoom() - this.getMinZoom();
@@ -1412,7 +1412,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_initEvents: function(e) {
 				this._targets = {}, this._targets[o(this._container)] = this;
-				var t = e ? A : k;
+				var t = e ? k : O;
 				t(this._container, "click dblclick mousedown mouseup mouseover mouseout mousemove contextmenu keypress keydown keyup", this._handleDOMEvent, this), this.options.trackResize && t(window, "resize", this._onResize, this), S.any3d && this.options.transform3DLimit && (e ? this.off : this.on).call(this, "moveend", this._onMoveEnd);
 			},
 			_onResize: function() {
@@ -1433,7 +1433,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 						s = !0;
 						break;
 					}
-					if (r && r.listens(t, !0) && (i && !xn(a, e) || (n.push(r), i)) || a === this._container) break;
+					if (r && r.listens(t, !0) && (i && !Sn(a, e) || (n.push(r), i)) || a === this._container) break;
 					a = a.parentNode;
 				}
 				return !n.length && !s && !i && this.listens(t, !0) && (n = [this]), n;
@@ -1448,7 +1448,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var t = e.target || e.srcElement;
 				if (!(!this._loaded || t._leaflet_disable_events || e.type === "click" && this._isClickDisabled(t))) {
 					var n = e.type;
-					n === "mousedown" && nn(t), this._fireDOMEvent(e, n);
+					n === "mousedown" && rn(t), this._fireDOMEvent(e, n);
 				}
 			},
 			_mouseEvents: [
@@ -1469,7 +1469,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					a = o.concat(a);
 				}
 				if (a.length) {
-					t === "contextmenu" && gn(e);
+					t === "contextmenu" && _n(e);
 					var c = a[0], l = { originalEvent: e };
 					if (e.type !== "keypress" && e.type !== "keydown" && e.type !== "keyup") {
 						var u = c.getLatLng && (!c._radius || c._radius <= 10);
@@ -1488,7 +1488,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return this._loaded ? e.call(t || this, { target: this }) : this.on("load", e, t), this;
 			},
 			_getMapPanePos: function() {
-				return Jt(this._mapPane) || new m(0, 0);
+				return Yt(this._mapPane) || new m(0, 0);
 			},
 			_moved: function() {
 				var e = this._getMapPanePos();
@@ -1545,7 +1545,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this.fire("move");
 			},
 			_onPanTransitionEnd: function() {
-				E(this._mapPane, "leaflet-pan-anim"), this.fire("moveend");
+				Ht(this._mapPane, "leaflet-pan-anim"), this.fire("moveend");
 			},
 			_tryAnimatedPan: function(e, t) {
 				var n = this._getCenterOffset(e)._trunc();
@@ -1555,7 +1555,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var e = this._proxy = C("div", "leaflet-proxy leaflet-zoom-animated");
 				this._panes.mapPane.appendChild(e), this.on("zoomanim", function(e) {
 					var t = Nt, n = this._proxy.style[t];
-					qt(this._proxy, this.project(e.center, e.zoom), this.getZoomScale(e.zoom, 1)), n === this._proxy.style[t] && this._animatingZoom && this._onZoomTransitionEnd();
+					Jt(this._proxy, this.project(e.center, e.zoom), this.getZoomScale(e.zoom, 1)), n === this._proxy.style[t] && this._animatingZoom && this._onZoomTransitionEnd();
 				}, this), this.on("load moveend", this._animMoveEnd, this), this._on("unload", this._destroyAnimProxy, this);
 			},
 			_destroyAnimProxy: function() {
@@ -1563,7 +1563,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_animMoveEnd: function() {
 				var e = this.getCenter(), t = this.getZoom();
-				qt(this._proxy, this.project(e, t), this.getZoomScale(t, 1));
+				Jt(this._proxy, this.project(e, t), this.getZoomScale(t, 1));
 			},
 			_catchTransitionEnd: function(e) {
 				this._animatingZoom && e.propertyName.indexOf("transform") >= 0 && this._onZoomTransitionEnd();
@@ -1587,9 +1587,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}), this._tempFireZoomEvent ||= this._zoom !== this._animateToZoom, this._move(this._animateToCenter, this._animateToZoom, void 0, !0), setTimeout(i(this._onZoomTransitionEnd, this), 250));
 			},
 			_onZoomTransitionEnd: function() {
-				this._animatingZoom && (this._mapPane && E(this._mapPane, "leaflet-zoom-anim"), this._animatingZoom = !1, this._move(this._animateToCenter, this._animateToZoom, void 0, !0), this._tempFireZoomEvent && this.fire("zoom"), delete this._tempFireZoomEvent, this.fire("move"), this._moveEnd(!0));
+				this._animatingZoom && (this._mapPane && Ht(this._mapPane, "leaflet-zoom-anim"), this._animatingZoom = !1, this._move(this._animateToCenter, this._animateToZoom, void 0, !0), this._tempFireZoomEvent && this.fire("zoom"), delete this._tempFireZoomEvent, this.fire("move"), this._moveEnd(!0));
 			}
-		}), wn = me.extend({
+		}), Tn = me.extend({
 			options: { position: "topright" },
 			initialize: function(e) {
 				p(this, e);
@@ -1615,10 +1615,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_refocusOnMap: function(e) {
 				this._map && e && e.screenX > 0 && e.screenY > 0 && this._map.getContainer().focus();
 			}
-		}), Tn = function(e) {
-			return new wn(e);
+		}), En = function(e) {
+			return new Tn(e);
 		};
-		M.include({
+		j.include({
 			addControl: function(e) {
 				return e.addTo(this), this;
 			},
@@ -1638,7 +1638,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				w(this._controlContainer), delete this._controlCorners, delete this._controlContainer;
 			}
 		});
-		var En = wn.extend({
+		var Dn = Tn.extend({
 			options: {
 				collapsed: !0,
 				position: "topright",
@@ -1659,7 +1659,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return this._container;
 			},
 			addTo: function(e) {
-				return wn.prototype.addTo.call(this, e), this._expandIfNotCollapsed();
+				return Tn.prototype.addTo.call(this, e), this._expandIfNotCollapsed();
 			},
 			onRemove: function() {
 				this._map.off("zoomend", this._checkDisabledLayers, this);
@@ -1679,26 +1679,26 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			expand: function() {
 				T(this._container, "leaflet-control-layers-expanded"), this._section.style.height = null;
 				var e = this._map.getSize().y - (this._container.offsetTop + 50);
-				return e < this._section.clientHeight ? (T(this._section, "leaflet-control-layers-scrollbar"), this._section.style.height = e + "px") : E(this._section, "leaflet-control-layers-scrollbar"), this._checkDisabledLayers(), this;
+				return e < this._section.clientHeight ? (T(this._section, "leaflet-control-layers-scrollbar"), this._section.style.height = e + "px") : Ht(this._section, "leaflet-control-layers-scrollbar"), this._checkDisabledLayers(), this;
 			},
 			collapse: function() {
-				return E(this._container, "leaflet-control-layers-expanded"), this;
+				return Ht(this._container, "leaflet-control-layers-expanded"), this;
 			},
 			_initLayout: function() {
 				var e = "leaflet-control-layers", t = this._container = C("div", e), n = this.options.collapsed;
-				t.setAttribute("aria-haspopup", !0), hn(t), mn(t);
+				t.setAttribute("aria-haspopup", !0), gn(t), hn(t);
 				var r = this._section = C("section", e + "-list");
-				n && (this._map.on("click", this.collapse, this), k(t, {
+				n && (this._map.on("click", this.collapse, this), O(t, {
 					mouseenter: this._expandSafely,
 					mouseleave: this.collapse
 				}, this));
 				var i = this._layersLink = C("a", e + "-toggle", t);
-				i.href = "#", i.title = "Layers", i.setAttribute("role", "button"), k(i, {
+				i.href = "#", i.title = "Layers", i.setAttribute("role", "button"), O(i, {
 					keydown: function(e) {
 						e.keyCode === 13 && this._expandSafely();
 					},
 					click: function(e) {
-						gn(e), this._expandSafely();
+						_n(e), this._expandSafely();
 					}
 				}, this), n || this.expand(), this._baseLayersList = C("div", e + "-base", r), this._separator = C("div", e + "-separator", r), this._overlaysList = C("div", e + "-overlays", r), t.appendChild(r);
 			},
@@ -1732,7 +1732,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_addItem: function(e) {
 				var t = document.createElement("label"), n = this._map.hasLayer(e.layer), r;
-				e.overlay ? (r = document.createElement("input"), r.type = "checkbox", r.className = "leaflet-control-layers-selector", r.defaultChecked = n) : r = this._createRadioElement("leaflet-base-layers_" + o(this), n), this._layerControlInputs.push(r), r.layerId = o(e.layer), k(r, "click", this._onInputClick, this);
+				e.overlay ? (r = document.createElement("input"), r.type = "checkbox", r.className = "leaflet-control-layers-selector", r.defaultChecked = n) : r = this._createRadioElement("leaflet-base-layers_" + o(this), n), this._layerControlInputs.push(r), r.layerId = o(e.layer), O(r, "click", this._onInputClick, this);
 				var i = document.createElement("span");
 				i.innerHTML = " " + e.name;
 				var a = document.createElement("span");
@@ -1756,15 +1756,15 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_expandSafely: function() {
 				var e = this._section;
-				this._preventClick = !0, k(e, "click", gn), this.expand();
+				this._preventClick = !0, O(e, "click", _n), this.expand();
 				var t = this;
 				setTimeout(function() {
-					A(e, "click", gn), t._preventClick = !1;
+					k(e, "click", _n), t._preventClick = !1;
 				});
 			}
-		}), Dn = function(e, t, n) {
-			return new En(e, t, n);
-		}, On = wn.extend({
+		}), On = function(e, t, n) {
+			return new Dn(e, t, n);
+		}, kn = Tn.extend({
 			options: {
 				position: "topleft",
 				zoomInText: "<span aria-hidden=\"true\">+</span>",
@@ -1793,19 +1793,19 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_createButton: function(e, t, n, r, i) {
 				var a = C("a", n, r);
-				return a.innerHTML = e, a.href = "#", a.title = t, a.setAttribute("role", "button"), a.setAttribute("aria-label", t), hn(a), k(a, "click", _n), k(a, "click", i, this), k(a, "click", this._refocusOnMap, this), a;
+				return a.innerHTML = e, a.href = "#", a.title = t, a.setAttribute("role", "button"), a.setAttribute("aria-label", t), gn(a), O(a, "click", vn), O(a, "click", i, this), O(a, "click", this._refocusOnMap, this), a;
 			},
 			_updateDisabled: function() {
 				var e = this._map, t = "leaflet-disabled";
-				E(this._zoomInButton, t), E(this._zoomOutButton, t), this._zoomInButton.setAttribute("aria-disabled", "false"), this._zoomOutButton.setAttribute("aria-disabled", "false"), (this._disabled || e._zoom === e.getMinZoom()) && (T(this._zoomOutButton, t), this._zoomOutButton.setAttribute("aria-disabled", "true")), (this._disabled || e._zoom === e.getMaxZoom()) && (T(this._zoomInButton, t), this._zoomInButton.setAttribute("aria-disabled", "true"));
+				Ht(this._zoomInButton, t), Ht(this._zoomOutButton, t), this._zoomInButton.setAttribute("aria-disabled", "false"), this._zoomOutButton.setAttribute("aria-disabled", "false"), (this._disabled || e._zoom === e.getMinZoom()) && (T(this._zoomOutButton, t), this._zoomOutButton.setAttribute("aria-disabled", "true")), (this._disabled || e._zoom === e.getMaxZoom()) && (T(this._zoomInButton, t), this._zoomInButton.setAttribute("aria-disabled", "true"));
 			}
 		});
-		M.mergeOptions({ zoomControl: !0 }), M.addInitHook(function() {
-			this.options.zoomControl && (this.zoomControl = new On(), this.addControl(this.zoomControl));
+		j.mergeOptions({ zoomControl: !0 }), j.addInitHook(function() {
+			this.options.zoomControl && (this.zoomControl = new kn(), this.addControl(this.zoomControl));
 		});
-		var kn = function(e) {
-			return new On(e);
-		}, An = wn.extend({
+		var An = function(e) {
+			return new kn(e);
+		}, jn = Tn.extend({
 			options: {
 				position: "bottomleft",
 				maxWidth: 100,
@@ -1844,9 +1844,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var t = 10 ** ((Math.floor(e) + "").length - 1), n = e / t;
 				return n = n >= 10 ? 10 : n >= 5 ? 5 : n >= 3 ? 3 : n >= 2 ? 2 : 1, t * n;
 			}
-		}), jn = function(e) {
-			return new An(e);
-		}, Mn = wn.extend({
+		}), Mn = function(e) {
+			return new jn(e);
+		}, Nn = Tn.extend({
 			options: {
 				position: "bottomright",
 				prefix: "<a href=\"https://leafletjs.com\" title=\"A JavaScript library for interactive maps\">" + (S.inlineSvg ? "<svg aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" width=\"12\" height=\"8\" viewBox=\"0 0 12 8\" class=\"leaflet-attribution-flag\"><path fill=\"#4C7BE1\" d=\"M0 0h12v4H0z\"/><path fill=\"#FFD500\" d=\"M0 4h12v3H0z\"/><path fill=\"#E0BC00\" d=\"M0 7h12v1H0z\"/></svg> " : "") + "Leaflet</a>"
@@ -1855,7 +1855,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				p(this, e), this._attributions = {};
 			},
 			onAdd: function(e) {
-				for (var t in e.attributionControl = this, this._container = C("div", "leaflet-control-attribution"), hn(this._container), e._layers) e._layers[t].getAttribution && this.addAttribution(e._layers[t].getAttribution());
+				for (var t in e.attributionControl = this, this._container = C("div", "leaflet-control-attribution"), gn(this._container), e._layers) e._layers[t].getAttribution && this.addAttribution(e._layers[t].getAttribution());
 				return this._update(), e.on("layeradd", this._addAttribution, this), this._container;
 			},
 			onRemove: function(e) {
@@ -1884,12 +1884,12 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 			}
 		});
-		M.mergeOptions({ attributionControl: !0 }), M.addInitHook(function() {
-			this.options.attributionControl && new Mn().addTo(this);
-		}), wn.Layers = En, wn.Zoom = On, wn.Scale = An, wn.Attribution = Mn, Tn.layers = Dn, Tn.zoom = kn, Tn.scale = jn, Tn.attribution = function(e) {
-			return new Mn(e);
+		j.mergeOptions({ attributionControl: !0 }), j.addInitHook(function() {
+			this.options.attributionControl && new Nn().addTo(this);
+		}), Tn.Layers = Dn, Tn.Zoom = kn, Tn.Scale = jn, Tn.Attribution = Nn, En.layers = On, En.zoom = An, En.scale = Mn, En.attribution = function(e) {
+			return new Nn(e);
 		};
-		var Nn = me.extend({
+		var Pn = me.extend({
 			initialize: function(e) {
 				this._map = e;
 			},
@@ -1903,29 +1903,29 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return !!this._enabled;
 			}
 		});
-		Nn.addTo = function(e, t) {
+		Pn.addTo = function(e, t) {
 			return e.addHandler(t, this), this;
 		};
-		var Pn = { Events: ge }, Fn = S.touch ? "touchstart mousedown" : "mousedown", In = _e.extend({
+		var Fn = { Events: ge }, In = S.touch ? "touchstart mousedown" : "mousedown", Ln = _e.extend({
 			options: { clickTolerance: 3 },
 			initialize: function(e, t, n, r) {
 				p(this, r), this._element = e, this._dragStartTarget = t || e, this._preventOutline = n;
 			},
 			enable: function() {
-				this._enabled ||= (k(this._dragStartTarget, Fn, this._onDown, this), !0);
+				this._enabled ||= (O(this._dragStartTarget, In, this._onDown, this), !0);
 			},
 			disable: function() {
-				this._enabled && (In._dragging === this && this.finishDrag(!0), A(this._dragStartTarget, Fn, this._onDown, this), this._enabled = !1, this._moved = !1);
+				this._enabled && (Ln._dragging === this && this.finishDrag(!0), k(this._dragStartTarget, In, this._onDown, this), this._enabled = !1, this._moved = !1);
 			},
 			_onDown: function(e) {
 				if (this._enabled && (this._moved = !1, !Vt(this._element, "leaflet-zoom-anim"))) {
-					if (e.touches && e.touches.length !== 1) In._dragging === this && this.finishDrag();
-					else if (!(In._dragging || e.shiftKey || e.which !== 1 && e.button !== 1 && !e.touches) && (In._dragging = this, this._preventOutline && nn(this._element), Qt(), O(), !this._moving)) {
+					if (e.touches && e.touches.length !== 1) Ln._dragging === this && this.finishDrag();
+					else if (!(Ln._dragging || e.shiftKey || e.which !== 1 && e.button !== 1 && !e.touches) && (Ln._dragging = this, this._preventOutline && rn(this._element), $t(), D(), !this._moving)) {
 						this.fire("down");
-						var t = e.touches ? e.touches[0] : e, n = an(this._element);
-						this._startPoint = new m(t.clientX, t.clientY), this._startPos = Jt(this._element), this._parentScale = on(n);
+						var t = e.touches ? e.touches[0] : e, n = on(this._element);
+						this._startPoint = new m(t.clientX, t.clientY), this._startPos = Yt(this._element), this._parentScale = sn(n);
 						var r = e.type === "mousedown";
-						k(document, r ? "mousemove" : "touchmove", this._onMove, this), k(document, r ? "mouseup" : "touchend touchcancel", this._onUp, this);
+						O(document, r ? "mousemove" : "touchmove", this._onMove, this), O(document, r ? "mouseup" : "touchend touchcancel", this._onUp, this);
 					}
 				}
 			},
@@ -1934,45 +1934,45 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					if (e.touches && e.touches.length > 1) this._moved = !0;
 					else {
 						var t = e.touches && e.touches.length === 1 ? e.touches[0] : e, n = new m(t.clientX, t.clientY)._subtract(this._startPoint);
-						(n.x || n.y) && (Math.abs(n.x) + Math.abs(n.y) < this.options.clickTolerance || (n.x /= this._parentScale.x, n.y /= this._parentScale.y, gn(e), this._moved || (this.fire("dragstart"), this._moved = !0, T(document.body, "leaflet-dragging"), this._lastTarget = e.target || e.srcElement, window.SVGElementInstance && this._lastTarget instanceof window.SVGElementInstance && (this._lastTarget = this._lastTarget.correspondingUseElement), T(this._lastTarget, "leaflet-drag-target")), this._newPos = this._startPos.add(n), this._moving = !0, this._lastEvent = e, this._updatePosition()));
+						(n.x || n.y) && (Math.abs(n.x) + Math.abs(n.y) < this.options.clickTolerance || (n.x /= this._parentScale.x, n.y /= this._parentScale.y, _n(e), this._moved || (this.fire("dragstart"), this._moved = !0, T(document.body, "leaflet-dragging"), this._lastTarget = e.target || e.srcElement, window.SVGElementInstance && this._lastTarget instanceof window.SVGElementInstance && (this._lastTarget = this._lastTarget.correspondingUseElement), T(this._lastTarget, "leaflet-drag-target")), this._newPos = this._startPos.add(n), this._moving = !0, this._lastEvent = e, this._updatePosition()));
 					}
 				}
 			},
 			_updatePosition: function() {
 				var e = { originalEvent: this._lastEvent };
-				this.fire("predrag", e), D(this._element, this._newPos), this.fire("drag", e);
+				this.fire("predrag", e), E(this._element, this._newPos), this.fire("drag", e);
 			},
 			_onUp: function() {
 				this._enabled && this.finishDrag();
 			},
 			finishDrag: function(e) {
-				E(document.body, "leaflet-dragging"), this._lastTarget &&= (E(this._lastTarget, "leaflet-drag-target"), null), A(document, "mousemove touchmove", this._onMove, this), A(document, "mouseup touchend touchcancel", this._onUp, this), $t(), Yt();
+				Ht(document.body, "leaflet-dragging"), this._lastTarget &&= (Ht(this._lastTarget, "leaflet-drag-target"), null), k(document, "mousemove touchmove", this._onMove, this), k(document, "mouseup touchend touchcancel", this._onUp, this), en(), Xt();
 				var t = this._moved && this._moving;
-				this._moving = !1, In._dragging = !1, t && this.fire("dragend", {
+				this._moving = !1, Ln._dragging = !1, t && this.fire("dragend", {
 					noInertia: e,
 					distance: this._newPos.distanceTo(this._startPos)
 				});
 			}
 		});
-		function Ln(e, t, n) {
+		function Rn(e, t, n) {
 			for (var r, i = [
 				1,
 				4,
 				2,
 				8
-			], a = 0, o, s, c, l, u = e.length, d, f; a < u; a++) e[a]._code = Xn(e[a], t);
+			], a = 0, o, s, c, l, u = e.length, d, f; a < u; a++) e[a]._code = Zn(e[a], t);
 			for (s = 0; s < 4; s++) {
-				for (d = i[s], r = [], a = 0, u = e.length, o = u - 1; a < u; o = a++) c = e[a], l = e[o], c._code & d ? l._code & d || (f = Yn(l, c, d, t, n), f._code = Xn(f, t), r.push(f)) : (l._code & d && (f = Yn(l, c, d, t, n), f._code = Xn(f, t), r.push(f)), r.push(c));
+				for (d = i[s], r = [], a = 0, u = e.length, o = u - 1; a < u; o = a++) c = e[a], l = e[o], c._code & d ? l._code & d || (f = Xn(l, c, d, t, n), f._code = Zn(f, t), r.push(f)) : (l._code & d && (f = Xn(l, c, d, t, n), f._code = Zn(f, t), r.push(f)), r.push(c));
 				e = r;
 			}
 			return e;
 		}
-		function Rn(e, t) {
+		function zn(e, t) {
 			var n, r, i, a, o, s, c, l, u;
 			if (!e || e.length === 0) throw Error("latlngs not passed");
-			$n(e) || (console.warn("latlngs are not flat! Only the first ring will be used"), e = e[0]);
+			er(e) || (console.warn("latlngs are not flat! Only the first ring will be used"), e = e[0]);
 			var d = y([0, 0]), f = _(e);
-			f.getNorthWest().distanceTo(f.getSouthWest()) * f.getNorthEast().distanceTo(f.getNorthWest()) < 1700 && (d = zn(e));
+			f.getNorthWest().distanceTo(f.getSouthWest()) * f.getNorthEast().distanceTo(f.getNorthWest()) < 1700 && (d = Bn(e));
 			var p = e.length, ee = [];
 			for (n = 0; n < p; n++) {
 				var te = y(e[n]);
@@ -1983,82 +1983,82 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			var ne = t.unproject(h(u));
 			return y([ne.lat + d.lat, ne.lng + d.lng]);
 		}
-		function zn(e) {
+		function Bn(e) {
 			for (var t = 0, n = 0, r = 0, i = 0; i < e.length; i++) {
 				var a = y(e[i]);
 				t += a.lat, n += a.lng, r++;
 			}
 			return y([t / r, n / r]);
 		}
-		var Bn = {
+		var Vn = {
 			__proto__: null,
-			clipPolygon: Ln,
-			polygonCenter: Rn,
-			centroid: zn
+			clipPolygon: Rn,
+			polygonCenter: zn,
+			centroid: Bn
 		};
-		function Vn(e, t) {
+		function Hn(e, t) {
 			if (!t || !e.length) return e.slice();
 			var n = t * t;
-			return e = Kn(e, n), e = Wn(e, n), e;
-		}
-		function Hn(e, t, n) {
-			return Math.sqrt(Qn(e, t, n, !0));
+			return e = qn(e, n), e = Gn(e, n), e;
 		}
 		function Un(e, t, n) {
-			return Qn(e, t, n);
+			return Math.sqrt($n(e, t, n, !0));
 		}
-		function Wn(e, t) {
+		function Wn(e, t, n) {
+			return $n(e, t, n);
+		}
+		function Gn(e, t) {
 			var n = e.length, r = new (typeof Uint8Array < "u" ? Uint8Array : Array)(n);
-			r[0] = r[n - 1] = 1, Gn(e, r, t, 0, n - 1);
+			r[0] = r[n - 1] = 1, Kn(e, r, t, 0, n - 1);
 			var i, a = [];
 			for (i = 0; i < n; i++) r[i] && a.push(e[i]);
 			return a;
 		}
-		function Gn(e, t, n, r, i) {
-			for (var a = 0, o, s = r + 1, c; s <= i - 1; s++) c = Qn(e[s], e[r], e[i], !0), c > a && (o = s, a = c);
-			a > n && (t[o] = 1, Gn(e, t, n, r, o), Gn(e, t, n, o, i));
+		function Kn(e, t, n, r, i) {
+			for (var a = 0, o, s = r + 1, c; s <= i - 1; s++) c = $n(e[s], e[r], e[i], !0), c > a && (o = s, a = c);
+			a > n && (t[o] = 1, Kn(e, t, n, r, o), Kn(e, t, n, o, i));
 		}
-		function Kn(e, t) {
-			for (var n = [e[0]], r = 1, i = 0, a = e.length; r < a; r++) Zn(e[r], e[i]) > t && (n.push(e[r]), i = r);
+		function qn(e, t) {
+			for (var n = [e[0]], r = 1, i = 0, a = e.length; r < a; r++) Qn(e[r], e[i]) > t && (n.push(e[r]), i = r);
 			return i < a - 1 && n.push(e[a - 1]), n;
 		}
-		var qn;
-		function Jn(e, t, n, r, i) {
-			var a = r ? qn : Xn(e, n), o = Xn(t, n), s, c, l;
-			for (qn = o;;) {
+		var Jn;
+		function Yn(e, t, n, r, i) {
+			var a = r ? Jn : Zn(e, n), o = Zn(t, n), s, c, l;
+			for (Jn = o;;) {
 				if (!(a | o)) return [e, t];
 				if (a & o) return !1;
-				s = a || o, c = Yn(e, t, s, n, i), l = Xn(c, n), s === a ? (e = c, a = l) : (t = c, o = l);
+				s = a || o, c = Xn(e, t, s, n, i), l = Zn(c, n), s === a ? (e = c, a = l) : (t = c, o = l);
 			}
 		}
-		function Yn(e, t, n, r, i) {
+		function Xn(e, t, n, r, i) {
 			var a = t.x - e.x, o = t.y - e.y, s = r.min, c = r.max, l, u;
 			return n & 8 ? (l = e.x + a * (c.y - e.y) / o, u = c.y) : n & 4 ? (l = e.x + a * (s.y - e.y) / o, u = s.y) : n & 2 ? (l = c.x, u = e.y + o * (c.x - e.x) / a) : n & 1 && (l = s.x, u = e.y + o * (s.x - e.x) / a), new m(l, u, i);
 		}
-		function Xn(e, t) {
+		function Zn(e, t) {
 			var n = 0;
 			return e.x < t.min.x ? n |= 1 : e.x > t.max.x && (n |= 2), e.y < t.min.y ? n |= 4 : e.y > t.max.y && (n |= 8), n;
 		}
-		function Zn(e, t) {
+		function Qn(e, t) {
 			var n = t.x - e.x, r = t.y - e.y;
 			return n * n + r * r;
 		}
-		function Qn(e, t, n, r) {
+		function $n(e, t, n, r) {
 			var i = t.x, a = t.y, o = n.x - i, s = n.y - a, c = o * o + s * s, l;
 			return c > 0 && (l = ((e.x - i) * o + (e.y - a) * s) / c, l > 1 ? (i = n.x, a = n.y) : l > 0 && (i += o * l, a += s * l)), o = e.x - i, s = e.y - a, r ? o * o + s * s : new m(i, a);
 		}
-		function $n(e) {
+		function er(e) {
 			return !re(e[0]) || typeof e[0][0] != "object" && e[0][0] !== void 0;
 		}
-		function N(e) {
-			return console.warn("Deprecated use of _flat, please use L.LineUtil.isFlat instead."), $n(e);
+		function M(e) {
+			return console.warn("Deprecated use of _flat, please use L.LineUtil.isFlat instead."), er(e);
 		}
-		function er(e, t) {
+		function tr(e, t) {
 			var n, r, i, a, o, s, c, l;
 			if (!e || e.length === 0) throw Error("latlngs not passed");
-			$n(e) || (console.warn("latlngs are not flat! Only the first ring will be used"), e = e[0]);
+			er(e) || (console.warn("latlngs are not flat! Only the first ring will be used"), e = e[0]);
 			var u = y([0, 0]), d = _(e);
-			d.getNorthWest().distanceTo(d.getSouthWest()) * d.getNorthEast().distanceTo(d.getNorthWest()) < 1700 && (u = zn(e));
+			d.getNorthWest().distanceTo(d.getSouthWest()) * d.getNorthEast().distanceTo(d.getNorthWest()) < 1700 && (u = Bn(e));
 			var f = e.length, p = [];
 			for (n = 0; n < f; n++) {
 				var ee = y(e[n]);
@@ -2073,19 +2073,19 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			var te = t.unproject(h(l));
 			return y([te.lat + u.lat, te.lng + u.lng]);
 		}
-		var tr = {
+		var nr = {
 			__proto__: null,
-			simplify: Vn,
-			pointToSegmentDistance: Hn,
-			closestPointOnSegment: Un,
-			clipSegment: Jn,
-			_getEdgeIntersection: Yn,
-			_getBitCode: Xn,
-			_sqClosestPointOnSegment: Qn,
-			isFlat: $n,
-			_flat: N,
-			polylineCenter: er
-		}, nr = {
+			simplify: Hn,
+			pointToSegmentDistance: Un,
+			closestPointOnSegment: Wn,
+			clipSegment: Yn,
+			_getEdgeIntersection: Xn,
+			_getBitCode: Zn,
+			_sqClosestPointOnSegment: $n,
+			isFlat: er,
+			_flat: M,
+			polylineCenter: tr
+		}, rr = {
 			project: function(e) {
 				return new m(e.lng, e.lat);
 			},
@@ -2093,7 +2093,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return new v(e.y, e.x);
 			},
 			bounds: new g([-180, -90], [180, 90])
-		}, rr = {
+		}, ir = {
 			R: 6378137,
 			R_MINOR: 6356752.314245179,
 			bounds: new g([-20037508.34279, -15496570.73972], [20037508.34279, 18764656.23138]),
@@ -2105,24 +2105,24 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				for (var t = 180 / Math.PI, n = this.R, r = this.R_MINOR / n, i = Math.sqrt(1 - r * r), a = Math.exp(-e.y / n), o = Math.PI / 2 - 2 * Math.atan(a), s = 0, c = .1, l; s < 15 && Math.abs(c) > 1e-7; s++) l = i * Math.sin(o), l = ((1 - l) / (1 + l)) ** (i / 2), c = Math.PI / 2 - 2 * Math.atan(a * l) - o, o += c;
 				return new v(o * t, e.x * t / n);
 			}
-		}, ir = {
+		}, ar = {
 			__proto__: null,
-			LonLat: nr,
-			Mercator: rr,
+			LonLat: rr,
+			Mercator: ir,
 			SphericalMercator: we
-		}, ar = n({}, Se, {
+		}, or = n({}, Se, {
 			code: "EPSG:3395",
-			projection: rr,
+			projection: ir,
 			transformation: function() {
-				var e = .5 / (Math.PI * rr.R);
+				var e = .5 / (Math.PI * ir.R);
 				return Ee(e, .5, -e, .5);
 			}()
-		}), or = n({}, Se, {
+		}), sr = n({}, Se, {
 			code: "EPSG:4326",
-			projection: nr,
+			projection: rr,
 			transformation: Ee(1 / 180, 1, -1 / 180, .5)
-		}), sr = n({}, xe, {
-			projection: nr,
+		}), cr = n({}, xe, {
+			projection: rr,
 			transformation: Ee(1, 0, -1, 0),
 			scale: function(e) {
 				return 2 ** e;
@@ -2136,8 +2136,8 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			infinite: !0
 		});
-		xe.Earth = Se, xe.EPSG3395 = ar, xe.EPSG3857 = De, xe.EPSG900913 = b, xe.EPSG4326 = or, xe.Simple = sr;
-		var cr = _e.extend({
+		xe.Earth = Se, xe.EPSG3395 = or, xe.EPSG3857 = De, xe.EPSG900913 = b, xe.EPSG4326 = sr, xe.Simple = cr;
+		var lr = _e.extend({
 			options: {
 				pane: "overlayPane",
 				attribution: null,
@@ -2177,7 +2177,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 			}
 		});
-		M.include({
+		j.include({
 			addLayer: function(e) {
 				if (!e._layerAdd) throw Error("The provided object is not a Layer.");
 				var t = o(e);
@@ -2214,7 +2214,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._layersMaxZoom = t === -1e400 ? void 0 : t, this._layersMinZoom = e === 1e400 ? void 0 : e, n !== this._getZoomSpan() && this.fire("zoomlevelschange"), this.options.maxZoom === void 0 && this._layersMaxZoom && this.getZoom() > this._layersMaxZoom && this.setZoom(this._layersMaxZoom), this.options.minZoom === void 0 && this._layersMinZoom && this.getZoom() < this._layersMinZoom && this.setZoom(this._layersMinZoom);
 			}
 		});
-		var lr = cr.extend({
+		var ur = lr.extend({
 			initialize: function(e, t) {
 				p(this, t), this._layers = {};
 				var n, r;
@@ -2262,14 +2262,14 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			getLayerId: function(e) {
 				return o(e);
 			}
-		}), ur = function(e, t) {
-			return new lr(e, t);
-		}, dr = lr.extend({
+		}), dr = function(e, t) {
+			return new ur(e, t);
+		}, fr = ur.extend({
 			addLayer: function(e) {
-				return this.hasLayer(e) ? this : (e.addEventParent(this), lr.prototype.addLayer.call(this, e), this.fire("layeradd", { layer: e }));
+				return this.hasLayer(e) ? this : (e.addEventParent(this), ur.prototype.addLayer.call(this, e), this.fire("layeradd", { layer: e }));
 			},
 			removeLayer: function(e) {
-				return this.hasLayer(e) ? (e in this._layers && (e = this._layers[e]), e.removeEventParent(this), lr.prototype.removeLayer.call(this, e), this.fire("layerremove", { layer: e })) : this;
+				return this.hasLayer(e) ? (e in this._layers && (e = this._layers[e]), e.removeEventParent(this), ur.prototype.removeLayer.call(this, e), this.fire("layerremove", { layer: e })) : this;
 			},
 			setStyle: function(e) {
 				return this.invoke("setStyle", e);
@@ -2288,9 +2288,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 				return e;
 			}
-		}), fr = function(e, t) {
-			return new dr(e, t);
-		}, pr = me.extend({
+		}), pr = function(e, t) {
+			return new fr(e, t);
+		}, mr = me.extend({
 			options: {
 				popupAnchor: [0, 0],
 				tooltipAnchor: [0, 0],
@@ -2326,7 +2326,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_getIconUrl: function(e) {
 				return S.retina && this.options[e + "RetinaUrl"] || this.options[e + "Url"];
 			}
-		}), mr = pr.extend({
+		}), hr = mr.extend({
 			options: {
 				iconUrl: "marker-icon.png",
 				iconRetinaUrl: "marker-icon-2x.png",
@@ -2338,7 +2338,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				shadowSize: [41, 41]
 			},
 			_getIconUrl: function(e) {
-				return typeof mr.imagePath != "string" && (mr.imagePath = this._detectIconPath()), (this.options.imagePath || mr.imagePath) + pr.prototype._getIconUrl.call(this, e);
+				return typeof hr.imagePath != "string" && (hr.imagePath = this._detectIconPath()), (this.options.imagePath || hr.imagePath) + mr.prototype._getIconUrl.call(this, e);
 			},
 			_stripUrl: function(e) {
 				var t = function(e, t, n) {
@@ -2353,13 +2353,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var n = document.querySelector("link[href$=\"leaflet.css\"]");
 				return n ? n.href.substring(0, n.href.length - 11 - 1) : "";
 			}
-		}), hr = Nn.extend({
+		}), gr = Pn.extend({
 			initialize: function(e) {
 				this._marker = e;
 			},
 			addHooks: function() {
 				var e = this._marker._icon;
-				this._draggable ||= new In(e, e, !0), this._draggable.on({
+				this._draggable ||= new Ln(e, e, !0), this._draggable.on({
 					dragstart: this._onDragStart,
 					predrag: this._onPreDrag,
 					drag: this._onDrag,
@@ -2372,16 +2372,16 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					predrag: this._onPreDrag,
 					drag: this._onDrag,
 					dragend: this._onDragEnd
-				}, this).disable(), this._marker._icon && E(this._marker._icon, "leaflet-marker-draggable");
+				}, this).disable(), this._marker._icon && Ht(this._marker._icon, "leaflet-marker-draggable");
 			},
 			moved: function() {
 				return this._draggable && this._draggable._moved;
 			},
 			_adjustPan: function(e) {
-				var t = this._marker, n = t._map, r = this._marker.options.autoPanSpeed, i = this._marker.options.autoPanPadding, a = Jt(t._icon), o = n.getPixelBounds(), s = n.getPixelOrigin(), c = ye(o.min._subtract(s).add(i), o.max._subtract(s).subtract(i));
+				var t = this._marker, n = t._map, r = this._marker.options.autoPanSpeed, i = this._marker.options.autoPanPadding, a = Yt(t._icon), o = n.getPixelBounds(), s = n.getPixelOrigin(), c = ye(o.min._subtract(s).add(i), o.max._subtract(s).subtract(i));
 				if (!c.contains(a)) {
 					var l = h((Math.max(c.max.x, a.x) - c.max.x) / (o.max.x - c.max.x) - (Math.min(c.min.x, a.x) - c.min.x) / (o.min.x - c.min.x), (Math.max(c.max.y, a.y) - c.max.y) / (o.max.y - c.max.y) - (Math.min(c.min.y, a.y) - c.min.y) / (o.min.y - c.min.y)).multiplyBy(r);
-					n.panBy(l, { animate: !1 }), this._draggable._newPos._add(l), this._draggable._startPos._add(l), D(t._icon, this._draggable._newPos), this._onDrag(e), this._panRequest = de(this._adjustPan.bind(this, e));
+					n.panBy(l, { animate: !1 }), this._draggable._newPos._add(l), this._draggable._startPos._add(l), E(t._icon, this._draggable._newPos), this._onDrag(e), this._panRequest = de(this._adjustPan.bind(this, e));
 				}
 			},
 			_onDragStart: function() {
@@ -2391,15 +2391,15 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._marker.options.autoPan && (fe(this._panRequest), this._panRequest = de(this._adjustPan.bind(this, e)));
 			},
 			_onDrag: function(e) {
-				var t = this._marker, n = t._shadow, r = Jt(t._icon), i = t._map.layerPointToLatLng(r);
-				n && D(n, r), t._latlng = i, e.latlng = i, e.oldLatLng = this._oldLatLng, t.fire("move", e).fire("drag", e);
+				var t = this._marker, n = t._shadow, r = Yt(t._icon), i = t._map.layerPointToLatLng(r);
+				n && E(n, r), t._latlng = i, e.latlng = i, e.oldLatLng = this._oldLatLng, t.fire("move", e).fire("drag", e);
 			},
 			_onDragEnd: function(e) {
 				fe(this._panRequest), delete this._oldLatLng, this._marker.fire("moveend").fire("dragend", e);
 			}
-		}), gr = cr.extend({
+		}), _r = lr.extend({
 			options: {
-				icon: new mr(),
+				icon: new hr(),
 				interactive: !0,
 				keyboard: !0,
 				title: "",
@@ -2466,7 +2466,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				n !== this._icon && (this._icon && this._removeIcon(), r = !0, e.title && (n.title = e.title), n.tagName === "IMG" && (n.alt = e.alt || "")), T(n, t), e.keyboard && (n.tabIndex = "0", n.setAttribute("role", "button")), this._icon = n, e.riseOnHover && this.on({
 					mouseover: this._bringToFront,
 					mouseout: this._resetZIndex
-				}), this.options.autoPanOnFocus && k(n, "focus", this._panOnFocus, this);
+				}), this.options.autoPanOnFocus && O(n, "focus", this._panOnFocus, this);
 				var i = e.icon.createShadow(this._shadow), a = !1;
 				i !== this._shadow && (this._removeShadow(), a = !0), i && (T(i, t), i.alt = ""), this._shadow = i, e.opacity < 1 && this._updateOpacity(), r && this.getPane().appendChild(this._icon), this._initInteraction(), i && a && this.getPane(e.shadowPane).appendChild(this._shadow);
 			},
@@ -2474,13 +2474,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this.options.riseOnHover && this.off({
 					mouseover: this._bringToFront,
 					mouseout: this._resetZIndex
-				}), this.options.autoPanOnFocus && A(this._icon, "focus", this._panOnFocus, this), w(this._icon), this.removeInteractiveTarget(this._icon), this._icon = null;
+				}), this.options.autoPanOnFocus && k(this._icon, "focus", this._panOnFocus, this), w(this._icon), this.removeInteractiveTarget(this._icon), this._icon = null;
 			},
 			_removeShadow: function() {
 				this._shadow && w(this._shadow), this._shadow = null;
 			},
 			_setPos: function(e) {
-				this._icon && D(this._icon, e), this._shadow && D(this._shadow, e), this._zIndex = e.y + this.options.zIndexOffset, this._resetZIndex();
+				this._icon && E(this._icon, e), this._shadow && E(this._shadow, e), this._zIndex = e.y + this.options.zIndexOffset, this._resetZIndex();
 			},
 			_updateZIndex: function(e) {
 				this._icon && (this._icon.style.zIndex = this._zIndex + e);
@@ -2490,9 +2490,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._setPos(t);
 			},
 			_initInteraction: function() {
-				if (this.options.interactive && (T(this._icon, "leaflet-interactive"), this.addInteractiveTarget(this._icon), hr)) {
+				if (this.options.interactive && (T(this._icon, "leaflet-interactive"), this.addInteractiveTarget(this._icon), gr)) {
 					var e = this.options.draggable;
-					this.dragging && (e = this.dragging.enabled(), this.dragging.disable()), this.dragging = new hr(this), e && this.dragging.enable();
+					this.dragging && (e = this.dragging.enabled(), this.dragging.disable()), this.dragging = new gr(this), e && this.dragging.enable();
 				}
 			},
 			setOpacity: function(e) {
@@ -2500,7 +2500,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_updateOpacity: function() {
 				var e = this.options.opacity;
-				this._icon && Wt(this._icon, e), this._shadow && Wt(this._shadow, e);
+				this._icon && Gt(this._icon, e), this._shadow && Gt(this._shadow, e);
 			},
 			_bringToFront: function() {
 				this._updateZIndex(this.options.riseOffset);
@@ -2524,7 +2524,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_getTooltipAnchor: function() {
 				return this.options.icon.options.tooltipAnchor;
 			}
-		}), _r = cr.extend({
+		}), vr = lr.extend({
 			options: {
 				stroke: !0,
 				color: "#3388ff",
@@ -2571,7 +2571,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_clickTolerance: function() {
 				return (this.options.stroke ? this.options.weight / 2 : 0) + (this._renderer.options.tolerance || 0);
 			}
-		}), vr = _r.extend({
+		}), yr = vr.extend({
 			options: {
 				fill: !0,
 				radius: 10
@@ -2597,7 +2597,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			setStyle: function(e) {
 				var t = e && e.radius || this._radius;
-				return _r.prototype.setStyle.call(this, e), this.setRadius(t), this;
+				return vr.prototype.setStyle.call(this, e), this.setRadius(t), this;
 			},
 			_project: function() {
 				this._point = this._map.latLngToLayerPoint(this._latlng), this._updateBounds();
@@ -2618,7 +2618,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_containsPoint: function(e) {
 				return e.distanceTo(this._point) <= this._radius + this._clickTolerance();
 			}
-		}), yr = vr.extend({
+		}), br = yr.extend({
 			initialize: function(e, t, r) {
 				if (typeof t == "number" && (t = n({}, r, { radius: t })), p(this, t), this._latlng = y(e), isNaN(this.options.radius)) throw Error("Circle radius cannot be NaN");
 				this._mRadius = this.options.radius;
@@ -2633,7 +2633,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var e = [this._radius, this._radiusY || this._radius];
 				return new be(this._map.layerPointToLatLng(this._point.subtract(e)), this._map.layerPointToLatLng(this._point.add(e)));
 			},
-			setStyle: _r.prototype.setStyle,
+			setStyle: vr.prototype.setStyle,
 			_project: function() {
 				var e = this._latlng.lng, t = this._latlng.lat, n = this._map, r = n.options.crs;
 				if (r.distance === Se.distance) {
@@ -2645,7 +2645,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 				this._updateBounds();
 			}
-		}), br = _r.extend({
+		}), xr = vr.extend({
 			options: {
 				smoothFactor: 1,
 				noClip: !1
@@ -2663,7 +2663,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return !this._latlngs.length;
 			},
 			closestLayerPoint: function(e) {
-				for (var t = 1e400, n = null, r = Qn, i, a, o = 0, s = this._parts.length; o < s; o++) for (var c = this._parts[o], l = 1, u = c.length; l < u; l++) {
+				for (var t = 1e400, n = null, r = $n, i, a, o = 0, s = this._parts.length; o < s; o++) for (var c = this._parts[o], l = 1, u = c.length; l < u; l++) {
 					i = c[l - 1], a = c[l];
 					var d = r(e, i, a, !0);
 					d < t && (t = d, n = r(e, i, a));
@@ -2672,7 +2672,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			getCenter: function() {
 				if (!this._map) throw Error("Must add layer to map before using getCenter()");
-				return er(this._defaultShape(), this._map.options.crs);
+				return tr(this._defaultShape(), this._map.options.crs);
 			},
 			getBounds: function() {
 				return this._bounds;
@@ -2684,10 +2684,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._bounds = new be(), this._latlngs = this._convertLatLngs(e);
 			},
 			_defaultShape: function() {
-				return $n(this._latlngs) ? this._latlngs : this._latlngs[0];
+				return er(this._latlngs) ? this._latlngs : this._latlngs[0];
 			},
 			_convertLatLngs: function(e) {
-				for (var t = [], n = $n(e), r = 0, i = e.length; r < i; r++) n ? (t[r] = y(e[r]), this._bounds.extend(t[r])) : t[r] = this._convertLatLngs(e[r]);
+				for (var t = [], n = er(e), r = 0, i = e.length; r < i; r++) n ? (t[r] = y(e[r]), this._bounds.extend(t[r])) : t[r] = this._convertLatLngs(e[r]);
 				return t;
 			},
 			_project: function() {
@@ -2709,11 +2709,11 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var e = this._renderer._bounds;
 				if (this._parts = [], this._pxBounds && this._pxBounds.intersects(e)) {
 					if (this.options.noClip) this._parts = this._rings;
-					else for (var t = this._parts, n = 0, r, i = 0, a = this._rings.length, o, s, c; n < a; n++) for (c = this._rings[n], r = 0, o = c.length; r < o - 1; r++) s = Jn(c[r], c[r + 1], e, r, !0), s && (t[i] = t[i] || [], t[i].push(s[0]), (s[1] !== c[r + 1] || r === o - 2) && (t[i].push(s[1]), i++));
+					else for (var t = this._parts, n = 0, r, i = 0, a = this._rings.length, o, s, c; n < a; n++) for (c = this._rings[n], r = 0, o = c.length; r < o - 1; r++) s = Yn(c[r], c[r + 1], e, r, !0), s && (t[i] = t[i] || [], t[i].push(s[0]), (s[1] !== c[r + 1] || r === o - 2) && (t[i].push(s[1]), i++));
 				}
 			},
 			_simplifyPoints: function() {
-				for (var e = this._parts, t = this.options.smoothFactor, n = 0, r = e.length; n < r; n++) e[n] = Vn(e[n], t);
+				for (var e = this._parts, t = this.options.smoothFactor, n = 0, r = e.length; n < r; n++) e[n] = Hn(e[n], t);
 			},
 			_update: function() {
 				this._map && (this._clipPoints(), this._simplifyPoints(), this._updatePath());
@@ -2724,35 +2724,35 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_containsPoint: function(e, t) {
 				var n, r, i, a, o, s, c = this._clickTolerance();
 				if (!this._pxBounds || !this._pxBounds.contains(e)) return !1;
-				for (n = 0, a = this._parts.length; n < a; n++) for (s = this._parts[n], r = 0, o = s.length, i = o - 1; r < o; i = r++) if ((t || r !== 0) && Hn(e, s[i], s[r]) <= c) return !0;
+				for (n = 0, a = this._parts.length; n < a; n++) for (s = this._parts[n], r = 0, o = s.length, i = o - 1; r < o; i = r++) if ((t || r !== 0) && Un(e, s[i], s[r]) <= c) return !0;
 				return !1;
 			}
 		});
-		br._flat = N;
-		var xr = br.extend({
+		xr._flat = M;
+		var Sr = xr.extend({
 			options: { fill: !0 },
 			isEmpty: function() {
 				return !this._latlngs.length || !this._latlngs[0].length;
 			},
 			getCenter: function() {
 				if (!this._map) throw Error("Must add layer to map before using getCenter()");
-				return Rn(this._defaultShape(), this._map.options.crs);
+				return zn(this._defaultShape(), this._map.options.crs);
 			},
 			_convertLatLngs: function(e) {
-				var t = br.prototype._convertLatLngs.call(this, e), n = t.length;
+				var t = xr.prototype._convertLatLngs.call(this, e), n = t.length;
 				return n >= 2 && t[0] instanceof v && t[0].equals(t[n - 1]) && t.pop(), t;
 			},
 			_setLatLngs: function(e) {
-				br.prototype._setLatLngs.call(this, e), $n(this._latlngs) && (this._latlngs = [this._latlngs]);
+				xr.prototype._setLatLngs.call(this, e), er(this._latlngs) && (this._latlngs = [this._latlngs]);
 			},
 			_defaultShape: function() {
-				return $n(this._latlngs[0]) ? this._latlngs[0] : this._latlngs[0][0];
+				return er(this._latlngs[0]) ? this._latlngs[0] : this._latlngs[0][0];
 			},
 			_clipPoints: function() {
 				var e = this._renderer._bounds, t = this.options.weight, n = new m(t, t);
 				if (e = new g(e.min.subtract(n), e.max.add(n)), this._parts = [], this._pxBounds && this._pxBounds.intersects(e)) {
 					if (this.options.noClip) this._parts = this._rings;
-					else for (var r = 0, i = this._rings.length, a; r < i; r++) a = Ln(this._rings[r], e, !0), a.length && this._parts.push(a);
+					else for (var r = 0, i = this._rings.length, a; r < i; r++) a = Rn(this._rings[r], e, !0), a.length && this._parts.push(a);
 				}
 			},
 			_updatePath: function() {
@@ -2762,9 +2762,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var t = !1, n, r, i, a, o, s, c, l;
 				if (!this._pxBounds || !this._pxBounds.contains(e)) return !1;
 				for (a = 0, c = this._parts.length; a < c; a++) for (n = this._parts[a], o = 0, l = n.length, s = l - 1; o < l; s = o++) r = n[o], i = n[s], r.y > e.y != i.y > e.y && e.x < (i.x - r.x) * (e.y - r.y) / (i.y - r.y) + r.x && (t = !t);
-				return t || br.prototype._containsPoint.call(this, e, !0);
+				return t || xr.prototype._containsPoint.call(this, e, !0);
 			}
-		}), Sr = dr.extend({
+		}), Cr = fr.extend({
 			initialize: function(e, t) {
 				p(this, t), this._layers = {}, e && this.addData(e);
 			},
@@ -2776,8 +2776,8 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 				var a = this.options;
 				if (a.filter && !a.filter(e)) return this;
-				var o = Cr(e, a);
-				return o ? (o.feature = P(e), o.defaultOptions = o.options, this.resetStyle(o), a.onEachFeature && a.onEachFeature(e, o), this.addLayer(o)) : this;
+				var o = wr(e, a);
+				return o ? (o.feature = N(e), o.defaultOptions = o.options, this.resetStyle(o), a.onEachFeature && a.onEachFeature(e, o), this.addLayer(o)) : this;
 			},
 			resetStyle: function(e) {
 				return e === void 0 ? this.eachLayer(this.resetStyle, this) : (e.options = n({}, e.defaultOptions), this._setLayerStyle(e, this.options.style), this);
@@ -2791,92 +2791,92 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				e.setStyle && (typeof t == "function" && (t = t(e.feature)), e.setStyle(t));
 			}
 		});
-		function Cr(e, t) {
-			var n = e.type === "Feature" ? e.geometry : e, r = n ? n.coordinates : null, i = [], a = t && t.pointToLayer, o = t && t.coordsToLatLng || Tr, s, c, l, u;
+		function wr(e, t) {
+			var n = e.type === "Feature" ? e.geometry : e, r = n ? n.coordinates : null, i = [], a = t && t.pointToLayer, o = t && t.coordsToLatLng || Er, s, c, l, u;
 			if (!r && !n) return null;
 			switch (n.type) {
-				case "Point": return s = o(r), wr(a, e, s, t);
+				case "Point": return s = o(r), Tr(a, e, s, t);
 				case "MultiPoint":
-					for (l = 0, u = r.length; l < u; l++) s = o(r[l]), i.push(wr(a, e, s, t));
-					return new dr(i);
+					for (l = 0, u = r.length; l < u; l++) s = o(r[l]), i.push(Tr(a, e, s, t));
+					return new fr(i);
 				case "LineString":
-				case "MultiLineString": return c = Er(r, n.type === "LineString" ? 0 : 1, o), new br(c, t);
+				case "MultiLineString": return c = Dr(r, n.type === "LineString" ? 0 : 1, o), new xr(c, t);
 				case "Polygon":
-				case "MultiPolygon": return c = Er(r, n.type === "Polygon" ? 1 : 2, o), new xr(c, t);
+				case "MultiPolygon": return c = Dr(r, n.type === "Polygon" ? 1 : 2, o), new Sr(c, t);
 				case "GeometryCollection":
 					for (l = 0, u = n.geometries.length; l < u; l++) {
-						var d = Cr({
+						var d = wr({
 							geometry: n.geometries[l],
 							type: "Feature",
 							properties: e.properties
 						}, t);
 						d && i.push(d);
 					}
-					return new dr(i);
+					return new fr(i);
 				case "FeatureCollection":
 					for (l = 0, u = n.features.length; l < u; l++) {
-						var f = Cr(n.features[l], t);
+						var f = wr(n.features[l], t);
 						f && i.push(f);
 					}
-					return new dr(i);
+					return new fr(i);
 				default: throw Error("Invalid GeoJSON object.");
 			}
 		}
-		function wr(e, t, n, r) {
-			return e ? e(t, n) : new gr(n, r && r.markersInheritOptions && r);
+		function Tr(e, t, n, r) {
+			return e ? e(t, n) : new _r(n, r && r.markersInheritOptions && r);
 		}
-		function Tr(e) {
+		function Er(e) {
 			return new v(e[1], e[0], e[2]);
 		}
-		function Er(e, t, n) {
-			for (var r = [], i = 0, a = e.length, o; i < a; i++) o = t ? Er(e[i], t - 1, n) : (n || Tr)(e[i]), r.push(o);
+		function Dr(e, t, n) {
+			for (var r = [], i = 0, a = e.length, o; i < a; i++) o = t ? Dr(e[i], t - 1, n) : (n || Er)(e[i]), r.push(o);
 			return r;
 		}
-		function Dr(e, t) {
+		function Or(e, t) {
 			return e = y(e), e.alt === void 0 ? [u(e.lng, t), u(e.lat, t)] : [
 				u(e.lng, t),
 				u(e.lat, t),
 				u(e.alt, t)
 			];
 		}
-		function Or(e, t, n, r) {
-			for (var i = [], a = 0, o = e.length; a < o; a++) i.push(t ? Or(e[a], $n(e[a]) ? 0 : t - 1, n, r) : Dr(e[a], r));
+		function kr(e, t, n, r) {
+			for (var i = [], a = 0, o = e.length; a < o; a++) i.push(t ? kr(e[a], er(e[a]) ? 0 : t - 1, n, r) : Or(e[a], r));
 			return !t && n && i.length > 0 && i.push(i[0].slice()), i;
 		}
-		function kr(e, t) {
-			return e.feature ? n({}, e.feature, { geometry: t }) : P(t);
+		function Ar(e, t) {
+			return e.feature ? n({}, e.feature, { geometry: t }) : N(t);
 		}
-		function P(e) {
+		function N(e) {
 			return e.type === "Feature" || e.type === "FeatureCollection" ? e : {
 				type: "Feature",
 				properties: {},
 				geometry: e
 			};
 		}
-		var Ar = { toGeoJSON: function(e) {
-			return kr(this, {
+		var jr = { toGeoJSON: function(e) {
+			return Ar(this, {
 				type: "Point",
-				coordinates: Dr(this.getLatLng(), e)
+				coordinates: Or(this.getLatLng(), e)
 			});
 		} };
-		gr.include(Ar), yr.include(Ar), vr.include(Ar), br.include({ toGeoJSON: function(e) {
-			var t = !$n(this._latlngs), n = Or(this._latlngs, +!!t, !1, e);
-			return kr(this, {
+		_r.include(jr), br.include(jr), yr.include(jr), xr.include({ toGeoJSON: function(e) {
+			var t = !er(this._latlngs), n = kr(this._latlngs, +!!t, !1, e);
+			return Ar(this, {
 				type: (t ? "Multi" : "") + "LineString",
 				coordinates: n
 			});
-		} }), xr.include({ toGeoJSON: function(e) {
-			var t = !$n(this._latlngs), n = t && !$n(this._latlngs[0]), r = Or(this._latlngs, n ? 2 : +!!t, !0, e);
-			return t || (r = [r]), kr(this, {
+		} }), Sr.include({ toGeoJSON: function(e) {
+			var t = !er(this._latlngs), n = t && !er(this._latlngs[0]), r = kr(this._latlngs, n ? 2 : +!!t, !0, e);
+			return t || (r = [r]), Ar(this, {
 				type: (n ? "Multi" : "") + "Polygon",
 				coordinates: r
 			});
-		} }), lr.include({
+		} }), ur.include({
 			toMultiPoint: function(e) {
 				var t = [];
 				return this.eachLayer(function(n) {
 					t.push(n.toGeoJSON(e).geometry.coordinates);
-				}), kr(this, {
+				}), Ar(this, {
 					type: "MultiPoint",
 					coordinates: t
 				});
@@ -2890,11 +2890,11 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 						var i = t.toGeoJSON(e);
 						if (n) r.push(i.geometry);
 						else {
-							var a = P(i);
+							var a = N(i);
 							a.type === "FeatureCollection" ? r.push.apply(r, a.features) : r.push(a);
 						}
 					}
-				}), n ? kr(this, {
+				}), n ? Ar(this, {
 					geometries: r,
 					type: "GeometryCollection"
 				}) : {
@@ -2903,10 +2903,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				};
 			}
 		});
-		function jr(e, t) {
-			return new Sr(e, t);
+		function Mr(e, t) {
+			return new Cr(e, t);
 		}
-		var Mr = jr, Nr = cr.extend({
+		var Nr = Mr, Pr = lr.extend({
 			options: {
 				opacity: 1,
 				alt: "",
@@ -2965,14 +2965,14 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_animateZoom: function(e) {
 				var t = this._map.getZoomScale(e.zoom), n = this._map._latLngBoundsToNewLayerBounds(this._bounds, e.zoom, e.center).min;
-				qt(this._image, n, t);
+				Jt(this._image, n, t);
 			},
 			_reset: function() {
 				var e = this._image, t = new g(this._map.latLngToLayerPoint(this._bounds.getNorthWest()), this._map.latLngToLayerPoint(this._bounds.getSouthEast())), n = t.getSize();
-				D(e, t.min), e.style.width = n.x + "px", e.style.height = n.y + "px";
+				E(e, t.min), e.style.width = n.x + "px", e.style.height = n.y + "px";
 			},
 			_updateOpacity: function() {
-				Wt(this._image, this.options.opacity);
+				Gt(this._image, this.options.opacity);
 			},
 			_updateZIndex: function() {
 				this._image && this.options.zIndex !== void 0 && this.options.zIndex !== null && (this._image.style.zIndex = this.options.zIndex);
@@ -2985,9 +2985,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			getCenter: function() {
 				return this._bounds.getCenter();
 			}
-		}), Pr = function(e, t, n) {
-			return new Nr(e, t, n);
-		}, Fr = Nr.extend({
+		}), Fr = function(e, t, n) {
+			return new Pr(e, t, n);
+		}, Ir = Pr.extend({
 			options: {
 				autoplay: !0,
 				loop: !0,
@@ -3008,10 +3008,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					}
 				}
 			}
-		}), Ir = Nr.extend({ _initImage: function() {
+		}), Lr = Pr.extend({ _initImage: function() {
 			var e = this._image = this._url;
 			T(e, "leaflet-image-layer"), this._zoomAnimated && T(e, "leaflet-zoom-animated"), this.options.className && T(e, this.options.className), e.onselectstart = l, e.onmousemove = l;
-		} }), Lr = cr.extend({
+		} }), Rr = lr.extend({
 			options: {
 				interactive: !1,
 				offset: [0, 0],
@@ -3032,10 +3032,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return this._map ? this.close() : (arguments.length ? this._source = e : e = this._source, this._prepareOpen(), this.openOn(e._map)), this;
 			},
 			onAdd: function(e) {
-				this._zoomAnimated = e._zoomAnimated, this._container || this._initLayout(), e._fadeAnimated && Wt(this._container, 0), clearTimeout(this._removeTimeout), this.getPane().appendChild(this._container), this.update(), e._fadeAnimated && Wt(this._container, 1), this.bringToFront(), this.options.interactive && (T(this._container, "leaflet-interactive"), this.addInteractiveTarget(this._container));
+				this._zoomAnimated = e._zoomAnimated, this._container || this._initLayout(), e._fadeAnimated && Gt(this._container, 0), clearTimeout(this._removeTimeout), this.getPane().appendChild(this._container), this.update(), e._fadeAnimated && Gt(this._container, 1), this.bringToFront(), this.options.interactive && (T(this._container, "leaflet-interactive"), this.addInteractiveTarget(this._container));
 			},
 			onRemove: function(e) {
-				e._fadeAnimated ? (Wt(this._container, 0), this._removeTimeout = setTimeout(i(w, void 0, this._container), 200)) : w(this._container), this.options.interactive && (E(this._container, "leaflet-interactive"), this.removeInteractiveTarget(this._container));
+				e._fadeAnimated ? (Gt(this._container, 0), this._removeTimeout = setTimeout(i(w, void 0, this._container), 200)) : w(this._container), this.options.interactive && (Ht(this._container, "leaflet-interactive"), this.removeInteractiveTarget(this._container));
 			},
 			getLatLng: function() {
 				return this._latlng;
@@ -3074,7 +3074,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_prepareOpen: function(e) {
 				var t = this._source;
 				if (!t._map) return !1;
-				if (t instanceof dr) {
+				if (t instanceof fr) {
 					t = null;
 					var n = this._source._layers;
 					for (var r in n) if (n[r]._map) {
@@ -3106,7 +3106,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_updatePosition: function() {
 				if (this._map) {
 					var e = this._map.latLngToLayerPoint(this._latlng), t = h(this.options.offset), n = this._getAnchor();
-					this._zoomAnimated ? D(this._container, e.add(n)) : t = t.add(e).add(n);
+					this._zoomAnimated ? E(this._container, e.add(n)) : t = t.add(e).add(n);
 					var r = this._containerBottom = -t.y, i = this._containerLeft = -Math.round(this._containerWidth / 2) + t.x;
 					this._container.style.bottom = r + "px", this._container.style.left = i + "px";
 				}
@@ -3115,14 +3115,14 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return [0, 0];
 			}
 		});
-		M.include({ _initOverlay: function(e, t, n, r) {
+		j.include({ _initOverlay: function(e, t, n, r) {
 			var i = t;
 			return i instanceof e || (i = new e(r).setContent(t)), n && i.setLatLng(n), i;
-		} }), cr.include({ _initOverlay: function(e, t, n, r) {
+		} }), lr.include({ _initOverlay: function(e, t, n, r) {
 			var i = n;
 			return i instanceof e ? (p(i, r), i._source = this) : (i = t && !r ? t : new e(r, this), i.setContent(n)), i;
 		} });
-		var Rr = Lr.extend({
+		var zr = Rr.extend({
 			options: {
 				pane: "popupPane",
 				offset: [0, 7],
@@ -3140,24 +3140,24 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				className: ""
 			},
 			openOn: function(e) {
-				return e = arguments.length ? e : this._source._map, !e.hasLayer(this) && e._popup && e._popup.options.autoClose && e.removeLayer(e._popup), e._popup = this, Lr.prototype.openOn.call(this, e);
+				return e = arguments.length ? e : this._source._map, !e.hasLayer(this) && e._popup && e._popup.options.autoClose && e.removeLayer(e._popup), e._popup = this, Rr.prototype.openOn.call(this, e);
 			},
 			onAdd: function(e) {
-				Lr.prototype.onAdd.call(this, e), e.fire("popupopen", { popup: this }), this._source && (this._source.fire("popupopen", { popup: this }, !0), this._source instanceof _r || this._source.on("preclick", pn));
+				Rr.prototype.onAdd.call(this, e), e.fire("popupopen", { popup: this }), this._source && (this._source.fire("popupopen", { popup: this }, !0), this._source instanceof vr || this._source.on("preclick", mn));
 			},
 			onRemove: function(e) {
-				Lr.prototype.onRemove.call(this, e), e.fire("popupclose", { popup: this }), this._source && (this._source.fire("popupclose", { popup: this }, !0), this._source instanceof _r || this._source.off("preclick", pn));
+				Rr.prototype.onRemove.call(this, e), e.fire("popupclose", { popup: this }), this._source && (this._source.fire("popupclose", { popup: this }, !0), this._source instanceof vr || this._source.off("preclick", mn));
 			},
 			getEvents: function() {
-				var e = Lr.prototype.getEvents.call(this);
+				var e = Rr.prototype.getEvents.call(this);
 				return (this.options.closeOnClick === void 0 ? this._map.options.closePopupOnClick : this.options.closeOnClick) && (e.preclick = this.close), this.options.keepInView && (e.moveend = this._adjustPan), e;
 			},
 			_initLayout: function() {
 				var e = "leaflet-popup", t = this._container = C("div", e + " " + (this.options.className || "") + " leaflet-zoom-animated"), n = this._wrapper = C("div", e + "-content-wrapper", t);
-				if (this._contentNode = C("div", e + "-content", n), hn(t), mn(this._contentNode), k(t, "contextmenu", pn), this._tipContainer = C("div", e + "-tip-container", t), this._tip = C("div", e + "-tip", this._tipContainer), this.options.closeButton) {
+				if (this._contentNode = C("div", e + "-content", n), gn(t), hn(this._contentNode), O(t, "contextmenu", mn), this._tipContainer = C("div", e + "-tip-container", t), this._tip = C("div", e + "-tip", this._tipContainer), this.options.closeButton) {
 					var r = this._closeButton = C("a", e + "-close-button", t);
-					r.setAttribute("role", "button"), r.setAttribute("aria-label", "Close popup"), r.href = "#close", r.innerHTML = "<span aria-hidden=\"true\">&#215;</span>", k(r, "click", function(e) {
-						gn(e), this.close();
+					r.setAttribute("role", "button"), r.setAttribute("aria-label", "Close popup"), r.href = "#close", r.innerHTML = "<span aria-hidden=\"true\">&#215;</span>", O(r, "click", function(e) {
+						_n(e), this.close();
 					}, this);
 				}
 			},
@@ -3167,18 +3167,18 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var n = e.offsetWidth;
 				n = Math.min(n, this.options.maxWidth), n = Math.max(n, this.options.minWidth), t.width = n + 1 + "px", t.whiteSpace = "", t.height = "";
 				var r = e.offsetHeight, i = this.options.maxHeight, a = "leaflet-popup-scrolled";
-				i && r > i ? (t.height = i + "px", T(e, a)) : E(e, a), this._containerWidth = this._container.offsetWidth;
+				i && r > i ? (t.height = i + "px", T(e, a)) : Ht(e, a), this._containerWidth = this._container.offsetWidth;
 			},
 			_animateZoom: function(e) {
 				var t = this._map._latLngToNewLayerPoint(this._latlng, e.zoom, e.center), n = this._getAnchor();
-				D(this._container, t.add(n));
+				E(this._container, t.add(n));
 			},
 			_adjustPan: function() {
 				if (this.options.autoPan) {
 					if (this._map._panAnim && this._map._panAnim.stop(), this._autopanning) this._autopanning = !1;
 					else {
 						var e = this._map, t = parseInt(Lt(this._container, "marginBottom"), 10) || 0, n = this._container.offsetHeight + t, r = this._containerWidth, i = new m(this._containerLeft, -n - this._containerBottom);
-						i._add(Jt(this._container));
+						i._add(Yt(this._container));
 						var a = e.layerPointToContainerPoint(i), o = h(this.options.autoPanPadding), s = h(this.options.autoPanPaddingTopLeft || o), c = h(this.options.autoPanPaddingBottomRight || o), l = e.getSize(), u = 0, d = 0;
 						a.x + r + c.x > l.x && (u = a.x + r - l.x + c.x), a.x - u - s.x < 0 && (u = a.x - s.x), a.y + n + c.y > l.y && (d = a.y + n - l.y + c.y), a.y - d - s.y < 0 && (d = a.y - s.y), (u || d) && (this.options.keepInView && (this._autopanning = !0), e.fire("autopanstart").panBy([u, d]));
 					}
@@ -3187,19 +3187,19 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_getAnchor: function() {
 				return h(this._source && this._source._getPopupAnchor ? this._source._getPopupAnchor() : [0, 0]);
 			}
-		}), F = function(e, t) {
-			return new Rr(e, t);
+		}), Br = function(e, t) {
+			return new zr(e, t);
 		};
-		M.mergeOptions({ closePopupOnClick: !0 }), M.include({
+		j.mergeOptions({ closePopupOnClick: !0 }), j.include({
 			openPopup: function(e, t, n) {
-				return this._initOverlay(Rr, e, t, n).openOn(this), this;
+				return this._initOverlay(zr, e, t, n).openOn(this), this;
 			},
 			closePopup: function(e) {
 				return e = arguments.length ? e : this._popup, e && e.close(), this;
 			}
-		}), cr.include({
+		}), lr.include({
 			bindPopup: function(e, t) {
-				return this._popup = this._initOverlay(Rr, this._popup, e, t), this._popupHandlersAdded ||= (this.on({
+				return this._popup = this._initOverlay(zr, this._popup, e, t), this._popupHandlersAdded ||= (this.on({
 					click: this._openPopup,
 					keypress: this._onKeyPress,
 					remove: this.closePopup,
@@ -3215,7 +3215,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}), this._popupHandlersAdded = !1, null), this;
 			},
 			openPopup: function(e) {
-				return this._popup && (this instanceof dr || (this._popup._source = this), this._popup._prepareOpen(e || this._latlng) && this._popup.openOn(this._map)), this;
+				return this._popup && (this instanceof fr || (this._popup._source = this), this._popup._prepareOpen(e || this._latlng) && this._popup.openOn(this._map)), this;
 			},
 			closePopup: function() {
 				return this._popup && this._popup.close(), this;
@@ -3234,9 +3234,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_openPopup: function(e) {
 				if (this._popup && this._map) {
-					_n(e);
+					vn(e);
 					var t = e.layer || e.target;
-					this._popup._source === t && !(t instanceof _r) ? this._map.hasLayer(this._popup) ? this.closePopup() : this.openPopup(e.latlng) : (this._popup._source = t, this.openPopup(e.latlng));
+					this._popup._source === t && !(t instanceof vr) ? this._map.hasLayer(this._popup) ? this.closePopup() : this.openPopup(e.latlng) : (this._popup._source = t, this.openPopup(e.latlng));
 				}
 			},
 			_movePopup: function(e) {
@@ -3246,7 +3246,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				e.originalEvent.keyCode === 13 && this._openPopup(e);
 			}
 		});
-		var I = Lr.extend({
+		var P = Rr.extend({
 			options: {
 				pane: "tooltipPane",
 				offset: [0, 0],
@@ -3256,13 +3256,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				opacity: .9
 			},
 			onAdd: function(e) {
-				Lr.prototype.onAdd.call(this, e), this.setOpacity(this.options.opacity), e.fire("tooltipopen", { tooltip: this }), this._source && (this.addEventParent(this._source), this._source.fire("tooltipopen", { tooltip: this }, !0));
+				Rr.prototype.onAdd.call(this, e), this.setOpacity(this.options.opacity), e.fire("tooltipopen", { tooltip: this }), this._source && (this.addEventParent(this._source), this._source.fire("tooltipopen", { tooltip: this }, !0));
 			},
 			onRemove: function(e) {
-				Lr.prototype.onRemove.call(this, e), e.fire("tooltipclose", { tooltip: this }), this._source && (this.removeEventParent(this._source), this._source.fire("tooltipclose", { tooltip: this }, !0));
+				Rr.prototype.onRemove.call(this, e), e.fire("tooltipclose", { tooltip: this }), this._source && (this.removeEventParent(this._source), this._source.fire("tooltipclose", { tooltip: this }, !0));
 			},
 			getEvents: function() {
-				var e = Lr.prototype.getEvents.call(this);
+				var e = Rr.prototype.getEvents.call(this);
 				return this.options.permanent || (e.preclick = this.close), e;
 			},
 			_initLayout: function() {
@@ -3273,14 +3273,14 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_adjustPan: function() {},
 			_setPosition: function(e) {
 				var t, n, r = this._map, i = this._container, a = r.latLngToContainerPoint(r.getCenter()), o = r.layerPointToContainerPoint(e), s = this.options.direction, c = i.offsetWidth, l = i.offsetHeight, u = h(this.options.offset), d = this._getAnchor();
-				s === "top" ? (t = c / 2, n = l) : s === "bottom" ? (t = c / 2, n = 0) : s === "center" ? (t = c / 2, n = l / 2) : s === "right" ? (t = 0, n = l / 2) : s === "left" ? (t = c, n = l / 2) : o.x < a.x ? (s = "right", t = 0, n = l / 2) : (s = "left", t = c + (u.x + d.x) * 2, n = l / 2), e = e.subtract(h(t, n, !0)).add(u).add(d), E(i, "leaflet-tooltip-right"), E(i, "leaflet-tooltip-left"), E(i, "leaflet-tooltip-top"), E(i, "leaflet-tooltip-bottom"), T(i, "leaflet-tooltip-" + s), D(i, e);
+				s === "top" ? (t = c / 2, n = l) : s === "bottom" ? (t = c / 2, n = 0) : s === "center" ? (t = c / 2, n = l / 2) : s === "right" ? (t = 0, n = l / 2) : s === "left" ? (t = c, n = l / 2) : o.x < a.x ? (s = "right", t = 0, n = l / 2) : (s = "left", t = c + (u.x + d.x) * 2, n = l / 2), e = e.subtract(h(t, n, !0)).add(u).add(d), Ht(i, "leaflet-tooltip-right"), Ht(i, "leaflet-tooltip-left"), Ht(i, "leaflet-tooltip-top"), Ht(i, "leaflet-tooltip-bottom"), T(i, "leaflet-tooltip-" + s), E(i, e);
 			},
 			_updatePosition: function() {
 				var e = this._map.latLngToLayerPoint(this._latlng);
 				this._setPosition(e);
 			},
 			setOpacity: function(e) {
-				this.options.opacity = e, this._container && Wt(this._container, e);
+				this.options.opacity = e, this._container && Gt(this._container, e);
 			},
 			_animateZoom: function(e) {
 				var t = this._map._latLngToNewLayerPoint(this._latlng, e.zoom, e.center);
@@ -3289,19 +3289,19 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_getAnchor: function() {
 				return h(this._source && this._source._getTooltipAnchor && !this.options.sticky ? this._source._getTooltipAnchor() : [0, 0]);
 			}
-		}), zr = function(e, t) {
-			return new I(e, t);
+		}), Vr = function(e, t) {
+			return new P(e, t);
 		};
-		M.include({
+		j.include({
 			openTooltip: function(e, t, n) {
-				return this._initOverlay(I, e, t, n).openOn(this), this;
+				return this._initOverlay(P, e, t, n).openOn(this), this;
 			},
 			closeTooltip: function(e) {
 				return e.close(), this;
 			}
-		}), cr.include({
+		}), lr.include({
 			bindTooltip: function(e, t) {
-				return this._tooltip && this.isTooltipOpen() && this.unbindTooltip(), this._tooltip = this._initOverlay(I, this._tooltip, e, t), this._initTooltipInteractions(), this._tooltip.options.permanent && this._map && this._map.hasLayer(this) && this.openTooltip(), this;
+				return this._tooltip && this.isTooltipOpen() && this.unbindTooltip(), this._tooltip = this._initOverlay(P, this._tooltip, e, t), this._initTooltipInteractions(), this._tooltip.options.permanent && this._map && this._map.hasLayer(this) && this.openTooltip(), this;
 			},
 			unbindTooltip: function() {
 				return this._tooltip &&= (this._initTooltipInteractions(!0), this.closeTooltip(), null), this;
@@ -3316,7 +3316,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 			},
 			openTooltip: function(e) {
-				return this._tooltip && (this instanceof dr || (this._tooltip._source = this), this._tooltip._prepareOpen(e) && (this._tooltip.openOn(this._map), this.getElement ? this._setAriaDescribedByOnLayer(this) : this.eachLayer && this.eachLayer(this._setAriaDescribedByOnLayer, this))), this;
+				return this._tooltip && (this instanceof fr || (this._tooltip._source = this), this._tooltip._prepareOpen(e) && (this._tooltip.openOn(this._map), this.getElement ? this._setAriaDescribedByOnLayer(this) : this.eachLayer && this.eachLayer(this._setAriaDescribedByOnLayer, this))), this;
 			},
 			closeTooltip: function() {
 				if (this._tooltip) return this._tooltip.close();
@@ -3338,9 +3338,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_addFocusListenersOnLayer: function(e) {
 				var t = typeof e.getElement == "function" && e.getElement();
-				t && (k(t, "focus", function() {
+				t && (O(t, "focus", function() {
 					this._tooltip._source = e, this.openTooltip();
-				}, this), k(t, "blur", this.closeTooltip, this));
+				}, this), O(t, "blur", this.closeTooltip, this));
 			},
 			_setAriaDescribedByOnLayer: function(e) {
 				var t = typeof e.getElement == "function" && e.getElement();
@@ -3362,7 +3362,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._tooltip.options.sticky && e.originalEvent && (n = this._map.mouseEventToContainerPoint(e.originalEvent), r = this._map.containerPointToLayerPoint(n), t = this._map.layerPointToLatLng(r)), this._tooltip.setLatLng(t);
 			}
 		});
-		var Br = pr.extend({
+		var Hr = mr.extend({
 			options: {
 				iconSize: [12, 12],
 				html: !1,
@@ -3381,8 +3381,8 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return null;
 			}
 		});
-		pr.Default = mr;
-		var Vr = cr.extend({
+		mr.Default = hr;
+		var Ur = lr.extend({
 			options: {
 				tileSize: 256,
 				opacity: 1,
@@ -3463,13 +3463,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_updateOpacity: function() {
 				if (this._map && !S.ielt9) {
-					Wt(this._container, this.options.opacity);
+					Gt(this._container, this.options.opacity);
 					var e = +/* @__PURE__ */ new Date(), t = !1, n = !1;
 					for (var r in this._tiles) {
 						var i = this._tiles[r];
 						if (i.current && i.loaded) {
 							var a = Math.min(1, (e - i.loaded) / 200);
-							Wt(i.el, a), a < 1 ? t = !0 : (i.active ? n = !0 : this._onOpaqueTile(i), i.active = !0);
+							Gt(i.el, a), a < 1 ? t = !0 : (i.active ? n = !0 : this._onOpaqueTile(i), i.active = !0);
 						}
 					}
 					n && !this._noPrune && this._pruneTiles(), t && (fe(this._fadeFrame), this._fadeFrame = de(this._updateOpacity, this));
@@ -3550,7 +3550,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_setZoomTransform: function(e, t, n) {
 				var r = this._map.getZoomScale(n, e.zoom), i = e.origin.multiplyBy(r).subtract(this._map._getNewPixelOrigin(t, n)).round();
-				S.any3d ? qt(e.el, i, r) : D(e.el, i);
+				S.any3d ? Jt(e.el, i, r) : E(e.el, i);
 			},
 			_resetGrid: function() {
 				var e = this._map, t = e.options.crs, n = this._tileSize = this.getTileSize(), r = this._tileZoom, i = this._map.getPixelWorldBounds(this._tileZoom);
@@ -3633,11 +3633,11 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_initTile: function(e) {
 				T(e, "leaflet-tile");
 				var t = this.getTileSize();
-				e.style.width = t.x + "px", e.style.height = t.y + "px", e.onselectstart = l, e.onmousemove = l, S.ielt9 && this.options.opacity < 1 && Wt(e, this.options.opacity);
+				e.style.width = t.x + "px", e.style.height = t.y + "px", e.onselectstart = l, e.onmousemove = l, S.ielt9 && this.options.opacity < 1 && Gt(e, this.options.opacity);
 			},
 			_addTile: function(e, t) {
 				var n = this._getTilePos(e), r = this._tileCoordsToKey(e), a = this.createTile(this._wrapCoords(e), i(this._tileReady, this, e));
-				this._initTile(a), this.createTile.length < 2 && de(i(this._tileReady, this, e, null, a)), D(a, n), this._tiles[r] = {
+				this._initTile(a), this.createTile.length < 2 && de(i(this._tileReady, this, e, null, a)), E(a, n), this._tiles[r] = {
 					el: a,
 					coords: e,
 					current: !0
@@ -3653,7 +3653,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					coords: e
 				});
 				var r = this._tileCoordsToKey(e);
-				n = this._tiles[r], n && (n.loaded = +/* @__PURE__ */ new Date(), this._map._fadeAnimated ? (Wt(n.el, 0), fe(this._fadeFrame), this._fadeFrame = de(this._updateOpacity, this)) : (n.active = !0, this._pruneTiles()), t || (T(n.el, "leaflet-tile-loaded"), this.fire("tileload", {
+				n = this._tiles[r], n && (n.loaded = +/* @__PURE__ */ new Date(), this._map._fadeAnimated ? (Gt(n.el, 0), fe(this._fadeFrame), this._fadeFrame = de(this._updateOpacity, this)) : (n.active = !0, this._pruneTiles()), t || (T(n.el, "leaflet-tile-loaded"), this.fire("tileload", {
 					tile: n.el,
 					coords: e
 				})), this._noTilesToLoad() && (this._loading = !1, this.fire("load"), S.ielt9 || !this._map._fadeAnimated ? de(this._pruneTiles, this) : setTimeout(i(this._pruneTiles, this), 250)));
@@ -3673,7 +3673,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				for (var e in this._tiles) if (!this._tiles[e].loaded) return !1;
 				return !0;
 			}
-		}), Hr = Vr.extend({
+		}), Wr = Ur.extend({
 			options: {
 				minZoom: 0,
 				maxZoom: 18,
@@ -3694,7 +3694,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			createTile: function(e, t) {
 				var n = document.createElement("img");
-				return k(n, "load", i(this._tileOnLoad, this, t, n)), k(n, "error", i(this._tileOnError, this, t, n)), (this.options.crossOrigin || this.options.crossOrigin === "") && (n.crossOrigin = this.options.crossOrigin === !0 ? "" : this.options.crossOrigin), typeof this.options.referrerPolicy == "string" && (n.referrerPolicy = this.options.referrerPolicy), n.alt = "", n.src = this.getTileUrl(e), n;
+				return O(n, "load", i(this._tileOnLoad, this, t, n)), O(n, "error", i(this._tileOnError, this, t, n)), (this.options.crossOrigin || this.options.crossOrigin === "") && (n.crossOrigin = this.options.crossOrigin === !0 ? "" : this.options.crossOrigin), typeof this.options.referrerPolicy == "string" && (n.referrerPolicy = this.options.referrerPolicy), n.alt = "", n.src = this.getTileUrl(e), n;
 			},
 			getTileUrl: function(e) {
 				var t = {
@@ -3741,16 +3741,16 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_removeTile: function(e) {
 				var t = this._tiles[e];
-				if (t) return t.el.setAttribute("src", ae), Vr.prototype._removeTile.call(this, e);
+				if (t) return t.el.setAttribute("src", ae), Ur.prototype._removeTile.call(this, e);
 			},
 			_tileReady: function(e, t, n) {
-				if (!(!this._map || n && n.getAttribute("src") === ae)) return Vr.prototype._tileReady.call(this, e, t, n);
+				if (!(!this._map || n && n.getAttribute("src") === ae)) return Ur.prototype._tileReady.call(this, e, t, n);
 			}
 		});
-		function Ur(e, t) {
-			return new Hr(e, t);
+		function Gr(e, t) {
+			return new Wr(e, t);
 		}
-		var Wr = Hr.extend({
+		var Kr = Wr.extend({
 			defaultWmsParams: {
 				service: "WMS",
 				request: "GetMap",
@@ -3775,10 +3775,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			onAdd: function(e) {
 				this._crs = this.options.crs || e.options.crs, this._wmsVersion = parseFloat(this.wmsParams.version);
 				var t = this._wmsVersion >= 1.3 ? "crs" : "srs";
-				this.wmsParams[t] = this._crs.code, Hr.prototype.onAdd.call(this, e);
+				this.wmsParams[t] = this._crs.code, Wr.prototype.onAdd.call(this, e);
 			},
 			getTileUrl: function(e) {
-				var t = this._tileCoordsToNwSe(e), n = this._crs, r = ye(n.project(t[0]), n.project(t[1])), i = r.min, a = r.max, o = (this._wmsVersion >= 1.3 && this._crs === or ? [
+				var t = this._tileCoordsToNwSe(e), n = this._crs, r = ye(n.project(t[0]), n.project(t[1])), i = r.min, a = r.max, o = (this._wmsVersion >= 1.3 && this._crs === sr ? [
 					i.y,
 					i.x,
 					a.y,
@@ -3788,17 +3788,17 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					i.y,
 					a.x,
 					a.y
-				]).join(","), s = Hr.prototype.getTileUrl.call(this, e);
+				]).join(","), s = Wr.prototype.getTileUrl.call(this, e);
 				return s + ee(this.wmsParams, s, this.options.uppercase) + (this.options.uppercase ? "&BBOX=" : "&bbox=") + o;
 			},
 			setParams: function(e, t) {
 				return n(this.wmsParams, e), t || this.redraw(), this;
 			}
 		});
-		Hr.WMS = Wr, Ur.wms = function(e, t) {
-			return new Wr(e, t);
+		Wr.WMS = Kr, Gr.wms = function(e, t) {
+			return new Kr(e, t);
 		};
-		var Gr = cr.extend({
+		var qr = lr.extend({
 			options: { padding: .1 },
 			initialize: function(e) {
 				p(this, e), o(this), this._layers = this._layers || {};
@@ -3826,7 +3826,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_updateTransform: function(e, t) {
 				var n = this._map.getZoomScale(t, this._zoom), r = this._map.getSize().multiplyBy(.5 + this.options.padding), i = this._map.project(this._center, t), a = r.multiplyBy(-n).add(i).subtract(this._map._getNewPixelOrigin(e, t));
-				S.any3d ? qt(this._container, a, n) : D(this._container, a);
+				S.any3d ? Jt(this._container, a, n) : E(this._container, a);
 			},
 			_reset: function() {
 				for (var e in this._update(), this._updateTransform(this._center, this._zoom), this._layers) this._layers[e]._reset();
@@ -3841,24 +3841,24 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var e = this.options.padding, t = this._map.getSize(), n = this._map.containerPointToLayerPoint(t.multiplyBy(-e)).round();
 				this._bounds = new g(n, n.add(t.multiplyBy(1 + e * 2)).round()), this._center = this._map.getCenter(), this._zoom = this._map.getZoom();
 			}
-		}), Kr = Gr.extend({
+		}), Jr = qr.extend({
 			options: { tolerance: 0 },
 			getEvents: function() {
-				var e = Gr.prototype.getEvents.call(this);
+				var e = qr.prototype.getEvents.call(this);
 				return e.viewprereset = this._onViewPreReset, e;
 			},
 			_onViewPreReset: function() {
 				this._postponeUpdatePaths = !0;
 			},
 			onAdd: function() {
-				Gr.prototype.onAdd.call(this), this._draw();
+				qr.prototype.onAdd.call(this), this._draw();
 			},
 			_initContainer: function() {
 				var e = this._container = document.createElement("canvas");
-				k(e, "mousemove", this._onMouseMove, this), k(e, "click dblclick mousedown mouseup contextmenu", this._onClick, this), k(e, "mouseout", this._handleMouseOut, this), e._leaflet_disable_events = !0, this._ctx = e.getContext("2d");
+				O(e, "mousemove", this._onMouseMove, this), O(e, "click dblclick mousedown mouseup contextmenu", this._onClick, this), O(e, "mouseout", this._handleMouseOut, this), e._leaflet_disable_events = !0, this._ctx = e.getContext("2d");
 			},
 			_destroyContainer: function() {
-				fe(this._redrawRequest), delete this._ctx, w(this._container), A(this._container), delete this._container;
+				fe(this._redrawRequest), delete this._ctx, w(this._container), k(this._container), delete this._container;
 			},
 			_updatePaths: function() {
 				if (!this._postponeUpdatePaths) {
@@ -3869,13 +3869,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_update: function() {
 				if (!(this._map._animatingZoom && this._bounds)) {
-					Gr.prototype._update.call(this);
+					qr.prototype._update.call(this);
 					var e = this._bounds, t = this._container, n = e.getSize(), r = S.retina ? 2 : 1;
-					D(t, e.min), t.width = r * n.x, t.height = r * n.y, t.style.width = n.x + "px", t.style.height = n.y + "px", S.retina && this._ctx.scale(2, 2), this._ctx.translate(-e.min.x, -e.min.y), this.fire("update");
+					E(t, e.min), t.width = r * n.x, t.height = r * n.y, t.style.width = n.x + "px", t.style.height = n.y + "px", S.retina && this._ctx.scale(2, 2), this._ctx.translate(-e.min.x, -e.min.y), this.fire("update");
 				}
 			},
 			_reset: function() {
-				Gr.prototype._reset.call(this), this._postponeUpdatePaths && (this._postponeUpdatePaths = !1, this._updatePaths());
+				qr.prototype._reset.call(this), this._postponeUpdatePaths && (this._postponeUpdatePaths = !1, this._updatePaths());
 			},
 			_initPath: function(e) {
 				this._updateDashArray(e), this._layers[o(e)] = e;
@@ -3971,7 +3971,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_handleMouseOut: function(e) {
 				var t = this._hoveredLayer;
-				t && (E(this._container, "leaflet-interactive"), this._fireEvent([t], e, "mouseout"), this._hoveredLayer = null, this._mouseHoverThrottled = !1);
+				t && (Ht(this._container, "leaflet-interactive"), this._fireEvent([t], e, "mouseout"), this._hoveredLayer = null, this._mouseHoverThrottled = !1);
 			},
 			_handleMouseHover: function(e, t) {
 				if (!this._mouseHoverThrottled) {
@@ -4003,10 +4003,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 			}
 		});
-		function qr(e) {
-			return S.canvas ? new Kr(e) : null;
+		function Yr(e) {
+			return S.canvas ? new Jr(e) : null;
 		}
-		var R = (function() {
+		var F = (function() {
 			try {
 				return document.namespaces.add("lvml", "urn:schemas-microsoft-com:vml"), function(e) {
 					return document.createElement("<lvml:" + e + " class=\"lvml\">");
@@ -4015,16 +4015,16 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			return function(e) {
 				return document.createElement("<" + e + " xmlns=\"urn:schemas-microsoft.com:vml\" class=\"lvml\">");
 			};
-		})(), Jr = {
+		})(), Xr = {
 			_initContainer: function() {
 				this._container = C("div", "leaflet-vml-container");
 			},
 			_update: function() {
-				this._map._animatingZoom || (Gr.prototype._update.call(this), this.fire("update"));
+				this._map._animatingZoom || (qr.prototype._update.call(this), this.fire("update"));
 			},
 			_initPath: function(e) {
-				var t = e._container = R("shape");
-				T(t, "leaflet-vml-shape " + (this.options.className || "")), t.coordsize = "1 1", e._path = R("path"), t.appendChild(e._path), this._updateStyle(e), this._layers[o(e)] = e;
+				var t = e._container = F("shape");
+				T(t, "leaflet-vml-shape " + (this.options.className || "")), t.coordsize = "1 1", e._path = F("path"), t.appendChild(e._path), this._updateStyle(e), this._layers[o(e)] = e;
 			},
 			_addPath: function(e) {
 				var t = e._container;
@@ -4036,7 +4036,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_updateStyle: function(e) {
 				var t = e._stroke, n = e._fill, r = e.options, i = e._container;
-				i.stroked = !!r.stroke, i.filled = !!r.fill, r.stroke ? (t ||= e._stroke = R("stroke"), i.appendChild(t), t.weight = r.weight + "px", t.color = r.color, t.opacity = r.opacity, r.dashArray ? t.dashStyle = re(r.dashArray) ? r.dashArray.join(" ") : r.dashArray.replace(/( *, *)/g, " ") : t.dashStyle = "", t.endcap = r.lineCap.replace("butt", "flat"), t.joinstyle = r.lineJoin) : t && (i.removeChild(t), e._stroke = null), r.fill ? (n ||= e._fill = R("fill"), i.appendChild(n), n.color = r.fillColor || r.color, n.opacity = r.fillOpacity) : n && (i.removeChild(n), e._fill = null);
+				i.stroked = !!r.stroke, i.filled = !!r.fill, r.stroke ? (t ||= e._stroke = F("stroke"), i.appendChild(t), t.weight = r.weight + "px", t.color = r.color, t.opacity = r.opacity, r.dashArray ? t.dashStyle = re(r.dashArray) ? r.dashArray.join(" ") : r.dashArray.replace(/( *, *)/g, " ") : t.dashStyle = "", t.endcap = r.lineCap.replace("butt", "flat"), t.joinstyle = r.lineJoin) : t && (i.removeChild(t), e._stroke = null), r.fill ? (n ||= e._fill = F("fill"), i.appendChild(n), n.color = r.fillColor || r.color, n.opacity = r.fillOpacity) : n && (i.removeChild(n), e._fill = null);
 			},
 			_updateCircle: function(e) {
 				var t = e._point.round(), n = Math.round(e._radius), r = Math.round(e._radiusY || n);
@@ -4051,18 +4051,18 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_bringToBack: function(e) {
 				Bt(e._container);
 			}
-		}, Yr = S.vml ? R : Oe, Xr = Gr.extend({
+		}, Zr = S.vml ? F : Oe, Qr = qr.extend({
 			_initContainer: function() {
-				this._container = Yr("svg"), this._container.setAttribute("pointer-events", "none"), this._rootGroup = Yr("g"), this._container.appendChild(this._rootGroup);
+				this._container = Zr("svg"), this._container.setAttribute("pointer-events", "none"), this._rootGroup = Zr("g"), this._container.appendChild(this._rootGroup);
 			},
 			_destroyContainer: function() {
-				w(this._container), A(this._container), delete this._container, delete this._rootGroup, delete this._svgSize;
+				w(this._container), k(this._container), delete this._container, delete this._rootGroup, delete this._svgSize;
 			},
 			_update: function() {
 				if (!(this._map._animatingZoom && this._bounds)) {
-					Gr.prototype._update.call(this);
+					qr.prototype._update.call(this);
 					var e = this._bounds, t = e.getSize(), n = this._container;
-					this._svgSize && this._svgSize.equals(t) || (this._svgSize = t, n.setAttribute("width", t.x), n.setAttribute("height", t.y)), D(n, e.min), n.setAttribute("viewBox", [
+					this._svgSize && this._svgSize.equals(t) || (this._svgSize = t, n.setAttribute("width", t.x), n.setAttribute("height", t.y)), E(n, e.min), n.setAttribute("viewBox", [
 						e.min.x,
 						e.min.y,
 						t.x,
@@ -4071,7 +4071,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 			},
 			_initPath: function(e) {
-				var t = e._path = Yr("path");
+				var t = e._path = Zr("path");
 				e.options.className && T(t, e.options.className), e.options.interactive && T(t, "leaflet-interactive"), this._updateStyle(e), this._layers[o(e)] = e;
 			},
 			_addPath: function(e) {
@@ -4104,11 +4104,11 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				Bt(e._path);
 			}
 		});
-		S.vml && Xr.include(Jr);
-		function Zr(e) {
-			return S.svg || S.vml ? new Xr(e) : null;
+		S.vml && Qr.include(Xr);
+		function $r(e) {
+			return S.svg || S.vml ? new Qr(e) : null;
 		}
-		M.include({
+		j.include({
 			getRenderer: function(e) {
 				var t = e.options.renderer || this._getPaneRenderer(e.options.pane) || this.options.renderer || this._renderer;
 				return t ||= this._renderer = this._createRenderer(), this.hasLayer(t) || this.addLayer(t), t;
@@ -4119,12 +4119,12 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return t === void 0 && (t = this._createRenderer({ pane: e }), this._paneRenderers[e] = t), t;
 			},
 			_createRenderer: function(e) {
-				return this.options.preferCanvas && qr(e) || Zr(e);
+				return this.options.preferCanvas && Yr(e) || $r(e);
 			}
 		});
-		var Qr = xr.extend({
+		var ei = Sr.extend({
 			initialize: function(e, t) {
-				xr.prototype.initialize.call(this, this._boundsToLatLngs(e), t);
+				Sr.prototype.initialize.call(this, this._boundsToLatLngs(e), t);
 			},
 			setBounds: function(e) {
 				return this.setLatLngs(this._boundsToLatLngs(e));
@@ -4138,16 +4138,16 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				];
 			}
 		});
-		Xr.create = Yr, Xr.pointsToPath = ke, Sr.geometryToLayer = Cr, Sr.coordsToLatLng = Tr, Sr.coordsToLatLngs = Er, Sr.latLngToCoords = Dr, Sr.latLngsToCoords = Or, Sr.getFeature = kr, Sr.asFeature = P, M.mergeOptions({ boxZoom: !0 });
-		var $r = Nn.extend({
+		Qr.create = Zr, Qr.pointsToPath = ke, Cr.geometryToLayer = wr, Cr.coordsToLatLng = Er, Cr.coordsToLatLngs = Dr, Cr.latLngToCoords = Or, Cr.latLngsToCoords = kr, Cr.getFeature = Ar, Cr.asFeature = N, j.mergeOptions({ boxZoom: !0 });
+		var ti = Pn.extend({
 			initialize: function(e) {
 				this._map = e, this._container = e._container, this._pane = e._panes.overlayPane, this._resetStateTimeout = 0, e.on("unload", this._destroy, this);
 			},
 			addHooks: function() {
-				k(this._container, "mousedown", this._onMouseDown, this);
+				O(this._container, "mousedown", this._onMouseDown, this);
 			},
 			removeHooks: function() {
-				A(this._container, "mousedown", this._onMouseDown, this);
+				k(this._container, "mousedown", this._onMouseDown, this);
 			},
 			moved: function() {
 				return this._moved;
@@ -4163,8 +4163,8 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_onMouseDown: function(e) {
 				if (!e.shiftKey || e.which !== 1 && e.button !== 1) return !1;
-				this._clearDeferredResetState(), this._resetState(), O(), Qt(), this._startPoint = this._map.mouseEventToContainerPoint(e), k(document, {
-					contextmenu: _n,
+				this._clearDeferredResetState(), this._resetState(), D(), $t(), this._startPoint = this._map.mouseEventToContainerPoint(e), O(document, {
+					contextmenu: vn,
 					mousemove: this._onMouseMove,
 					mouseup: this._onMouseUp,
 					keydown: this._onKeyDown
@@ -4173,11 +4173,11 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			_onMouseMove: function(e) {
 				this._moved || (this._moved = !0, this._box = C("div", "leaflet-zoom-box", this._container), T(this._container, "leaflet-crosshair"), this._map.fire("boxzoomstart")), this._point = this._map.mouseEventToContainerPoint(e);
 				var t = new g(this._point, this._startPoint), n = t.getSize();
-				D(this._box, t.min), this._box.style.width = n.x + "px", this._box.style.height = n.y + "px";
+				E(this._box, t.min), this._box.style.width = n.x + "px", this._box.style.height = n.y + "px";
 			},
 			_finish: function() {
-				this._moved && (w(this._box), E(this._container, "leaflet-crosshair")), Yt(), $t(), A(document, {
-					contextmenu: _n,
+				this._moved && (w(this._box), Ht(this._container, "leaflet-crosshair")), Xt(), en(), k(document, {
+					contextmenu: vn,
 					mousemove: this._onMouseMove,
 					mouseup: this._onMouseUp,
 					keydown: this._onKeyDown
@@ -4194,8 +4194,8 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				e.keyCode === 27 && (this._finish(), this._clearDeferredResetState(), this._resetState());
 			}
 		});
-		M.addInitHook("addHandler", "boxZoom", $r), M.mergeOptions({ doubleClickZoom: !0 });
-		var ei = Nn.extend({
+		j.addInitHook("addHandler", "boxZoom", ti), j.mergeOptions({ doubleClickZoom: !0 });
+		var ni = Pn.extend({
 			addHooks: function() {
 				this._map.on("dblclick", this._onDoubleClick, this);
 			},
@@ -4207,7 +4207,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				t.options.doubleClickZoom === "center" ? t.setZoom(i) : t.setZoomAround(e.containerPoint, i);
 			}
 		});
-		M.addInitHook("addHandler", "doubleClickZoom", ei), M.mergeOptions({
+		j.addInitHook("addHandler", "doubleClickZoom", ni), j.mergeOptions({
 			dragging: !0,
 			inertia: !0,
 			inertiaDeceleration: 3400,
@@ -4216,11 +4216,11 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			worldCopyJump: !1,
 			maxBoundsViscosity: 0
 		});
-		var ti = Nn.extend({
+		var ri = Pn.extend({
 			addHooks: function() {
 				if (!this._draggable) {
 					var e = this._map;
-					this._draggable = new In(e._mapPane, e._container), this._draggable.on({
+					this._draggable = new Ln(e._mapPane, e._container), this._draggable.on({
 						dragstart: this._onDragStart,
 						drag: this._onDrag,
 						dragend: this._onDragEnd
@@ -4229,7 +4229,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				T(this._map._container, "leaflet-grab leaflet-touch-drag"), this._draggable.enable(), this._positions = [], this._times = [];
 			},
 			removeHooks: function() {
-				E(this._map._container, "leaflet-grab"), E(this._map._container, "leaflet-touch-drag"), this._draggable.disable();
+				Ht(this._map._container, "leaflet-grab"), Ht(this._map._container, "leaflet-touch-drag"), this._draggable.disable();
 			},
 			moved: function() {
 				return this._draggable && this._draggable._moved;
@@ -4289,11 +4289,11 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}
 			}
 		});
-		M.addInitHook("addHandler", "dragging", ti), M.mergeOptions({
+		j.addInitHook("addHandler", "dragging", ri), j.mergeOptions({
 			keyboard: !0,
 			keyboardPanDelta: 80
 		});
-		var ni = Nn.extend({
+		var ii = Pn.extend({
 			keyCodes: {
 				left: [37],
 				right: [39],
@@ -4317,7 +4317,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			addHooks: function() {
 				var e = this._map._container;
-				e.tabIndex <= 0 && (e.tabIndex = "0"), k(e, {
+				e.tabIndex <= 0 && (e.tabIndex = "0"), O(e, {
 					focus: this._onFocus,
 					blur: this._onBlur,
 					mousedown: this._onMouseDown
@@ -4327,7 +4327,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}, this);
 			},
 			removeHooks: function() {
-				this._removeHooks(), A(this._map._container, {
+				this._removeHooks(), k(this._map._container, {
 					focus: this._onFocus,
 					blur: this._onBlur,
 					mousedown: this._onMouseDown
@@ -4359,10 +4359,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				for (r = 0, i = n.zoomOut.length; r < i; r++) t[n.zoomOut[r]] = -e;
 			},
 			_addHooks: function() {
-				k(document, "keydown", this._onKeyDown, this);
+				O(document, "keydown", this._onKeyDown, this);
 			},
 			_removeHooks: function() {
-				A(document, "keydown", this._onKeyDown, this);
+				k(document, "keydown", this._onKeyDown, this);
 			},
 			_onKeyDown: function(e) {
 				if (!(e.altKey || e.ctrlKey || e.metaKey)) {
@@ -4377,27 +4377,27 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					} else if (t in this._zoomKeys) n.setZoom(n.getZoom() + (e.shiftKey ? 3 : 1) * this._zoomKeys[t]);
 					else if (t === 27 && n._popup && n._popup.options.closeOnEscapeKey) n.closePopup();
 					else return;
-					_n(e);
+					vn(e);
 				}
 			}
 		});
-		M.addInitHook("addHandler", "keyboard", ni), M.mergeOptions({
+		j.addInitHook("addHandler", "keyboard", ii), j.mergeOptions({
 			scrollWheelZoom: !0,
 			wheelDebounceTime: 40,
 			wheelPxPerZoomLevel: 60
 		});
-		var ri = Nn.extend({
+		var ai = Pn.extend({
 			addHooks: function() {
-				k(this._map._container, "wheel", this._onWheelScroll, this), this._delta = 0;
+				O(this._map._container, "wheel", this._onWheelScroll, this), this._delta = 0;
 			},
 			removeHooks: function() {
-				A(this._map._container, "wheel", this._onWheelScroll, this);
+				k(this._map._container, "wheel", this._onWheelScroll, this);
 			},
 			_onWheelScroll: function(e) {
-				var t = j(e), n = this._map.options.wheelDebounceTime;
+				var t = A(e), n = this._map.options.wheelDebounceTime;
 				this._delta += t, this._lastMousePos = this._map.mouseEventToContainerPoint(e), this._startTime ||= +/* @__PURE__ */ new Date();
 				var r = Math.max(n - (+/* @__PURE__ */ new Date() - this._startTime), 0);
-				clearTimeout(this._timer), this._timer = setTimeout(i(this._performZoom, this), r), _n(e);
+				clearTimeout(this._timer), this._timer = setTimeout(i(this._performZoom, this), r), vn(e);
 			},
 			_performZoom: function() {
 				var e = this._map, t = e.getZoom(), n = this._map.options.zoomSnap || 0;
@@ -4406,32 +4406,32 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._delta = 0, this._startTime = null, o && (e.options.scrollWheelZoom === "center" ? e.setZoom(t + o) : e.setZoomAround(this._lastMousePos, t + o));
 			}
 		});
-		M.addInitHook("addHandler", "scrollWheelZoom", ri);
-		var ii = 600;
-		M.mergeOptions({
+		j.addInitHook("addHandler", "scrollWheelZoom", ai);
+		var oi = 600;
+		j.mergeOptions({
 			tapHold: S.touchNative && S.safari && S.mobile,
 			tapTolerance: 15
 		});
-		var ai = Nn.extend({
+		var si = Pn.extend({
 			addHooks: function() {
-				k(this._map._container, "touchstart", this._onDown, this);
+				O(this._map._container, "touchstart", this._onDown, this);
 			},
 			removeHooks: function() {
-				A(this._map._container, "touchstart", this._onDown, this);
+				k(this._map._container, "touchstart", this._onDown, this);
 			},
 			_onDown: function(e) {
 				if (clearTimeout(this._holdTimeout), e.touches.length === 1) {
 					var t = e.touches[0];
 					this._startPos = this._newPos = new m(t.clientX, t.clientY), this._holdTimeout = setTimeout(i(function() {
-						this._cancel(), this._isTapValid() && (k(document, "touchend", gn), k(document, "touchend touchcancel", this._cancelClickPrevent), this._simulateEvent("contextmenu", t));
-					}, this), ii), k(document, "touchend touchcancel contextmenu", this._cancel, this), k(document, "touchmove", this._onMove, this);
+						this._cancel(), this._isTapValid() && (O(document, "touchend", _n), O(document, "touchend touchcancel", this._cancelClickPrevent), this._simulateEvent("contextmenu", t));
+					}, this), oi), O(document, "touchend touchcancel contextmenu", this._cancel, this), O(document, "touchmove", this._onMove, this);
 				}
 			},
 			_cancelClickPrevent: function e() {
-				A(document, "touchend", gn), A(document, "touchend touchcancel", e);
+				k(document, "touchend", _n), k(document, "touchend touchcancel", e);
 			},
 			_cancel: function() {
-				clearTimeout(this._holdTimeout), A(document, "touchend touchcancel contextmenu", this._cancel, this), A(document, "touchmove", this._onMove, this);
+				clearTimeout(this._holdTimeout), k(document, "touchend touchcancel contextmenu", this._cancel, this), k(document, "touchmove", this._onMove, this);
 			},
 			_onMove: function(e) {
 				var t = e.touches[0];
@@ -4453,22 +4453,22 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				n._simulated = !0, t.target.dispatchEvent(n);
 			}
 		});
-		M.addInitHook("addHandler", "tapHold", ai), M.mergeOptions({
+		j.addInitHook("addHandler", "tapHold", si), j.mergeOptions({
 			touchZoom: S.touch,
 			bounceAtZoomLimits: !0
 		});
-		var oi = Nn.extend({
+		var ci = Pn.extend({
 			addHooks: function() {
-				T(this._map._container, "leaflet-touch-zoom"), k(this._map._container, "touchstart", this._onTouchStart, this);
+				T(this._map._container, "leaflet-touch-zoom"), O(this._map._container, "touchstart", this._onTouchStart, this);
 			},
 			removeHooks: function() {
-				E(this._map._container, "leaflet-touch-zoom"), A(this._map._container, "touchstart", this._onTouchStart, this);
+				Ht(this._map._container, "leaflet-touch-zoom"), k(this._map._container, "touchstart", this._onTouchStart, this);
 			},
 			_onTouchStart: function(e) {
 				var t = this._map;
 				if (!(!e.touches || e.touches.length !== 2 || t._animatingZoom || this._zooming)) {
 					var n = t.mouseEventToContainerPoint(e.touches[0]), r = t.mouseEventToContainerPoint(e.touches[1]);
-					this._centerPoint = t.getSize()._divideBy(2), this._startLatLng = t.containerPointToLatLng(this._centerPoint), t.options.touchZoom !== "center" && (this._pinchStartLatLng = t.containerPointToLatLng(n.add(r)._divideBy(2))), this._startDist = n.distanceTo(r), this._startZoom = t.getZoom(), this._moved = !1, this._zooming = !0, t._stop(), k(document, "touchmove", this._onTouchMove, this), k(document, "touchend touchcancel", this._onTouchEnd, this), gn(e);
+					this._centerPoint = t.getSize()._divideBy(2), this._startLatLng = t.containerPointToLatLng(this._centerPoint), t.options.touchZoom !== "center" && (this._pinchStartLatLng = t.containerPointToLatLng(n.add(r)._divideBy(2))), this._startDist = n.distanceTo(r), this._startZoom = t.getZoom(), this._moved = !1, this._zooming = !0, t._stop(), O(document, "touchmove", this._onTouchMove, this), O(document, "touchend touchcancel", this._onTouchEnd, this), _n(e);
 				}
 			},
 			_onTouchMove: function(e) {
@@ -4486,41 +4486,41 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 						pinch: !0,
 						round: !1
 					}, void 0);
-					this._animRequest = de(s, this, !0), gn(e);
+					this._animRequest = de(s, this, !0), _n(e);
 				}
 			},
 			_onTouchEnd: function() {
-				!this._moved || !this._zooming ? this._zooming = !1 : (this._zooming = !1, fe(this._animRequest), A(document, "touchmove", this._onTouchMove, this), A(document, "touchend touchcancel", this._onTouchEnd, this), this._map.options.zoomAnimation ? this._map._animateZoom(this._center, this._map._limitZoom(this._zoom), !0, this._map.options.zoomSnap) : this._map._resetView(this._center, this._map._limitZoom(this._zoom)));
+				!this._moved || !this._zooming ? this._zooming = !1 : (this._zooming = !1, fe(this._animRequest), k(document, "touchmove", this._onTouchMove, this), k(document, "touchend touchcancel", this._onTouchEnd, this), this._map.options.zoomAnimation ? this._map._animateZoom(this._center, this._map._limitZoom(this._zoom), !0, this._map.options.zoomSnap) : this._map._resetView(this._center, this._map._limitZoom(this._zoom)));
 			}
 		});
-		M.addInitHook("addHandler", "touchZoom", oi), M.BoxZoom = $r, M.DoubleClickZoom = ei, M.Drag = ti, M.Keyboard = ni, M.ScrollWheelZoom = ri, M.TapHold = ai, M.TouchZoom = oi, e.Bounds = g, e.Browser = S, e.CRS = xe, e.Canvas = Kr, e.Circle = yr, e.CircleMarker = vr, e.Class = me, e.Control = wn, e.DivIcon = Br, e.DivOverlay = Lr, e.DomEvent = Sn, e.DomUtil = sn, e.Draggable = In, e.Evented = _e, e.FeatureGroup = dr, e.GeoJSON = Sr, e.GridLayer = Vr, e.Handler = Nn, e.Icon = pr, e.ImageOverlay = Nr, e.LatLng = v, e.LatLngBounds = be, e.Layer = cr, e.LayerGroup = lr, e.LineUtil = tr, e.Map = M, e.Marker = gr, e.Mixin = Pn, e.Path = _r, e.Point = m, e.PolyUtil = Bn, e.Polygon = xr, e.Polyline = br, e.Popup = Rr, e.PosAnimation = Cn, e.Projection = ir, e.Rectangle = Qr, e.Renderer = Gr, e.SVG = Xr, e.SVGOverlay = Ir, e.TileLayer = Hr, e.Tooltip = I, e.Transformation = Te, e.Util = pe, e.VideoOverlay = Fr, e.bind = i, e.bounds = ye, e.canvas = qr, e.circle = function(e, t, n) {
-			return new yr(e, t, n);
+		j.addInitHook("addHandler", "touchZoom", ci), j.BoxZoom = ti, j.DoubleClickZoom = ni, j.Drag = ri, j.Keyboard = ii, j.ScrollWheelZoom = ai, j.TapHold = si, j.TouchZoom = ci, e.Bounds = g, e.Browser = S, e.CRS = xe, e.Canvas = Jr, e.Circle = br, e.CircleMarker = yr, e.Class = me, e.Control = Tn, e.DivIcon = Hr, e.DivOverlay = Rr, e.DomEvent = Cn, e.DomUtil = cn, e.Draggable = Ln, e.Evented = _e, e.FeatureGroup = fr, e.GeoJSON = Cr, e.GridLayer = Ur, e.Handler = Pn, e.Icon = mr, e.ImageOverlay = Pr, e.LatLng = v, e.LatLngBounds = be, e.Layer = lr, e.LayerGroup = ur, e.LineUtil = nr, e.Map = j, e.Marker = _r, e.Mixin = Fn, e.Path = vr, e.Point = m, e.PolyUtil = Vn, e.Polygon = Sr, e.Polyline = xr, e.Popup = zr, e.PosAnimation = wn, e.Projection = ar, e.Rectangle = ei, e.Renderer = qr, e.SVG = Qr, e.SVGOverlay = Lr, e.TileLayer = Wr, e.Tooltip = P, e.Transformation = Te, e.Util = pe, e.VideoOverlay = Ir, e.bind = i, e.bounds = ye, e.canvas = Yr, e.circle = function(e, t, n) {
+			return new br(e, t, n);
 		}, e.circleMarker = function(e, t) {
-			return new vr(e, t);
-		}, e.control = Tn, e.divIcon = function(e) {
-			return new Br(e);
-		}, e.extend = n, e.featureGroup = fr, e.geoJSON = jr, e.geoJson = Mr, e.gridLayer = function(e) {
-			return new Vr(e);
+			return new yr(e, t);
+		}, e.control = En, e.divIcon = function(e) {
+			return new Hr(e);
+		}, e.extend = n, e.featureGroup = pr, e.geoJSON = Mr, e.geoJson = Nr, e.gridLayer = function(e) {
+			return new Ur(e);
 		}, e.icon = function(e) {
-			return new pr(e);
-		}, e.imageOverlay = Pr, e.latLng = y, e.latLngBounds = _, e.layerGroup = ur, e.map = function(e, t) {
-			return new M(e, t);
+			return new mr(e);
+		}, e.imageOverlay = Fr, e.latLng = y, e.latLngBounds = _, e.layerGroup = dr, e.map = function(e, t) {
+			return new j(e, t);
 		}, e.marker = function(e, t) {
-			return new gr(e, t);
+			return new _r(e, t);
 		}, e.point = h, e.polygon = function(e, t) {
-			return new xr(e, t);
+			return new Sr(e, t);
 		}, e.polyline = function(e, t) {
-			return new br(e, t);
-		}, e.popup = F, e.rectangle = function(e, t) {
-			return new Qr(e, t);
-		}, e.setOptions = p, e.stamp = o, e.svg = Zr, e.svgOverlay = function(e, t, n) {
+			return new xr(e, t);
+		}, e.popup = Br, e.rectangle = function(e, t) {
+			return new ei(e, t);
+		}, e.setOptions = p, e.stamp = o, e.svg = $r, e.svgOverlay = function(e, t, n) {
+			return new Lr(e, t, n);
+		}, e.tileLayer = Gr, e.tooltip = Vr, e.transformation = Ee, e.version = t, e.videoOverlay = function(e, t, n) {
 			return new Ir(e, t, n);
-		}, e.tileLayer = Ur, e.tooltip = zr, e.transformation = Ee, e.version = t, e.videoOverlay = function(e, t, n) {
-			return new Fr(e, t, n);
 		};
-		var si = window.L;
+		var li = window.L;
 		e.noConflict = function() {
-			return window.L = si, this;
+			return window.L = li, this;
 		}, window.L = e;
 	}));
 })))(), 1), u = ".leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;top:0;left:0}.leaflet-container{overflow:hidden}.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}.leaflet-tile::selection{background:0 0}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast}.leaflet-safari .leaflet-tile-container{-webkit-transform-origin:0 0;width:1600px;height:1600px}.leaflet-marker-icon,.leaflet-marker-shadow{display:block}.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-shadow-pane img,.leaflet-container .leaflet-tile-pane img,.leaflet-container img.leaflet-image-layer,.leaflet-container .leaflet-tile{width:auto;padding:0;max-width:none!important;max-height:none!important}.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter}.leaflet-container.leaflet-touch-zoom{-ms-touch-action:pan-x pan-y;touch-action:pan-x pan-y}.leaflet-container.leaflet-touch-drag{-ms-touch-action:pinch-zoom;touch-action:none;touch-action:pinch-zoom}.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action:none;touch-action:none}.leaflet-container{-webkit-tap-highlight-color:transparent}.leaflet-container a{-webkit-tap-highlight-color:#33b5e566}.leaflet-tile{filter:inherit;visibility:hidden}.leaflet-tile-loaded{visibility:inherit}.leaflet-zoom-box{box-sizing:border-box;z-index:800;width:0;height:0}.leaflet-overlay-pane svg{-moz-user-select:none}.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}.leaflet-shadow-pane{z-index:500}.leaflet-marker-pane{z-index:600}.leaflet-tooltip-pane{z-index:650}.leaflet-popup-pane{z-index:700}.leaflet-map-pane canvas{z-index:100}.leaflet-map-pane svg{z-index:200}.leaflet-vml-shape{width:1px;height:1px}.lvml{behavior:url(#default#VML);display:inline-block;position:absolute}.leaflet-control{z-index:800;pointer-events:visiblePainted;pointer-events:auto;position:relative}.leaflet-top,.leaflet-bottom{z-index:1000;pointer-events:none;position:absolute}.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}.leaflet-control{float:left;clear:both}.leaflet-right .leaflet-control{float:right}.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:10px}.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:10px}.leaflet-fade-anim .leaflet-popup{opacity:0;transition:opacity .2s linear}.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}.leaflet-zoom-animated{transform-origin:0 0}svg.leaflet-zoom-animated{will-change:transform}.leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition:-webkit-transform .25s cubic-bezier(0,0,.25,1);-moz-transition:-moz-transform .25s cubic-bezier(0,0,.25,1);transition:transform .25s cubic-bezier(0,0,.25,1)}.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}.leaflet-interactive{cursor:pointer}.leaflet-grab{cursor:-webkit-grab;cursor:-moz-grab;cursor:grab}.leaflet-crosshair,.leaflet-crosshair .leaflet-interactive{cursor:crosshair}.leaflet-popup-pane,.leaflet-control{cursor:auto}.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-grab .leaflet-interactive,.leaflet-dragging .leaflet-marker-draggable{cursor:move;cursor:-webkit-grabbing;cursor:-moz-grabbing;cursor:grabbing}.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}.leaflet-marker-icon.leaflet-interactive,.leaflet-image-layer.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive,svg.leaflet-image-layer.leaflet-interactive path{pointer-events:visiblePainted;pointer-events:auto}.leaflet-container{outline-offset:1px;background:#ddd}.leaflet-container a{color:#0078a8}.leaflet-zoom-box{background:#ffffff80;border:2px dotted #38f}.leaflet-container{font-family:Helvetica Neue,Arial,Helvetica,sans-serif;font-size:.75rem;line-height:1.5}.leaflet-bar{border-radius:4px;box-shadow:0 1px 5px #000000a6}.leaflet-bar a{text-align:center;color:#000;background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;text-decoration:none;display:block}.leaflet-bar a,.leaflet-control-layers-toggle{background-position:50%;background-repeat:no-repeat;display:block}.leaflet-bar a:hover,.leaflet-bar a:focus{background-color:#f4f4f4}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px}.leaflet-bar a:last-child{border-bottom:none;border-bottom-right-radius:4px;border-bottom-left-radius:4px}.leaflet-bar a.leaflet-disabled{cursor:default;color:#bbb;background-color:#f4f4f4}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px}.leaflet-touch .leaflet-bar a:last-child{border-bottom-right-radius:2px;border-bottom-left-radius:2px}.leaflet-control-zoom-in,.leaflet-control-zoom-out{text-indent:1px;font:700 18px Lucida Console,Monaco,monospace}.leaflet-touch .leaflet-control-zoom-in,.leaflet-touch .leaflet-control-zoom-out{font-size:22px}.leaflet-control-layers{background:#fff;border-radius:5px;box-shadow:0 1px 5px #0006}.leaflet-control-layers-toggle{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAQAAAADQ4RFAAACf0lEQVR4AY1UM3gkARTePdvdoTxXKc+qTl3aU5U6b2Kbkz3Gtq3Zw6ziLGNPzrYx7946Tr6/ee/XeCQ4D3ykPtL5tHno4n0d/h3+xfuWHGLX81cn7r0iTNzjr7LrlxCqPtkbTQEHeqOrTy4Yyt3VCi/IOB0v7rVC7q45Q3Gr5K6jt+3Gl5nCoDD4MtO+j96Wu8atmhGqcNGHObuf8OM/x3AMx38+4Z2sPqzCxRFK2aF2e5Jol56XTLyggAMTL56XOMoS1W4pOyjUcGGQdZxU6qRh7B9Zp+PfpOFlqt0zyDZckPi1ttmIp03jX8gyJ8a/PG2yutpS/Vol7peZIbZcKBAEEheEIAgFbDkz5H6Zrkm2hVWGiXKiF4Ycw0RWKdtC16Q7qe3X4iOMxruonzegJzWaXFrU9utOSsLUmrc0YjeWYjCW4PDMADElpJSSQ0vQvA1Tm6/JlKnqFs1EGyZiFCqnRZTEJJJiKRYzVYzJck2Rm6P4iH+cmSY0YzimYa8l0EtTODFWhcMIMVqdsI2uiTvKmTisIDHJ3od5GILVhBCarCfVRmo4uTjkhrhzkiBV7SsaqS+TzrzM1qpGGUFt28pIySQHR6h7F6KSwGWm97ay+Z+ZqMcEjEWebE7wxCSQwpkhJqoZA5ivCdZDjJepuJ9IQjGGUmuXJdBFUygxVqVsxFsLMbDe8ZbDYVCGKxs+W080max1hFCarCfV+C1KATwcnvE9gRRuMP2prdbWGowm1KB1y+zwMMENkM755cJ2yPDtqhTI6ED1M/82yIDtC/4j4BijjeObflpO9I9MwXTCsSX8jWAFeHr05WoLTJ5G8IQVS/7vwR6ohirYM7f6HzYpogfS3R2OAAAAAElFTkSuQmCC);width:36px;height:36px}.leaflet-retina .leaflet-control-layers-toggle{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADQAAAA0CAQAAABvcdNgAAAEsklEQVR4AWL4TydIhpZK1kpWOlg0w3ZXP6D2soBtG42jeI6ZmQTHzAxiTbSJsYLjO9HhP+WOmcuhciVnmHVQcJnp7DFvScowZorad/+V/fVzMdMT2g9Cv9guXGv/7pYOrXh2U+RRR3dSd9JRx6bIFc/ekqHI29JC6pJ5ZEh1yWkhkbcFeSjxgx3L2m1cb1C7bceyxA+CNjT/Ifff+/kDk2u/w/33/IeCMOSaWZ4glosqT3DNnNZQ7Cs58/3Ce5HL78iZH/vKVIaYlqzfdLu8Vi7dnvUbEza5Idt36tquZFldl6N5Z/POLof0XLK61mZCmJSWjVF9tEjUluu74IUXvgttuVIHE7YxSkaYhJZam7yiM9Pv82JYfl9nptxZaxMJE4YSPty+vF0+Y2up9d3wwijfjZbabqm/3bZ9ecKHsiGmRflnn1MW4pjHf9oLufyn2z3y1D6n8g8TZhxyzipLNPnAUpsOiuWimg52psrTZYnOWYNDTMuWBWa0tJb4rgq1UvmutpaYEbZlwU3CLJm/ayYjHW5/h7xWLn9Hh1vepDkyf7dE7MtT5LR4e7yYpHrkhOUpEfssBLq2pPhAqoSWKUkk7EDqkmK6RrCEzqDjhNDWNE+XSMvkJRDWlZTmCW0l0PHQGRZY5t1L83kT0Y3l2SItk5JAWHl2dCOBm+fPu3fo5/3v61RMCO9Jx2EEYYhb0rmNQMX/vm7gqOEJLcXTGw3CAuRNeyaPWwjR8PRqKQ1PDA/dpv+on9Shox52WFnx0KY8onHayrJzm87i5h9xGw/tfkev0jGsQizqezUKjk12hBMKJ4kbCqGPVNXudyyrShovGw5CgxsRICxF6aRmSjlBnHRzg7Gx8fKqEubI2rahQYdR1YgDIRQO7JvQyD52hoIQx0mxa0ODtW2Iozn1le2iIRdzwWewedyZzewidueOGqlsn1MvcnQpuVwLGG3/IR1hIKxCjelIDZ8ldqWz25jWAsnldEnK0Zxro19TGVb2ffIZEsIO89EIEDvKMPrzmBOQcKQ+rroye6NgRRxqR4U8EAkz0CL6uSGOm6KQCdWjvjRiSP1BPalCRS5iQYiEIvxuBMJEWgzSoHADcVMuN7IuqqTeyUPq22qFimFtxDyBBJEwNyt6TM88blFHao/6tWWhuuOM4SAK4EI4QmFHA+SEyWlp4EQoJ13cYGzMu7yszEIBOm2rVmHUNqwAIQabISNMRstmdhNWcFLsSm+0tjJH1MdRxO5Nx0WDMhCtgD6OKgZeljJqJKc9po8juskR9XN0Y1lZ3mWjLR9JCO1jRDMd0fpYC2VnvjBSEFg7wBENc0R9HFlb0xvF1+TBEpF68d+DHR6IOWVv2BECtxo46hOFUBd/APU57WIoEwJhIi2CdpyZX0m93BZicktMj1AS9dClteUFAUNUIEygRZCtik5zSxI9MubTBH1GOiHsiLJ3OCoSZkILa9PxiN0EbvhsAo8tdAf9Seepd36lGWHmtNANTv5Jd0z4QYyeo/UEJqxKRpg5LZx6btLPsOaEmdMyxYdlc8LMaJnikDlhclqmPiQnTEpLUIZEwkRagjYkEibQErwhkTAKCLQEbUgkzJQWc/0PstHHcfEdQ+UAAAAASUVORK5CYII=);background-size:26px 26px}.leaflet-touch .leaflet-control-layers-toggle{width:44px;height:44px}.leaflet-control-layers .leaflet-control-layers-list,.leaflet-control-layers-expanded .leaflet-control-layers-toggle{display:none}.leaflet-control-layers-expanded .leaflet-control-layers-list{display:block;position:relative}.leaflet-control-layers-expanded{color:#333;background:#fff;padding:6px 10px 6px 6px}.leaflet-control-layers-scrollbar{padding-right:5px;overflow:hidden scroll}.leaflet-control-layers-selector{margin-top:2px;position:relative;top:1px}.leaflet-control-layers label{font-size:1.08333em;display:block}.leaflet-control-layers-separator{border-top:1px solid #ddd;height:0;margin:5px -10px 5px -6px}.leaflet-default-icon-path{background-image:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAApCAYAAADAk4LOAAAFgUlEQVR4Aa1XA5BjWRTN2oW17d3YaZtr2962HUzbDNpjszW24mRt28p47v7zq/bXZtrp/lWnXr337j3nPCe85NcypgSFdugCpW5YoDAMRaIMqRi6aKq5E3YqDQO3qAwjVWrD8Ncq/RBpykd8oZUb/kaJutow8r1aP9II0WmLKLIsJyv1w/kqw9Ch2MYdB++12Onxee/QMwvf4/Dk/Lfp/i4nxTXtOoQ4pW5Aj7wpici1A9erdAN2OH64x8OSP9j3Ft3b7aWkTg/Fm91siTra0f9on5sQr9INejH6CUUUpavjFNq1B+Oadhxmnfa8RfEmN8VNAsQhPqF55xHkMzz3jSmChWU6f7/XZKNH+9+hBLOHYozuKQPxyMPUKkrX/K0uWnfFaJGS1QPRtZsOPtr3NsW0uyh6NNCOkU3Yz+bXbT3I8G3xE5EXLXtCXbbqwCO9zPQYPRTZ5vIDXD7U+w7rFDEoUUf7ibHIR4y6bLVPXrz8JVZEql13trxwue/uDivd3fkWRbS6/IA2bID4uk0UpF1N8qLlbBlXs4Ee7HLTfV1j54APvODnSfOWBqtKVvjgLKzF5YdEk5ewRkGlK0i33Eofffc7HT56jD7/6U+qH3Cx7SBLNntH5YIPvODnyfIXZYRVDPqgHtLs5ABHD3YzLuespb7t79FY34DjMwrVrcTuwlT55YMPvOBnRrJ4VXTdNnYug5ucHLBjEpt30701A3Ts+HEa73u6dT3FNWwflY86eMHPk+Yu+i6pzUpRrW7SNDg5JHR4KapmM5Wv2E8Tfcb1HoqqHMHU+uWDD7zg54mz5/2BSnizi9T1Dg4QQXLToGNCkb6tb1NU+QAlGr1++eADrzhn/u8Q2YZhQVlZ5+CAOtqfbhmaUCS1ezNFVm2imDbPmPng5wmz+gwh+oHDce0eUtQ6OGDIyR0uUhUsoO3vfDmmgOezH0mZN59x7MBi++WDL1g/eEiU3avlidO671bkLfwbw5XV2P8Pzo0ydy4t2/0eu33xYSOMOD8hTf4CrBtGMSoXfPLchX+J0ruSePw3LZeK0juPJbYzrhkH0io7B3k164hiGvawhOKMLkrQLyVpZg8rHFW7E2uHOL888IBPlNZ1FPzstSJM694fWr6RwpvcJK60+0HCILTBzZLFNdtAzJaohze60T8qBzyh5ZuOg5e7uwQppofEmf2++DYvmySqGBuKaicF1blQjhuHdvCIMvp8whTTfZzI7RldpwtSzL+F1+wkdZ2TBOW2gIF88PBTzD/gpeREAMEbxnJcaJHNHrpzji0gQCS6hdkEeYt9DF/2qPcEC8RM28Hwmr3sdNyht00byAut2k3gufWNtgtOEOFGUwcXWNDbdNbpgBGxEvKkOQsxivJx33iow0Vw5S6SVTrpVq11ysA2Rp7gTfPfktc6zhtXBBC+adRLshf6sG2RfHPZ5EAc4sVZ83yCN00Fk/4kggu40ZTvIEm5g24qtU4KjBrx/BTTH8ifVASAG7gKrnWxJDcU7x8X6Ecczhm3o6YicvsLXWfh3Ch1W0k8x0nXF+0fFxgt4phz8QvypiwCCFKMqXCnqXExjq10beH+UUA7+nG6mdG/Pu0f3LgFcGrl2s0kNNjpmoJ9o4B29CMO8dMT4Q5ox8uitF6fqsrJOr8qnwNbRzv6hSnG5wP+64C7h9lp30hKNtKdWjtdkbuPA19nJ7Tz3zR/ibgARbhb4AlhavcBebmTHcFl2fvYEnW0ox9xMxKBS8btJ+KiEbq9zA4RthQXDhPa0T9TEe69gWupwc6uBUphquXgf+/FrIjweHQS4/pduMe5ERUMHUd9xv8ZR98CxkS4F2n3EUrUZ10EYNw7BWm9x1GiPssi3GgiGRDKWRYZfXlON+dfNbM+GgIwYdwAAAAASUVORK5CYII=)}.leaflet-container .leaflet-control-attribution{background:#fffc;margin:0}.leaflet-control-attribution,.leaflet-control-scale-line{color:#333;padding:0 5px;line-height:1.4}.leaflet-control-attribution a{text-decoration:none}.leaflet-control-attribution a:hover,.leaflet-control-attribution a:focus{text-decoration:underline}.leaflet-attribution-flag{width:1em;height:.6669em;vertical-align:baseline!important;display:inline!important}.leaflet-left .leaflet-control-scale{margin-left:5px}.leaflet-bottom .leaflet-control-scale{margin-bottom:5px}.leaflet-control-scale-line{white-space:nowrap;box-sizing:border-box;text-shadow:1px 1px #fff;background:#fffc;border:2px solid #777;border-top:none;padding:2px 5px 1px;line-height:1.1}.leaflet-control-scale-line:not(:first-child){border-top:2px solid #777;border-bottom:none;margin-top:-2px}.leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom:2px solid #777}.leaflet-touch .leaflet-control-attribution,.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{box-shadow:none}.leaflet-touch .leaflet-control-layers,.leaflet-touch .leaflet-bar{background-clip:padding-box;border:2px solid #0003}.leaflet-popup{text-align:center;margin-bottom:20px;position:absolute}.leaflet-popup-content-wrapper{text-align:left;border-radius:12px;padding:1px}.leaflet-popup-content{min-height:1px;margin:13px 24px 13px 20px;font-size:1.08333em;line-height:1.3}.leaflet-popup-content p{margin:1.3em 0}.leaflet-popup-tip-container{pointer-events:none;width:40px;height:20px;margin-top:-1px;margin-left:-20px;position:absolute;left:50%;overflow:hidden}.leaflet-popup-tip{pointer-events:auto;width:17px;height:17px;margin:-10px auto 0;padding:1px;transform:rotate(45deg)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{color:#333;background:#fff;box-shadow:0 3px 14px #0006}.leaflet-container a.leaflet-popup-close-button{text-align:center;color:#757575;background:0 0;border:none;width:24px;height:24px;font:16px/24px Tahoma,Verdana,sans-serif;text-decoration:none;position:absolute;top:0;right:0}.leaflet-container a.leaflet-popup-close-button:hover,.leaflet-container a.leaflet-popup-close-button:focus{color:#585858}.leaflet-popup-scrolled{overflow:auto}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1}.leaflet-oldie .leaflet-popup-tip{-ms-filter:\"progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)\";width:24px;filter:progid:DXImageTransform.Microsoft.Matrix(M11=.707107, M12=.707107, M21=-.707107, M22=.707107);margin:0 auto}.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999}.leaflet-div-icon{background:#fff;border:1px solid #666}.leaflet-tooltip{color:#222;white-space:nowrap;-webkit-user-select:none;user-select:none;pointer-events:none;background-color:#fff;border:1px solid #fff;border-radius:3px;padding:6px;position:absolute;box-shadow:0 1px 3px #0006}.leaflet-tooltip.leaflet-interactive{cursor:pointer;pointer-events:auto}.leaflet-tooltip-top:before,.leaflet-tooltip-bottom:before,.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{pointer-events:none;content:\"\";background:0 0;border:6px solid #0000;position:absolute}.leaflet-tooltip-bottom{margin-top:6px}.leaflet-tooltip-top{margin-top:-6px}.leaflet-tooltip-bottom:before,.leaflet-tooltip-top:before{margin-left:-6px;left:50%}.leaflet-tooltip-top:before{border-top-color:#fff;margin-bottom:-12px;bottom:0}.leaflet-tooltip-bottom:before{border-bottom-color:#fff;margin-top:-12px;margin-left:-6px;top:0}.leaflet-tooltip-left{margin-left:-6px}.leaflet-tooltip-right{margin-left:6px}.leaflet-tooltip-left:before,.leaflet-tooltip-right:before{margin-top:-6px;top:50%}.leaflet-tooltip-left:before{border-left-color:#fff;margin-right:-12px;right:0}.leaflet-tooltip-right:before{border-right-color:#fff;margin-left:-12px;left:0}@media print{.leaflet-control{-webkit-print-color-adjust:exact;print-color-adjust:exact}}", d;
@@ -5745,7 +5745,7 @@ function w(e) {
 	});
 }
 function Rt(e) {
-	let t = E(), n = e.length * 3 / 4;
+	let t = Ht(), n = e.length * 3 / 4;
 	e[e.length - 2] == "=" ? n -= 2 : e[e.length - 1] == "=" && --n;
 	let r = new Uint8Array(n), i = 0, a = 0, o, s = 0;
 	for (let n = 0; n < e.length; n++) {
@@ -5777,7 +5777,7 @@ var zt, Bt, Vt;
 function T(e) {
 	return zt || (zt = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split(""), Bt = zt.slice(0, -2).concat("-", "_")), e == "url" ? Bt : zt;
 }
-function E() {
+function Ht() {
 	if (!Vt) {
 		Vt = [];
 		let e = T("std");
@@ -5786,19 +5786,19 @@ function E() {
 	}
 	return Vt;
 }
-function Ht(e, t) {
+function Ut(e, t) {
 	return typeof e == "object" && e && "$typeName" in e && typeof e.$typeName == "string" ? t === void 0 || t.typeName === e.$typeName : !1;
 }
-var Ut = class extends Error {
+var Wt = class extends Error {
 	constructor(e, t, n = "FieldValueInvalidError") {
 		super(t), this.name = n, this.field = () => e;
 	}
 };
-function Wt(e) {
+function Gt(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function Gt(e, t) {
-	if (Wt(e) && Pe in e && "add" in e && "field" in e && typeof e.field == "function") {
+function Kt(e, t) {
+	if (Gt(e) && Pe in e && "add" in e && "field" in e && typeof e.field == "function") {
 		if (t !== void 0) {
 			let n = t, r = e.field();
 			return n.listKind == r.listKind && n.scalar === r.scalar && n.message?.typeName === r.message?.typeName && n.enum?.typeName === r.enum?.typeName;
@@ -5807,8 +5807,8 @@ function Gt(e, t) {
 	}
 	return !1;
 }
-function Kt(e, t) {
-	if (Wt(e) && Pe in e && "has" in e && "field" in e && typeof e.field == "function") {
+function qt(e, t) {
+	if (Gt(e) && Pe in e && "has" in e && "field" in e && typeof e.field == "function") {
 		if (t !== void 0) {
 			let n = t, r = e.field();
 			return n.mapKey === r.mapKey && n.mapKind == r.mapKind && n.scalar === r.scalar && n.message?.typeName === r.message?.typeName && n.enum?.typeName === r.enum?.typeName;
@@ -5817,14 +5817,14 @@ function Kt(e, t) {
 	}
 	return !1;
 }
-function qt(e, t) {
-	return Wt(e) && Pe in e && "desc" in e && Wt(e.desc) && e.desc.kind === "message" && (t === void 0 || e.desc.typeName == t.typeName);
+function Jt(e, t) {
+	return Gt(e) && Pe in e && "desc" in e && Gt(e.desc) && e.desc.kind === "message" && (t === void 0 || e.desc.typeName == t.typeName);
 }
-var D = Symbol.for("@bufbuild/protobuf/text-encoding");
-function Jt() {
-	if (globalThis[D] == null) {
+var E = Symbol.for("@bufbuild/protobuf/text-encoding");
+function Yt() {
+	if (globalThis[E] == null) {
 		let e = new globalThis.TextEncoder(), t = new globalThis.TextDecoder();
-		globalThis[D] = {
+		globalThis[E] = {
 			encodeUtf8(t) {
 				return e.encode(t);
 			},
@@ -5840,14 +5840,14 @@ function Jt() {
 			}
 		};
 	}
-	return globalThis[D];
+	return globalThis[E];
 }
-var O;
+var D;
 (function(e) {
 	e[e.Varint = 0] = "Varint", e[e.Bit64 = 1] = "Bit64", e[e.LengthDelimited = 2] = "LengthDelimited", e[e.StartGroup = 3] = "StartGroup", e[e.EndGroup = 4] = "EndGroup", e[e.Bit32 = 5] = "Bit32";
-})(O ||= {});
-var Yt = 34028234663852886e22, Xt = -34028234663852886e22, Zt = 0xffffffff, Qt = 0x7fffffff, $t = -0x80000000, en = class {
-	constructor(e = Jt().encodeUtf8) {
+})(D ||= {});
+var Xt = 34028234663852886e22, Zt = -34028234663852886e22, Qt = 0xffffffff, $t = 0x7fffffff, en = -0x80000000, tn = class {
+	constructor(e = Yt().encodeUtf8) {
 		this.encodeUtf8 = e, this.stack = [], this.chunks = [], this.buf = [];
 	}
 	finish() {
@@ -5876,11 +5876,11 @@ var Yt = 34028234663852886e22, Xt = -34028234663852886e22, Zt = 0xffffffff, Qt =
 		return this.buf.length && (this.chunks.push(new Uint8Array(this.buf)), this.buf = []), this.chunks.push(e), this;
 	}
 	uint32(e) {
-		for (rn(e); e > 127;) this.buf.push(e & 127 | 128), e >>>= 7;
+		for (an(e); e > 127;) this.buf.push(e & 127 | 128), e >>>= 7;
 		return this.buf.push(e), this;
 	}
 	int32(e) {
-		return nn(e), Ee(e, this.buf), this;
+		return rn(e), Ee(e, this.buf), this;
 	}
 	bool(e) {
 		return this.buf.push(+!!e), this;
@@ -5893,7 +5893,7 @@ var Yt = 34028234663852886e22, Xt = -34028234663852886e22, Zt = 0xffffffff, Qt =
 		return this.uint32(t.byteLength), this.raw(t);
 	}
 	float(e) {
-		an(e);
+		on(e);
 		let t = /* @__PURE__ */ new Uint8Array(4);
 		return new DataView(t.buffer).setFloat32(0, e, !0), this.raw(t);
 	}
@@ -5902,17 +5902,17 @@ var Yt = 34028234663852886e22, Xt = -34028234663852886e22, Zt = 0xffffffff, Qt =
 		return new DataView(t.buffer).setFloat64(0, e, !0), this.raw(t);
 	}
 	fixed32(e) {
-		rn(e);
+		an(e);
 		let t = /* @__PURE__ */ new Uint8Array(4);
 		return new DataView(t.buffer).setUint32(0, e, !0), this.raw(t);
 	}
 	sfixed32(e) {
-		nn(e);
+		rn(e);
 		let t = /* @__PURE__ */ new Uint8Array(4);
 		return new DataView(t.buffer).setInt32(0, e, !0), this.raw(t);
 	}
 	sint32(e) {
-		return nn(e), e = (e << 1 ^ e >> 31) >>> 0, Ee(e, this.buf), this;
+		return rn(e), e = (e << 1 ^ e >> 31) >>> 0, Ee(e, this.buf), this;
 	}
 	sfixed64(e) {
 		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = b.enc(e);
@@ -5934,8 +5934,8 @@ var Yt = 34028234663852886e22, Xt = -34028234663852886e22, Zt = 0xffffffff, Qt =
 		let t = b.uEnc(e);
 		return be(t.lo, t.hi, this.buf), this;
 	}
-}, tn = class {
-	constructor(e, t = Jt().decodeUtf8) {
+}, nn = class {
+	constructor(e, t = Yt().decodeUtf8) {
 		this.decodeUtf8 = t, this.varint64 = ye, this.uint32 = De, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength);
 	}
 	tag() {
@@ -5946,21 +5946,21 @@ var Yt = 34028234663852886e22, Xt = -34028234663852886e22, Zt = 0xffffffff, Qt =
 	skip(e, t) {
 		let n = this.pos;
 		switch (e) {
-			case O.Varint:
+			case D.Varint:
 				for (; this.buf[this.pos++] & 128;);
 				break;
-			case O.Bit64: this.pos += 4;
-			case O.Bit32:
+			case D.Bit64: this.pos += 4;
+			case D.Bit32:
 				this.pos += 4;
 				break;
-			case O.LengthDelimited:
+			case D.LengthDelimited:
 				let n = this.uint32();
 				this.pos += n;
 				break;
-			case O.StartGroup:
+			case D.StartGroup:
 				for (;;) {
 					let [e, n] = this.tag();
-					if (n === O.EndGroup) {
+					if (n === D.EndGroup) {
 						if (t !== void 0 && e !== t) throw Error("invalid end group tag");
 						break;
 					}
@@ -6021,62 +6021,62 @@ var Yt = 34028234663852886e22, Xt = -34028234663852886e22, Zt = 0xffffffff, Qt =
 		return this.decodeUtf8(this.bytes());
 	}
 };
-function nn(e) {
-	if (typeof e == "string") e = Number(e);
-	else if (typeof e != "number") throw Error("invalid int32: " + typeof e);
-	if (!Number.isInteger(e) || e > Qt || e < $t) throw Error("invalid int32: " + e);
-}
 function rn(e) {
 	if (typeof e == "string") e = Number(e);
-	else if (typeof e != "number") throw Error("invalid uint32: " + typeof e);
-	if (!Number.isInteger(e) || e > Zt || e < 0) throw Error("invalid uint32: " + e);
+	else if (typeof e != "number") throw Error("invalid int32: " + typeof e);
+	if (!Number.isInteger(e) || e > $t || e < en) throw Error("invalid int32: " + e);
 }
 function an(e) {
+	if (typeof e == "string") e = Number(e);
+	else if (typeof e != "number") throw Error("invalid uint32: " + typeof e);
+	if (!Number.isInteger(e) || e > Qt || e < 0) throw Error("invalid uint32: " + e);
+}
+function on(e) {
 	if (typeof e == "string") {
 		let t = e;
 		if (e = Number(e), Number.isNaN(e) && t !== "NaN") throw Error("invalid float32: " + t);
 	} else if (typeof e != "number") throw Error("invalid float32: " + typeof e);
-	if (Number.isFinite(e) && (e > Yt || e < Xt)) throw Error("invalid float32: " + e);
+	if (Number.isFinite(e) && (e > Xt || e < Zt)) throw Error("invalid float32: " + e);
 }
-function on(e, t) {
-	let n = e.fieldKind == "list" ? Gt(t, e) : e.fieldKind == "map" ? Kt(t, e) : cn(e, t);
+function sn(e, t) {
+	let n = e.fieldKind == "list" ? Kt(t, e) : e.fieldKind == "map" ? qt(t, e) : ln(e, t);
 	if (n === !0) return;
 	let r;
 	switch (e.fieldKind) {
 		case "list":
-			r = `expected ${fn(e)}, got ${un(t)}`;
+			r = `expected ${pn(e)}, got ${dn(t)}`;
 			break;
 		case "map":
-			r = `expected ${pn(e)}, got ${un(t)}`;
+			r = `expected ${mn(e)}, got ${dn(t)}`;
 			break;
-		default: r = ln(e, t, n);
+		default: r = un(e, t, n);
 	}
-	return new Ut(e, r);
+	return new Wt(e, r);
 }
-function sn(e, t, n) {
-	let r = cn(e, n);
-	if (r !== !0) return new Ut(e, `list item #${t + 1}: ${ln(e, n, r)}`);
+function cn(e, t, n) {
+	let r = ln(e, n);
+	if (r !== !0) return new Wt(e, `list item #${t + 1}: ${un(e, n, r)}`);
 }
-function k(e, t, n) {
-	let r = A(t, e.mapKey);
-	if (r !== !0) return new Ut(e, `invalid map key: ${ln({ scalar: e.mapKey }, t, r)}`);
-	let i = cn(e, n);
-	if (i !== !0) return new Ut(e, `map entry ${un(t)}: ${ln(e, n, i)}`);
+function O(e, t, n) {
+	let r = k(t, e.mapKey);
+	if (r !== !0) return new Wt(e, `invalid map key: ${un({ scalar: e.mapKey }, t, r)}`);
+	let i = ln(e, n);
+	if (i !== !0) return new Wt(e, `map entry ${dn(t)}: ${un(e, n, i)}`);
 }
-function cn(e, t) {
-	return e.scalar === void 0 ? e.enum === void 0 ? qt(t, e.message) : e.enum.open ? Number.isInteger(t) : e.enum.values.some((e) => e.number === t) : A(t, e.scalar);
+function ln(e, t) {
+	return e.scalar === void 0 ? e.enum === void 0 ? Jt(t, e.message) : e.enum.open ? Number.isInteger(t) : e.enum.values.some((e) => e.number === t) : k(t, e.scalar);
 }
-function A(e, t) {
+function k(e, t) {
 	switch (t) {
 		case x.DOUBLE: return typeof e == "number";
-		case x.FLOAT: return typeof e == "number" ? Number.isNaN(e) || !Number.isFinite(e) ? !0 : e > Yt || e < Xt ? `${e.toFixed()} out of range` : !0 : !1;
+		case x.FLOAT: return typeof e == "number" ? Number.isNaN(e) || !Number.isFinite(e) ? !0 : e > Xt || e < Zt ? `${e.toFixed()} out of range` : !0 : !1;
 		case x.INT32:
 		case x.SFIXED32:
-		case x.SINT32: return typeof e != "number" || !Number.isInteger(e) ? !1 : e > Qt || e < $t ? `${e.toFixed()} out of range` : !0;
+		case x.SINT32: return typeof e != "number" || !Number.isInteger(e) ? !1 : e > $t || e < en ? `${e.toFixed()} out of range` : !0;
 		case x.FIXED32:
-		case x.UINT32: return typeof e != "number" || !Number.isInteger(e) ? !1 : e > Zt || e < 0 ? `${e.toFixed()} out of range` : !0;
+		case x.UINT32: return typeof e != "number" || !Number.isInteger(e) ? !1 : e > Qt || e < 0 ? `${e.toFixed()} out of range` : !0;
 		case x.BOOL: return typeof e == "boolean";
-		case x.STRING: return typeof e == "string" ? Jt().checkUtf8(e) || "invalid UTF8" : !1;
+		case x.STRING: return typeof e == "string" ? Yt().checkUtf8(e) || "invalid UTF8" : !1;
 		case x.BYTES: return e instanceof Uint8Array;
 		case x.INT64:
 		case x.SFIXED64:
@@ -6097,12 +6097,12 @@ function A(e, t) {
 			return !1;
 	}
 }
-function ln(e, t, n) {
-	return n = typeof n == "string" ? `: ${n}` : `, got ${un(t)}`, e.scalar === void 0 ? e.enum === void 0 ? `expected ${dn(e.message)}` + n : `expected ${e.enum.toString()}` + n : `expected ${mn(e.scalar)}` + n;
+function un(e, t, n) {
+	return n = typeof n == "string" ? `: ${n}` : `, got ${dn(t)}`, e.scalar === void 0 ? e.enum === void 0 ? `expected ${fn(e.message)}` + n : `expected ${e.enum.toString()}` + n : `expected ${hn(e.scalar)}` + n;
 }
-function un(e) {
+function dn(e) {
 	switch (typeof e) {
-		case "object": return e === null ? "null" : e instanceof Uint8Array ? `Uint8Array(${e.length})` : Array.isArray(e) ? `Array(${e.length})` : Gt(e) ? fn(e.field()) : Kt(e) ? pn(e.field()) : qt(e) ? dn(e.desc) : Ht(e) ? `message ${e.$typeName}` : "object";
+		case "object": return e === null ? "null" : e instanceof Uint8Array ? `Uint8Array(${e.length})` : Array.isArray(e) ? `Array(${e.length})` : Kt(e) ? pn(e.field()) : qt(e) ? mn(e.field()) : Jt(e) ? fn(e.desc) : Ut(e) ? `message ${e.$typeName}` : "object";
 		case "string": return e.length > 30 ? "string" : `"${e.split("\"").join("\\\"")}"`;
 		case "boolean":
 		case "number": return String(e);
@@ -6110,24 +6110,24 @@ function un(e) {
 		default: return typeof e;
 	}
 }
-function dn(e) {
+function fn(e) {
 	return `ReflectMessage (${e.typeName})`;
 }
-function fn(e) {
+function pn(e) {
 	switch (e.listKind) {
 		case "message": return `ReflectList (${e.message.toString()})`;
 		case "enum": return `ReflectList (${e.enum.toString()})`;
 		case "scalar": return `ReflectList (${x[e.scalar]})`;
 	}
 }
-function pn(e) {
+function mn(e) {
 	switch (e.mapKind) {
 		case "message": return `ReflectMap (${x[e.mapKey]}, ${e.message.toString()})`;
 		case "enum": return `ReflectMap (${x[e.mapKey]}, ${e.enum.toString()})`;
 		case "scalar": return `ReflectMap (${x[e.mapKey]}, ${x[e.scalar]})`;
 	}
 }
-function mn(e) {
+function hn(e) {
 	switch (e) {
 		case x.STRING: return "string";
 		case x.BOOL: return "boolean";
@@ -6146,14 +6146,14 @@ function mn(e) {
 		case x.SINT32: return "number (int32)";
 	}
 }
-function hn(e) {
-	return _n(e.$typeName);
-}
 function gn(e) {
-	let t = e.fields[0];
-	return _n(e.typeName) && t !== void 0 && t.fieldKind == "scalar" && t.name == "value" && t.number == 1;
+	return vn(e.$typeName);
 }
 function _n(e) {
+	let t = e.fields[0];
+	return vn(e.typeName) && t !== void 0 && t.fieldKind == "scalar" && t.name == "value" && t.number == 1;
+}
+function vn(e) {
 	return e.startsWith("google.protobuf.") && [
 		"DoubleValue",
 		"FloatValue",
@@ -6166,13 +6166,13 @@ function _n(e) {
 		"BytesValue"
 	].includes(e.substring(16));
 }
-var vn = 999, yn = 998, bn = 2;
-function j(e, t) {
-	if (Ht(t, e)) return t;
-	let n = kn(e);
-	return t !== void 0 && xn(e, n, t), n;
+var yn = 999, bn = 998, xn = 2;
+function A(e, t) {
+	if (Ut(t, e)) return t;
+	let n = An(e);
+	return t !== void 0 && Sn(e, n, t), n;
 }
-function xn(e, t, n) {
+function Sn(e, t, n) {
 	for (let r of e.members) {
 		let e = n[r.localName];
 		if (e == null) continue;
@@ -6184,134 +6184,134 @@ function xn(e, t, n) {
 		} else i = r;
 		switch (i.fieldKind) {
 			case "message":
-				e = wn(i, e);
+				e = Tn(i, e);
 				break;
 			case "scalar":
-				e = Sn(i, e);
+				e = Cn(i, e);
 				break;
 			case "list":
-				e = M(i, e);
+				e = j(i, e);
 				break;
-			case "map": e = Cn(i, e);
+			case "map": e = wn(i, e);
 		}
 		ze(t, i, e);
 	}
 	return t;
 }
-function Sn(e, t) {
-	return e.scalar == x.BYTES ? Tn(t) : t;
-}
 function Cn(e, t) {
-	if (Wt(t)) {
-		if (e.scalar == x.BYTES) return En(t, Tn);
-		if (e.mapKind == "message") return En(t, (t) => wn(e, t));
-	}
-	return t;
-}
-function M(e, t) {
-	if (Array.isArray(t)) {
-		if (e.scalar == x.BYTES) return t.map(Tn);
-		if (e.listKind == "message") return t.map((t) => wn(e, t));
-	}
-	return t;
+	return e.scalar == x.BYTES ? En(t) : t;
 }
 function wn(e, t) {
-	if (e.fieldKind == "message" && !e.oneof && gn(e.message)) return Sn(e.message.fields[0], t);
-	if (Wt(t)) {
-		if (e.message.typeName == "google.protobuf.Struct" && e.parent.typeName !== "google.protobuf.Value") return t;
-		if (!Ht(t, e.message)) return j(e.message, t);
+	if (Gt(t)) {
+		if (e.scalar == x.BYTES) return Dn(t, En);
+		if (e.mapKind == "message") return Dn(t, (t) => Tn(e, t));
 	}
 	return t;
 }
-function Tn(e) {
+function j(e, t) {
+	if (Array.isArray(t)) {
+		if (e.scalar == x.BYTES) return t.map(En);
+		if (e.listKind == "message") return t.map((t) => Tn(e, t));
+	}
+	return t;
+}
+function Tn(e, t) {
+	if (e.fieldKind == "message" && !e.oneof && _n(e.message)) return Cn(e.message.fields[0], t);
+	if (Gt(t)) {
+		if (e.message.typeName == "google.protobuf.Struct" && e.parent.typeName !== "google.protobuf.Value") return t;
+		if (!Ut(t, e.message)) return A(e.message, t);
+	}
+	return t;
+}
+function En(e) {
 	return Array.isArray(e) ? new Uint8Array(e) : e;
 }
-function En(e, t) {
+function Dn(e, t) {
 	let n = {};
 	for (let r of Object.entries(e)) n[r[0]] = t(r[1]);
 	return n;
 }
-var Dn = Symbol(), On = /* @__PURE__ */ new WeakMap();
-function kn(e) {
+var On = Symbol(), kn = /* @__PURE__ */ new WeakMap();
+function An(e) {
 	let t;
-	if (An(e)) {
-		let n = On.get(e), r, i;
+	if (jn(e)) {
+		let n = kn.get(e), r, i;
 		if (n) ({prototype: r, members: i} = n);
 		else {
 			r = {}, i = /* @__PURE__ */ new Set();
-			for (let t of e.members) t.kind != "oneof" && (t.fieldKind == "scalar" || t.fieldKind == "enum") && t.presence != bn && (i.add(t), r[t.localName] = jn(t));
-			On.set(e, {
+			for (let t of e.members) t.kind != "oneof" && (t.fieldKind == "scalar" || t.fieldKind == "enum") && t.presence != xn && (i.add(t), r[t.localName] = Mn(t));
+			kn.set(e, {
 				prototype: r,
 				members: i
 			});
 		}
 		t = Object.create(r), t.$typeName = e.typeName;
-		for (let n of e.members) i.has(n) || (n.kind != "field" || n.fieldKind != "message" && (n.fieldKind != "scalar" && n.fieldKind != "enum" || n.presence == bn)) && (t[n.localName] = jn(n));
+		for (let n of e.members) i.has(n) || (n.kind != "field" || n.fieldKind != "message" && (n.fieldKind != "scalar" && n.fieldKind != "enum" || n.presence == xn)) && (t[n.localName] = Mn(n));
 	} else {
 		t = { $typeName: e.typeName };
-		for (let n of e.members) (n.kind == "oneof" || n.presence == bn) && (t[n.localName] = jn(n));
+		for (let n of e.members) (n.kind == "oneof" || n.presence == xn) && (t[n.localName] = Mn(n));
 	}
 	return t;
 }
-function An(e) {
+function jn(e) {
 	switch (e.file.edition) {
-		case vn: return !1;
-		case yn: return !0;
-		default: return e.fields.some((e) => e.presence != bn && e.fieldKind != "message" && !e.oneof);
+		case yn: return !1;
+		case bn: return !0;
+		default: return e.fields.some((e) => e.presence != xn && e.fieldKind != "message" && !e.oneof);
 	}
 }
-function jn(e) {
+function Mn(e) {
 	if (e.kind == "oneof") return { case: void 0 };
 	if (e.fieldKind == "list") return [];
 	if (e.fieldKind == "map") return {};
-	if (e.fieldKind == "message") return Dn;
+	if (e.fieldKind == "message") return On;
 	let t = e.getDefaultValue();
 	return t === void 0 ? e.fieldKind == "scalar" ? je(e.scalar, e.longAsString) : e.enum.values[0].number : e.fieldKind == "scalar" && e.longAsString ? t.toString() : t;
 }
-function Mn(e, t, n = !0) {
-	return new Nn(e, t, n);
+function Nn(e, t, n = !0) {
+	return new Pn(e, t, n);
 }
-var Nn = class {
+var Pn = class {
 	get sortedFields() {
 		return this._sortedFields ??= this.desc.fields.concat().sort((e, t) => e.number - t.number);
 	}
 	constructor(e, t, n = !0) {
-		this.lists = /* @__PURE__ */ new Map(), this.maps = /* @__PURE__ */ new Map(), this.check = n, this.desc = e, this.message = this[Pe] = t ?? j(e), this.fields = e.fields, this.oneofs = e.oneofs, this.members = e.members;
+		this.lists = /* @__PURE__ */ new Map(), this.maps = /* @__PURE__ */ new Map(), this.check = n, this.desc = e, this.message = this[Pe] = t ?? A(e), this.fields = e.fields, this.oneofs = e.oneofs, this.members = e.members;
 	}
 	findNumber(e) {
 		return this._fieldsByNumber ||= new Map(this.desc.fields.map((e) => [e.number, e])), this._fieldsByNumber.get(e);
 	}
 	oneofCase(e) {
-		return Pn(this.message, e), Fe(this.message, e);
+		return Fn(this.message, e), Fe(this.message, e);
 	}
 	isSet(e) {
-		return Pn(this.message, e), Ie(this.message, e);
+		return Fn(this.message, e), Ie(this.message, e);
 	}
 	clear(e) {
-		Pn(this.message, e), Be(this.message, e);
+		Fn(this.message, e), Be(this.message, e);
 	}
 	get(e) {
-		Pn(this.message, e);
+		Fn(this.message, e);
 		let t = Re(this.message, e);
 		switch (e.fieldKind) {
 			case "list":
 				let n = this.lists.get(e);
-				return n && n[Pe] === t || this.lists.set(e, n = new Fn(e, t, this.check)), n;
+				return n && n[Pe] === t || this.lists.set(e, n = new In(e, t, this.check)), n;
 			case "map":
 				let r = this.maps.get(e);
-				return r && r[Pe] === t || this.maps.set(e, r = new In(e, t, this.check)), r;
-			case "message": return Rn(e, t, this.check);
-			case "scalar": return t === void 0 ? je(e.scalar, !1) : Gn(e, t);
+				return r && r[Pe] === t || this.maps.set(e, r = new Ln(e, t, this.check)), r;
+			case "message": return zn(e, t, this.check);
+			case "scalar": return t === void 0 ? je(e.scalar, !1) : Kn(e, t);
 			case "enum": return t ?? e.enum.values[0].number;
 		}
 	}
 	set(e, t) {
-		if (Pn(this.message, e), this.check) {
-			let n = on(e, t);
+		if (Fn(this.message, e), this.check) {
+			let n = sn(e, t);
 			if (n) throw n;
 		}
 		let n;
-		n = e.fieldKind == "message" ? Ln(e, t) : Kt(t) || Gt(t) ? t[Pe] : Kn(e, t), ze(this.message, e, n);
+		n = e.fieldKind == "message" ? Rn(e, t) : qt(t) || Kt(t) ? t[Pe] : qn(e, t), ze(this.message, e, n);
 	}
 	getUnknown() {
 		return this.message.$unknown;
@@ -6320,10 +6320,10 @@ var Nn = class {
 		this.message.$unknown = e;
 	}
 };
-function Pn(e, t) {
-	if (t.parent.typeName !== e.$typeName) throw new Ut(t, `cannot use ${t.toString()} with message ${e.$typeName}`, "ForeignFieldError");
+function Fn(e, t) {
+	if (t.parent.typeName !== e.$typeName) throw new Wt(t, `cannot use ${t.toString()} with message ${e.$typeName}`, "ForeignFieldError");
 }
-var Fn = class {
+var In = class {
 	field() {
 		return this._field;
 	}
@@ -6335,22 +6335,22 @@ var Fn = class {
 	}
 	get(e) {
 		let t = this._arr[e];
-		return t === void 0 ? void 0 : Bn(this._field, t, this.check);
+		return t === void 0 ? void 0 : Vn(this._field, t, this.check);
 	}
 	set(e, t) {
-		if (e < 0 || e >= this._arr.length) throw new Ut(this._field, `list item #${e + 1}: out of range`);
+		if (e < 0 || e >= this._arr.length) throw new Wt(this._field, `list item #${e + 1}: out of range`);
 		if (this.check) {
-			let n = sn(this._field, e, t);
+			let n = cn(this._field, e, t);
 			if (n) throw n;
 		}
-		this._arr[e] = zn(this._field, t);
+		this._arr[e] = Bn(this._field, t);
 	}
 	add(e) {
 		if (this.check) {
-			let t = sn(this._field, this._arr.length, e);
+			let t = cn(this._field, this._arr.length, e);
 			if (t) throw t;
 		}
-		this._arr.push(zn(this._field, e));
+		this._arr.push(Bn(this._field, e));
 	}
 	clear() {
 		this._arr.splice(0, this._arr.length);
@@ -6362,12 +6362,12 @@ var Fn = class {
 		return this._arr.keys();
 	}
 	*values() {
-		for (let e of this._arr) yield Bn(this._field, e, this.check);
+		for (let e of this._arr) yield Vn(this._field, e, this.check);
 	}
 	*entries() {
-		for (let e = 0; e < this._arr.length; e++) yield [e, Bn(this._field, this._arr[e], this.check)];
+		for (let e = 0; e < this._arr.length; e++) yield [e, Vn(this._field, this._arr[e], this.check)];
 	}
-}, In = class {
+}, Ln = class {
 	constructor(e, t, n = !0) {
 		this.obj = this[Pe] = t ?? {}, this.check = n, this._field = e;
 	}
@@ -6376,30 +6376,30 @@ var Fn = class {
 	}
 	set(e, t) {
 		if (this.check) {
-			let n = k(this._field, e, t);
+			let n = O(this._field, e, t);
 			if (n) throw n;
 		}
-		return this.obj[Un(e)] = Vn(this._field, t), this;
+		return this.obj[Wn(e)] = Hn(this._field, t), this;
 	}
 	delete(e) {
-		let t = Un(e), n = Object.prototype.hasOwnProperty.call(this.obj, t);
+		let t = Wn(e), n = Object.prototype.hasOwnProperty.call(this.obj, t);
 		return n && delete this.obj[t], n;
 	}
 	clear() {
 		for (let e of Object.keys(this.obj)) delete this.obj[e];
 	}
 	get(e) {
-		let t = this.obj[Un(e)];
-		return t !== void 0 && (t = Hn(this._field, t, this.check)), t;
+		let t = this.obj[Wn(e)];
+		return t !== void 0 && (t = Un(this._field, t, this.check)), t;
 	}
 	has(e) {
-		return Object.prototype.hasOwnProperty.call(this.obj, Un(e));
+		return Object.prototype.hasOwnProperty.call(this.obj, Wn(e));
 	}
 	*keys() {
-		for (let e of Object.keys(this.obj)) yield Wn(e, this._field.mapKey);
+		for (let e of Object.keys(this.obj)) yield Gn(e, this._field.mapKey);
 	}
 	*entries() {
-		for (let e of Object.entries(this.obj)) yield [Wn(e[0], this._field.mapKey), Hn(this._field, e[1], this.check)];
+		for (let e of Object.entries(this.obj)) yield [Gn(e[0], this._field.mapKey), Un(this._field, e[1], this.check)];
 	}
 	[Symbol.iterator]() {
 		return this.entries();
@@ -6408,37 +6408,37 @@ var Fn = class {
 		return Object.keys(this.obj).length;
 	}
 	*values() {
-		for (let e of Object.values(this.obj)) yield Hn(this._field, e, this.check);
+		for (let e of Object.values(this.obj)) yield Un(this._field, e, this.check);
 	}
 	forEach(e, t) {
 		for (let n of this.entries()) e.call(t, n[1], n[0], this);
 	}
 };
-function Ln(e, t) {
-	return qt(t) ? hn(t.message) && !e.oneof && e.fieldKind == "message" ? t.message.value : t.desc.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value" ? Jn(t.message) : t.message : t;
+function Rn(e, t) {
+	return Jt(t) ? gn(t.message) && !e.oneof && e.fieldKind == "message" ? t.message.value : t.desc.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value" ? Yn(t.message) : t.message : t;
 }
-function Rn(e, t, n) {
-	return t !== void 0 && (gn(e.message) && !e.oneof && e.fieldKind == "message" ? t = {
+function zn(e, t, n) {
+	return t !== void 0 && (_n(e.message) && !e.oneof && e.fieldKind == "message" ? t = {
 		$typeName: e.message.typeName,
-		value: Gn(e.message.fields[0], t)
-	} : e.message.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value" && Wt(t) && (t = qn(t))), new Nn(e.message, t, n);
+		value: Kn(e.message.fields[0], t)
+	} : e.message.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value" && Gt(t) && (t = Jn(t))), new Pn(e.message, t, n);
 }
-function zn(e, t) {
-	return e.listKind == "message" ? Ln(e, t) : Kn(e, t);
+function Bn(e, t) {
+	return e.listKind == "message" ? Rn(e, t) : qn(e, t);
 }
-function Bn(e, t, n) {
-	return e.listKind == "message" ? Rn(e, t, n) : Gn(e, t);
+function Vn(e, t, n) {
+	return e.listKind == "message" ? zn(e, t, n) : Kn(e, t);
 }
-function Vn(e, t) {
-	return e.mapKind == "message" ? Ln(e, t) : Kn(e, t);
+function Hn(e, t) {
+	return e.mapKind == "message" ? Rn(e, t) : qn(e, t);
 }
-function Hn(e, t, n) {
-	return e.mapKind == "message" ? Rn(e, t, n) : t;
+function Un(e, t, n) {
+	return e.mapKind == "message" ? zn(e, t, n) : t;
 }
-function Un(e) {
+function Wn(e) {
 	return typeof e == "string" || typeof e == "number" ? e : String(e);
 }
-function Wn(e, t) {
+function Gn(e, t) {
 	switch (t) {
 		case x.STRING: return e;
 		case x.INT32:
@@ -6468,7 +6468,7 @@ function Wn(e, t) {
 	}
 	return e;
 }
-function Gn(e, t) {
+function Kn(e, t) {
 	switch (e.scalar) {
 		case x.INT64:
 		case x.SFIXED64:
@@ -6480,7 +6480,7 @@ function Gn(e, t) {
 	}
 	return t;
 }
-function Kn(e, t) {
+function qn(e, t) {
 	switch (e.scalar) {
 		case x.INT64:
 		case x.SFIXED64:
@@ -6492,29 +6492,29 @@ function Kn(e, t) {
 	}
 	return t;
 }
-function qn(e) {
+function Jn(e) {
 	let t = {
 		$typeName: "google.protobuf.Struct",
 		fields: {}
 	};
-	if (Wt(e)) for (let [n, r] of Object.entries(e)) t.fields[n] = Xn(r);
-	return t;
-}
-function Jn(e) {
-	let t = {};
-	for (let [n, r] of Object.entries(e.fields)) t[n] = Yn(r);
+	if (Gt(e)) for (let [n, r] of Object.entries(e)) t.fields[n] = Zn(r);
 	return t;
 }
 function Yn(e) {
+	let t = {};
+	for (let [n, r] of Object.entries(e.fields)) t[n] = Xn(r);
+	return t;
+}
+function Xn(e) {
 	switch (e.kind.case) {
-		case "structValue": return Jn(e.kind.value);
-		case "listValue": return e.kind.value.values.map(Yn);
+		case "structValue": return Yn(e.kind.value);
+		case "listValue": return e.kind.value.values.map(Xn);
 		case "nullValue":
 		case void 0: return null;
 		default: return e.kind.value;
 	}
 }
-function Xn(e) {
+function Zn(e) {
 	let t = {
 		$typeName: "google.protobuf.Value",
 		kind: { case: void 0 }
@@ -6547,76 +6547,76 @@ function Xn(e) {
 				$typeName: "google.protobuf.ListValue",
 				values: []
 			};
-			if (Array.isArray(e)) for (let t of e) n.values.push(Xn(t));
+			if (Array.isArray(e)) for (let t of e) n.values.push(Zn(t));
 			t.kind = {
 				case: "listValue",
 				value: n
 			};
 		} else t.kind = {
 			case: "structValue",
-			value: qn(e)
+			value: Jn(e)
 		};
 	}
 	return t;
 }
-var Zn = 3, Qn = { writeUnknownFields: !0 };
-function $n(e) {
-	return e ? Object.assign(Object.assign({}, Qn), e) : Qn;
+var Qn = 3, $n = { writeUnknownFields: !0 };
+function er(e) {
+	return e ? Object.assign(Object.assign({}, $n), e) : $n;
 }
-function N(e, t, n) {
-	return er(new en(), $n(n), Mn(e, t)).finish();
+function M(e, t, n) {
+	return tr(new tn(), er(n), Nn(e, t)).finish();
 }
-function er(e, t, n) {
-	for (let r of n.sortedFields) if (n.isSet(r)) tr(e, t, n, r);
-	else if (r.presence == Zn) throw Error(`cannot encode ${r} to binary: required field not set`);
+function tr(e, t, n) {
+	for (let r of n.sortedFields) if (n.isSet(r)) nr(e, t, n, r);
+	else if (r.presence == Qn) throw Error(`cannot encode ${r} to binary: required field not set`);
 	if (t.writeUnknownFields) for (let { no: t, wireType: r, data: i } of n.getUnknown() ?? []) e.tag(t, r).raw(i);
 	return e;
 }
-function tr(e, t, n, r) {
+function nr(e, t, n, r) {
 	switch (r.fieldKind) {
 		case "scalar":
 		case "enum":
-			nr(e, n.desc.typeName, r.name, r.scalar ?? x.INT32, r.number, n.get(r));
+			rr(e, n.desc.typeName, r.name, r.scalar ?? x.INT32, r.number, n.get(r));
 			break;
 		case "list":
-			ir(e, t, r, n.get(r));
+			ar(e, t, r, n.get(r));
 			break;
 		case "message":
-			rr(e, t, r, n.get(r));
+			ir(e, t, r, n.get(r));
 			break;
-		case "map": for (let [i, a] of n.get(r)) ar(e, t, r, i, a);
+		case "map": for (let [i, a] of n.get(r)) or(e, t, r, i, a);
 	}
 }
-function nr(e, t, n, r, i, a) {
-	or(e.tag(i, sr(r)), t, n, r, a);
-}
-function rr(e, t, n, r) {
-	n.delimitedEncoding ? er(e.tag(n.number, O.StartGroup), t, r).tag(n.number, O.EndGroup) : er(e.tag(n.number, O.LengthDelimited).fork(), t, r).join();
+function rr(e, t, n, r, i, a) {
+	sr(e.tag(i, cr(r)), t, n, r, a);
 }
 function ir(e, t, n, r) {
+	n.delimitedEncoding ? tr(e.tag(n.number, D.StartGroup), t, r).tag(n.number, D.EndGroup) : tr(e.tag(n.number, D.LengthDelimited).fork(), t, r).join();
+}
+function ar(e, t, n, r) {
 	if (n.listKind == "message") {
-		for (let i of r) rr(e, t, n, i);
+		for (let i of r) ir(e, t, n, i);
 		return;
 	}
 	let i = n.scalar ?? x.INT32;
 	if (n.packed) {
 		if (!r.size) return;
-		e.tag(n.number, O.LengthDelimited).fork();
-		for (let t of r) or(e, n.parent.typeName, n.name, i, t);
+		e.tag(n.number, D.LengthDelimited).fork();
+		for (let t of r) sr(e, n.parent.typeName, n.name, i, t);
 		e.join();
-	} else for (let t of r) nr(e, n.parent.typeName, n.name, i, n.number, t);
+	} else for (let t of r) rr(e, n.parent.typeName, n.name, i, n.number, t);
 }
-function ar(e, t, n, r, i) {
-	switch (e.tag(n.number, O.LengthDelimited).fork(), nr(e, n.parent.typeName, n.name, n.mapKey, 1, r), n.mapKind) {
+function or(e, t, n, r, i) {
+	switch (e.tag(n.number, D.LengthDelimited).fork(), rr(e, n.parent.typeName, n.name, n.mapKey, 1, r), n.mapKind) {
 		case "scalar":
 		case "enum":
-			nr(e, n.parent.typeName, n.name, n.scalar ?? x.INT32, 2, i);
+			rr(e, n.parent.typeName, n.name, n.scalar ?? x.INT32, 2, i);
 			break;
-		case "message": er(e.tag(2, O.LengthDelimited).fork(), t, i).join();
+		case "message": tr(e.tag(2, D.LengthDelimited).fork(), t, i).join();
 	}
 	e.join();
 }
-function or(e, t, n, r, i) {
+function sr(e, t, n, r, i) {
 	try {
 		switch (r) {
 			case x.STRING:
@@ -6667,23 +6667,23 @@ function or(e, t, n, r, i) {
 		throw e instanceof Error ? Error(`cannot encode field ${t}.${n} to binary: ${e.message}`) : e;
 	}
 }
-function sr(e) {
+function cr(e) {
 	switch (e) {
 		case x.BYTES:
-		case x.STRING: return O.LengthDelimited;
+		case x.STRING: return D.LengthDelimited;
 		case x.DOUBLE:
 		case x.FIXED64:
-		case x.SFIXED64: return O.Bit64;
+		case x.SFIXED64: return D.Bit64;
 		case x.FIXED32:
 		case x.SFIXED32:
-		case x.FLOAT: return O.Bit32;
-		default: return O.Varint;
+		case x.FLOAT: return D.Bit32;
+		default: return D.Varint;
 	}
 }
-function cr(e, t, ...n) {
+function lr(e, t, ...n) {
 	return n.reduce((e, t) => e.nestedMessages[t], e.messages[t]);
 }
-var lr = /* @__PURE__ */ cr(/* @__PURE__ */ Pt({
+var ur = /* @__PURE__ */ lr(/* @__PURE__ */ Pt({
 	name: "google/protobuf/descriptor.proto",
 	package: "google.protobuf",
 	messageType: [
@@ -8632,104 +8632,104 @@ var lr = /* @__PURE__ */ cr(/* @__PURE__ */ Pt({
 			}
 		]
 	}]
-}), 1), ur;
+}), 1), dr;
 (function(e) {
 	e[e.DECLARATION = 0] = "DECLARATION", e[e.UNVERIFIED = 1] = "UNVERIFIED";
-})(ur ||= {});
-var dr;
-(function(e) {
-	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.GROUP = 10] = "GROUP", e[e.MESSAGE = 11] = "MESSAGE", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.ENUM = 14] = "ENUM", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
 })(dr ||= {});
 var fr;
 (function(e) {
-	e[e.OPTIONAL = 1] = "OPTIONAL", e[e.REPEATED = 3] = "REPEATED", e[e.REQUIRED = 2] = "REQUIRED";
+	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.GROUP = 10] = "GROUP", e[e.MESSAGE = 11] = "MESSAGE", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.ENUM = 14] = "ENUM", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
 })(fr ||= {});
 var pr;
 (function(e) {
-	e[e.SPEED = 1] = "SPEED", e[e.CODE_SIZE = 2] = "CODE_SIZE", e[e.LITE_RUNTIME = 3] = "LITE_RUNTIME";
+	e[e.OPTIONAL = 1] = "OPTIONAL", e[e.REPEATED = 3] = "REPEATED", e[e.REQUIRED = 2] = "REQUIRED";
 })(pr ||= {});
 var mr;
 (function(e) {
-	e[e.STRING = 0] = "STRING", e[e.CORD = 1] = "CORD", e[e.STRING_PIECE = 2] = "STRING_PIECE";
+	e[e.SPEED = 1] = "SPEED", e[e.CODE_SIZE = 2] = "CODE_SIZE", e[e.LITE_RUNTIME = 3] = "LITE_RUNTIME";
 })(mr ||= {});
 var hr;
 (function(e) {
-	e[e.JS_NORMAL = 0] = "JS_NORMAL", e[e.JS_STRING = 1] = "JS_STRING", e[e.JS_NUMBER = 2] = "JS_NUMBER";
+	e[e.STRING = 0] = "STRING", e[e.CORD = 1] = "CORD", e[e.STRING_PIECE = 2] = "STRING_PIECE";
 })(hr ||= {});
 var gr;
 (function(e) {
-	e[e.RETENTION_UNKNOWN = 0] = "RETENTION_UNKNOWN", e[e.RETENTION_RUNTIME = 1] = "RETENTION_RUNTIME", e[e.RETENTION_SOURCE = 2] = "RETENTION_SOURCE";
+	e[e.JS_NORMAL = 0] = "JS_NORMAL", e[e.JS_STRING = 1] = "JS_STRING", e[e.JS_NUMBER = 2] = "JS_NUMBER";
 })(gr ||= {});
 var _r;
 (function(e) {
-	e[e.TARGET_TYPE_UNKNOWN = 0] = "TARGET_TYPE_UNKNOWN", e[e.TARGET_TYPE_FILE = 1] = "TARGET_TYPE_FILE", e[e.TARGET_TYPE_EXTENSION_RANGE = 2] = "TARGET_TYPE_EXTENSION_RANGE", e[e.TARGET_TYPE_MESSAGE = 3] = "TARGET_TYPE_MESSAGE", e[e.TARGET_TYPE_FIELD = 4] = "TARGET_TYPE_FIELD", e[e.TARGET_TYPE_ONEOF = 5] = "TARGET_TYPE_ONEOF", e[e.TARGET_TYPE_ENUM = 6] = "TARGET_TYPE_ENUM", e[e.TARGET_TYPE_ENUM_ENTRY = 7] = "TARGET_TYPE_ENUM_ENTRY", e[e.TARGET_TYPE_SERVICE = 8] = "TARGET_TYPE_SERVICE", e[e.TARGET_TYPE_METHOD = 9] = "TARGET_TYPE_METHOD";
+	e[e.RETENTION_UNKNOWN = 0] = "RETENTION_UNKNOWN", e[e.RETENTION_RUNTIME = 1] = "RETENTION_RUNTIME", e[e.RETENTION_SOURCE = 2] = "RETENTION_SOURCE";
 })(_r ||= {});
 var vr;
 (function(e) {
-	e[e.IDEMPOTENCY_UNKNOWN = 0] = "IDEMPOTENCY_UNKNOWN", e[e.NO_SIDE_EFFECTS = 1] = "NO_SIDE_EFFECTS", e[e.IDEMPOTENT = 2] = "IDEMPOTENT";
+	e[e.TARGET_TYPE_UNKNOWN = 0] = "TARGET_TYPE_UNKNOWN", e[e.TARGET_TYPE_FILE = 1] = "TARGET_TYPE_FILE", e[e.TARGET_TYPE_EXTENSION_RANGE = 2] = "TARGET_TYPE_EXTENSION_RANGE", e[e.TARGET_TYPE_MESSAGE = 3] = "TARGET_TYPE_MESSAGE", e[e.TARGET_TYPE_FIELD = 4] = "TARGET_TYPE_FIELD", e[e.TARGET_TYPE_ONEOF = 5] = "TARGET_TYPE_ONEOF", e[e.TARGET_TYPE_ENUM = 6] = "TARGET_TYPE_ENUM", e[e.TARGET_TYPE_ENUM_ENTRY = 7] = "TARGET_TYPE_ENUM_ENTRY", e[e.TARGET_TYPE_SERVICE = 8] = "TARGET_TYPE_SERVICE", e[e.TARGET_TYPE_METHOD = 9] = "TARGET_TYPE_METHOD";
 })(vr ||= {});
 var yr;
 (function(e) {
-	e[e.DEFAULT_SYMBOL_VISIBILITY_UNKNOWN = 0] = "DEFAULT_SYMBOL_VISIBILITY_UNKNOWN", e[e.EXPORT_ALL = 1] = "EXPORT_ALL", e[e.EXPORT_TOP_LEVEL = 2] = "EXPORT_TOP_LEVEL", e[e.LOCAL_ALL = 3] = "LOCAL_ALL", e[e.STRICT = 4] = "STRICT";
+	e[e.IDEMPOTENCY_UNKNOWN = 0] = "IDEMPOTENCY_UNKNOWN", e[e.NO_SIDE_EFFECTS = 1] = "NO_SIDE_EFFECTS", e[e.IDEMPOTENT = 2] = "IDEMPOTENT";
 })(yr ||= {});
 var br;
 (function(e) {
-	e[e.FIELD_PRESENCE_UNKNOWN = 0] = "FIELD_PRESENCE_UNKNOWN", e[e.EXPLICIT = 1] = "EXPLICIT", e[e.IMPLICIT = 2] = "IMPLICIT", e[e.LEGACY_REQUIRED = 3] = "LEGACY_REQUIRED";
+	e[e.DEFAULT_SYMBOL_VISIBILITY_UNKNOWN = 0] = "DEFAULT_SYMBOL_VISIBILITY_UNKNOWN", e[e.EXPORT_ALL = 1] = "EXPORT_ALL", e[e.EXPORT_TOP_LEVEL = 2] = "EXPORT_TOP_LEVEL", e[e.LOCAL_ALL = 3] = "LOCAL_ALL", e[e.STRICT = 4] = "STRICT";
 })(br ||= {});
 var xr;
 (function(e) {
-	e[e.ENUM_TYPE_UNKNOWN = 0] = "ENUM_TYPE_UNKNOWN", e[e.OPEN = 1] = "OPEN", e[e.CLOSED = 2] = "CLOSED";
+	e[e.FIELD_PRESENCE_UNKNOWN = 0] = "FIELD_PRESENCE_UNKNOWN", e[e.EXPLICIT = 1] = "EXPLICIT", e[e.IMPLICIT = 2] = "IMPLICIT", e[e.LEGACY_REQUIRED = 3] = "LEGACY_REQUIRED";
 })(xr ||= {});
 var Sr;
 (function(e) {
-	e[e.REPEATED_FIELD_ENCODING_UNKNOWN = 0] = "REPEATED_FIELD_ENCODING_UNKNOWN", e[e.PACKED = 1] = "PACKED", e[e.EXPANDED = 2] = "EXPANDED";
+	e[e.ENUM_TYPE_UNKNOWN = 0] = "ENUM_TYPE_UNKNOWN", e[e.OPEN = 1] = "OPEN", e[e.CLOSED = 2] = "CLOSED";
 })(Sr ||= {});
 var Cr;
 (function(e) {
-	e[e.UTF8_VALIDATION_UNKNOWN = 0] = "UTF8_VALIDATION_UNKNOWN", e[e.VERIFY = 2] = "VERIFY", e[e.NONE = 3] = "NONE";
+	e[e.REPEATED_FIELD_ENCODING_UNKNOWN = 0] = "REPEATED_FIELD_ENCODING_UNKNOWN", e[e.PACKED = 1] = "PACKED", e[e.EXPANDED = 2] = "EXPANDED";
 })(Cr ||= {});
 var wr;
 (function(e) {
-	e[e.MESSAGE_ENCODING_UNKNOWN = 0] = "MESSAGE_ENCODING_UNKNOWN", e[e.LENGTH_PREFIXED = 1] = "LENGTH_PREFIXED", e[e.DELIMITED = 2] = "DELIMITED";
+	e[e.UTF8_VALIDATION_UNKNOWN = 0] = "UTF8_VALIDATION_UNKNOWN", e[e.VERIFY = 2] = "VERIFY", e[e.NONE = 3] = "NONE";
 })(wr ||= {});
 var Tr;
 (function(e) {
-	e[e.JSON_FORMAT_UNKNOWN = 0] = "JSON_FORMAT_UNKNOWN", e[e.ALLOW = 1] = "ALLOW", e[e.LEGACY_BEST_EFFORT = 2] = "LEGACY_BEST_EFFORT";
+	e[e.MESSAGE_ENCODING_UNKNOWN = 0] = "MESSAGE_ENCODING_UNKNOWN", e[e.LENGTH_PREFIXED = 1] = "LENGTH_PREFIXED", e[e.DELIMITED = 2] = "DELIMITED";
 })(Tr ||= {});
 var Er;
 (function(e) {
-	e[e.ENFORCE_NAMING_STYLE_UNKNOWN = 0] = "ENFORCE_NAMING_STYLE_UNKNOWN", e[e.STYLE2024 = 1] = "STYLE2024", e[e.STYLE_LEGACY = 2] = "STYLE_LEGACY";
+	e[e.JSON_FORMAT_UNKNOWN = 0] = "JSON_FORMAT_UNKNOWN", e[e.ALLOW = 1] = "ALLOW", e[e.LEGACY_BEST_EFFORT = 2] = "LEGACY_BEST_EFFORT";
 })(Er ||= {});
 var Dr;
 (function(e) {
-	e[e.NONE = 0] = "NONE", e[e.SET = 1] = "SET", e[e.ALIAS = 2] = "ALIAS";
+	e[e.ENFORCE_NAMING_STYLE_UNKNOWN = 0] = "ENFORCE_NAMING_STYLE_UNKNOWN", e[e.STYLE2024 = 1] = "STYLE2024", e[e.STYLE_LEGACY = 2] = "STYLE_LEGACY";
 })(Dr ||= {});
 var Or;
 (function(e) {
-	e[e.EDITION_UNKNOWN = 0] = "EDITION_UNKNOWN", e[e.EDITION_LEGACY = 900] = "EDITION_LEGACY", e[e.EDITION_PROTO2 = 998] = "EDITION_PROTO2", e[e.EDITION_PROTO3 = 999] = "EDITION_PROTO3", e[e.EDITION_2023 = 1e3] = "EDITION_2023", e[e.EDITION_2024 = 1001] = "EDITION_2024", e[e.EDITION_1_TEST_ONLY = 1] = "EDITION_1_TEST_ONLY", e[e.EDITION_2_TEST_ONLY = 2] = "EDITION_2_TEST_ONLY", e[e.EDITION_99997_TEST_ONLY = 99997] = "EDITION_99997_TEST_ONLY", e[e.EDITION_99998_TEST_ONLY = 99998] = "EDITION_99998_TEST_ONLY", e[e.EDITION_99999_TEST_ONLY = 99999] = "EDITION_99999_TEST_ONLY", e[e.EDITION_MAX = 0x7fffffff] = "EDITION_MAX";
+	e[e.NONE = 0] = "NONE", e[e.SET = 1] = "SET", e[e.ALIAS = 2] = "ALIAS";
 })(Or ||= {});
 var kr;
 (function(e) {
-	e[e.VISIBILITY_UNSET = 0] = "VISIBILITY_UNSET", e[e.VISIBILITY_LOCAL = 1] = "VISIBILITY_LOCAL", e[e.VISIBILITY_EXPORT = 2] = "VISIBILITY_EXPORT";
+	e[e.EDITION_UNKNOWN = 0] = "EDITION_UNKNOWN", e[e.EDITION_LEGACY = 900] = "EDITION_LEGACY", e[e.EDITION_PROTO2 = 998] = "EDITION_PROTO2", e[e.EDITION_PROTO3 = 999] = "EDITION_PROTO3", e[e.EDITION_2023 = 1e3] = "EDITION_2023", e[e.EDITION_2024 = 1001] = "EDITION_2024", e[e.EDITION_1_TEST_ONLY = 1] = "EDITION_1_TEST_ONLY", e[e.EDITION_2_TEST_ONLY = 2] = "EDITION_2_TEST_ONLY", e[e.EDITION_99997_TEST_ONLY = 99997] = "EDITION_99997_TEST_ONLY", e[e.EDITION_99998_TEST_ONLY = 99998] = "EDITION_99998_TEST_ONLY", e[e.EDITION_99999_TEST_ONLY = 99999] = "EDITION_99999_TEST_ONLY", e[e.EDITION_MAX = 0x7fffffff] = "EDITION_MAX";
 })(kr ||= {});
-function P(e, t, ...n) {
+var Ar;
+(function(e) {
+	e[e.VISIBILITY_UNSET = 0] = "VISIBILITY_UNSET", e[e.VISIBILITY_LOCAL = 1] = "VISIBILITY_LOCAL", e[e.VISIBILITY_EXPORT = 2] = "VISIBILITY_EXPORT";
+})(Ar ||= {});
+function N(e, t, ...n) {
 	if (n.length == 0) return e.enums[t];
 	let r = n.pop();
 	return n.reduce((e, t) => e.nestedMessages[t], e.messages[t]).nestedEnums[r];
 }
-var Ar = { readUnknownFields: !0 };
-function jr(e) {
-	return e ? Object.assign(Object.assign({}, Ar), e) : Ar;
+var jr = { readUnknownFields: !0 };
+function Mr(e) {
+	return e ? Object.assign(Object.assign({}, jr), e) : jr;
 }
-function Mr(e, t, n) {
-	let r = Mn(e, void 0, !1);
-	return Nr(r, new tn(t), jr(n), !1, t.byteLength), r.message;
+function Nr(e, t, n) {
+	let r = Nn(e, void 0, !1);
+	return Pr(r, new nn(t), Mr(n), !1, t.byteLength), r.message;
 }
-function Nr(e, t, n, r, i) {
+function Pr(e, t, n, r, i) {
 	let a = r ? t.len : t.pos + i, o, s, c = e.getUnknown() ?? [];
-	for (; t.pos < a && ([o, s] = t.tag(), !(r && s == O.EndGroup));) {
+	for (; t.pos < a && ([o, s] = t.tag(), !(r && s == D.EndGroup));) {
 		let r = e.findNumber(o);
-		if (r) Pr(e, t, r, s, n);
+		if (r) Fr(e, t, r, s, n);
 		else {
 			let e = t.skip(s, o);
 			n.readUnknownFields && c.push({
@@ -8739,16 +8739,16 @@ function Nr(e, t, n, r, i) {
 			});
 		}
 	}
-	if (r && (s != O.EndGroup || o !== i)) throw Error("invalid end group tag");
+	if (r && (s != D.EndGroup || o !== i)) throw Error("invalid end group tag");
 	c.length > 0 && e.setUnknown(c);
 }
-function Pr(e, t, n, r, i) {
+function Fr(e, t, n, r, i) {
 	switch (n.fieldKind) {
 		case "scalar":
-			e.set(n, Rr(t, n.scalar));
+			e.set(n, zr(t, n.scalar));
 			break;
 		case "enum":
-			let a = Rr(t, x.INT32);
+			let a = zr(t, x.INT32);
 			if (n.enum.open) e.set(n, a);
 			else if (n.enum.values.some((e) => e.number === a)) e.set(n, a);
 			else if (i.readUnknownFields) {
@@ -8763,30 +8763,30 @@ function Pr(e, t, n, r, i) {
 			}
 			break;
 		case "message":
-			e.set(n, Lr(t, i, n, e.get(n)));
+			e.set(n, Rr(t, i, n, e.get(n)));
 			break;
 		case "list":
-			Ir(t, r, e.get(n), i);
+			Lr(t, r, e.get(n), i);
 			break;
-		case "map": Fr(t, e.get(n), i);
+		case "map": Ir(t, e.get(n), i);
 	}
 }
-function Fr(e, t, n) {
+function Ir(e, t, n) {
 	let r = t.field(), i, a, o = e.uint32(), s = e.pos + o;
 	for (; e.pos < s;) {
 		let [t] = e.tag();
 		switch (t) {
 			case 1:
-				i = Rr(e, r.mapKey);
+				i = zr(e, r.mapKey);
 				break;
 			case 2: switch (r.mapKind) {
 				case "scalar":
-					a = Rr(e, r.scalar);
+					a = zr(e, r.scalar);
 					break;
 				case "enum":
 					a = e.int32();
 					break;
-				case "message": a = Lr(e, n, r);
+				case "message": a = Rr(e, n, r);
 			}
 		}
 	}
@@ -8797,29 +8797,29 @@ function Fr(e, t, n) {
 		case "enum":
 			a = r.enum.values[0].number;
 			break;
-		case "message": a = Mn(r.message, void 0, !1);
+		case "message": a = Nn(r.message, void 0, !1);
 	}
 	t.set(i, a);
 }
-function Ir(e, t, n, r) {
+function Lr(e, t, n, r) {
 	let i = n.field();
 	if (i.listKind === "message") {
-		n.add(Lr(e, r, i));
+		n.add(Rr(e, r, i));
 		return;
 	}
 	let a = i.scalar ?? x.INT32;
-	if (t != O.LengthDelimited || a == x.STRING || a == x.BYTES) {
-		n.add(Rr(e, a));
+	if (t != D.LengthDelimited || a == x.STRING || a == x.BYTES) {
+		n.add(zr(e, a));
 		return;
 	}
 	let o = e.uint32() + e.pos;
-	for (; e.pos < o;) n.add(Rr(e, a));
+	for (; e.pos < o;) n.add(zr(e, a));
 }
-function Lr(e, t, n, r) {
-	let i = n.delimitedEncoding, a = r ?? Mn(n.message, void 0, !1);
-	return Nr(a, e, t, i, i ? n.number : e.uint32()), a;
+function Rr(e, t, n, r) {
+	let i = n.delimitedEncoding, a = r ?? Nn(n.message, void 0, !1);
+	return Pr(a, e, t, i, i ? n.number : e.uint32()), a;
 }
-function Rr(e, t) {
+function zr(e, t) {
 	switch (t) {
 		case x.STRING: return e.string();
 		case x.BOOL: return e.bool();
@@ -8838,379 +8838,379 @@ function Rr(e, t) {
 		case x.SINT32: return e.sint32();
 	}
 }
-function F(e, t) {
-	let n = Mr(lr, Rt(e));
+function Br(e, t) {
+	let n = Nr(ur, Rt(e));
 	return n.messageType.forEach(Ve), n.dependency = t?.map((e) => e.proto.name) ?? [], Ke(n, (e) => t?.find((t) => t.proto.name === e)).getFile(n.name);
 }
-function I(e, t, ...n) {
+function P(e, t, ...n) {
 	return n.reduce((e, t) => e.nestedMessages[t], e.messages[t]);
 }
 se({
-	ATAK: () => ts,
-	Admin: () => U,
-	AppOnly: () => Qo,
-	CannedMessages: () => ps,
-	Channel: () => zr,
-	ClientOnly: () => bs,
-	Config: () => qr,
-	ConnectionStatus: () => Fi,
-	LocalOnly: () => gs,
-	Mesh: () => V,
-	ModuleConfig: () => Ui,
-	Mqtt: () => Cs,
-	PaxCount: () => Ds,
-	Portnums: () => B,
-	PowerMon: () => As,
-	RemoteHardware: () => Rs,
-	Rtttl: () => Us,
-	StoreForward: () => Ks,
-	Telemetry: () => xa,
-	Xmodem: () => Pa
+	ATAK: () => rs,
+	Admin: () => V,
+	AppOnly: () => es,
+	CannedMessages: () => hs,
+	Channel: () => Vr,
+	ClientOnly: () => Ss,
+	Config: () => Yr,
+	ConnectionStatus: () => Li,
+	LocalOnly: () => vs,
+	Mesh: () => z,
+	ModuleConfig: () => Gi,
+	Mqtt: () => Ts,
+	PaxCount: () => ks,
+	Portnums: () => R,
+	PowerMon: () => Ms,
+	RemoteHardware: () => Bs,
+	Rtttl: () => Gs,
+	StoreForward: () => Js,
+	Telemetry: () => Ca,
+	Xmodem: () => Ia
 });
-var zr = m({
-	ChannelSchema: () => Ur,
-	ChannelSettingsSchema: () => Vr,
-	Channel_Role: () => Wr,
-	Channel_RoleSchema: () => Gr,
-	ModuleSettingsSchema: () => Hr,
-	file_channel: () => Br
-}), Br = /* @__PURE__ */ F("Cg1jaGFubmVsLnByb3RvEgptZXNodGFzdGljIrgBCg9DaGFubmVsU2V0dGluZ3MSFwoLY2hhbm5lbF9udW0YASABKA1CAhgBEgsKA3BzaxgCIAEoDBIMCgRuYW1lGAMgASgJEgoKAmlkGAQgASgHEhYKDnVwbGlua19lbmFibGVkGAUgASgIEhgKEGRvd25saW5rX2VuYWJsZWQYBiABKAgSMwoPbW9kdWxlX3NldHRpbmdzGAcgASgLMhoubWVzaHRhc3RpYy5Nb2R1bGVTZXR0aW5ncyJFCg5Nb2R1bGVTZXR0aW5ncxIaChJwb3NpdGlvbl9wcmVjaXNpb24YASABKA0SFwoPaXNfY2xpZW50X211dGVkGAIgASgIIqEBCgdDaGFubmVsEg0KBWluZGV4GAEgASgFEi0KCHNldHRpbmdzGAIgASgLMhsubWVzaHRhc3RpYy5DaGFubmVsU2V0dGluZ3MSJgoEcm9sZRgDIAEoDjIYLm1lc2h0YXN0aWMuQ2hhbm5lbC5Sb2xlIjAKBFJvbGUSDAoIRElTQUJMRUQQABILCgdQUklNQVJZEAESDQoJU0VDT05EQVJZEAJCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQ2hhbm5lbFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), Vr = /* @__PURE__ */ I(Br, 0), Hr = /* @__PURE__ */ I(Br, 1), Ur = /* @__PURE__ */ I(Br, 2), Wr = /* @__PURE__ */ function(e) {
+var Vr = m({
+	ChannelSchema: () => Gr,
+	ChannelSettingsSchema: () => Ur,
+	Channel_Role: () => Kr,
+	Channel_RoleSchema: () => qr,
+	ModuleSettingsSchema: () => Wr,
+	file_channel: () => Hr
+}), Hr = /* @__PURE__ */ Br("Cg1jaGFubmVsLnByb3RvEgptZXNodGFzdGljIrgBCg9DaGFubmVsU2V0dGluZ3MSFwoLY2hhbm5lbF9udW0YASABKA1CAhgBEgsKA3BzaxgCIAEoDBIMCgRuYW1lGAMgASgJEgoKAmlkGAQgASgHEhYKDnVwbGlua19lbmFibGVkGAUgASgIEhgKEGRvd25saW5rX2VuYWJsZWQYBiABKAgSMwoPbW9kdWxlX3NldHRpbmdzGAcgASgLMhoubWVzaHRhc3RpYy5Nb2R1bGVTZXR0aW5ncyJFCg5Nb2R1bGVTZXR0aW5ncxIaChJwb3NpdGlvbl9wcmVjaXNpb24YASABKA0SFwoPaXNfY2xpZW50X211dGVkGAIgASgIIqEBCgdDaGFubmVsEg0KBWluZGV4GAEgASgFEi0KCHNldHRpbmdzGAIgASgLMhsubWVzaHRhc3RpYy5DaGFubmVsU2V0dGluZ3MSJgoEcm9sZRgDIAEoDjIYLm1lc2h0YXN0aWMuQ2hhbm5lbC5Sb2xlIjAKBFJvbGUSDAoIRElTQUJMRUQQABILCgdQUklNQVJZEAESDQoJU0VDT05EQVJZEAJCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQ2hhbm5lbFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), Ur = /* @__PURE__ */ P(Hr, 0), Wr = /* @__PURE__ */ P(Hr, 1), Gr = /* @__PURE__ */ P(Hr, 2), Kr = /* @__PURE__ */ function(e) {
 	return e[e.DISABLED = 0] = "DISABLED", e[e.PRIMARY = 1] = "PRIMARY", e[e.SECONDARY = 2] = "SECONDARY", e;
-}({}), Gr = /* @__PURE__ */ P(Br, 2, 0), Kr = /* @__PURE__ */ F("Cg9kZXZpY2VfdWkucHJvdG8SCm1lc2h0YXN0aWMivgMKDkRldmljZVVJQ29uZmlnEg8KB3ZlcnNpb24YASABKA0SGQoRc2NyZWVuX2JyaWdodG5lc3MYAiABKA0SFgoOc2NyZWVuX3RpbWVvdXQYAyABKA0SEwoLc2NyZWVuX2xvY2sYBCABKAgSFQoNc2V0dGluZ3NfbG9jaxgFIAEoCBIQCghwaW5fY29kZRgGIAEoDRIgCgV0aGVtZRgHIAEoDjIRLm1lc2h0YXN0aWMuVGhlbWUSFQoNYWxlcnRfZW5hYmxlZBgIIAEoCBIWCg5iYW5uZXJfZW5hYmxlZBgJIAEoCBIUCgxyaW5nX3RvbmVfaWQYCiABKA0SJgoIbGFuZ3VhZ2UYCyABKA4yFC5tZXNodGFzdGljLkxhbmd1YWdlEisKC25vZGVfZmlsdGVyGAwgASgLMhYubWVzaHRhc3RpYy5Ob2RlRmlsdGVyEjEKDm5vZGVfaGlnaGxpZ2h0GA0gASgLMhkubWVzaHRhc3RpYy5Ob2RlSGlnaGxpZ2h0EhgKEGNhbGlicmF0aW9uX2RhdGEYDiABKAwSIQoIbWFwX2RhdGEYDyABKAsyDy5tZXNodGFzdGljLk1hcCKnAQoKTm9kZUZpbHRlchIWCg51bmtub3duX3N3aXRjaBgBIAEoCBIWCg5vZmZsaW5lX3N3aXRjaBgCIAEoCBIZChFwdWJsaWNfa2V5X3N3aXRjaBgDIAEoCBIRCglob3BzX2F3YXkYBCABKAUSFwoPcG9zaXRpb25fc3dpdGNoGAUgASgIEhEKCW5vZGVfbmFtZRgGIAEoCRIPCgdjaGFubmVsGAcgASgFIn4KDU5vZGVIaWdobGlnaHQSEwoLY2hhdF9zd2l0Y2gYASABKAgSFwoPcG9zaXRpb25fc3dpdGNoGAIgASgIEhgKEHRlbGVtZXRyeV9zd2l0Y2gYAyABKAgSEgoKaWFxX3N3aXRjaBgEIAEoCBIRCglub2RlX25hbWUYBSABKAkiPQoIR2VvUG9pbnQSDAoEem9vbRgBIAEoBRIQCghsYXRpdHVkZRgCIAEoBRIRCglsb25naXR1ZGUYAyABKAUiTAoDTWFwEiIKBGhvbWUYASABKAsyFC5tZXNodGFzdGljLkdlb1BvaW50Eg0KBXN0eWxlGAIgASgJEhIKCmZvbGxvd19ncHMYAyABKAgqJQoFVGhlbWUSCAoEREFSSxAAEgkKBUxJR0hUEAESBwoDUkVEEAIqqQIKCExhbmd1YWdlEgsKB0VOR0xJU0gQABIKCgZGUkVOQ0gQARIKCgZHRVJNQU4QAhILCgdJVEFMSUFOEAMSDgoKUE9SVFVHVUVTRRAEEgsKB1NQQU5JU0gQBRILCgdTV0VESVNIEAYSCwoHRklOTklTSBAHEgoKBlBPTElTSBAIEgsKB1RVUktJU0gQCRILCgdTRVJCSUFOEAoSCwoHUlVTU0lBThALEgkKBURVVENIEAwSCQoFR1JFRUsQDRINCglOT1JXRUdJQU4QDhINCglTTE9WRU5JQU4QDxINCglVS1JBSU5JQU4QEBINCglCVUxHQVJJQU4QERIWChJTSU1QTElGSUVEX0NISU5FU0UQHhIXChNUUkFESVRJT05BTF9DSElORVNFEB9CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIORGV2aWNlVUlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), qr = m({
-	ConfigSchema: () => Jr,
-	Config_BluetoothConfigSchema: () => Ai,
-	Config_BluetoothConfig_PairingMode: () => ji,
-	Config_BluetoothConfig_PairingModeSchema: () => Mi,
-	Config_DeviceConfigSchema: () => Yr,
-	Config_DeviceConfig_BuzzerMode: () => ei,
-	Config_DeviceConfig_BuzzerModeSchema: () => ti,
-	Config_DeviceConfig_RebroadcastMode: () => Qr,
-	Config_DeviceConfig_RebroadcastModeSchema: () => $r,
-	Config_DeviceConfig_Role: () => Xr,
-	Config_DeviceConfig_RoleSchema: () => Zr,
-	Config_DisplayConfigSchema: () => mi,
-	Config_DisplayConfig_CompassOrientation: () => Ci,
-	Config_DisplayConfig_CompassOrientationSchema: () => wi,
-	Config_DisplayConfig_DisplayMode: () => xi,
-	Config_DisplayConfig_DisplayModeSchema: () => Si,
-	Config_DisplayConfig_DisplayUnits: () => _i,
-	Config_DisplayConfig_DisplayUnitsSchema: () => vi,
-	Config_DisplayConfig_GpsCoordinateFormat: () => hi,
-	Config_DisplayConfig_GpsCoordinateFormatSchema: () => gi,
-	Config_DisplayConfig_OledType: () => yi,
-	Config_DisplayConfig_OledTypeSchema: () => bi,
-	Config_LoRaConfigSchema: () => Ti,
-	Config_LoRaConfig_ModemPreset: () => Oi,
-	Config_LoRaConfig_ModemPresetSchema: () => ki,
-	Config_LoRaConfig_RegionCode: () => Ei,
-	Config_LoRaConfig_RegionCodeSchema: () => Di,
-	Config_NetworkConfigSchema: () => ci,
-	Config_NetworkConfig_AddressMode: () => ui,
-	Config_NetworkConfig_AddressModeSchema: () => di,
-	Config_NetworkConfig_IpV4ConfigSchema: () => li,
-	Config_NetworkConfig_ProtocolFlags: () => fi,
-	Config_NetworkConfig_ProtocolFlagsSchema: () => pi,
-	Config_PositionConfigSchema: () => ni,
-	Config_PositionConfig_GpsMode: () => ai,
-	Config_PositionConfig_GpsModeSchema: () => oi,
-	Config_PositionConfig_PositionFlags: () => ri,
-	Config_PositionConfig_PositionFlagsSchema: () => ii,
-	Config_PowerConfigSchema: () => si,
-	Config_SecurityConfigSchema: () => Ni,
-	Config_SessionkeyConfigSchema: () => Pi,
-	file_config: () => R
-}), R = /* @__PURE__ */ F("Cgxjb25maWcucHJvdG8SCm1lc2h0YXN0aWMipigKBkNvbmZpZxIxCgZkZXZpY2UYASABKAsyHy5tZXNodGFzdGljLkNvbmZpZy5EZXZpY2VDb25maWdIABI1Cghwb3NpdGlvbhgCIAEoCzIhLm1lc2h0YXN0aWMuQ29uZmlnLlBvc2l0aW9uQ29uZmlnSAASLwoFcG93ZXIYAyABKAsyHi5tZXNodGFzdGljLkNvbmZpZy5Qb3dlckNvbmZpZ0gAEjMKB25ldHdvcmsYBCABKAsyIC5tZXNodGFzdGljLkNvbmZpZy5OZXR3b3JrQ29uZmlnSAASMwoHZGlzcGxheRgFIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWdIABItCgRsb3JhGAYgASgLMh0ubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZ0gAEjcKCWJsdWV0b290aBgHIAEoCzIiLm1lc2h0YXN0aWMuQ29uZmlnLkJsdWV0b290aENvbmZpZ0gAEjUKCHNlY3VyaXR5GAggASgLMiEubWVzaHRhc3RpYy5Db25maWcuU2VjdXJpdHlDb25maWdIABI5CgpzZXNzaW9ua2V5GAkgASgLMiMubWVzaHRhc3RpYy5Db25maWcuU2Vzc2lvbmtleUNvbmZpZ0gAEi8KCWRldmljZV91aRgKIAEoCzIaLm1lc2h0YXN0aWMuRGV2aWNlVUlDb25maWdIABrMBgoMRGV2aWNlQ29uZmlnEjIKBHJvbGUYASABKA4yJC5tZXNodGFzdGljLkNvbmZpZy5EZXZpY2VDb25maWcuUm9sZRIaCg5zZXJpYWxfZW5hYmxlZBgCIAEoCEICGAESEwoLYnV0dG9uX2dwaW8YBCABKA0SEwoLYnV6emVyX2dwaW8YBSABKA0SSQoQcmVicm9hZGNhc3RfbW9kZRgGIAEoDjIvLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZy5SZWJyb2FkY2FzdE1vZGUSIAoYbm9kZV9pbmZvX2Jyb2FkY2FzdF9zZWNzGAcgASgNEiIKGmRvdWJsZV90YXBfYXNfYnV0dG9uX3ByZXNzGAggASgIEhYKCmlzX21hbmFnZWQYCSABKAhCAhgBEhwKFGRpc2FibGVfdHJpcGxlX2NsaWNrGAogASgIEg0KBXR6ZGVmGAsgASgJEh4KFmxlZF9oZWFydGJlYXRfZGlzYWJsZWQYDCABKAgSPwoLYnV6emVyX21vZGUYDSABKA4yKi5tZXNodGFzdGljLkNvbmZpZy5EZXZpY2VDb25maWcuQnV6emVyTW9kZSK/AQoEUm9sZRIKCgZDTElFTlQQABIPCgtDTElFTlRfTVVURRABEgoKBlJPVVRFUhACEhUKDVJPVVRFUl9DTElFTlQQAxoCCAESDAoIUkVQRUFURVIQBBILCgdUUkFDS0VSEAUSCgoGU0VOU09SEAYSBwoDVEFLEAcSEQoNQ0xJRU5UX0hJRERFThAIEhIKDkxPU1RfQU5EX0ZPVU5EEAkSDwoLVEFLX1RSQUNLRVIQChIPCgtST1VURVJfTEFURRALInMKD1JlYnJvYWRjYXN0TW9kZRIHCgNBTEwQABIVChFBTExfU0tJUF9ERUNPRElORxABEg4KCkxPQ0FMX09OTFkQAhIOCgpLTk9XTl9PTkxZEAMSCAoETk9ORRAEEhYKEkNPUkVfUE9SVE5VTVNfT05MWRAFIlQKCkJ1enplck1vZGUSDwoLQUxMX0VOQUJMRUQQABIMCghESVNBQkxFRBABEhYKEk5PVElGSUNBVElPTlNfT05MWRACEg8KC1NZU1RFTV9PTkxZEAMakQUKDlBvc2l0aW9uQ29uZmlnEh8KF3Bvc2l0aW9uX2Jyb2FkY2FzdF9zZWNzGAEgASgNEigKIHBvc2l0aW9uX2Jyb2FkY2FzdF9zbWFydF9lbmFibGVkGAIgASgIEhYKDmZpeGVkX3Bvc2l0aW9uGAMgASgIEhcKC2dwc19lbmFibGVkGAQgASgIQgIYARIbChNncHNfdXBkYXRlX2ludGVydmFsGAUgASgNEhwKEGdwc19hdHRlbXB0X3RpbWUYBiABKA1CAhgBEhYKDnBvc2l0aW9uX2ZsYWdzGAcgASgNEg8KB3J4X2dwaW8YCCABKA0SDwoHdHhfZ3BpbxgJIAEoDRIoCiBicm9hZGNhc3Rfc21hcnRfbWluaW11bV9kaXN0YW5jZRgKIAEoDRItCiVicm9hZGNhc3Rfc21hcnRfbWluaW11bV9pbnRlcnZhbF9zZWNzGAsgASgNEhMKC2dwc19lbl9ncGlvGAwgASgNEjsKCGdwc19tb2RlGA0gASgOMikubWVzaHRhc3RpYy5Db25maWcuUG9zaXRpb25Db25maWcuR3BzTW9kZSKrAQoNUG9zaXRpb25GbGFncxIJCgVVTlNFVBAAEgwKCEFMVElUVURFEAESEAoMQUxUSVRVREVfTVNMEAISFgoSR0VPSURBTF9TRVBBUkFUSU9OEAQSBwoDRE9QEAgSCQoFSFZET1AQEBINCglTQVRJTlZJRVcQIBIKCgZTRVFfTk8QQBIOCglUSU1FU1RBTVAQgAESDAoHSEVBRElORxCAAhIKCgVTUEVFRBCABCI1CgdHcHNNb2RlEgwKCERJU0FCTEVEEAASCwoHRU5BQkxFRBABEg8KC05PVF9QUkVTRU5UEAIahAIKC1Bvd2VyQ29uZmlnEhcKD2lzX3Bvd2VyX3NhdmluZxgBIAEoCBImCh5vbl9iYXR0ZXJ5X3NodXRkb3duX2FmdGVyX3NlY3MYAiABKA0SHwoXYWRjX211bHRpcGxpZXJfb3ZlcnJpZGUYAyABKAISGwoTd2FpdF9ibHVldG9vdGhfc2VjcxgEIAEoDRIQCghzZHNfc2VjcxgGIAEoDRIPCgdsc19zZWNzGAcgASgNEhUKDW1pbl93YWtlX3NlY3MYCCABKA0SIgoaZGV2aWNlX2JhdHRlcnlfaW5hX2FkZHJlc3MYCSABKA0SGAoQcG93ZXJtb25fZW5hYmxlcxggIAEoBBrlAwoNTmV0d29ya0NvbmZpZxIUCgx3aWZpX2VuYWJsZWQYASABKAgSEQoJd2lmaV9zc2lkGAMgASgJEhAKCHdpZmlfcHNrGAQgASgJEhIKCm50cF9zZXJ2ZXIYBSABKAkSEwoLZXRoX2VuYWJsZWQYBiABKAgSQgoMYWRkcmVzc19tb2RlGAcgASgOMiwubWVzaHRhc3RpYy5Db25maWcuTmV0d29ya0NvbmZpZy5BZGRyZXNzTW9kZRJACgtpcHY0X2NvbmZpZxgIIAEoCzIrLm1lc2h0YXN0aWMuQ29uZmlnLk5ldHdvcmtDb25maWcuSXBWNENvbmZpZxIWCg5yc3lzbG9nX3NlcnZlchgJIAEoCRIZChFlbmFibGVkX3Byb3RvY29scxgKIAEoDRIUCgxpcHY2X2VuYWJsZWQYCyABKAgaRgoKSXBWNENvbmZpZxIKCgJpcBgBIAEoBxIPCgdnYXRld2F5GAIgASgHEg4KBnN1Ym5ldBgDIAEoBxILCgNkbnMYBCABKAciIwoLQWRkcmVzc01vZGUSCAoEREhDUBAAEgoKBlNUQVRJQxABIjQKDVByb3RvY29sRmxhZ3MSEAoMTk9fQlJPQURDQVNUEAASEQoNVURQX0JST0FEQ0FTVBABGvwHCg1EaXNwbGF5Q29uZmlnEhYKDnNjcmVlbl9vbl9zZWNzGAEgASgNEkgKCmdwc19mb3JtYXQYAiABKA4yNC5tZXNodGFzdGljLkNvbmZpZy5EaXNwbGF5Q29uZmlnLkdwc0Nvb3JkaW5hdGVGb3JtYXQSIQoZYXV0b19zY3JlZW5fY2Fyb3VzZWxfc2VjcxgDIAEoDRIZChFjb21wYXNzX25vcnRoX3RvcBgEIAEoCBITCgtmbGlwX3NjcmVlbhgFIAEoCBI8CgV1bml0cxgGIAEoDjItLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWcuRGlzcGxheVVuaXRzEjcKBG9sZWQYByABKA4yKS5tZXNodGFzdGljLkNvbmZpZy5EaXNwbGF5Q29uZmlnLk9sZWRUeXBlEkEKC2Rpc3BsYXltb2RlGAggASgOMiwubWVzaHRhc3RpYy5Db25maWcuRGlzcGxheUNvbmZpZy5EaXNwbGF5TW9kZRIUCgxoZWFkaW5nX2JvbGQYCSABKAgSHQoVd2FrZV9vbl90YXBfb3JfbW90aW9uGAogASgIElAKE2NvbXBhc3Nfb3JpZW50YXRpb24YCyABKA4yMy5tZXNodGFzdGljLkNvbmZpZy5EaXNwbGF5Q29uZmlnLkNvbXBhc3NPcmllbnRhdGlvbhIVCg11c2VfMTJoX2Nsb2NrGAwgASgIIk0KE0dwc0Nvb3JkaW5hdGVGb3JtYXQSBwoDREVDEAASBwoDRE1TEAESBwoDVVRNEAISCAoETUdSUxADEgcKA09MQxAEEggKBE9TR1IQBSIoCgxEaXNwbGF5VW5pdHMSCgoGTUVUUklDEAASDAoISU1QRVJJQUwQASJlCghPbGVkVHlwZRINCglPTEVEX0FVVE8QABIQCgxPTEVEX1NTRDEzMDYQARIPCgtPTEVEX1NIMTEwNhACEg8KC09MRURfU0gxMTA3EAMSFgoST0xFRF9TSDExMDdfMTI4XzY0EAQiQQoLRGlzcGxheU1vZGUSCwoHREVGQVVMVBAAEgwKCFRXT0NPTE9SEAESDAoISU5WRVJURUQQAhIJCgVDT0xPUhADIroBChJDb21wYXNzT3JpZW50YXRpb24SDQoJREVHUkVFU18wEAASDgoKREVHUkVFU185MBABEg8KC0RFR1JFRVNfMTgwEAISDwoLREVHUkVFU18yNzAQAxIWChJERUdSRUVTXzBfSU5WRVJURUQQBBIXChNERUdSRUVTXzkwX0lOVkVSVEVEEAUSGAoUREVHUkVFU18xODBfSU5WRVJURUQQBhIYChRERUdSRUVTXzI3MF9JTlZFUlRFRBAHGqoHCgpMb1JhQ29uZmlnEhIKCnVzZV9wcmVzZXQYASABKAgSPwoMbW9kZW1fcHJlc2V0GAIgASgOMikubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZy5Nb2RlbVByZXNldBIRCgliYW5kd2lkdGgYAyABKA0SFQoNc3ByZWFkX2ZhY3RvchgEIAEoDRITCgtjb2RpbmdfcmF0ZRgFIAEoDRIYChBmcmVxdWVuY3lfb2Zmc2V0GAYgASgCEjgKBnJlZ2lvbhgHIAEoDjIoLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcuUmVnaW9uQ29kZRIRCglob3BfbGltaXQYCCABKA0SEgoKdHhfZW5hYmxlZBgJIAEoCBIQCgh0eF9wb3dlchgKIAEoBRITCgtjaGFubmVsX251bRgLIAEoDRIbChNvdmVycmlkZV9kdXR5X2N5Y2xlGAwgASgIEh4KFnN4MTI2eF9yeF9ib29zdGVkX2dhaW4YDSABKAgSGgoSb3ZlcnJpZGVfZnJlcXVlbmN5GA4gASgCEhcKD3BhX2Zhbl9kaXNhYmxlZBgPIAEoCBIXCg9pZ25vcmVfaW5jb21pbmcYZyADKA0SEwoLaWdub3JlX21xdHQYaCABKAgSGQoRY29uZmlnX29rX3RvX21xdHQYaSABKAgi/gEKClJlZ2lvbkNvZGUSCQoFVU5TRVQQABIGCgJVUxABEgoKBkVVXzQzMxACEgoKBkVVXzg2OBADEgYKAkNOEAQSBgoCSlAQBRIHCgNBTloQBhIGCgJLUhAHEgYKAlRXEAgSBgoCUlUQCRIGCgJJThAKEgoKBk5aXzg2NRALEgYKAlRIEAwSCwoHTE9SQV8yNBANEgoKBlVBXzQzMxAOEgoKBlVBXzg2OBAPEgoKBk1ZXzQzMxAQEgoKBk1ZXzkxORAREgoKBlNHXzkyMxASEgoKBlBIXzQzMxATEgoKBlBIXzg2OBAUEgoKBlBIXzkxNRAVEgsKB0FOWl80MzMQFiKpAQoLTW9kZW1QcmVzZXQSDQoJTE9OR19GQVNUEAASDQoJTE9OR19TTE9XEAESFgoOVkVSWV9MT05HX1NMT1cQAhoCCAESDwoLTUVESVVNX1NMT1cQAxIPCgtNRURJVU1fRkFTVBAEEg4KClNIT1JUX1NMT1cQBRIOCgpTSE9SVF9GQVNUEAYSEQoNTE9OR19NT0RFUkFURRAHEg8KC1NIT1JUX1RVUkJPEAgarQEKD0JsdWV0b290aENvbmZpZxIPCgdlbmFibGVkGAEgASgIEjwKBG1vZGUYAiABKA4yLi5tZXNodGFzdGljLkNvbmZpZy5CbHVldG9vdGhDb25maWcuUGFpcmluZ01vZGUSEQoJZml4ZWRfcGluGAMgASgNIjgKC1BhaXJpbmdNb2RlEg4KClJBTkRPTV9QSU4QABINCglGSVhFRF9QSU4QARIKCgZOT19QSU4QAhq2AQoOU2VjdXJpdHlDb25maWcSEgoKcHVibGljX2tleRgBIAEoDBITCgtwcml2YXRlX2tleRgCIAEoDBIRCglhZG1pbl9rZXkYAyADKAwSEgoKaXNfbWFuYWdlZBgEIAEoCBIWCg5zZXJpYWxfZW5hYmxlZBgFIAEoCBIdChVkZWJ1Z19sb2dfYXBpX2VuYWJsZWQYBiABKAgSHQoVYWRtaW5fY2hhbm5lbF9lbmFibGVkGAggASgIGhIKEFNlc3Npb25rZXlDb25maWdCEQoPcGF5bG9hZF92YXJpYW50QmEKE2NvbS5nZWVrc3ZpbGxlLm1lc2hCDENvbmZpZ1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [Kr]), Jr = /* @__PURE__ */ I(R, 0), Yr = /* @__PURE__ */ I(R, 0, 0), Xr = /* @__PURE__ */ function(e) {
+}({}), qr = /* @__PURE__ */ N(Hr, 2, 0), Jr = /* @__PURE__ */ Br("Cg9kZXZpY2VfdWkucHJvdG8SCm1lc2h0YXN0aWMivgMKDkRldmljZVVJQ29uZmlnEg8KB3ZlcnNpb24YASABKA0SGQoRc2NyZWVuX2JyaWdodG5lc3MYAiABKA0SFgoOc2NyZWVuX3RpbWVvdXQYAyABKA0SEwoLc2NyZWVuX2xvY2sYBCABKAgSFQoNc2V0dGluZ3NfbG9jaxgFIAEoCBIQCghwaW5fY29kZRgGIAEoDRIgCgV0aGVtZRgHIAEoDjIRLm1lc2h0YXN0aWMuVGhlbWUSFQoNYWxlcnRfZW5hYmxlZBgIIAEoCBIWCg5iYW5uZXJfZW5hYmxlZBgJIAEoCBIUCgxyaW5nX3RvbmVfaWQYCiABKA0SJgoIbGFuZ3VhZ2UYCyABKA4yFC5tZXNodGFzdGljLkxhbmd1YWdlEisKC25vZGVfZmlsdGVyGAwgASgLMhYubWVzaHRhc3RpYy5Ob2RlRmlsdGVyEjEKDm5vZGVfaGlnaGxpZ2h0GA0gASgLMhkubWVzaHRhc3RpYy5Ob2RlSGlnaGxpZ2h0EhgKEGNhbGlicmF0aW9uX2RhdGEYDiABKAwSIQoIbWFwX2RhdGEYDyABKAsyDy5tZXNodGFzdGljLk1hcCKnAQoKTm9kZUZpbHRlchIWCg51bmtub3duX3N3aXRjaBgBIAEoCBIWCg5vZmZsaW5lX3N3aXRjaBgCIAEoCBIZChFwdWJsaWNfa2V5X3N3aXRjaBgDIAEoCBIRCglob3BzX2F3YXkYBCABKAUSFwoPcG9zaXRpb25fc3dpdGNoGAUgASgIEhEKCW5vZGVfbmFtZRgGIAEoCRIPCgdjaGFubmVsGAcgASgFIn4KDU5vZGVIaWdobGlnaHQSEwoLY2hhdF9zd2l0Y2gYASABKAgSFwoPcG9zaXRpb25fc3dpdGNoGAIgASgIEhgKEHRlbGVtZXRyeV9zd2l0Y2gYAyABKAgSEgoKaWFxX3N3aXRjaBgEIAEoCBIRCglub2RlX25hbWUYBSABKAkiPQoIR2VvUG9pbnQSDAoEem9vbRgBIAEoBRIQCghsYXRpdHVkZRgCIAEoBRIRCglsb25naXR1ZGUYAyABKAUiTAoDTWFwEiIKBGhvbWUYASABKAsyFC5tZXNodGFzdGljLkdlb1BvaW50Eg0KBXN0eWxlGAIgASgJEhIKCmZvbGxvd19ncHMYAyABKAgqJQoFVGhlbWUSCAoEREFSSxAAEgkKBUxJR0hUEAESBwoDUkVEEAIqqQIKCExhbmd1YWdlEgsKB0VOR0xJU0gQABIKCgZGUkVOQ0gQARIKCgZHRVJNQU4QAhILCgdJVEFMSUFOEAMSDgoKUE9SVFVHVUVTRRAEEgsKB1NQQU5JU0gQBRILCgdTV0VESVNIEAYSCwoHRklOTklTSBAHEgoKBlBPTElTSBAIEgsKB1RVUktJU0gQCRILCgdTRVJCSUFOEAoSCwoHUlVTU0lBThALEgkKBURVVENIEAwSCQoFR1JFRUsQDRINCglOT1JXRUdJQU4QDhINCglTTE9WRU5JQU4QDxINCglVS1JBSU5JQU4QEBINCglCVUxHQVJJQU4QERIWChJTSU1QTElGSUVEX0NISU5FU0UQHhIXChNUUkFESVRJT05BTF9DSElORVNFEB9CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIORGV2aWNlVUlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), Yr = m({
+	ConfigSchema: () => Xr,
+	Config_BluetoothConfigSchema: () => Mi,
+	Config_BluetoothConfig_PairingMode: () => Ni,
+	Config_BluetoothConfig_PairingModeSchema: () => Pi,
+	Config_DeviceConfigSchema: () => Zr,
+	Config_DeviceConfig_BuzzerMode: () => ni,
+	Config_DeviceConfig_BuzzerModeSchema: () => ri,
+	Config_DeviceConfig_RebroadcastMode: () => ei,
+	Config_DeviceConfig_RebroadcastModeSchema: () => ti,
+	Config_DeviceConfig_Role: () => Qr,
+	Config_DeviceConfig_RoleSchema: () => $r,
+	Config_DisplayConfigSchema: () => gi,
+	Config_DisplayConfig_CompassOrientation: () => Ti,
+	Config_DisplayConfig_CompassOrientationSchema: () => Ei,
+	Config_DisplayConfig_DisplayMode: () => Ci,
+	Config_DisplayConfig_DisplayModeSchema: () => wi,
+	Config_DisplayConfig_DisplayUnits: () => yi,
+	Config_DisplayConfig_DisplayUnitsSchema: () => bi,
+	Config_DisplayConfig_GpsCoordinateFormat: () => _i,
+	Config_DisplayConfig_GpsCoordinateFormatSchema: () => vi,
+	Config_DisplayConfig_OledType: () => xi,
+	Config_DisplayConfig_OledTypeSchema: () => Si,
+	Config_LoRaConfigSchema: () => Di,
+	Config_LoRaConfig_ModemPreset: () => Ai,
+	Config_LoRaConfig_ModemPresetSchema: () => ji,
+	Config_LoRaConfig_RegionCode: () => Oi,
+	Config_LoRaConfig_RegionCodeSchema: () => ki,
+	Config_NetworkConfigSchema: () => ui,
+	Config_NetworkConfig_AddressMode: () => fi,
+	Config_NetworkConfig_AddressModeSchema: () => pi,
+	Config_NetworkConfig_IpV4ConfigSchema: () => di,
+	Config_NetworkConfig_ProtocolFlags: () => mi,
+	Config_NetworkConfig_ProtocolFlagsSchema: () => hi,
+	Config_PositionConfigSchema: () => ii,
+	Config_PositionConfig_GpsMode: () => si,
+	Config_PositionConfig_GpsModeSchema: () => ci,
+	Config_PositionConfig_PositionFlags: () => ai,
+	Config_PositionConfig_PositionFlagsSchema: () => oi,
+	Config_PowerConfigSchema: () => li,
+	Config_SecurityConfigSchema: () => Fi,
+	Config_SessionkeyConfigSchema: () => Ii,
+	file_config: () => F
+}), F = /* @__PURE__ */ Br("Cgxjb25maWcucHJvdG8SCm1lc2h0YXN0aWMipigKBkNvbmZpZxIxCgZkZXZpY2UYASABKAsyHy5tZXNodGFzdGljLkNvbmZpZy5EZXZpY2VDb25maWdIABI1Cghwb3NpdGlvbhgCIAEoCzIhLm1lc2h0YXN0aWMuQ29uZmlnLlBvc2l0aW9uQ29uZmlnSAASLwoFcG93ZXIYAyABKAsyHi5tZXNodGFzdGljLkNvbmZpZy5Qb3dlckNvbmZpZ0gAEjMKB25ldHdvcmsYBCABKAsyIC5tZXNodGFzdGljLkNvbmZpZy5OZXR3b3JrQ29uZmlnSAASMwoHZGlzcGxheRgFIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWdIABItCgRsb3JhGAYgASgLMh0ubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZ0gAEjcKCWJsdWV0b290aBgHIAEoCzIiLm1lc2h0YXN0aWMuQ29uZmlnLkJsdWV0b290aENvbmZpZ0gAEjUKCHNlY3VyaXR5GAggASgLMiEubWVzaHRhc3RpYy5Db25maWcuU2VjdXJpdHlDb25maWdIABI5CgpzZXNzaW9ua2V5GAkgASgLMiMubWVzaHRhc3RpYy5Db25maWcuU2Vzc2lvbmtleUNvbmZpZ0gAEi8KCWRldmljZV91aRgKIAEoCzIaLm1lc2h0YXN0aWMuRGV2aWNlVUlDb25maWdIABrMBgoMRGV2aWNlQ29uZmlnEjIKBHJvbGUYASABKA4yJC5tZXNodGFzdGljLkNvbmZpZy5EZXZpY2VDb25maWcuUm9sZRIaCg5zZXJpYWxfZW5hYmxlZBgCIAEoCEICGAESEwoLYnV0dG9uX2dwaW8YBCABKA0SEwoLYnV6emVyX2dwaW8YBSABKA0SSQoQcmVicm9hZGNhc3RfbW9kZRgGIAEoDjIvLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZy5SZWJyb2FkY2FzdE1vZGUSIAoYbm9kZV9pbmZvX2Jyb2FkY2FzdF9zZWNzGAcgASgNEiIKGmRvdWJsZV90YXBfYXNfYnV0dG9uX3ByZXNzGAggASgIEhYKCmlzX21hbmFnZWQYCSABKAhCAhgBEhwKFGRpc2FibGVfdHJpcGxlX2NsaWNrGAogASgIEg0KBXR6ZGVmGAsgASgJEh4KFmxlZF9oZWFydGJlYXRfZGlzYWJsZWQYDCABKAgSPwoLYnV6emVyX21vZGUYDSABKA4yKi5tZXNodGFzdGljLkNvbmZpZy5EZXZpY2VDb25maWcuQnV6emVyTW9kZSK/AQoEUm9sZRIKCgZDTElFTlQQABIPCgtDTElFTlRfTVVURRABEgoKBlJPVVRFUhACEhUKDVJPVVRFUl9DTElFTlQQAxoCCAESDAoIUkVQRUFURVIQBBILCgdUUkFDS0VSEAUSCgoGU0VOU09SEAYSBwoDVEFLEAcSEQoNQ0xJRU5UX0hJRERFThAIEhIKDkxPU1RfQU5EX0ZPVU5EEAkSDwoLVEFLX1RSQUNLRVIQChIPCgtST1VURVJfTEFURRALInMKD1JlYnJvYWRjYXN0TW9kZRIHCgNBTEwQABIVChFBTExfU0tJUF9ERUNPRElORxABEg4KCkxPQ0FMX09OTFkQAhIOCgpLTk9XTl9PTkxZEAMSCAoETk9ORRAEEhYKEkNPUkVfUE9SVE5VTVNfT05MWRAFIlQKCkJ1enplck1vZGUSDwoLQUxMX0VOQUJMRUQQABIMCghESVNBQkxFRBABEhYKEk5PVElGSUNBVElPTlNfT05MWRACEg8KC1NZU1RFTV9PTkxZEAMakQUKDlBvc2l0aW9uQ29uZmlnEh8KF3Bvc2l0aW9uX2Jyb2FkY2FzdF9zZWNzGAEgASgNEigKIHBvc2l0aW9uX2Jyb2FkY2FzdF9zbWFydF9lbmFibGVkGAIgASgIEhYKDmZpeGVkX3Bvc2l0aW9uGAMgASgIEhcKC2dwc19lbmFibGVkGAQgASgIQgIYARIbChNncHNfdXBkYXRlX2ludGVydmFsGAUgASgNEhwKEGdwc19hdHRlbXB0X3RpbWUYBiABKA1CAhgBEhYKDnBvc2l0aW9uX2ZsYWdzGAcgASgNEg8KB3J4X2dwaW8YCCABKA0SDwoHdHhfZ3BpbxgJIAEoDRIoCiBicm9hZGNhc3Rfc21hcnRfbWluaW11bV9kaXN0YW5jZRgKIAEoDRItCiVicm9hZGNhc3Rfc21hcnRfbWluaW11bV9pbnRlcnZhbF9zZWNzGAsgASgNEhMKC2dwc19lbl9ncGlvGAwgASgNEjsKCGdwc19tb2RlGA0gASgOMikubWVzaHRhc3RpYy5Db25maWcuUG9zaXRpb25Db25maWcuR3BzTW9kZSKrAQoNUG9zaXRpb25GbGFncxIJCgVVTlNFVBAAEgwKCEFMVElUVURFEAESEAoMQUxUSVRVREVfTVNMEAISFgoSR0VPSURBTF9TRVBBUkFUSU9OEAQSBwoDRE9QEAgSCQoFSFZET1AQEBINCglTQVRJTlZJRVcQIBIKCgZTRVFfTk8QQBIOCglUSU1FU1RBTVAQgAESDAoHSEVBRElORxCAAhIKCgVTUEVFRBCABCI1CgdHcHNNb2RlEgwKCERJU0FCTEVEEAASCwoHRU5BQkxFRBABEg8KC05PVF9QUkVTRU5UEAIahAIKC1Bvd2VyQ29uZmlnEhcKD2lzX3Bvd2VyX3NhdmluZxgBIAEoCBImCh5vbl9iYXR0ZXJ5X3NodXRkb3duX2FmdGVyX3NlY3MYAiABKA0SHwoXYWRjX211bHRpcGxpZXJfb3ZlcnJpZGUYAyABKAISGwoTd2FpdF9ibHVldG9vdGhfc2VjcxgEIAEoDRIQCghzZHNfc2VjcxgGIAEoDRIPCgdsc19zZWNzGAcgASgNEhUKDW1pbl93YWtlX3NlY3MYCCABKA0SIgoaZGV2aWNlX2JhdHRlcnlfaW5hX2FkZHJlc3MYCSABKA0SGAoQcG93ZXJtb25fZW5hYmxlcxggIAEoBBrlAwoNTmV0d29ya0NvbmZpZxIUCgx3aWZpX2VuYWJsZWQYASABKAgSEQoJd2lmaV9zc2lkGAMgASgJEhAKCHdpZmlfcHNrGAQgASgJEhIKCm50cF9zZXJ2ZXIYBSABKAkSEwoLZXRoX2VuYWJsZWQYBiABKAgSQgoMYWRkcmVzc19tb2RlGAcgASgOMiwubWVzaHRhc3RpYy5Db25maWcuTmV0d29ya0NvbmZpZy5BZGRyZXNzTW9kZRJACgtpcHY0X2NvbmZpZxgIIAEoCzIrLm1lc2h0YXN0aWMuQ29uZmlnLk5ldHdvcmtDb25maWcuSXBWNENvbmZpZxIWCg5yc3lzbG9nX3NlcnZlchgJIAEoCRIZChFlbmFibGVkX3Byb3RvY29scxgKIAEoDRIUCgxpcHY2X2VuYWJsZWQYCyABKAgaRgoKSXBWNENvbmZpZxIKCgJpcBgBIAEoBxIPCgdnYXRld2F5GAIgASgHEg4KBnN1Ym5ldBgDIAEoBxILCgNkbnMYBCABKAciIwoLQWRkcmVzc01vZGUSCAoEREhDUBAAEgoKBlNUQVRJQxABIjQKDVByb3RvY29sRmxhZ3MSEAoMTk9fQlJPQURDQVNUEAASEQoNVURQX0JST0FEQ0FTVBABGvwHCg1EaXNwbGF5Q29uZmlnEhYKDnNjcmVlbl9vbl9zZWNzGAEgASgNEkgKCmdwc19mb3JtYXQYAiABKA4yNC5tZXNodGFzdGljLkNvbmZpZy5EaXNwbGF5Q29uZmlnLkdwc0Nvb3JkaW5hdGVGb3JtYXQSIQoZYXV0b19zY3JlZW5fY2Fyb3VzZWxfc2VjcxgDIAEoDRIZChFjb21wYXNzX25vcnRoX3RvcBgEIAEoCBITCgtmbGlwX3NjcmVlbhgFIAEoCBI8CgV1bml0cxgGIAEoDjItLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWcuRGlzcGxheVVuaXRzEjcKBG9sZWQYByABKA4yKS5tZXNodGFzdGljLkNvbmZpZy5EaXNwbGF5Q29uZmlnLk9sZWRUeXBlEkEKC2Rpc3BsYXltb2RlGAggASgOMiwubWVzaHRhc3RpYy5Db25maWcuRGlzcGxheUNvbmZpZy5EaXNwbGF5TW9kZRIUCgxoZWFkaW5nX2JvbGQYCSABKAgSHQoVd2FrZV9vbl90YXBfb3JfbW90aW9uGAogASgIElAKE2NvbXBhc3Nfb3JpZW50YXRpb24YCyABKA4yMy5tZXNodGFzdGljLkNvbmZpZy5EaXNwbGF5Q29uZmlnLkNvbXBhc3NPcmllbnRhdGlvbhIVCg11c2VfMTJoX2Nsb2NrGAwgASgIIk0KE0dwc0Nvb3JkaW5hdGVGb3JtYXQSBwoDREVDEAASBwoDRE1TEAESBwoDVVRNEAISCAoETUdSUxADEgcKA09MQxAEEggKBE9TR1IQBSIoCgxEaXNwbGF5VW5pdHMSCgoGTUVUUklDEAASDAoISU1QRVJJQUwQASJlCghPbGVkVHlwZRINCglPTEVEX0FVVE8QABIQCgxPTEVEX1NTRDEzMDYQARIPCgtPTEVEX1NIMTEwNhACEg8KC09MRURfU0gxMTA3EAMSFgoST0xFRF9TSDExMDdfMTI4XzY0EAQiQQoLRGlzcGxheU1vZGUSCwoHREVGQVVMVBAAEgwKCFRXT0NPTE9SEAESDAoISU5WRVJURUQQAhIJCgVDT0xPUhADIroBChJDb21wYXNzT3JpZW50YXRpb24SDQoJREVHUkVFU18wEAASDgoKREVHUkVFU185MBABEg8KC0RFR1JFRVNfMTgwEAISDwoLREVHUkVFU18yNzAQAxIWChJERUdSRUVTXzBfSU5WRVJURUQQBBIXChNERUdSRUVTXzkwX0lOVkVSVEVEEAUSGAoUREVHUkVFU18xODBfSU5WRVJURUQQBhIYChRERUdSRUVTXzI3MF9JTlZFUlRFRBAHGqoHCgpMb1JhQ29uZmlnEhIKCnVzZV9wcmVzZXQYASABKAgSPwoMbW9kZW1fcHJlc2V0GAIgASgOMikubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZy5Nb2RlbVByZXNldBIRCgliYW5kd2lkdGgYAyABKA0SFQoNc3ByZWFkX2ZhY3RvchgEIAEoDRITCgtjb2RpbmdfcmF0ZRgFIAEoDRIYChBmcmVxdWVuY3lfb2Zmc2V0GAYgASgCEjgKBnJlZ2lvbhgHIAEoDjIoLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcuUmVnaW9uQ29kZRIRCglob3BfbGltaXQYCCABKA0SEgoKdHhfZW5hYmxlZBgJIAEoCBIQCgh0eF9wb3dlchgKIAEoBRITCgtjaGFubmVsX251bRgLIAEoDRIbChNvdmVycmlkZV9kdXR5X2N5Y2xlGAwgASgIEh4KFnN4MTI2eF9yeF9ib29zdGVkX2dhaW4YDSABKAgSGgoSb3ZlcnJpZGVfZnJlcXVlbmN5GA4gASgCEhcKD3BhX2Zhbl9kaXNhYmxlZBgPIAEoCBIXCg9pZ25vcmVfaW5jb21pbmcYZyADKA0SEwoLaWdub3JlX21xdHQYaCABKAgSGQoRY29uZmlnX29rX3RvX21xdHQYaSABKAgi/gEKClJlZ2lvbkNvZGUSCQoFVU5TRVQQABIGCgJVUxABEgoKBkVVXzQzMxACEgoKBkVVXzg2OBADEgYKAkNOEAQSBgoCSlAQBRIHCgNBTloQBhIGCgJLUhAHEgYKAlRXEAgSBgoCUlUQCRIGCgJJThAKEgoKBk5aXzg2NRALEgYKAlRIEAwSCwoHTE9SQV8yNBANEgoKBlVBXzQzMxAOEgoKBlVBXzg2OBAPEgoKBk1ZXzQzMxAQEgoKBk1ZXzkxORAREgoKBlNHXzkyMxASEgoKBlBIXzQzMxATEgoKBlBIXzg2OBAUEgoKBlBIXzkxNRAVEgsKB0FOWl80MzMQFiKpAQoLTW9kZW1QcmVzZXQSDQoJTE9OR19GQVNUEAASDQoJTE9OR19TTE9XEAESFgoOVkVSWV9MT05HX1NMT1cQAhoCCAESDwoLTUVESVVNX1NMT1cQAxIPCgtNRURJVU1fRkFTVBAEEg4KClNIT1JUX1NMT1cQBRIOCgpTSE9SVF9GQVNUEAYSEQoNTE9OR19NT0RFUkFURRAHEg8KC1NIT1JUX1RVUkJPEAgarQEKD0JsdWV0b290aENvbmZpZxIPCgdlbmFibGVkGAEgASgIEjwKBG1vZGUYAiABKA4yLi5tZXNodGFzdGljLkNvbmZpZy5CbHVldG9vdGhDb25maWcuUGFpcmluZ01vZGUSEQoJZml4ZWRfcGluGAMgASgNIjgKC1BhaXJpbmdNb2RlEg4KClJBTkRPTV9QSU4QABINCglGSVhFRF9QSU4QARIKCgZOT19QSU4QAhq2AQoOU2VjdXJpdHlDb25maWcSEgoKcHVibGljX2tleRgBIAEoDBITCgtwcml2YXRlX2tleRgCIAEoDBIRCglhZG1pbl9rZXkYAyADKAwSEgoKaXNfbWFuYWdlZBgEIAEoCBIWCg5zZXJpYWxfZW5hYmxlZBgFIAEoCBIdChVkZWJ1Z19sb2dfYXBpX2VuYWJsZWQYBiABKAgSHQoVYWRtaW5fY2hhbm5lbF9lbmFibGVkGAggASgIGhIKEFNlc3Npb25rZXlDb25maWdCEQoPcGF5bG9hZF92YXJpYW50QmEKE2NvbS5nZWVrc3ZpbGxlLm1lc2hCDENvbmZpZ1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [Jr]), Xr = /* @__PURE__ */ P(F, 0), Zr = /* @__PURE__ */ P(F, 0, 0), Qr = /* @__PURE__ */ function(e) {
 	return e[e.CLIENT = 0] = "CLIENT", e[e.CLIENT_MUTE = 1] = "CLIENT_MUTE", e[e.ROUTER = 2] = "ROUTER", e[e.ROUTER_CLIENT = 3] = "ROUTER_CLIENT", e[e.REPEATER = 4] = "REPEATER", e[e.TRACKER = 5] = "TRACKER", e[e.SENSOR = 6] = "SENSOR", e[e.TAK = 7] = "TAK", e[e.CLIENT_HIDDEN = 8] = "CLIENT_HIDDEN", e[e.LOST_AND_FOUND = 9] = "LOST_AND_FOUND", e[e.TAK_TRACKER = 10] = "TAK_TRACKER", e[e.ROUTER_LATE = 11] = "ROUTER_LATE", e;
-}({}), Zr = /* @__PURE__ */ P(R, 0, 0, 0), Qr = /* @__PURE__ */ function(e) {
+}({}), $r = /* @__PURE__ */ N(F, 0, 0, 0), ei = /* @__PURE__ */ function(e) {
 	return e[e.ALL = 0] = "ALL", e[e.ALL_SKIP_DECODING = 1] = "ALL_SKIP_DECODING", e[e.LOCAL_ONLY = 2] = "LOCAL_ONLY", e[e.KNOWN_ONLY = 3] = "KNOWN_ONLY", e[e.NONE = 4] = "NONE", e[e.CORE_PORTNUMS_ONLY = 5] = "CORE_PORTNUMS_ONLY", e;
-}({}), $r = /* @__PURE__ */ P(R, 0, 0, 1), ei = /* @__PURE__ */ function(e) {
+}({}), ti = /* @__PURE__ */ N(F, 0, 0, 1), ni = /* @__PURE__ */ function(e) {
 	return e[e.ALL_ENABLED = 0] = "ALL_ENABLED", e[e.DISABLED = 1] = "DISABLED", e[e.NOTIFICATIONS_ONLY = 2] = "NOTIFICATIONS_ONLY", e[e.SYSTEM_ONLY = 3] = "SYSTEM_ONLY", e;
-}({}), ti = /* @__PURE__ */ P(R, 0, 0, 2), ni = /* @__PURE__ */ I(R, 0, 1), ri = /* @__PURE__ */ function(e) {
+}({}), ri = /* @__PURE__ */ N(F, 0, 0, 2), ii = /* @__PURE__ */ P(F, 0, 1), ai = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.ALTITUDE = 1] = "ALTITUDE", e[e.ALTITUDE_MSL = 2] = "ALTITUDE_MSL", e[e.GEOIDAL_SEPARATION = 4] = "GEOIDAL_SEPARATION", e[e.DOP = 8] = "DOP", e[e.HVDOP = 16] = "HVDOP", e[e.SATINVIEW = 32] = "SATINVIEW", e[e.SEQ_NO = 64] = "SEQ_NO", e[e.TIMESTAMP = 128] = "TIMESTAMP", e[e.HEADING = 256] = "HEADING", e[e.SPEED = 512] = "SPEED", e;
-}({}), ii = /* @__PURE__ */ P(R, 0, 1, 0), ai = /* @__PURE__ */ function(e) {
+}({}), oi = /* @__PURE__ */ N(F, 0, 1, 0), si = /* @__PURE__ */ function(e) {
 	return e[e.DISABLED = 0] = "DISABLED", e[e.ENABLED = 1] = "ENABLED", e[e.NOT_PRESENT = 2] = "NOT_PRESENT", e;
-}({}), oi = /* @__PURE__ */ P(R, 0, 1, 1), si = /* @__PURE__ */ I(R, 0, 2), ci = /* @__PURE__ */ I(R, 0, 3), li = /* @__PURE__ */ I(R, 0, 3, 0), ui = /* @__PURE__ */ function(e) {
+}({}), ci = /* @__PURE__ */ N(F, 0, 1, 1), li = /* @__PURE__ */ P(F, 0, 2), ui = /* @__PURE__ */ P(F, 0, 3), di = /* @__PURE__ */ P(F, 0, 3, 0), fi = /* @__PURE__ */ function(e) {
 	return e[e.DHCP = 0] = "DHCP", e[e.STATIC = 1] = "STATIC", e;
-}({}), di = /* @__PURE__ */ P(R, 0, 3, 0), fi = /* @__PURE__ */ function(e) {
+}({}), pi = /* @__PURE__ */ N(F, 0, 3, 0), mi = /* @__PURE__ */ function(e) {
 	return e[e.NO_BROADCAST = 0] = "NO_BROADCAST", e[e.UDP_BROADCAST = 1] = "UDP_BROADCAST", e;
-}({}), pi = /* @__PURE__ */ P(R, 0, 3, 1), mi = /* @__PURE__ */ I(R, 0, 4), hi = /* @__PURE__ */ function(e) {
+}({}), hi = /* @__PURE__ */ N(F, 0, 3, 1), gi = /* @__PURE__ */ P(F, 0, 4), _i = /* @__PURE__ */ function(e) {
 	return e[e.DEC = 0] = "DEC", e[e.DMS = 1] = "DMS", e[e.UTM = 2] = "UTM", e[e.MGRS = 3] = "MGRS", e[e.OLC = 4] = "OLC", e[e.OSGR = 5] = "OSGR", e;
-}({}), gi = /* @__PURE__ */ P(R, 0, 4, 0), _i = /* @__PURE__ */ function(e) {
+}({}), vi = /* @__PURE__ */ N(F, 0, 4, 0), yi = /* @__PURE__ */ function(e) {
 	return e[e.METRIC = 0] = "METRIC", e[e.IMPERIAL = 1] = "IMPERIAL", e;
-}({}), vi = /* @__PURE__ */ P(R, 0, 4, 1), yi = /* @__PURE__ */ function(e) {
+}({}), bi = /* @__PURE__ */ N(F, 0, 4, 1), xi = /* @__PURE__ */ function(e) {
 	return e[e.OLED_AUTO = 0] = "OLED_AUTO", e[e.OLED_SSD1306 = 1] = "OLED_SSD1306", e[e.OLED_SH1106 = 2] = "OLED_SH1106", e[e.OLED_SH1107 = 3] = "OLED_SH1107", e[e.OLED_SH1107_128_64 = 4] = "OLED_SH1107_128_64", e;
-}({}), bi = /* @__PURE__ */ P(R, 0, 4, 2), xi = /* @__PURE__ */ function(e) {
+}({}), Si = /* @__PURE__ */ N(F, 0, 4, 2), Ci = /* @__PURE__ */ function(e) {
 	return e[e.DEFAULT = 0] = "DEFAULT", e[e.TWOCOLOR = 1] = "TWOCOLOR", e[e.INVERTED = 2] = "INVERTED", e[e.COLOR = 3] = "COLOR", e;
-}({}), Si = /* @__PURE__ */ P(R, 0, 4, 3), Ci = /* @__PURE__ */ function(e) {
+}({}), wi = /* @__PURE__ */ N(F, 0, 4, 3), Ti = /* @__PURE__ */ function(e) {
 	return e[e.DEGREES_0 = 0] = "DEGREES_0", e[e.DEGREES_90 = 1] = "DEGREES_90", e[e.DEGREES_180 = 2] = "DEGREES_180", e[e.DEGREES_270 = 3] = "DEGREES_270", e[e.DEGREES_0_INVERTED = 4] = "DEGREES_0_INVERTED", e[e.DEGREES_90_INVERTED = 5] = "DEGREES_90_INVERTED", e[e.DEGREES_180_INVERTED = 6] = "DEGREES_180_INVERTED", e[e.DEGREES_270_INVERTED = 7] = "DEGREES_270_INVERTED", e;
-}({}), wi = /* @__PURE__ */ P(R, 0, 4, 4), Ti = /* @__PURE__ */ I(R, 0, 5), Ei = /* @__PURE__ */ function(e) {
+}({}), Ei = /* @__PURE__ */ N(F, 0, 4, 4), Di = /* @__PURE__ */ P(F, 0, 5), Oi = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.US = 1] = "US", e[e.EU_433 = 2] = "EU_433", e[e.EU_868 = 3] = "EU_868", e[e.CN = 4] = "CN", e[e.JP = 5] = "JP", e[e.ANZ = 6] = "ANZ", e[e.KR = 7] = "KR", e[e.TW = 8] = "TW", e[e.RU = 9] = "RU", e[e.IN = 10] = "IN", e[e.NZ_865 = 11] = "NZ_865", e[e.TH = 12] = "TH", e[e.LORA_24 = 13] = "LORA_24", e[e.UA_433 = 14] = "UA_433", e[e.UA_868 = 15] = "UA_868", e[e.MY_433 = 16] = "MY_433", e[e.MY_919 = 17] = "MY_919", e[e.SG_923 = 18] = "SG_923", e[e.PH_433 = 19] = "PH_433", e[e.PH_868 = 20] = "PH_868", e[e.PH_915 = 21] = "PH_915", e[e.ANZ_433 = 22] = "ANZ_433", e;
-}({}), Di = /* @__PURE__ */ P(R, 0, 5, 0), Oi = /* @__PURE__ */ function(e) {
+}({}), ki = /* @__PURE__ */ N(F, 0, 5, 0), Ai = /* @__PURE__ */ function(e) {
 	return e[e.LONG_FAST = 0] = "LONG_FAST", e[e.LONG_SLOW = 1] = "LONG_SLOW", e[e.VERY_LONG_SLOW = 2] = "VERY_LONG_SLOW", e[e.MEDIUM_SLOW = 3] = "MEDIUM_SLOW", e[e.MEDIUM_FAST = 4] = "MEDIUM_FAST", e[e.SHORT_SLOW = 5] = "SHORT_SLOW", e[e.SHORT_FAST = 6] = "SHORT_FAST", e[e.LONG_MODERATE = 7] = "LONG_MODERATE", e[e.SHORT_TURBO = 8] = "SHORT_TURBO", e;
-}({}), ki = /* @__PURE__ */ P(R, 0, 5, 1), Ai = /* @__PURE__ */ I(R, 0, 6), ji = /* @__PURE__ */ function(e) {
+}({}), ji = /* @__PURE__ */ N(F, 0, 5, 1), Mi = /* @__PURE__ */ P(F, 0, 6), Ni = /* @__PURE__ */ function(e) {
 	return e[e.RANDOM_PIN = 0] = "RANDOM_PIN", e[e.FIXED_PIN = 1] = "FIXED_PIN", e[e.NO_PIN = 2] = "NO_PIN", e;
-}({}), Mi = /* @__PURE__ */ P(R, 0, 6, 0), Ni = /* @__PURE__ */ I(R, 0, 7), Pi = /* @__PURE__ */ I(R, 0, 8), Fi = m({
-	BluetoothConnectionStatusSchema: () => Vi,
-	DeviceConnectionStatusSchema: () => Li,
-	EthernetConnectionStatusSchema: () => zi,
-	NetworkConnectionStatusSchema: () => Bi,
-	SerialConnectionStatusSchema: () => Hi,
-	WifiConnectionStatusSchema: () => Ri,
-	file_connection_status: () => Ii
-}), Ii = /* @__PURE__ */ F("Chdjb25uZWN0aW9uX3N0YXR1cy5wcm90bxIKbWVzaHRhc3RpYyKxAgoWRGV2aWNlQ29ubmVjdGlvblN0YXR1cxIzCgR3aWZpGAEgASgLMiAubWVzaHRhc3RpYy5XaWZpQ29ubmVjdGlvblN0YXR1c0gAiAEBEjsKCGV0aGVybmV0GAIgASgLMiQubWVzaHRhc3RpYy5FdGhlcm5ldENvbm5lY3Rpb25TdGF0dXNIAYgBARI9CglibHVldG9vdGgYAyABKAsyJS5tZXNodGFzdGljLkJsdWV0b290aENvbm5lY3Rpb25TdGF0dXNIAogBARI3CgZzZXJpYWwYBCABKAsyIi5tZXNodGFzdGljLlNlcmlhbENvbm5lY3Rpb25TdGF0dXNIA4gBAUIHCgVfd2lmaUILCglfZXRoZXJuZXRCDAoKX2JsdWV0b290aEIJCgdfc2VyaWFsImcKFFdpZmlDb25uZWN0aW9uU3RhdHVzEjMKBnN0YXR1cxgBIAEoCzIjLm1lc2h0YXN0aWMuTmV0d29ya0Nvbm5lY3Rpb25TdGF0dXMSDAoEc3NpZBgCIAEoCRIMCgRyc3NpGAMgASgFIk8KGEV0aGVybmV0Q29ubmVjdGlvblN0YXR1cxIzCgZzdGF0dXMYASABKAsyIy5tZXNodGFzdGljLk5ldHdvcmtDb25uZWN0aW9uU3RhdHVzInsKF05ldHdvcmtDb25uZWN0aW9uU3RhdHVzEhIKCmlwX2FkZHJlc3MYASABKAcSFAoMaXNfY29ubmVjdGVkGAIgASgIEhkKEWlzX21xdHRfY29ubmVjdGVkGAMgASgIEhsKE2lzX3N5c2xvZ19jb25uZWN0ZWQYBCABKAgiTAoZQmx1ZXRvb3RoQ29ubmVjdGlvblN0YXR1cxILCgNwaW4YASABKA0SDAoEcnNzaRgCIAEoBRIUCgxpc19jb25uZWN0ZWQYAyABKAgiPAoWU2VyaWFsQ29ubmVjdGlvblN0YXR1cxIMCgRiYXVkGAEgASgNEhQKDGlzX2Nvbm5lY3RlZBgCIAEoCEJlChNjb20uZ2Vla3N2aWxsZS5tZXNoQhBDb25uU3RhdHVzUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Li = /* @__PURE__ */ I(Ii, 0), Ri = /* @__PURE__ */ I(Ii, 1), zi = /* @__PURE__ */ I(Ii, 2), Bi = /* @__PURE__ */ I(Ii, 3), Vi = /* @__PURE__ */ I(Ii, 4), Hi = /* @__PURE__ */ I(Ii, 5), Ui = m({
-	ModuleConfigSchema: () => Wi,
-	ModuleConfig_AmbientLightingConfigSchema: () => ma,
-	ModuleConfig_AudioConfigSchema: () => Qi,
-	ModuleConfig_AudioConfig_Audio_Baud: () => $i,
-	ModuleConfig_AudioConfig_Audio_BaudSchema: () => ea,
-	ModuleConfig_CannedMessageConfigSchema: () => da,
-	ModuleConfig_CannedMessageConfig_InputEventChar: () => fa,
-	ModuleConfig_CannedMessageConfig_InputEventCharSchema: () => pa,
-	ModuleConfig_DetectionSensorConfigSchema: () => Yi,
-	ModuleConfig_DetectionSensorConfig_TriggerType: () => Xi,
-	ModuleConfig_DetectionSensorConfig_TriggerTypeSchema: () => Zi,
-	ModuleConfig_ExternalNotificationConfigSchema: () => sa,
-	ModuleConfig_MQTTConfigSchema: () => Gi,
-	ModuleConfig_MapReportSettingsSchema: () => Ki,
-	ModuleConfig_NeighborInfoConfigSchema: () => Ji,
-	ModuleConfig_PaxcounterConfigSchema: () => ta,
-	ModuleConfig_RangeTestConfigSchema: () => la,
-	ModuleConfig_RemoteHardwareConfigSchema: () => qi,
-	ModuleConfig_SerialConfigSchema: () => na,
-	ModuleConfig_SerialConfig_Serial_Baud: () => ra,
-	ModuleConfig_SerialConfig_Serial_BaudSchema: () => ia,
-	ModuleConfig_SerialConfig_Serial_Mode: () => aa,
-	ModuleConfig_SerialConfig_Serial_ModeSchema: () => oa,
-	ModuleConfig_StoreForwardConfigSchema: () => ca,
-	ModuleConfig_TelemetryConfigSchema: () => ua,
-	RemoteHardwarePinSchema: () => ha,
-	RemoteHardwarePinType: () => ga,
-	RemoteHardwarePinTypeSchema: () => _a,
-	file_module_config: () => z
-}), z = /* @__PURE__ */ F("ChNtb2R1bGVfY29uZmlnLnByb3RvEgptZXNodGFzdGljIuMlCgxNb2R1bGVDb25maWcSMwoEbXF0dBgBIAEoCzIjLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk1RVFRDb25maWdIABI3CgZzZXJpYWwYAiABKAsyJS5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TZXJpYWxDb25maWdIABJUChVleHRlcm5hbF9ub3RpZmljYXRpb24YAyABKAsyMy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5FeHRlcm5hbE5vdGlmaWNhdGlvbkNvbmZpZ0gAEkQKDXN0b3JlX2ZvcndhcmQYBCABKAsyKy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TdG9yZUZvcndhcmRDb25maWdIABI+CgpyYW5nZV90ZXN0GAUgASgLMigubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuUmFuZ2VUZXN0Q29uZmlnSAASPQoJdGVsZW1ldHJ5GAYgASgLMigubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuVGVsZW1ldHJ5Q29uZmlnSAASRgoOY2FubmVkX21lc3NhZ2UYByABKAsyLC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5DYW5uZWRNZXNzYWdlQ29uZmlnSAASNQoFYXVkaW8YCCABKAsyJC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5BdWRpb0NvbmZpZ0gAEkgKD3JlbW90ZV9oYXJkd2FyZRgJIAEoCzItLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlJlbW90ZUhhcmR3YXJlQ29uZmlnSAASRAoNbmVpZ2hib3JfaW5mbxgKIAEoCzIrLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk5laWdoYm9ySW5mb0NvbmZpZ0gAEkoKEGFtYmllbnRfbGlnaHRpbmcYCyABKAsyLi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5BbWJpZW50TGlnaHRpbmdDb25maWdIABJKChBkZXRlY3Rpb25fc2Vuc29yGAwgASgLMi4ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuRGV0ZWN0aW9uU2Vuc29yQ29uZmlnSAASPwoKcGF4Y291bnRlchgNIAEoCzIpLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlBheGNvdW50ZXJDb25maWdIABqwAgoKTVFUVENvbmZpZxIPCgdlbmFibGVkGAEgASgIEg8KB2FkZHJlc3MYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSEAoIcGFzc3dvcmQYBCABKAkSGgoSZW5jcnlwdGlvbl9lbmFibGVkGAUgASgIEhQKDGpzb25fZW5hYmxlZBgGIAEoCBITCgt0bHNfZW5hYmxlZBgHIAEoCBIMCgRyb290GAggASgJEh8KF3Byb3h5X3RvX2NsaWVudF9lbmFibGVkGAkgASgIEh0KFW1hcF9yZXBvcnRpbmdfZW5hYmxlZBgKIAEoCBJHChNtYXBfcmVwb3J0X3NldHRpbmdzGAsgASgLMioubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuTWFwUmVwb3J0U2V0dGluZ3MabgoRTWFwUmVwb3J0U2V0dGluZ3MSHQoVcHVibGlzaF9pbnRlcnZhbF9zZWNzGAEgASgNEhoKEnBvc2l0aW9uX3ByZWNpc2lvbhgCIAEoDRIeChZzaG91bGRfcmVwb3J0X2xvY2F0aW9uGAMgASgIGoIBChRSZW1vdGVIYXJkd2FyZUNvbmZpZxIPCgdlbmFibGVkGAEgASgIEiIKGmFsbG93X3VuZGVmaW5lZF9waW5fYWNjZXNzGAIgASgIEjUKDmF2YWlsYWJsZV9waW5zGAMgAygLMh0ubWVzaHRhc3RpYy5SZW1vdGVIYXJkd2FyZVBpbhpaChJOZWlnaGJvckluZm9Db25maWcSDwoHZW5hYmxlZBgBIAEoCBIXCg91cGRhdGVfaW50ZXJ2YWwYAiABKA0SGgoSdHJhbnNtaXRfb3Zlcl9sb3JhGAMgASgIGpcDChVEZXRlY3Rpb25TZW5zb3JDb25maWcSDwoHZW5hYmxlZBgBIAEoCBIeChZtaW5pbXVtX2Jyb2FkY2FzdF9zZWNzGAIgASgNEhwKFHN0YXRlX2Jyb2FkY2FzdF9zZWNzGAMgASgNEhEKCXNlbmRfYmVsbBgEIAEoCBIMCgRuYW1lGAUgASgJEhMKC21vbml0b3JfcGluGAYgASgNEloKFmRldGVjdGlvbl90cmlnZ2VyX3R5cGUYByABKA4yOi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5EZXRlY3Rpb25TZW5zb3JDb25maWcuVHJpZ2dlclR5cGUSEgoKdXNlX3B1bGx1cBgIIAEoCCKIAQoLVHJpZ2dlclR5cGUSDQoJTE9HSUNfTE9XEAASDgoKTE9HSUNfSElHSBABEhAKDEZBTExJTkdfRURHRRACEg8KC1JJU0lOR19FREdFEAMSGgoWRUlUSEVSX0VER0VfQUNUSVZFX0xPVxAEEhsKF0VJVEhFUl9FREdFX0FDVElWRV9ISUdIEAUa5AIKC0F1ZGlvQ29uZmlnEhYKDmNvZGVjMl9lbmFibGVkGAEgASgIEg8KB3B0dF9waW4YAiABKA0SQAoHYml0cmF0ZRgDIAEoDjIvLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkF1ZGlvQ29uZmlnLkF1ZGlvX0JhdWQSDgoGaTJzX3dzGAQgASgNEg4KBmkyc19zZBgFIAEoDRIPCgdpMnNfZGluGAYgASgNEg8KB2kyc19zY2sYByABKA0ipwEKCkF1ZGlvX0JhdWQSEgoOQ09ERUMyX0RFRkFVTFQQABIPCgtDT0RFQzJfMzIwMBABEg8KC0NPREVDMl8yNDAwEAISDwoLQ09ERUMyXzE2MDAQAxIPCgtDT0RFQzJfMTQwMBAEEg8KC0NPREVDMl8xMzAwEAUSDwoLQ09ERUMyXzEyMDAQBhIOCgpDT0RFQzJfNzAwEAcSDwoLQ09ERUMyXzcwMEIQCBp2ChBQYXhjb3VudGVyQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSIgoacGF4Y291bnRlcl91cGRhdGVfaW50ZXJ2YWwYAiABKA0SFgoOd2lmaV90aHJlc2hvbGQYAyABKAUSFQoNYmxlX3RocmVzaG9sZBgEIAEoBRr9BAoMU2VyaWFsQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSDAoEZWNobxgCIAEoCBILCgNyeGQYAyABKA0SCwoDdHhkGAQgASgNEj8KBGJhdWQYBSABKA4yMS5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TZXJpYWxDb25maWcuU2VyaWFsX0JhdWQSDwoHdGltZW91dBgGIAEoDRI/CgRtb2RlGAcgASgOMjEubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuU2VyaWFsQ29uZmlnLlNlcmlhbF9Nb2RlEiQKHG92ZXJyaWRlX2NvbnNvbGVfc2VyaWFsX3BvcnQYCCABKAgiigIKC1NlcmlhbF9CYXVkEhAKDEJBVURfREVGQVVMVBAAEgwKCEJBVURfMTEwEAESDAoIQkFVRF8zMDAQAhIMCghCQVVEXzYwMBADEg0KCUJBVURfMTIwMBAEEg0KCUJBVURfMjQwMBAFEg0KCUJBVURfNDgwMBAGEg0KCUJBVURfOTYwMBAHEg4KCkJBVURfMTkyMDAQCBIOCgpCQVVEXzM4NDAwEAkSDgoKQkFVRF81NzYwMBAKEg8KC0JBVURfMTE1MjAwEAsSDwoLQkFVRF8yMzA0MDAQDBIPCgtCQVVEXzQ2MDgwMBANEg8KC0JBVURfNTc2MDAwEA4SDwoLQkFVRF85MjE2MDAQDyJuCgtTZXJpYWxfTW9kZRILCgdERUZBVUxUEAASCgoGU0lNUExFEAESCQoFUFJPVE8QAhILCgdURVhUTVNHEAMSCAoETk1FQRAEEgsKB0NBTFRPUE8QBRIICgRXUzg1EAYSDQoJVkVfRElSRUNUEAca6QIKGkV4dGVybmFsTm90aWZpY2F0aW9uQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSEQoJb3V0cHV0X21zGAIgASgNEg4KBm91dHB1dBgDIAEoDRIUCgxvdXRwdXRfdmlicmEYCCABKA0SFQoNb3V0cHV0X2J1enplchgJIAEoDRIOCgZhY3RpdmUYBCABKAgSFQoNYWxlcnRfbWVzc2FnZRgFIAEoCBIbChNhbGVydF9tZXNzYWdlX3ZpYnJhGAogASgIEhwKFGFsZXJ0X21lc3NhZ2VfYnV6emVyGAsgASgIEhIKCmFsZXJ0X2JlbGwYBiABKAgSGAoQYWxlcnRfYmVsbF92aWJyYRgMIAEoCBIZChFhbGVydF9iZWxsX2J1enplchgNIAEoCBIPCgd1c2VfcHdtGAcgASgIEhMKC25hZ190aW1lb3V0GA4gASgNEhkKEXVzZV9pMnNfYXNfYnV6emVyGA8gASgIGpcBChJTdG9yZUZvcndhcmRDb25maWcSDwoHZW5hYmxlZBgBIAEoCBIRCgloZWFydGJlYXQYAiABKAgSDwoHcmVjb3JkcxgDIAEoDRIaChJoaXN0b3J5X3JldHVybl9tYXgYBCABKA0SHQoVaGlzdG9yeV9yZXR1cm5fd2luZG93GAUgASgNEhEKCWlzX3NlcnZlchgGIAEoCBpACg9SYW5nZVRlc3RDb25maWcSDwoHZW5hYmxlZBgBIAEoCBIOCgZzZW5kZXIYAiABKA0SDAoEc2F2ZRgDIAEoCBrJAwoPVGVsZW1ldHJ5Q29uZmlnEh4KFmRldmljZV91cGRhdGVfaW50ZXJ2YWwYASABKA0SIwobZW52aXJvbm1lbnRfdXBkYXRlX2ludGVydmFsGAIgASgNEicKH2Vudmlyb25tZW50X21lYXN1cmVtZW50X2VuYWJsZWQYAyABKAgSIgoaZW52aXJvbm1lbnRfc2NyZWVuX2VuYWJsZWQYBCABKAgSJgoeZW52aXJvbm1lbnRfZGlzcGxheV9mYWhyZW5oZWl0GAUgASgIEhsKE2Fpcl9xdWFsaXR5X2VuYWJsZWQYBiABKAgSHAoUYWlyX3F1YWxpdHlfaW50ZXJ2YWwYByABKA0SIQoZcG93ZXJfbWVhc3VyZW1lbnRfZW5hYmxlZBgIIAEoCBIdChVwb3dlcl91cGRhdGVfaW50ZXJ2YWwYCSABKA0SHAoUcG93ZXJfc2NyZWVuX2VuYWJsZWQYCiABKAgSIgoaaGVhbHRoX21lYXN1cmVtZW50X2VuYWJsZWQYCyABKAgSHgoWaGVhbHRoX3VwZGF0ZV9pbnRlcnZhbBgMIAEoDRIdChVoZWFsdGhfc2NyZWVuX2VuYWJsZWQYDSABKAga1gQKE0Nhbm5lZE1lc3NhZ2VDb25maWcSFwoPcm90YXJ5MV9lbmFibGVkGAEgASgIEhkKEWlucHV0YnJva2VyX3Bpbl9hGAIgASgNEhkKEWlucHV0YnJva2VyX3Bpbl9iGAMgASgNEh0KFWlucHV0YnJva2VyX3Bpbl9wcmVzcxgEIAEoDRJZChRpbnB1dGJyb2tlcl9ldmVudF9jdxgFIAEoDjI7Lm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkNhbm5lZE1lc3NhZ2VDb25maWcuSW5wdXRFdmVudENoYXISWgoVaW5wdXRicm9rZXJfZXZlbnRfY2N3GAYgASgOMjsubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQ2FubmVkTWVzc2FnZUNvbmZpZy5JbnB1dEV2ZW50Q2hhchJcChdpbnB1dGJyb2tlcl9ldmVudF9wcmVzcxgHIAEoDjI7Lm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkNhbm5lZE1lc3NhZ2VDb25maWcuSW5wdXRFdmVudENoYXISFwoPdXBkb3duMV9lbmFibGVkGAggASgIEg8KB2VuYWJsZWQYCSABKAgSGgoSYWxsb3dfaW5wdXRfc291cmNlGAogASgJEhEKCXNlbmRfYmVsbBgLIAEoCCJjCg5JbnB1dEV2ZW50Q2hhchIICgROT05FEAASBgoCVVAQERIICgRET1dOEBISCAoETEVGVBATEgkKBVJJR0hUEBQSCgoGU0VMRUNUEAoSCAoEQkFDSxAbEgoKBkNBTkNFTBAYGmUKFUFtYmllbnRMaWdodGluZ0NvbmZpZxIRCglsZWRfc3RhdGUYASABKAgSDwoHY3VycmVudBgCIAEoDRILCgNyZWQYAyABKA0SDQoFZ3JlZW4YBCABKA0SDAoEYmx1ZRgFIAEoDUIRCg9wYXlsb2FkX3ZhcmlhbnQiZAoRUmVtb3RlSGFyZHdhcmVQaW4SEAoIZ3Bpb19waW4YASABKA0SDAoEbmFtZRgCIAEoCRIvCgR0eXBlGAMgASgOMiEubWVzaHRhc3RpYy5SZW1vdGVIYXJkd2FyZVBpblR5cGUqSQoVUmVtb3RlSGFyZHdhcmVQaW5UeXBlEgsKB1VOS05PV04QABIQCgxESUdJVEFMX1JFQUQQARIRCg1ESUdJVEFMX1dSSVRFEAJCZwoTY29tLmdlZWtzdmlsbGUubWVzaEISTW9kdWxlQ29uZmlnUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Wi = /* @__PURE__ */ I(z, 0), Gi = /* @__PURE__ */ I(z, 0, 0), Ki = /* @__PURE__ */ I(z, 0, 1), qi = /* @__PURE__ */ I(z, 0, 2), Ji = /* @__PURE__ */ I(z, 0, 3), Yi = /* @__PURE__ */ I(z, 0, 4), Xi = /* @__PURE__ */ function(e) {
+}({}), Pi = /* @__PURE__ */ N(F, 0, 6, 0), Fi = /* @__PURE__ */ P(F, 0, 7), Ii = /* @__PURE__ */ P(F, 0, 8), Li = m({
+	BluetoothConnectionStatusSchema: () => Ui,
+	DeviceConnectionStatusSchema: () => zi,
+	EthernetConnectionStatusSchema: () => Vi,
+	NetworkConnectionStatusSchema: () => Hi,
+	SerialConnectionStatusSchema: () => Wi,
+	WifiConnectionStatusSchema: () => Bi,
+	file_connection_status: () => Ri
+}), Ri = /* @__PURE__ */ Br("Chdjb25uZWN0aW9uX3N0YXR1cy5wcm90bxIKbWVzaHRhc3RpYyKxAgoWRGV2aWNlQ29ubmVjdGlvblN0YXR1cxIzCgR3aWZpGAEgASgLMiAubWVzaHRhc3RpYy5XaWZpQ29ubmVjdGlvblN0YXR1c0gAiAEBEjsKCGV0aGVybmV0GAIgASgLMiQubWVzaHRhc3RpYy5FdGhlcm5ldENvbm5lY3Rpb25TdGF0dXNIAYgBARI9CglibHVldG9vdGgYAyABKAsyJS5tZXNodGFzdGljLkJsdWV0b290aENvbm5lY3Rpb25TdGF0dXNIAogBARI3CgZzZXJpYWwYBCABKAsyIi5tZXNodGFzdGljLlNlcmlhbENvbm5lY3Rpb25TdGF0dXNIA4gBAUIHCgVfd2lmaUILCglfZXRoZXJuZXRCDAoKX2JsdWV0b290aEIJCgdfc2VyaWFsImcKFFdpZmlDb25uZWN0aW9uU3RhdHVzEjMKBnN0YXR1cxgBIAEoCzIjLm1lc2h0YXN0aWMuTmV0d29ya0Nvbm5lY3Rpb25TdGF0dXMSDAoEc3NpZBgCIAEoCRIMCgRyc3NpGAMgASgFIk8KGEV0aGVybmV0Q29ubmVjdGlvblN0YXR1cxIzCgZzdGF0dXMYASABKAsyIy5tZXNodGFzdGljLk5ldHdvcmtDb25uZWN0aW9uU3RhdHVzInsKF05ldHdvcmtDb25uZWN0aW9uU3RhdHVzEhIKCmlwX2FkZHJlc3MYASABKAcSFAoMaXNfY29ubmVjdGVkGAIgASgIEhkKEWlzX21xdHRfY29ubmVjdGVkGAMgASgIEhsKE2lzX3N5c2xvZ19jb25uZWN0ZWQYBCABKAgiTAoZQmx1ZXRvb3RoQ29ubmVjdGlvblN0YXR1cxILCgNwaW4YASABKA0SDAoEcnNzaRgCIAEoBRIUCgxpc19jb25uZWN0ZWQYAyABKAgiPAoWU2VyaWFsQ29ubmVjdGlvblN0YXR1cxIMCgRiYXVkGAEgASgNEhQKDGlzX2Nvbm5lY3RlZBgCIAEoCEJlChNjb20uZ2Vla3N2aWxsZS5tZXNoQhBDb25uU3RhdHVzUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), zi = /* @__PURE__ */ P(Ri, 0), Bi = /* @__PURE__ */ P(Ri, 1), Vi = /* @__PURE__ */ P(Ri, 2), Hi = /* @__PURE__ */ P(Ri, 3), Ui = /* @__PURE__ */ P(Ri, 4), Wi = /* @__PURE__ */ P(Ri, 5), Gi = m({
+	ModuleConfigSchema: () => Ki,
+	ModuleConfig_AmbientLightingConfigSchema: () => ga,
+	ModuleConfig_AudioConfigSchema: () => ea,
+	ModuleConfig_AudioConfig_Audio_Baud: () => ta,
+	ModuleConfig_AudioConfig_Audio_BaudSchema: () => na,
+	ModuleConfig_CannedMessageConfigSchema: () => pa,
+	ModuleConfig_CannedMessageConfig_InputEventChar: () => ma,
+	ModuleConfig_CannedMessageConfig_InputEventCharSchema: () => ha,
+	ModuleConfig_DetectionSensorConfigSchema: () => Zi,
+	ModuleConfig_DetectionSensorConfig_TriggerType: () => Qi,
+	ModuleConfig_DetectionSensorConfig_TriggerTypeSchema: () => $i,
+	ModuleConfig_ExternalNotificationConfigSchema: () => la,
+	ModuleConfig_MQTTConfigSchema: () => qi,
+	ModuleConfig_MapReportSettingsSchema: () => Ji,
+	ModuleConfig_NeighborInfoConfigSchema: () => Xi,
+	ModuleConfig_PaxcounterConfigSchema: () => ra,
+	ModuleConfig_RangeTestConfigSchema: () => da,
+	ModuleConfig_RemoteHardwareConfigSchema: () => Yi,
+	ModuleConfig_SerialConfigSchema: () => ia,
+	ModuleConfig_SerialConfig_Serial_Baud: () => aa,
+	ModuleConfig_SerialConfig_Serial_BaudSchema: () => oa,
+	ModuleConfig_SerialConfig_Serial_Mode: () => sa,
+	ModuleConfig_SerialConfig_Serial_ModeSchema: () => ca,
+	ModuleConfig_StoreForwardConfigSchema: () => ua,
+	ModuleConfig_TelemetryConfigSchema: () => fa,
+	RemoteHardwarePinSchema: () => _a,
+	RemoteHardwarePinType: () => va,
+	RemoteHardwarePinTypeSchema: () => ya,
+	file_module_config: () => I
+}), I = /* @__PURE__ */ Br("ChNtb2R1bGVfY29uZmlnLnByb3RvEgptZXNodGFzdGljIuMlCgxNb2R1bGVDb25maWcSMwoEbXF0dBgBIAEoCzIjLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk1RVFRDb25maWdIABI3CgZzZXJpYWwYAiABKAsyJS5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TZXJpYWxDb25maWdIABJUChVleHRlcm5hbF9ub3RpZmljYXRpb24YAyABKAsyMy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5FeHRlcm5hbE5vdGlmaWNhdGlvbkNvbmZpZ0gAEkQKDXN0b3JlX2ZvcndhcmQYBCABKAsyKy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TdG9yZUZvcndhcmRDb25maWdIABI+CgpyYW5nZV90ZXN0GAUgASgLMigubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuUmFuZ2VUZXN0Q29uZmlnSAASPQoJdGVsZW1ldHJ5GAYgASgLMigubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuVGVsZW1ldHJ5Q29uZmlnSAASRgoOY2FubmVkX21lc3NhZ2UYByABKAsyLC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5DYW5uZWRNZXNzYWdlQ29uZmlnSAASNQoFYXVkaW8YCCABKAsyJC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5BdWRpb0NvbmZpZ0gAEkgKD3JlbW90ZV9oYXJkd2FyZRgJIAEoCzItLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlJlbW90ZUhhcmR3YXJlQ29uZmlnSAASRAoNbmVpZ2hib3JfaW5mbxgKIAEoCzIrLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk5laWdoYm9ySW5mb0NvbmZpZ0gAEkoKEGFtYmllbnRfbGlnaHRpbmcYCyABKAsyLi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5BbWJpZW50TGlnaHRpbmdDb25maWdIABJKChBkZXRlY3Rpb25fc2Vuc29yGAwgASgLMi4ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuRGV0ZWN0aW9uU2Vuc29yQ29uZmlnSAASPwoKcGF4Y291bnRlchgNIAEoCzIpLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlBheGNvdW50ZXJDb25maWdIABqwAgoKTVFUVENvbmZpZxIPCgdlbmFibGVkGAEgASgIEg8KB2FkZHJlc3MYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSEAoIcGFzc3dvcmQYBCABKAkSGgoSZW5jcnlwdGlvbl9lbmFibGVkGAUgASgIEhQKDGpzb25fZW5hYmxlZBgGIAEoCBITCgt0bHNfZW5hYmxlZBgHIAEoCBIMCgRyb290GAggASgJEh8KF3Byb3h5X3RvX2NsaWVudF9lbmFibGVkGAkgASgIEh0KFW1hcF9yZXBvcnRpbmdfZW5hYmxlZBgKIAEoCBJHChNtYXBfcmVwb3J0X3NldHRpbmdzGAsgASgLMioubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuTWFwUmVwb3J0U2V0dGluZ3MabgoRTWFwUmVwb3J0U2V0dGluZ3MSHQoVcHVibGlzaF9pbnRlcnZhbF9zZWNzGAEgASgNEhoKEnBvc2l0aW9uX3ByZWNpc2lvbhgCIAEoDRIeChZzaG91bGRfcmVwb3J0X2xvY2F0aW9uGAMgASgIGoIBChRSZW1vdGVIYXJkd2FyZUNvbmZpZxIPCgdlbmFibGVkGAEgASgIEiIKGmFsbG93X3VuZGVmaW5lZF9waW5fYWNjZXNzGAIgASgIEjUKDmF2YWlsYWJsZV9waW5zGAMgAygLMh0ubWVzaHRhc3RpYy5SZW1vdGVIYXJkd2FyZVBpbhpaChJOZWlnaGJvckluZm9Db25maWcSDwoHZW5hYmxlZBgBIAEoCBIXCg91cGRhdGVfaW50ZXJ2YWwYAiABKA0SGgoSdHJhbnNtaXRfb3Zlcl9sb3JhGAMgASgIGpcDChVEZXRlY3Rpb25TZW5zb3JDb25maWcSDwoHZW5hYmxlZBgBIAEoCBIeChZtaW5pbXVtX2Jyb2FkY2FzdF9zZWNzGAIgASgNEhwKFHN0YXRlX2Jyb2FkY2FzdF9zZWNzGAMgASgNEhEKCXNlbmRfYmVsbBgEIAEoCBIMCgRuYW1lGAUgASgJEhMKC21vbml0b3JfcGluGAYgASgNEloKFmRldGVjdGlvbl90cmlnZ2VyX3R5cGUYByABKA4yOi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5EZXRlY3Rpb25TZW5zb3JDb25maWcuVHJpZ2dlclR5cGUSEgoKdXNlX3B1bGx1cBgIIAEoCCKIAQoLVHJpZ2dlclR5cGUSDQoJTE9HSUNfTE9XEAASDgoKTE9HSUNfSElHSBABEhAKDEZBTExJTkdfRURHRRACEg8KC1JJU0lOR19FREdFEAMSGgoWRUlUSEVSX0VER0VfQUNUSVZFX0xPVxAEEhsKF0VJVEhFUl9FREdFX0FDVElWRV9ISUdIEAUa5AIKC0F1ZGlvQ29uZmlnEhYKDmNvZGVjMl9lbmFibGVkGAEgASgIEg8KB3B0dF9waW4YAiABKA0SQAoHYml0cmF0ZRgDIAEoDjIvLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkF1ZGlvQ29uZmlnLkF1ZGlvX0JhdWQSDgoGaTJzX3dzGAQgASgNEg4KBmkyc19zZBgFIAEoDRIPCgdpMnNfZGluGAYgASgNEg8KB2kyc19zY2sYByABKA0ipwEKCkF1ZGlvX0JhdWQSEgoOQ09ERUMyX0RFRkFVTFQQABIPCgtDT0RFQzJfMzIwMBABEg8KC0NPREVDMl8yNDAwEAISDwoLQ09ERUMyXzE2MDAQAxIPCgtDT0RFQzJfMTQwMBAEEg8KC0NPREVDMl8xMzAwEAUSDwoLQ09ERUMyXzEyMDAQBhIOCgpDT0RFQzJfNzAwEAcSDwoLQ09ERUMyXzcwMEIQCBp2ChBQYXhjb3VudGVyQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSIgoacGF4Y291bnRlcl91cGRhdGVfaW50ZXJ2YWwYAiABKA0SFgoOd2lmaV90aHJlc2hvbGQYAyABKAUSFQoNYmxlX3RocmVzaG9sZBgEIAEoBRr9BAoMU2VyaWFsQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSDAoEZWNobxgCIAEoCBILCgNyeGQYAyABKA0SCwoDdHhkGAQgASgNEj8KBGJhdWQYBSABKA4yMS5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TZXJpYWxDb25maWcuU2VyaWFsX0JhdWQSDwoHdGltZW91dBgGIAEoDRI/CgRtb2RlGAcgASgOMjEubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuU2VyaWFsQ29uZmlnLlNlcmlhbF9Nb2RlEiQKHG92ZXJyaWRlX2NvbnNvbGVfc2VyaWFsX3BvcnQYCCABKAgiigIKC1NlcmlhbF9CYXVkEhAKDEJBVURfREVGQVVMVBAAEgwKCEJBVURfMTEwEAESDAoIQkFVRF8zMDAQAhIMCghCQVVEXzYwMBADEg0KCUJBVURfMTIwMBAEEg0KCUJBVURfMjQwMBAFEg0KCUJBVURfNDgwMBAGEg0KCUJBVURfOTYwMBAHEg4KCkJBVURfMTkyMDAQCBIOCgpCQVVEXzM4NDAwEAkSDgoKQkFVRF81NzYwMBAKEg8KC0JBVURfMTE1MjAwEAsSDwoLQkFVRF8yMzA0MDAQDBIPCgtCQVVEXzQ2MDgwMBANEg8KC0JBVURfNTc2MDAwEA4SDwoLQkFVRF85MjE2MDAQDyJuCgtTZXJpYWxfTW9kZRILCgdERUZBVUxUEAASCgoGU0lNUExFEAESCQoFUFJPVE8QAhILCgdURVhUTVNHEAMSCAoETk1FQRAEEgsKB0NBTFRPUE8QBRIICgRXUzg1EAYSDQoJVkVfRElSRUNUEAca6QIKGkV4dGVybmFsTm90aWZpY2F0aW9uQ29uZmlnEg8KB2VuYWJsZWQYASABKAgSEQoJb3V0cHV0X21zGAIgASgNEg4KBm91dHB1dBgDIAEoDRIUCgxvdXRwdXRfdmlicmEYCCABKA0SFQoNb3V0cHV0X2J1enplchgJIAEoDRIOCgZhY3RpdmUYBCABKAgSFQoNYWxlcnRfbWVzc2FnZRgFIAEoCBIbChNhbGVydF9tZXNzYWdlX3ZpYnJhGAogASgIEhwKFGFsZXJ0X21lc3NhZ2VfYnV6emVyGAsgASgIEhIKCmFsZXJ0X2JlbGwYBiABKAgSGAoQYWxlcnRfYmVsbF92aWJyYRgMIAEoCBIZChFhbGVydF9iZWxsX2J1enplchgNIAEoCBIPCgd1c2VfcHdtGAcgASgIEhMKC25hZ190aW1lb3V0GA4gASgNEhkKEXVzZV9pMnNfYXNfYnV6emVyGA8gASgIGpcBChJTdG9yZUZvcndhcmRDb25maWcSDwoHZW5hYmxlZBgBIAEoCBIRCgloZWFydGJlYXQYAiABKAgSDwoHcmVjb3JkcxgDIAEoDRIaChJoaXN0b3J5X3JldHVybl9tYXgYBCABKA0SHQoVaGlzdG9yeV9yZXR1cm5fd2luZG93GAUgASgNEhEKCWlzX3NlcnZlchgGIAEoCBpACg9SYW5nZVRlc3RDb25maWcSDwoHZW5hYmxlZBgBIAEoCBIOCgZzZW5kZXIYAiABKA0SDAoEc2F2ZRgDIAEoCBrJAwoPVGVsZW1ldHJ5Q29uZmlnEh4KFmRldmljZV91cGRhdGVfaW50ZXJ2YWwYASABKA0SIwobZW52aXJvbm1lbnRfdXBkYXRlX2ludGVydmFsGAIgASgNEicKH2Vudmlyb25tZW50X21lYXN1cmVtZW50X2VuYWJsZWQYAyABKAgSIgoaZW52aXJvbm1lbnRfc2NyZWVuX2VuYWJsZWQYBCABKAgSJgoeZW52aXJvbm1lbnRfZGlzcGxheV9mYWhyZW5oZWl0GAUgASgIEhsKE2Fpcl9xdWFsaXR5X2VuYWJsZWQYBiABKAgSHAoUYWlyX3F1YWxpdHlfaW50ZXJ2YWwYByABKA0SIQoZcG93ZXJfbWVhc3VyZW1lbnRfZW5hYmxlZBgIIAEoCBIdChVwb3dlcl91cGRhdGVfaW50ZXJ2YWwYCSABKA0SHAoUcG93ZXJfc2NyZWVuX2VuYWJsZWQYCiABKAgSIgoaaGVhbHRoX21lYXN1cmVtZW50X2VuYWJsZWQYCyABKAgSHgoWaGVhbHRoX3VwZGF0ZV9pbnRlcnZhbBgMIAEoDRIdChVoZWFsdGhfc2NyZWVuX2VuYWJsZWQYDSABKAga1gQKE0Nhbm5lZE1lc3NhZ2VDb25maWcSFwoPcm90YXJ5MV9lbmFibGVkGAEgASgIEhkKEWlucHV0YnJva2VyX3Bpbl9hGAIgASgNEhkKEWlucHV0YnJva2VyX3Bpbl9iGAMgASgNEh0KFWlucHV0YnJva2VyX3Bpbl9wcmVzcxgEIAEoDRJZChRpbnB1dGJyb2tlcl9ldmVudF9jdxgFIAEoDjI7Lm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkNhbm5lZE1lc3NhZ2VDb25maWcuSW5wdXRFdmVudENoYXISWgoVaW5wdXRicm9rZXJfZXZlbnRfY2N3GAYgASgOMjsubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQ2FubmVkTWVzc2FnZUNvbmZpZy5JbnB1dEV2ZW50Q2hhchJcChdpbnB1dGJyb2tlcl9ldmVudF9wcmVzcxgHIAEoDjI7Lm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkNhbm5lZE1lc3NhZ2VDb25maWcuSW5wdXRFdmVudENoYXISFwoPdXBkb3duMV9lbmFibGVkGAggASgIEg8KB2VuYWJsZWQYCSABKAgSGgoSYWxsb3dfaW5wdXRfc291cmNlGAogASgJEhEKCXNlbmRfYmVsbBgLIAEoCCJjCg5JbnB1dEV2ZW50Q2hhchIICgROT05FEAASBgoCVVAQERIICgRET1dOEBISCAoETEVGVBATEgkKBVJJR0hUEBQSCgoGU0VMRUNUEAoSCAoEQkFDSxAbEgoKBkNBTkNFTBAYGmUKFUFtYmllbnRMaWdodGluZ0NvbmZpZxIRCglsZWRfc3RhdGUYASABKAgSDwoHY3VycmVudBgCIAEoDRILCgNyZWQYAyABKA0SDQoFZ3JlZW4YBCABKA0SDAoEYmx1ZRgFIAEoDUIRCg9wYXlsb2FkX3ZhcmlhbnQiZAoRUmVtb3RlSGFyZHdhcmVQaW4SEAoIZ3Bpb19waW4YASABKA0SDAoEbmFtZRgCIAEoCRIvCgR0eXBlGAMgASgOMiEubWVzaHRhc3RpYy5SZW1vdGVIYXJkd2FyZVBpblR5cGUqSQoVUmVtb3RlSGFyZHdhcmVQaW5UeXBlEgsKB1VOS05PV04QABIQCgxESUdJVEFMX1JFQUQQARIRCg1ESUdJVEFMX1dSSVRFEAJCZwoTY29tLmdlZWtzdmlsbGUubWVzaEISTW9kdWxlQ29uZmlnUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Ki = /* @__PURE__ */ P(I, 0), qi = /* @__PURE__ */ P(I, 0, 0), Ji = /* @__PURE__ */ P(I, 0, 1), Yi = /* @__PURE__ */ P(I, 0, 2), Xi = /* @__PURE__ */ P(I, 0, 3), Zi = /* @__PURE__ */ P(I, 0, 4), Qi = /* @__PURE__ */ function(e) {
 	return e[e.LOGIC_LOW = 0] = "LOGIC_LOW", e[e.LOGIC_HIGH = 1] = "LOGIC_HIGH", e[e.FALLING_EDGE = 2] = "FALLING_EDGE", e[e.RISING_EDGE = 3] = "RISING_EDGE", e[e.EITHER_EDGE_ACTIVE_LOW = 4] = "EITHER_EDGE_ACTIVE_LOW", e[e.EITHER_EDGE_ACTIVE_HIGH = 5] = "EITHER_EDGE_ACTIVE_HIGH", e;
-}({}), Zi = /* @__PURE__ */ P(z, 0, 4, 0), Qi = /* @__PURE__ */ I(z, 0, 5), $i = /* @__PURE__ */ function(e) {
+}({}), $i = /* @__PURE__ */ N(I, 0, 4, 0), ea = /* @__PURE__ */ P(I, 0, 5), ta = /* @__PURE__ */ function(e) {
 	return e[e.CODEC2_DEFAULT = 0] = "CODEC2_DEFAULT", e[e.CODEC2_3200 = 1] = "CODEC2_3200", e[e.CODEC2_2400 = 2] = "CODEC2_2400", e[e.CODEC2_1600 = 3] = "CODEC2_1600", e[e.CODEC2_1400 = 4] = "CODEC2_1400", e[e.CODEC2_1300 = 5] = "CODEC2_1300", e[e.CODEC2_1200 = 6] = "CODEC2_1200", e[e.CODEC2_700 = 7] = "CODEC2_700", e[e.CODEC2_700B = 8] = "CODEC2_700B", e;
-}({}), ea = /* @__PURE__ */ P(z, 0, 5, 0), ta = /* @__PURE__ */ I(z, 0, 6), na = /* @__PURE__ */ I(z, 0, 7), ra = /* @__PURE__ */ function(e) {
+}({}), na = /* @__PURE__ */ N(I, 0, 5, 0), ra = /* @__PURE__ */ P(I, 0, 6), ia = /* @__PURE__ */ P(I, 0, 7), aa = /* @__PURE__ */ function(e) {
 	return e[e.BAUD_DEFAULT = 0] = "BAUD_DEFAULT", e[e.BAUD_110 = 1] = "BAUD_110", e[e.BAUD_300 = 2] = "BAUD_300", e[e.BAUD_600 = 3] = "BAUD_600", e[e.BAUD_1200 = 4] = "BAUD_1200", e[e.BAUD_2400 = 5] = "BAUD_2400", e[e.BAUD_4800 = 6] = "BAUD_4800", e[e.BAUD_9600 = 7] = "BAUD_9600", e[e.BAUD_19200 = 8] = "BAUD_19200", e[e.BAUD_38400 = 9] = "BAUD_38400", e[e.BAUD_57600 = 10] = "BAUD_57600", e[e.BAUD_115200 = 11] = "BAUD_115200", e[e.BAUD_230400 = 12] = "BAUD_230400", e[e.BAUD_460800 = 13] = "BAUD_460800", e[e.BAUD_576000 = 14] = "BAUD_576000", e[e.BAUD_921600 = 15] = "BAUD_921600", e;
-}({}), ia = /* @__PURE__ */ P(z, 0, 7, 0), aa = /* @__PURE__ */ function(e) {
+}({}), oa = /* @__PURE__ */ N(I, 0, 7, 0), sa = /* @__PURE__ */ function(e) {
 	return e[e.DEFAULT = 0] = "DEFAULT", e[e.SIMPLE = 1] = "SIMPLE", e[e.PROTO = 2] = "PROTO", e[e.TEXTMSG = 3] = "TEXTMSG", e[e.NMEA = 4] = "NMEA", e[e.CALTOPO = 5] = "CALTOPO", e[e.WS85 = 6] = "WS85", e[e.VE_DIRECT = 7] = "VE_DIRECT", e;
-}({}), oa = /* @__PURE__ */ P(z, 0, 7, 1), sa = /* @__PURE__ */ I(z, 0, 8), ca = /* @__PURE__ */ I(z, 0, 9), la = /* @__PURE__ */ I(z, 0, 10), ua = /* @__PURE__ */ I(z, 0, 11), da = /* @__PURE__ */ I(z, 0, 12), fa = /* @__PURE__ */ function(e) {
+}({}), ca = /* @__PURE__ */ N(I, 0, 7, 1), la = /* @__PURE__ */ P(I, 0, 8), ua = /* @__PURE__ */ P(I, 0, 9), da = /* @__PURE__ */ P(I, 0, 10), fa = /* @__PURE__ */ P(I, 0, 11), pa = /* @__PURE__ */ P(I, 0, 12), ma = /* @__PURE__ */ function(e) {
 	return e[e.NONE = 0] = "NONE", e[e.UP = 17] = "UP", e[e.DOWN = 18] = "DOWN", e[e.LEFT = 19] = "LEFT", e[e.RIGHT = 20] = "RIGHT", e[e.SELECT = 10] = "SELECT", e[e.BACK = 27] = "BACK", e[e.CANCEL = 24] = "CANCEL", e;
-}({}), pa = /* @__PURE__ */ P(z, 0, 12, 0), ma = /* @__PURE__ */ I(z, 0, 13), ha = /* @__PURE__ */ I(z, 1), ga = /* @__PURE__ */ function(e) {
+}({}), ha = /* @__PURE__ */ N(I, 0, 12, 0), ga = /* @__PURE__ */ P(I, 0, 13), _a = /* @__PURE__ */ P(I, 1), va = /* @__PURE__ */ function(e) {
 	return e[e.UNKNOWN = 0] = "UNKNOWN", e[e.DIGITAL_READ = 1] = "DIGITAL_READ", e[e.DIGITAL_WRITE = 2] = "DIGITAL_WRITE", e;
-}({}), _a = /* @__PURE__ */ P(z, 0), B = m({
-	PortNum: () => ya,
-	PortNumSchema: () => ba,
-	file_portnums: () => va
-}), va = /* @__PURE__ */ F("Cg5wb3J0bnVtcy5wcm90bxIKbWVzaHRhc3RpYyrlBAoHUG9ydE51bRIPCgtVTktOT1dOX0FQUBAAEhQKEFRFWFRfTUVTU0FHRV9BUFAQARIXChNSRU1PVEVfSEFSRFdBUkVfQVBQEAISEAoMUE9TSVRJT05fQVBQEAMSEAoMTk9ERUlORk9fQVBQEAQSDwoLUk9VVElOR19BUFAQBRINCglBRE1JTl9BUFAQBhIfChtURVhUX01FU1NBR0VfQ09NUFJFU1NFRF9BUFAQBxIQCgxXQVlQT0lOVF9BUFAQCBINCglBVURJT19BUFAQCRIYChRERVRFQ1RJT05fU0VOU09SX0FQUBAKEg0KCUFMRVJUX0FQUBALEhgKFEtFWV9WRVJJRklDQVRJT05fQVBQEAwSDQoJUkVQTFlfQVBQECASEQoNSVBfVFVOTkVMX0FQUBAhEhIKDlBBWENPVU5URVJfQVBQECISDgoKU0VSSUFMX0FQUBBAEhUKEVNUT1JFX0ZPUldBUkRfQVBQEEESEgoOUkFOR0VfVEVTVF9BUFAQQhIRCg1URUxFTUVUUllfQVBQEEMSCwoHWlBTX0FQUBBEEhEKDVNJTVVMQVRPUl9BUFAQRRISCg5UUkFDRVJPVVRFX0FQUBBGEhQKEE5FSUdIQk9SSU5GT19BUFAQRxIPCgtBVEFLX1BMVUdJThBIEhIKDk1BUF9SRVBPUlRfQVBQEEkSEwoPUE9XRVJTVFJFU1NfQVBQEEoSGAoUUkVUSUNVTFVNX1RVTk5FTF9BUFAQTBIQCgtQUklWQVRFX0FQUBCAAhITCg5BVEFLX0ZPUldBUkRFUhCBAhIICgNNQVgQ/wNCXQoTY29tLmdlZWtzdmlsbGUubWVzaEIIUG9ydG51bXNaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), ya = /* @__PURE__ */ function(e) {
+}({}), ya = /* @__PURE__ */ N(I, 0), R = m({
+	PortNum: () => xa,
+	PortNumSchema: () => Sa,
+	file_portnums: () => ba
+}), ba = /* @__PURE__ */ Br("Cg5wb3J0bnVtcy5wcm90bxIKbWVzaHRhc3RpYyrlBAoHUG9ydE51bRIPCgtVTktOT1dOX0FQUBAAEhQKEFRFWFRfTUVTU0FHRV9BUFAQARIXChNSRU1PVEVfSEFSRFdBUkVfQVBQEAISEAoMUE9TSVRJT05fQVBQEAMSEAoMTk9ERUlORk9fQVBQEAQSDwoLUk9VVElOR19BUFAQBRINCglBRE1JTl9BUFAQBhIfChtURVhUX01FU1NBR0VfQ09NUFJFU1NFRF9BUFAQBxIQCgxXQVlQT0lOVF9BUFAQCBINCglBVURJT19BUFAQCRIYChRERVRFQ1RJT05fU0VOU09SX0FQUBAKEg0KCUFMRVJUX0FQUBALEhgKFEtFWV9WRVJJRklDQVRJT05fQVBQEAwSDQoJUkVQTFlfQVBQECASEQoNSVBfVFVOTkVMX0FQUBAhEhIKDlBBWENPVU5URVJfQVBQECISDgoKU0VSSUFMX0FQUBBAEhUKEVNUT1JFX0ZPUldBUkRfQVBQEEESEgoOUkFOR0VfVEVTVF9BUFAQQhIRCg1URUxFTUVUUllfQVBQEEMSCwoHWlBTX0FQUBBEEhEKDVNJTVVMQVRPUl9BUFAQRRISCg5UUkFDRVJPVVRFX0FQUBBGEhQKEE5FSUdIQk9SSU5GT19BUFAQRxIPCgtBVEFLX1BMVUdJThBIEhIKDk1BUF9SRVBPUlRfQVBQEEkSEwoPUE9XRVJTVFJFU1NfQVBQEEoSGAoUUkVUSUNVTFVNX1RVTk5FTF9BUFAQTBIQCgtQUklWQVRFX0FQUBCAAhITCg5BVEFLX0ZPUldBUkRFUhCBAhIICgNNQVgQ/wNCXQoTY29tLmdlZWtzdmlsbGUubWVzaEIIUG9ydG51bXNaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), xa = /* @__PURE__ */ function(e) {
 	return e[e.UNKNOWN_APP = 0] = "UNKNOWN_APP", e[e.TEXT_MESSAGE_APP = 1] = "TEXT_MESSAGE_APP", e[e.REMOTE_HARDWARE_APP = 2] = "REMOTE_HARDWARE_APP", e[e.POSITION_APP = 3] = "POSITION_APP", e[e.NODEINFO_APP = 4] = "NODEINFO_APP", e[e.ROUTING_APP = 5] = "ROUTING_APP", e[e.ADMIN_APP = 6] = "ADMIN_APP", e[e.TEXT_MESSAGE_COMPRESSED_APP = 7] = "TEXT_MESSAGE_COMPRESSED_APP", e[e.WAYPOINT_APP = 8] = "WAYPOINT_APP", e[e.AUDIO_APP = 9] = "AUDIO_APP", e[e.DETECTION_SENSOR_APP = 10] = "DETECTION_SENSOR_APP", e[e.ALERT_APP = 11] = "ALERT_APP", e[e.KEY_VERIFICATION_APP = 12] = "KEY_VERIFICATION_APP", e[e.REPLY_APP = 32] = "REPLY_APP", e[e.IP_TUNNEL_APP = 33] = "IP_TUNNEL_APP", e[e.PAXCOUNTER_APP = 34] = "PAXCOUNTER_APP", e[e.SERIAL_APP = 64] = "SERIAL_APP", e[e.STORE_FORWARD_APP = 65] = "STORE_FORWARD_APP", e[e.RANGE_TEST_APP = 66] = "RANGE_TEST_APP", e[e.TELEMETRY_APP = 67] = "TELEMETRY_APP", e[e.ZPS_APP = 68] = "ZPS_APP", e[e.SIMULATOR_APP = 69] = "SIMULATOR_APP", e[e.TRACEROUTE_APP = 70] = "TRACEROUTE_APP", e[e.NEIGHBORINFO_APP = 71] = "NEIGHBORINFO_APP", e[e.ATAK_PLUGIN = 72] = "ATAK_PLUGIN", e[e.MAP_REPORT_APP = 73] = "MAP_REPORT_APP", e[e.POWERSTRESS_APP = 74] = "POWERSTRESS_APP", e[e.RETICULUM_TUNNEL_APP = 76] = "RETICULUM_TUNNEL_APP", e[e.PRIVATE_APP = 256] = "PRIVATE_APP", e[e.ATAK_FORWARDER = 257] = "ATAK_FORWARDER", e[e.MAX = 511] = "MAX", e;
-}({}), ba = /* @__PURE__ */ P(va, 0), xa = m({
-	AirQualityMetricsSchema: () => Ea,
-	DeviceMetricsSchema: () => Ca,
-	EnvironmentMetricsSchema: () => wa,
-	HealthMetricsSchema: () => Oa,
-	HostMetricsSchema: () => ka,
-	LocalStatsSchema: () => Da,
-	Nau7802ConfigSchema: () => ja,
-	PowerMetricsSchema: () => Ta,
-	TelemetrySchema: () => Aa,
-	TelemetrySensorType: () => Ma,
-	TelemetrySensorTypeSchema: () => Na,
-	file_telemetry: () => Sa
-}), Sa = /* @__PURE__ */ F("Cg90ZWxlbWV0cnkucHJvdG8SCm1lc2h0YXN0aWMi8wEKDURldmljZU1ldHJpY3MSGgoNYmF0dGVyeV9sZXZlbBgBIAEoDUgAiAEBEhQKB3ZvbHRhZ2UYAiABKAJIAYgBARIgChNjaGFubmVsX3V0aWxpemF0aW9uGAMgASgCSAKIAQESGAoLYWlyX3V0aWxfdHgYBCABKAJIA4gBARIbCg51cHRpbWVfc2Vjb25kcxgFIAEoDUgEiAEBQhAKDl9iYXR0ZXJ5X2xldmVsQgoKCF92b2x0YWdlQhYKFF9jaGFubmVsX3V0aWxpemF0aW9uQg4KDF9haXJfdXRpbF90eEIRCg9fdXB0aW1lX3NlY29uZHMiggcKEkVudmlyb25tZW50TWV0cmljcxIYCgt0ZW1wZXJhdHVyZRgBIAEoAkgAiAEBEh4KEXJlbGF0aXZlX2h1bWlkaXR5GAIgASgCSAGIAQESIAoTYmFyb21ldHJpY19wcmVzc3VyZRgDIAEoAkgCiAEBEhsKDmdhc19yZXNpc3RhbmNlGAQgASgCSAOIAQESFAoHdm9sdGFnZRgFIAEoAkgEiAEBEhQKB2N1cnJlbnQYBiABKAJIBYgBARIQCgNpYXEYByABKA1IBogBARIVCghkaXN0YW5jZRgIIAEoAkgHiAEBEhAKA2x1eBgJIAEoAkgIiAEBEhYKCXdoaXRlX2x1eBgKIAEoAkgJiAEBEhMKBmlyX2x1eBgLIAEoAkgKiAEBEhMKBnV2X2x1eBgMIAEoAkgLiAEBEhsKDndpbmRfZGlyZWN0aW9uGA0gASgNSAyIAQESFwoKd2luZF9zcGVlZBgOIAEoAkgNiAEBEhMKBndlaWdodBgPIAEoAkgOiAEBEhYKCXdpbmRfZ3VzdBgQIAEoAkgPiAEBEhYKCXdpbmRfbHVsbBgRIAEoAkgQiAEBEhYKCXJhZGlhdGlvbhgSIAEoAkgRiAEBEhgKC3JhaW5mYWxsXzFoGBMgASgCSBKIAQESGQoMcmFpbmZhbGxfMjRoGBQgASgCSBOIAQESGgoNc29pbF9tb2lzdHVyZRgVIAEoDUgUiAEBEh0KEHNvaWxfdGVtcGVyYXR1cmUYFiABKAJIFYgBAUIOCgxfdGVtcGVyYXR1cmVCFAoSX3JlbGF0aXZlX2h1bWlkaXR5QhYKFF9iYXJvbWV0cmljX3ByZXNzdXJlQhEKD19nYXNfcmVzaXN0YW5jZUIKCghfdm9sdGFnZUIKCghfY3VycmVudEIGCgRfaWFxQgsKCV9kaXN0YW5jZUIGCgRfbHV4QgwKCl93aGl0ZV9sdXhCCQoHX2lyX2x1eEIJCgdfdXZfbHV4QhEKD193aW5kX2RpcmVjdGlvbkINCgtfd2luZF9zcGVlZEIJCgdfd2VpZ2h0QgwKCl93aW5kX2d1c3RCDAoKX3dpbmRfbHVsbEIMCgpfcmFkaWF0aW9uQg4KDF9yYWluZmFsbF8xaEIPCg1fcmFpbmZhbGxfMjRoQhAKDl9zb2lsX21vaXN0dXJlQhMKEV9zb2lsX3RlbXBlcmF0dXJlIooCCgxQb3dlck1ldHJpY3MSGAoLY2gxX3ZvbHRhZ2UYASABKAJIAIgBARIYCgtjaDFfY3VycmVudBgCIAEoAkgBiAEBEhgKC2NoMl92b2x0YWdlGAMgASgCSAKIAQESGAoLY2gyX2N1cnJlbnQYBCABKAJIA4gBARIYCgtjaDNfdm9sdGFnZRgFIAEoAkgEiAEBEhgKC2NoM19jdXJyZW50GAYgASgCSAWIAQFCDgoMX2NoMV92b2x0YWdlQg4KDF9jaDFfY3VycmVudEIOCgxfY2gyX3ZvbHRhZ2VCDgoMX2NoMl9jdXJyZW50Qg4KDF9jaDNfdm9sdGFnZUIOCgxfY2gzX2N1cnJlbnQihQUKEUFpclF1YWxpdHlNZXRyaWNzEhoKDXBtMTBfc3RhbmRhcmQYASABKA1IAIgBARIaCg1wbTI1X3N0YW5kYXJkGAIgASgNSAGIAQESGwoOcG0xMDBfc3RhbmRhcmQYAyABKA1IAogBARIfChJwbTEwX2Vudmlyb25tZW50YWwYBCABKA1IA4gBARIfChJwbTI1X2Vudmlyb25tZW50YWwYBSABKA1IBIgBARIgChNwbTEwMF9lbnZpcm9ubWVudGFsGAYgASgNSAWIAQESGwoOcGFydGljbGVzXzAzdW0YByABKA1IBogBARIbCg5wYXJ0aWNsZXNfMDV1bRgIIAEoDUgHiAEBEhsKDnBhcnRpY2xlc18xMHVtGAkgASgNSAiIAQESGwoOcGFydGljbGVzXzI1dW0YCiABKA1ICYgBARIbCg5wYXJ0aWNsZXNfNTB1bRgLIAEoDUgKiAEBEhwKD3BhcnRpY2xlc18xMDB1bRgMIAEoDUgLiAEBEhAKA2NvMhgNIAEoDUgMiAEBQhAKDl9wbTEwX3N0YW5kYXJkQhAKDl9wbTI1X3N0YW5kYXJkQhEKD19wbTEwMF9zdGFuZGFyZEIVChNfcG0xMF9lbnZpcm9ubWVudGFsQhUKE19wbTI1X2Vudmlyb25tZW50YWxCFgoUX3BtMTAwX2Vudmlyb25tZW50YWxCEQoPX3BhcnRpY2xlc18wM3VtQhEKD19wYXJ0aWNsZXNfMDV1bUIRCg9fcGFydGljbGVzXzEwdW1CEQoPX3BhcnRpY2xlc18yNXVtQhEKD19wYXJ0aWNsZXNfNTB1bUISChBfcGFydGljbGVzXzEwMHVtQgYKBF9jbzIi0gIKCkxvY2FsU3RhdHMSFgoOdXB0aW1lX3NlY29uZHMYASABKA0SGwoTY2hhbm5lbF91dGlsaXphdGlvbhgCIAEoAhITCgthaXJfdXRpbF90eBgDIAEoAhIWCg5udW1fcGFja2V0c190eBgEIAEoDRIWCg5udW1fcGFja2V0c19yeBgFIAEoDRIaChJudW1fcGFja2V0c19yeF9iYWQYBiABKA0SGAoQbnVtX29ubGluZV9ub2RlcxgHIAEoDRIXCg9udW1fdG90YWxfbm9kZXMYCCABKA0SEwoLbnVtX3J4X2R1cGUYCSABKA0SFAoMbnVtX3R4X3JlbGF5GAogASgNEh0KFW51bV90eF9yZWxheV9jYW5jZWxlZBgLIAEoDRIYChBoZWFwX3RvdGFsX2J5dGVzGAwgASgNEhcKD2hlYXBfZnJlZV9ieXRlcxgNIAEoDSJ7Cg1IZWFsdGhNZXRyaWNzEhYKCWhlYXJ0X2JwbRgBIAEoDUgAiAEBEhEKBHNwTzIYAiABKA1IAYgBARIYCgt0ZW1wZXJhdHVyZRgDIAEoAkgCiAEBQgwKCl9oZWFydF9icG1CBwoFX3NwTzJCDgoMX3RlbXBlcmF0dXJlIpECCgtIb3N0TWV0cmljcxIWCg51cHRpbWVfc2Vjb25kcxgBIAEoDRIVCg1mcmVlbWVtX2J5dGVzGAIgASgEEhcKD2Rpc2tmcmVlMV9ieXRlcxgDIAEoBBIcCg9kaXNrZnJlZTJfYnl0ZXMYBCABKARIAIgBARIcCg9kaXNrZnJlZTNfYnl0ZXMYBSABKARIAYgBARINCgVsb2FkMRgGIAEoDRINCgVsb2FkNRgHIAEoDRIOCgZsb2FkMTUYCCABKA0SGAoLdXNlcl9zdHJpbmcYCSABKAlIAogBAUISChBfZGlza2ZyZWUyX2J5dGVzQhIKEF9kaXNrZnJlZTNfYnl0ZXNCDgoMX3VzZXJfc3RyaW5nIp4DCglUZWxlbWV0cnkSDAoEdGltZRgBIAEoBxIzCg5kZXZpY2VfbWV0cmljcxgCIAEoCzIZLm1lc2h0YXN0aWMuRGV2aWNlTWV0cmljc0gAEj0KE2Vudmlyb25tZW50X21ldHJpY3MYAyABKAsyHi5tZXNodGFzdGljLkVudmlyb25tZW50TWV0cmljc0gAEjwKE2Fpcl9xdWFsaXR5X21ldHJpY3MYBCABKAsyHS5tZXNodGFzdGljLkFpclF1YWxpdHlNZXRyaWNzSAASMQoNcG93ZXJfbWV0cmljcxgFIAEoCzIYLm1lc2h0YXN0aWMuUG93ZXJNZXRyaWNzSAASLQoLbG9jYWxfc3RhdHMYBiABKAsyFi5tZXNodGFzdGljLkxvY2FsU3RhdHNIABIzCg5oZWFsdGhfbWV0cmljcxgHIAEoCzIZLm1lc2h0YXN0aWMuSGVhbHRoTWV0cmljc0gAEi8KDGhvc3RfbWV0cmljcxgIIAEoCzIXLm1lc2h0YXN0aWMuSG9zdE1ldHJpY3NIAEIJCgd2YXJpYW50Ij4KDU5hdTc4MDJDb25maWcSEgoKemVyb09mZnNldBgBIAEoBRIZChFjYWxpYnJhdGlvbkZhY3RvchgCIAEoAiqsBAoTVGVsZW1ldHJ5U2Vuc29yVHlwZRIQCgxTRU5TT1JfVU5TRVQQABIKCgZCTUUyODAQARIKCgZCTUU2ODAQAhILCgdNQ1A5ODA4EAMSCgoGSU5BMjYwEAQSCgoGSU5BMjE5EAUSCgoGQk1QMjgwEAYSCQoFU0hUQzMQBxIJCgVMUFMyMhAIEgsKB1FNQzYzMTAQCRILCgdRTUk4NjU4EAoSDAoIUU1DNTg4M0wQCxIJCgVTSFQzMRAMEgwKCFBNU0EwMDNJEA0SCwoHSU5BMzIyMRAOEgoKBkJNUDA4NRAPEgwKCFJDV0w5NjIwEBASCQoFU0hUNFgQERIMCghWRU1MNzcwMBASEgwKCE1MWDkwNjMyEBMSCwoHT1BUMzAwMRAUEgwKCExUUjM5MFVWEBUSDgoKVFNMMjU5MTFGThAWEgkKBUFIVDEwEBcSEAoMREZST0JPVF9MQVJLEBgSCwoHTkFVNzgwMhAZEgoKBkJNUDNYWBAaEgwKCElDTTIwOTQ4EBsSDAoITUFYMTcwNDgQHBIRCg1DVVNUT01fU0VOU09SEB0SDAoITUFYMzAxMDIQHhIMCghNTFg5MDYxNBAfEgkKBVNDRDRYECASCwoHUkFEU0VOUxAhEgoKBklOQTIyNhAiEhAKDERGUk9CT1RfUkFJThAjEgoKBkRQUzMxMBAkEgwKCFJBSzEyMDM1ECUSDAoITUFYMTcyNjEQJhILCgdQQ1QyMDc1ECdCZAoTY29tLmdlZWtzdmlsbGUubWVzaEIPVGVsZW1ldHJ5UHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Ca = /* @__PURE__ */ I(Sa, 0), wa = /* @__PURE__ */ I(Sa, 1), Ta = /* @__PURE__ */ I(Sa, 2), Ea = /* @__PURE__ */ I(Sa, 3), Da = /* @__PURE__ */ I(Sa, 4), Oa = /* @__PURE__ */ I(Sa, 5), ka = /* @__PURE__ */ I(Sa, 6), Aa = /* @__PURE__ */ I(Sa, 7), ja = /* @__PURE__ */ I(Sa, 8), Ma = /* @__PURE__ */ function(e) {
+}({}), Sa = /* @__PURE__ */ N(ba, 0), Ca = m({
+	AirQualityMetricsSchema: () => Oa,
+	DeviceMetricsSchema: () => Ta,
+	EnvironmentMetricsSchema: () => Ea,
+	HealthMetricsSchema: () => Aa,
+	HostMetricsSchema: () => ja,
+	LocalStatsSchema: () => ka,
+	Nau7802ConfigSchema: () => Na,
+	PowerMetricsSchema: () => Da,
+	TelemetrySchema: () => Ma,
+	TelemetrySensorType: () => Pa,
+	TelemetrySensorTypeSchema: () => Fa,
+	file_telemetry: () => wa
+}), wa = /* @__PURE__ */ Br("Cg90ZWxlbWV0cnkucHJvdG8SCm1lc2h0YXN0aWMi8wEKDURldmljZU1ldHJpY3MSGgoNYmF0dGVyeV9sZXZlbBgBIAEoDUgAiAEBEhQKB3ZvbHRhZ2UYAiABKAJIAYgBARIgChNjaGFubmVsX3V0aWxpemF0aW9uGAMgASgCSAKIAQESGAoLYWlyX3V0aWxfdHgYBCABKAJIA4gBARIbCg51cHRpbWVfc2Vjb25kcxgFIAEoDUgEiAEBQhAKDl9iYXR0ZXJ5X2xldmVsQgoKCF92b2x0YWdlQhYKFF9jaGFubmVsX3V0aWxpemF0aW9uQg4KDF9haXJfdXRpbF90eEIRCg9fdXB0aW1lX3NlY29uZHMiggcKEkVudmlyb25tZW50TWV0cmljcxIYCgt0ZW1wZXJhdHVyZRgBIAEoAkgAiAEBEh4KEXJlbGF0aXZlX2h1bWlkaXR5GAIgASgCSAGIAQESIAoTYmFyb21ldHJpY19wcmVzc3VyZRgDIAEoAkgCiAEBEhsKDmdhc19yZXNpc3RhbmNlGAQgASgCSAOIAQESFAoHdm9sdGFnZRgFIAEoAkgEiAEBEhQKB2N1cnJlbnQYBiABKAJIBYgBARIQCgNpYXEYByABKA1IBogBARIVCghkaXN0YW5jZRgIIAEoAkgHiAEBEhAKA2x1eBgJIAEoAkgIiAEBEhYKCXdoaXRlX2x1eBgKIAEoAkgJiAEBEhMKBmlyX2x1eBgLIAEoAkgKiAEBEhMKBnV2X2x1eBgMIAEoAkgLiAEBEhsKDndpbmRfZGlyZWN0aW9uGA0gASgNSAyIAQESFwoKd2luZF9zcGVlZBgOIAEoAkgNiAEBEhMKBndlaWdodBgPIAEoAkgOiAEBEhYKCXdpbmRfZ3VzdBgQIAEoAkgPiAEBEhYKCXdpbmRfbHVsbBgRIAEoAkgQiAEBEhYKCXJhZGlhdGlvbhgSIAEoAkgRiAEBEhgKC3JhaW5mYWxsXzFoGBMgASgCSBKIAQESGQoMcmFpbmZhbGxfMjRoGBQgASgCSBOIAQESGgoNc29pbF9tb2lzdHVyZRgVIAEoDUgUiAEBEh0KEHNvaWxfdGVtcGVyYXR1cmUYFiABKAJIFYgBAUIOCgxfdGVtcGVyYXR1cmVCFAoSX3JlbGF0aXZlX2h1bWlkaXR5QhYKFF9iYXJvbWV0cmljX3ByZXNzdXJlQhEKD19nYXNfcmVzaXN0YW5jZUIKCghfdm9sdGFnZUIKCghfY3VycmVudEIGCgRfaWFxQgsKCV9kaXN0YW5jZUIGCgRfbHV4QgwKCl93aGl0ZV9sdXhCCQoHX2lyX2x1eEIJCgdfdXZfbHV4QhEKD193aW5kX2RpcmVjdGlvbkINCgtfd2luZF9zcGVlZEIJCgdfd2VpZ2h0QgwKCl93aW5kX2d1c3RCDAoKX3dpbmRfbHVsbEIMCgpfcmFkaWF0aW9uQg4KDF9yYWluZmFsbF8xaEIPCg1fcmFpbmZhbGxfMjRoQhAKDl9zb2lsX21vaXN0dXJlQhMKEV9zb2lsX3RlbXBlcmF0dXJlIooCCgxQb3dlck1ldHJpY3MSGAoLY2gxX3ZvbHRhZ2UYASABKAJIAIgBARIYCgtjaDFfY3VycmVudBgCIAEoAkgBiAEBEhgKC2NoMl92b2x0YWdlGAMgASgCSAKIAQESGAoLY2gyX2N1cnJlbnQYBCABKAJIA4gBARIYCgtjaDNfdm9sdGFnZRgFIAEoAkgEiAEBEhgKC2NoM19jdXJyZW50GAYgASgCSAWIAQFCDgoMX2NoMV92b2x0YWdlQg4KDF9jaDFfY3VycmVudEIOCgxfY2gyX3ZvbHRhZ2VCDgoMX2NoMl9jdXJyZW50Qg4KDF9jaDNfdm9sdGFnZUIOCgxfY2gzX2N1cnJlbnQihQUKEUFpclF1YWxpdHlNZXRyaWNzEhoKDXBtMTBfc3RhbmRhcmQYASABKA1IAIgBARIaCg1wbTI1X3N0YW5kYXJkGAIgASgNSAGIAQESGwoOcG0xMDBfc3RhbmRhcmQYAyABKA1IAogBARIfChJwbTEwX2Vudmlyb25tZW50YWwYBCABKA1IA4gBARIfChJwbTI1X2Vudmlyb25tZW50YWwYBSABKA1IBIgBARIgChNwbTEwMF9lbnZpcm9ubWVudGFsGAYgASgNSAWIAQESGwoOcGFydGljbGVzXzAzdW0YByABKA1IBogBARIbCg5wYXJ0aWNsZXNfMDV1bRgIIAEoDUgHiAEBEhsKDnBhcnRpY2xlc18xMHVtGAkgASgNSAiIAQESGwoOcGFydGljbGVzXzI1dW0YCiABKA1ICYgBARIbCg5wYXJ0aWNsZXNfNTB1bRgLIAEoDUgKiAEBEhwKD3BhcnRpY2xlc18xMDB1bRgMIAEoDUgLiAEBEhAKA2NvMhgNIAEoDUgMiAEBQhAKDl9wbTEwX3N0YW5kYXJkQhAKDl9wbTI1X3N0YW5kYXJkQhEKD19wbTEwMF9zdGFuZGFyZEIVChNfcG0xMF9lbnZpcm9ubWVudGFsQhUKE19wbTI1X2Vudmlyb25tZW50YWxCFgoUX3BtMTAwX2Vudmlyb25tZW50YWxCEQoPX3BhcnRpY2xlc18wM3VtQhEKD19wYXJ0aWNsZXNfMDV1bUIRCg9fcGFydGljbGVzXzEwdW1CEQoPX3BhcnRpY2xlc18yNXVtQhEKD19wYXJ0aWNsZXNfNTB1bUISChBfcGFydGljbGVzXzEwMHVtQgYKBF9jbzIi0gIKCkxvY2FsU3RhdHMSFgoOdXB0aW1lX3NlY29uZHMYASABKA0SGwoTY2hhbm5lbF91dGlsaXphdGlvbhgCIAEoAhITCgthaXJfdXRpbF90eBgDIAEoAhIWCg5udW1fcGFja2V0c190eBgEIAEoDRIWCg5udW1fcGFja2V0c19yeBgFIAEoDRIaChJudW1fcGFja2V0c19yeF9iYWQYBiABKA0SGAoQbnVtX29ubGluZV9ub2RlcxgHIAEoDRIXCg9udW1fdG90YWxfbm9kZXMYCCABKA0SEwoLbnVtX3J4X2R1cGUYCSABKA0SFAoMbnVtX3R4X3JlbGF5GAogASgNEh0KFW51bV90eF9yZWxheV9jYW5jZWxlZBgLIAEoDRIYChBoZWFwX3RvdGFsX2J5dGVzGAwgASgNEhcKD2hlYXBfZnJlZV9ieXRlcxgNIAEoDSJ7Cg1IZWFsdGhNZXRyaWNzEhYKCWhlYXJ0X2JwbRgBIAEoDUgAiAEBEhEKBHNwTzIYAiABKA1IAYgBARIYCgt0ZW1wZXJhdHVyZRgDIAEoAkgCiAEBQgwKCl9oZWFydF9icG1CBwoFX3NwTzJCDgoMX3RlbXBlcmF0dXJlIpECCgtIb3N0TWV0cmljcxIWCg51cHRpbWVfc2Vjb25kcxgBIAEoDRIVCg1mcmVlbWVtX2J5dGVzGAIgASgEEhcKD2Rpc2tmcmVlMV9ieXRlcxgDIAEoBBIcCg9kaXNrZnJlZTJfYnl0ZXMYBCABKARIAIgBARIcCg9kaXNrZnJlZTNfYnl0ZXMYBSABKARIAYgBARINCgVsb2FkMRgGIAEoDRINCgVsb2FkNRgHIAEoDRIOCgZsb2FkMTUYCCABKA0SGAoLdXNlcl9zdHJpbmcYCSABKAlIAogBAUISChBfZGlza2ZyZWUyX2J5dGVzQhIKEF9kaXNrZnJlZTNfYnl0ZXNCDgoMX3VzZXJfc3RyaW5nIp4DCglUZWxlbWV0cnkSDAoEdGltZRgBIAEoBxIzCg5kZXZpY2VfbWV0cmljcxgCIAEoCzIZLm1lc2h0YXN0aWMuRGV2aWNlTWV0cmljc0gAEj0KE2Vudmlyb25tZW50X21ldHJpY3MYAyABKAsyHi5tZXNodGFzdGljLkVudmlyb25tZW50TWV0cmljc0gAEjwKE2Fpcl9xdWFsaXR5X21ldHJpY3MYBCABKAsyHS5tZXNodGFzdGljLkFpclF1YWxpdHlNZXRyaWNzSAASMQoNcG93ZXJfbWV0cmljcxgFIAEoCzIYLm1lc2h0YXN0aWMuUG93ZXJNZXRyaWNzSAASLQoLbG9jYWxfc3RhdHMYBiABKAsyFi5tZXNodGFzdGljLkxvY2FsU3RhdHNIABIzCg5oZWFsdGhfbWV0cmljcxgHIAEoCzIZLm1lc2h0YXN0aWMuSGVhbHRoTWV0cmljc0gAEi8KDGhvc3RfbWV0cmljcxgIIAEoCzIXLm1lc2h0YXN0aWMuSG9zdE1ldHJpY3NIAEIJCgd2YXJpYW50Ij4KDU5hdTc4MDJDb25maWcSEgoKemVyb09mZnNldBgBIAEoBRIZChFjYWxpYnJhdGlvbkZhY3RvchgCIAEoAiqsBAoTVGVsZW1ldHJ5U2Vuc29yVHlwZRIQCgxTRU5TT1JfVU5TRVQQABIKCgZCTUUyODAQARIKCgZCTUU2ODAQAhILCgdNQ1A5ODA4EAMSCgoGSU5BMjYwEAQSCgoGSU5BMjE5EAUSCgoGQk1QMjgwEAYSCQoFU0hUQzMQBxIJCgVMUFMyMhAIEgsKB1FNQzYzMTAQCRILCgdRTUk4NjU4EAoSDAoIUU1DNTg4M0wQCxIJCgVTSFQzMRAMEgwKCFBNU0EwMDNJEA0SCwoHSU5BMzIyMRAOEgoKBkJNUDA4NRAPEgwKCFJDV0w5NjIwEBASCQoFU0hUNFgQERIMCghWRU1MNzcwMBASEgwKCE1MWDkwNjMyEBMSCwoHT1BUMzAwMRAUEgwKCExUUjM5MFVWEBUSDgoKVFNMMjU5MTFGThAWEgkKBUFIVDEwEBcSEAoMREZST0JPVF9MQVJLEBgSCwoHTkFVNzgwMhAZEgoKBkJNUDNYWBAaEgwKCElDTTIwOTQ4EBsSDAoITUFYMTcwNDgQHBIRCg1DVVNUT01fU0VOU09SEB0SDAoITUFYMzAxMDIQHhIMCghNTFg5MDYxNBAfEgkKBVNDRDRYECASCwoHUkFEU0VOUxAhEgoKBklOQTIyNhAiEhAKDERGUk9CT1RfUkFJThAjEgoKBkRQUzMxMBAkEgwKCFJBSzEyMDM1ECUSDAoITUFYMTcyNjEQJhILCgdQQ1QyMDc1ECdCZAoTY29tLmdlZWtzdmlsbGUubWVzaEIPVGVsZW1ldHJ5UHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Ta = /* @__PURE__ */ P(wa, 0), Ea = /* @__PURE__ */ P(wa, 1), Da = /* @__PURE__ */ P(wa, 2), Oa = /* @__PURE__ */ P(wa, 3), ka = /* @__PURE__ */ P(wa, 4), Aa = /* @__PURE__ */ P(wa, 5), ja = /* @__PURE__ */ P(wa, 6), Ma = /* @__PURE__ */ P(wa, 7), Na = /* @__PURE__ */ P(wa, 8), Pa = /* @__PURE__ */ function(e) {
 	return e[e.SENSOR_UNSET = 0] = "SENSOR_UNSET", e[e.BME280 = 1] = "BME280", e[e.BME680 = 2] = "BME680", e[e.MCP9808 = 3] = "MCP9808", e[e.INA260 = 4] = "INA260", e[e.INA219 = 5] = "INA219", e[e.BMP280 = 6] = "BMP280", e[e.SHTC3 = 7] = "SHTC3", e[e.LPS22 = 8] = "LPS22", e[e.QMC6310 = 9] = "QMC6310", e[e.QMI8658 = 10] = "QMI8658", e[e.QMC5883L = 11] = "QMC5883L", e[e.SHT31 = 12] = "SHT31", e[e.PMSA003I = 13] = "PMSA003I", e[e.INA3221 = 14] = "INA3221", e[e.BMP085 = 15] = "BMP085", e[e.RCWL9620 = 16] = "RCWL9620", e[e.SHT4X = 17] = "SHT4X", e[e.VEML7700 = 18] = "VEML7700", e[e.MLX90632 = 19] = "MLX90632", e[e.OPT3001 = 20] = "OPT3001", e[e.LTR390UV = 21] = "LTR390UV", e[e.TSL25911FN = 22] = "TSL25911FN", e[e.AHT10 = 23] = "AHT10", e[e.DFROBOT_LARK = 24] = "DFROBOT_LARK", e[e.NAU7802 = 25] = "NAU7802", e[e.BMP3XX = 26] = "BMP3XX", e[e.ICM20948 = 27] = "ICM20948", e[e.MAX17048 = 28] = "MAX17048", e[e.CUSTOM_SENSOR = 29] = "CUSTOM_SENSOR", e[e.MAX30102 = 30] = "MAX30102", e[e.MLX90614 = 31] = "MLX90614", e[e.SCD4X = 32] = "SCD4X", e[e.RADSENS = 33] = "RADSENS", e[e.INA226 = 34] = "INA226", e[e.DFROBOT_RAIN = 35] = "DFROBOT_RAIN", e[e.DPS310 = 36] = "DPS310", e[e.RAK12035 = 37] = "RAK12035", e[e.MAX17261 = 38] = "MAX17261", e[e.PCT2075 = 39] = "PCT2075", e;
-}({}), Na = /* @__PURE__ */ P(Sa, 0), Pa = m({
-	XModemSchema: () => Ia,
-	XModem_Control: () => La,
-	XModem_ControlSchema: () => Ra,
-	file_xmodem: () => Fa
-}), Fa = /* @__PURE__ */ F("Cgx4bW9kZW0ucHJvdG8SCm1lc2h0YXN0aWMitgEKBlhNb2RlbRIrCgdjb250cm9sGAEgASgOMhoubWVzaHRhc3RpYy5YTW9kZW0uQ29udHJvbBILCgNzZXEYAiABKA0SDQoFY3JjMTYYAyABKA0SDgoGYnVmZmVyGAQgASgMIlMKB0NvbnRyb2wSBwoDTlVMEAASBwoDU09IEAESBwoDU1RYEAISBwoDRU9UEAQSBwoDQUNLEAYSBwoDTkFLEBUSBwoDQ0FOEBgSCQoFQ1RSTFoQGkJhChNjb20uZ2Vla3N2aWxsZS5tZXNoQgxYbW9kZW1Qcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), Ia = /* @__PURE__ */ I(Fa, 0), La = /* @__PURE__ */ function(e) {
+}({}), Fa = /* @__PURE__ */ N(wa, 0), Ia = m({
+	XModemSchema: () => Ra,
+	XModem_Control: () => za,
+	XModem_ControlSchema: () => Ba,
+	file_xmodem: () => La
+}), La = /* @__PURE__ */ Br("Cgx4bW9kZW0ucHJvdG8SCm1lc2h0YXN0aWMitgEKBlhNb2RlbRIrCgdjb250cm9sGAEgASgOMhoubWVzaHRhc3RpYy5YTW9kZW0uQ29udHJvbBILCgNzZXEYAiABKA0SDQoFY3JjMTYYAyABKA0SDgoGYnVmZmVyGAQgASgMIlMKB0NvbnRyb2wSBwoDTlVMEAASBwoDU09IEAESBwoDU1RYEAISBwoDRU9UEAQSBwoDQUNLEAYSBwoDTkFLEBUSBwoDQ0FOEBgSCQoFQ1RSTFoQGkJhChNjb20uZ2Vla3N2aWxsZS5tZXNoQgxYbW9kZW1Qcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), Ra = /* @__PURE__ */ P(La, 0), za = /* @__PURE__ */ function(e) {
 	return e[e.NUL = 0] = "NUL", e[e.SOH = 1] = "SOH", e[e.STX = 2] = "STX", e[e.EOT = 4] = "EOT", e[e.ACK = 6] = "ACK", e[e.NAK = 21] = "NAK", e[e.CAN = 24] = "CAN", e[e.CTRLZ = 26] = "CTRLZ", e;
-}({}), Ra = /* @__PURE__ */ P(Fa, 0, 0), V = m({
-	ChunkedPayloadResponseSchema: () => Oo,
-	ChunkedPayloadSchema: () => Eo,
-	ClientNotificationSchema: () => fo,
-	CompressedSchema: () => bo,
-	Constants: () => jo,
-	ConstantsSchema: () => Mo,
-	CriticalErrorCode: () => No,
-	CriticalErrorCodeSchema: () => Po,
-	DataSchema: () => Ya,
-	DeviceMetadataSchema: () => Co,
-	DuplicatedPublicKeySchema: () => go,
-	ExcludedModules: () => Fo,
-	ExcludedModulesSchema: () => Io,
-	FileInfoSchema: () => vo,
-	FromRadioSchema: () => uo,
-	HardwareModel: () => ko,
-	HardwareModelSchema: () => Ao,
-	HeartbeatSchema: () => wo,
-	KeyVerificationFinalSchema: () => ho,
-	KeyVerificationNumberInformSchema: () => po,
-	KeyVerificationNumberRequestSchema: () => mo,
-	KeyVerificationSchema: () => Xa,
-	LogRecordSchema: () => oo,
-	LogRecord_Level: () => so,
-	LogRecord_LevelSchema: () => co,
-	LowEntropyKeySchema: () => _o,
-	MeshPacketSchema: () => $a,
-	MeshPacket_Delayed: () => no,
-	MeshPacket_DelayedSchema: () => ro,
-	MeshPacket_Priority: () => eo,
-	MeshPacket_PrioritySchema: () => to,
-	MqttClientProxyMessageSchema: () => Qa,
-	MyNodeInfoSchema: () => ao,
-	NeighborInfoSchema: () => xo,
-	NeighborSchema: () => So,
-	NodeInfoSchema: () => io,
-	NodeRemoteHardwarePinSchema: () => To,
-	PositionSchema: () => za,
-	Position_AltSource: () => Ha,
-	Position_AltSourceSchema: () => Ua,
-	Position_LocSource: () => Ba,
-	Position_LocSourceSchema: () => Va,
-	QueueStatusSchema: () => lo,
-	RouteDiscoverySchema: () => Ga,
-	RoutingSchema: () => Ka,
-	Routing_Error: () => qa,
-	Routing_ErrorSchema: () => Ja,
-	ToRadioSchema: () => yo,
-	UserSchema: () => Wa,
-	WaypointSchema: () => Za,
-	file_mesh: () => H,
-	resend_chunksSchema: () => Do
-}), H = /* @__PURE__ */ F("CgptZXNoLnByb3RvEgptZXNodGFzdGljIocHCghQb3NpdGlvbhIXCgpsYXRpdHVkZV9pGAEgASgPSACIAQESGAoLbG9uZ2l0dWRlX2kYAiABKA9IAYgBARIVCghhbHRpdHVkZRgDIAEoBUgCiAEBEgwKBHRpbWUYBCABKAcSNwoPbG9jYXRpb25fc291cmNlGAUgASgOMh4ubWVzaHRhc3RpYy5Qb3NpdGlvbi5Mb2NTb3VyY2USNwoPYWx0aXR1ZGVfc291cmNlGAYgASgOMh4ubWVzaHRhc3RpYy5Qb3NpdGlvbi5BbHRTb3VyY2USEQoJdGltZXN0YW1wGAcgASgHEh8KF3RpbWVzdGFtcF9taWxsaXNfYWRqdXN0GAggASgFEhkKDGFsdGl0dWRlX2hhZRgJIAEoEUgDiAEBEigKG2FsdGl0dWRlX2dlb2lkYWxfc2VwYXJhdGlvbhgKIAEoEUgEiAEBEgwKBFBET1AYCyABKA0SDAoESERPUBgMIAEoDRIMCgRWRE9QGA0gASgNEhQKDGdwc19hY2N1cmFjeRgOIAEoDRIZCgxncm91bmRfc3BlZWQYDyABKA1IBYgBARIZCgxncm91bmRfdHJhY2sYECABKA1IBogBARITCgtmaXhfcXVhbGl0eRgRIAEoDRIQCghmaXhfdHlwZRgSIAEoDRIUCgxzYXRzX2luX3ZpZXcYEyABKA0SEQoJc2Vuc29yX2lkGBQgASgNEhMKC25leHRfdXBkYXRlGBUgASgNEhIKCnNlcV9udW1iZXIYFiABKA0SFgoOcHJlY2lzaW9uX2JpdHMYFyABKA0iTgoJTG9jU291cmNlEg0KCUxPQ19VTlNFVBAAEg4KCkxPQ19NQU5VQUwQARIQCgxMT0NfSU5URVJOQUwQAhIQCgxMT0NfRVhURVJOQUwQAyJiCglBbHRTb3VyY2USDQoJQUxUX1VOU0VUEAASDgoKQUxUX01BTlVBTBABEhAKDEFMVF9JTlRFUk5BTBACEhAKDEFMVF9FWFRFUk5BTBADEhIKDkFMVF9CQVJPTUVUUklDEARCDQoLX2xhdGl0dWRlX2lCDgoMX2xvbmdpdHVkZV9pQgsKCV9hbHRpdHVkZUIPCg1fYWx0aXR1ZGVfaGFlQh4KHF9hbHRpdHVkZV9nZW9pZGFsX3NlcGFyYXRpb25CDwoNX2dyb3VuZF9zcGVlZEIPCg1fZ3JvdW5kX3RyYWNrIooCCgRVc2VyEgoKAmlkGAEgASgJEhEKCWxvbmdfbmFtZRgCIAEoCRISCgpzaG9ydF9uYW1lGAMgASgJEhMKB21hY2FkZHIYBCABKAxCAhgBEisKCGh3X21vZGVsGAUgASgOMhkubWVzaHRhc3RpYy5IYXJkd2FyZU1vZGVsEhMKC2lzX2xpY2Vuc2VkGAYgASgIEjIKBHJvbGUYByABKA4yJC5tZXNodGFzdGljLkNvbmZpZy5EZXZpY2VDb25maWcuUm9sZRISCgpwdWJsaWNfa2V5GAggASgMEhwKD2lzX3VubWVzc2FnYWJsZRgJIAEoCEgAiAEBQhIKEF9pc191bm1lc3NhZ2FibGUiWgoOUm91dGVEaXNjb3ZlcnkSDQoFcm91dGUYASADKAcSEwoLc25yX3Rvd2FyZHMYAiADKAUSEgoKcm91dGVfYmFjaxgDIAMoBxIQCghzbnJfYmFjaxgEIAMoBSLiAwoHUm91dGluZxIzCg1yb3V0ZV9yZXF1ZXN0GAEgASgLMhoubWVzaHRhc3RpYy5Sb3V0ZURpc2NvdmVyeUgAEjEKC3JvdXRlX3JlcGx5GAIgASgLMhoubWVzaHRhc3RpYy5Sb3V0ZURpc2NvdmVyeUgAEjEKDGVycm9yX3JlYXNvbhgDIAEoDjIZLm1lc2h0YXN0aWMuUm91dGluZy5FcnJvckgAIrACCgVFcnJvchIICgROT05FEAASDAoITk9fUk9VVEUQARILCgdHT1RfTkFLEAISCwoHVElNRU9VVBADEhAKDE5PX0lOVEVSRkFDRRAEEhIKDk1BWF9SRVRSQU5TTUlUEAUSDgoKTk9fQ0hBTk5FTBAGEg0KCVRPT19MQVJHRRAHEg8KC05PX1JFU1BPTlNFEAgSFAoQRFVUWV9DWUNMRV9MSU1JVBAJEg8KC0JBRF9SRVFVRVNUECASEgoOTk9UX0FVVEhPUklaRUQQIRIOCgpQS0lfRkFJTEVEECISFgoSUEtJX1VOS05PV05fUFVCS0VZECMSGQoVQURNSU5fQkFEX1NFU1NJT05fS0VZECQSIQodQURNSU5fUFVCTElDX0tFWV9VTkFVVEhPUklaRUQQJUIJCgd2YXJpYW50IssBCgREYXRhEiQKB3BvcnRudW0YASABKA4yEy5tZXNodGFzdGljLlBvcnROdW0SDwoHcGF5bG9hZBgCIAEoDBIVCg13YW50X3Jlc3BvbnNlGAMgASgIEgwKBGRlc3QYBCABKAcSDgoGc291cmNlGAUgASgHEhIKCnJlcXVlc3RfaWQYBiABKAcSEAoIcmVwbHlfaWQYByABKAcSDQoFZW1vamkYCCABKAcSFQoIYml0ZmllbGQYCSABKA1IAIgBAUILCglfYml0ZmllbGQiPgoPS2V5VmVyaWZpY2F0aW9uEg0KBW5vbmNlGAEgASgEEg0KBWhhc2gxGAIgASgMEg0KBWhhc2gyGAMgASgMIrwBCghXYXlwb2ludBIKCgJpZBgBIAEoDRIXCgpsYXRpdHVkZV9pGAIgASgPSACIAQESGAoLbG9uZ2l0dWRlX2kYAyABKA9IAYgBARIOCgZleHBpcmUYBCABKA0SEQoJbG9ja2VkX3RvGAUgASgNEgwKBG5hbWUYBiABKAkSEwoLZGVzY3JpcHRpb24YByABKAkSDAoEaWNvbhgIIAEoB0INCgtfbGF0aXR1ZGVfaUIOCgxfbG9uZ2l0dWRlX2kibAoWTXF0dENsaWVudFByb3h5TWVzc2FnZRINCgV0b3BpYxgBIAEoCRIOCgRkYXRhGAIgASgMSAASDgoEdGV4dBgDIAEoCUgAEhAKCHJldGFpbmVkGAQgASgIQhEKD3BheWxvYWRfdmFyaWFudCKbBQoKTWVzaFBhY2tldBIMCgRmcm9tGAEgASgHEgoKAnRvGAIgASgHEg8KB2NoYW5uZWwYAyABKA0SIwoHZGVjb2RlZBgEIAEoCzIQLm1lc2h0YXN0aWMuRGF0YUgAEhMKCWVuY3J5cHRlZBgFIAEoDEgAEgoKAmlkGAYgASgHEg8KB3J4X3RpbWUYByABKAcSDgoGcnhfc25yGAggASgCEhEKCWhvcF9saW1pdBgJIAEoDRIQCgh3YW50X2FjaxgKIAEoCBIxCghwcmlvcml0eRgLIAEoDjIfLm1lc2h0YXN0aWMuTWVzaFBhY2tldC5Qcmlvcml0eRIPCgdyeF9yc3NpGAwgASgFEjMKB2RlbGF5ZWQYDSABKA4yHi5tZXNodGFzdGljLk1lc2hQYWNrZXQuRGVsYXllZEICGAESEAoIdmlhX21xdHQYDiABKAgSEQoJaG9wX3N0YXJ0GA8gASgNEhIKCnB1YmxpY19rZXkYECABKAwSFQoNcGtpX2VuY3J5cHRlZBgRIAEoCBIQCghuZXh0X2hvcBgSIAEoDRISCgpyZWxheV9ub2RlGBMgASgNEhAKCHR4X2FmdGVyGBQgASgNIn4KCFByaW9yaXR5EgkKBVVOU0VUEAASBwoDTUlOEAESDgoKQkFDS0dST1VORBAKEgsKB0RFRkFVTFQQQBIMCghSRUxJQUJMRRBGEgwKCFJFU1BPTlNFEFASCAoESElHSBBkEgkKBUFMRVJUEG4SBwoDQUNLEHgSBwoDTUFYEH8iQgoHRGVsYXllZBIMCghOT19ERUxBWRAAEhUKEURFTEFZRURfQlJPQURDQVNUEAESEgoOREVMQVlFRF9ESVJFQ1QQAkIRCg9wYXlsb2FkX3ZhcmlhbnQixwIKCE5vZGVJbmZvEgsKA251bRgBIAEoDRIeCgR1c2VyGAIgASgLMhAubWVzaHRhc3RpYy5Vc2VyEiYKCHBvc2l0aW9uGAMgASgLMhQubWVzaHRhc3RpYy5Qb3NpdGlvbhILCgNzbnIYBCABKAISEgoKbGFzdF9oZWFyZBgFIAEoBxIxCg5kZXZpY2VfbWV0cmljcxgGIAEoCzIZLm1lc2h0YXN0aWMuRGV2aWNlTWV0cmljcxIPCgdjaGFubmVsGAcgASgNEhAKCHZpYV9tcXR0GAggASgIEhYKCWhvcHNfYXdheRgJIAEoDUgAiAEBEhMKC2lzX2Zhdm9yaXRlGAogASgIEhIKCmlzX2lnbm9yZWQYCyABKAgSIAoYaXNfa2V5X21hbnVhbGx5X3ZlcmlmaWVkGAwgASgIQgwKCl9ob3BzX2F3YXkidAoKTXlOb2RlSW5mbxITCgtteV9ub2RlX251bRgBIAEoDRIUCgxyZWJvb3RfY291bnQYCCABKA0SFwoPbWluX2FwcF92ZXJzaW9uGAsgASgNEhEKCWRldmljZV9pZBgMIAEoDBIPCgdwaW9fZW52GA0gASgJIsABCglMb2dSZWNvcmQSDwoHbWVzc2FnZRgBIAEoCRIMCgR0aW1lGAIgASgHEg4KBnNvdXJjZRgDIAEoCRIqCgVsZXZlbBgEIAEoDjIbLm1lc2h0YXN0aWMuTG9nUmVjb3JkLkxldmVsIlgKBUxldmVsEgkKBVVOU0VUEAASDAoIQ1JJVElDQUwQMhIJCgVFUlJPUhAoEgsKB1dBUk5JTkcQHhIICgRJTkZPEBQSCQoFREVCVUcQChIJCgVUUkFDRRAFIlAKC1F1ZXVlU3RhdHVzEgsKA3JlcxgBIAEoBRIMCgRmcmVlGAIgASgNEg4KBm1heGxlbhgDIAEoDRIWCg5tZXNoX3BhY2tldF9pZBgEIAEoDSL5BQoJRnJvbVJhZGlvEgoKAmlkGAEgASgNEigKBnBhY2tldBgCIAEoCzIWLm1lc2h0YXN0aWMuTWVzaFBhY2tldEgAEikKB215X2luZm8YAyABKAsyFi5tZXNodGFzdGljLk15Tm9kZUluZm9IABIpCglub2RlX2luZm8YBCABKAsyFC5tZXNodGFzdGljLk5vZGVJbmZvSAASJAoGY29uZmlnGAUgASgLMhIubWVzaHRhc3RpYy5Db25maWdIABIrCgpsb2dfcmVjb3JkGAYgASgLMhUubWVzaHRhc3RpYy5Mb2dSZWNvcmRIABIcChJjb25maWdfY29tcGxldGVfaWQYByABKA1IABISCghyZWJvb3RlZBgIIAEoCEgAEjAKDG1vZHVsZUNvbmZpZxgJIAEoCzIYLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnSAASJgoHY2hhbm5lbBgKIAEoCzITLm1lc2h0YXN0aWMuQ2hhbm5lbEgAEi4KC3F1ZXVlU3RhdHVzGAsgASgLMhcubWVzaHRhc3RpYy5RdWV1ZVN0YXR1c0gAEioKDHhtb2RlbVBhY2tldBgMIAEoCzISLm1lc2h0YXN0aWMuWE1vZGVtSAASLgoIbWV0YWRhdGEYDSABKAsyGi5tZXNodGFzdGljLkRldmljZU1ldGFkYXRhSAASRAoWbXF0dENsaWVudFByb3h5TWVzc2FnZRgOIAEoCzIiLm1lc2h0YXN0aWMuTXF0dENsaWVudFByb3h5TWVzc2FnZUgAEigKCGZpbGVJbmZvGA8gASgLMhQubWVzaHRhc3RpYy5GaWxlSW5mb0gAEjwKEmNsaWVudE5vdGlmaWNhdGlvbhgQIAEoCzIeLm1lc2h0YXN0aWMuQ2xpZW50Tm90aWZpY2F0aW9uSAASNAoOZGV2aWNldWlDb25maWcYESABKAsyGi5tZXNodGFzdGljLkRldmljZVVJQ29uZmlnSABCEQoPcGF5bG9hZF92YXJpYW50IvoDChJDbGllbnROb3RpZmljYXRpb24SFQoIcmVwbHlfaWQYASABKA1IAYgBARIMCgR0aW1lGAIgASgHEioKBWxldmVsGAMgASgOMhsubWVzaHRhc3RpYy5Mb2dSZWNvcmQuTGV2ZWwSDwoHbWVzc2FnZRgEIAEoCRJRCh5rZXlfdmVyaWZpY2F0aW9uX251bWJlcl9pbmZvcm0YCyABKAsyJy5tZXNodGFzdGljLktleVZlcmlmaWNhdGlvbk51bWJlckluZm9ybUgAElMKH2tleV92ZXJpZmljYXRpb25fbnVtYmVyX3JlcXVlc3QYDCABKAsyKC5tZXNodGFzdGljLktleVZlcmlmaWNhdGlvbk51bWJlclJlcXVlc3RIABJCChZrZXlfdmVyaWZpY2F0aW9uX2ZpbmFsGA0gASgLMiAubWVzaHRhc3RpYy5LZXlWZXJpZmljYXRpb25GaW5hbEgAEkAKFWR1cGxpY2F0ZWRfcHVibGljX2tleRgOIAEoCzIfLm1lc2h0YXN0aWMuRHVwbGljYXRlZFB1YmxpY0tleUgAEjQKD2xvd19lbnRyb3B5X2tleRgPIAEoCzIZLm1lc2h0YXN0aWMuTG93RW50cm9weUtleUgAQhEKD3BheWxvYWRfdmFyaWFudEILCglfcmVwbHlfaWQiXgobS2V5VmVyaWZpY2F0aW9uTnVtYmVySW5mb3JtEg0KBW5vbmNlGAEgASgEEhcKD3JlbW90ZV9sb25nbmFtZRgCIAEoCRIXCg9zZWN1cml0eV9udW1iZXIYAyABKA0iRgocS2V5VmVyaWZpY2F0aW9uTnVtYmVyUmVxdWVzdBINCgVub25jZRgBIAEoBBIXCg9yZW1vdGVfbG9uZ25hbWUYAiABKAkicQoUS2V5VmVyaWZpY2F0aW9uRmluYWwSDQoFbm9uY2UYASABKAQSFwoPcmVtb3RlX2xvbmduYW1lGAIgASgJEhAKCGlzU2VuZGVyGAMgASgIEh8KF3ZlcmlmaWNhdGlvbl9jaGFyYWN0ZXJzGAQgASgJIhUKE0R1cGxpY2F0ZWRQdWJsaWNLZXkiDwoNTG93RW50cm9weUtleSIxCghGaWxlSW5mbxIRCglmaWxlX25hbWUYASABKAkSEgoKc2l6ZV9ieXRlcxgCIAEoDSKUAgoHVG9SYWRpbxIoCgZwYWNrZXQYASABKAsyFi5tZXNodGFzdGljLk1lc2hQYWNrZXRIABIYCg53YW50X2NvbmZpZ19pZBgDIAEoDUgAEhQKCmRpc2Nvbm5lY3QYBCABKAhIABIqCgx4bW9kZW1QYWNrZXQYBSABKAsyEi5tZXNodGFzdGljLlhNb2RlbUgAEkQKFm1xdHRDbGllbnRQcm94eU1lc3NhZ2UYBiABKAsyIi5tZXNodGFzdGljLk1xdHRDbGllbnRQcm94eU1lc3NhZ2VIABIqCgloZWFydGJlYXQYByABKAsyFS5tZXNodGFzdGljLkhlYXJ0YmVhdEgAQhEKD3BheWxvYWRfdmFyaWFudCJACgpDb21wcmVzc2VkEiQKB3BvcnRudW0YASABKA4yEy5tZXNodGFzdGljLlBvcnROdW0SDAoEZGF0YRgCIAEoDCKHAQoMTmVpZ2hib3JJbmZvEg8KB25vZGVfaWQYASABKA0SFwoPbGFzdF9zZW50X2J5X2lkGAIgASgNEiQKHG5vZGVfYnJvYWRjYXN0X2ludGVydmFsX3NlY3MYAyABKA0SJwoJbmVpZ2hib3JzGAQgAygLMhQubWVzaHRhc3RpYy5OZWlnaGJvciJkCghOZWlnaGJvchIPCgdub2RlX2lkGAEgASgNEgsKA3NuchgCIAEoAhIUCgxsYXN0X3J4X3RpbWUYAyABKAcSJAocbm9kZV9icm9hZGNhc3RfaW50ZXJ2YWxfc2VjcxgEIAEoDSLXAgoORGV2aWNlTWV0YWRhdGESGAoQZmlybXdhcmVfdmVyc2lvbhgBIAEoCRIcChRkZXZpY2Vfc3RhdGVfdmVyc2lvbhgCIAEoDRITCgtjYW5TaHV0ZG93bhgDIAEoCBIPCgdoYXNXaWZpGAQgASgIEhQKDGhhc0JsdWV0b290aBgFIAEoCBITCgtoYXNFdGhlcm5ldBgGIAEoCBIyCgRyb2xlGAcgASgOMiQubWVzaHRhc3RpYy5Db25maWcuRGV2aWNlQ29uZmlnLlJvbGUSFgoOcG9zaXRpb25fZmxhZ3MYCCABKA0SKwoIaHdfbW9kZWwYCSABKA4yGS5tZXNodGFzdGljLkhhcmR3YXJlTW9kZWwSGQoRaGFzUmVtb3RlSGFyZHdhcmUYCiABKAgSDgoGaGFzUEtDGAsgASgIEhgKEGV4Y2x1ZGVkX21vZHVsZXMYDCABKA0iCwoJSGVhcnRiZWF0IlUKFU5vZGVSZW1vdGVIYXJkd2FyZVBpbhIQCghub2RlX251bRgBIAEoDRIqCgNwaW4YAiABKAsyHS5tZXNodGFzdGljLlJlbW90ZUhhcmR3YXJlUGluImUKDkNodW5rZWRQYXlsb2FkEhIKCnBheWxvYWRfaWQYASABKA0SEwoLY2h1bmtfY291bnQYAiABKA0SEwoLY2h1bmtfaW5kZXgYAyABKA0SFQoNcGF5bG9hZF9jaHVuaxgEIAEoDCIfCg1yZXNlbmRfY2h1bmtzEg4KBmNodW5rcxgBIAMoDSKqAQoWQ2h1bmtlZFBheWxvYWRSZXNwb25zZRISCgpwYXlsb2FkX2lkGAEgASgNEhoKEHJlcXVlc3RfdHJhbnNmZXIYAiABKAhIABIZCg9hY2NlcHRfdHJhbnNmZXIYAyABKAhIABIyCg1yZXNlbmRfY2h1bmtzGAQgASgLMhkubWVzaHRhc3RpYy5yZXNlbmRfY2h1bmtzSABCEQoPcGF5bG9hZF92YXJpYW50KvcPCg1IYXJkd2FyZU1vZGVsEgkKBVVOU0VUEAASDAoIVExPUkFfVjIQARIMCghUTE9SQV9WMRACEhIKDlRMT1JBX1YyXzFfMVA2EAMSCQoFVEJFQU0QBBIPCgtIRUxURUNfVjJfMBAFEg4KClRCRUFNX1YwUDcQBhIKCgZUX0VDSE8QBxIQCgxUTE9SQV9WMV8xUDMQCBILCgdSQUs0NjMxEAkSDwoLSEVMVEVDX1YyXzEQChINCglIRUxURUNfVjEQCxIYChRMSUxZR09fVEJFQU1fUzNfQ09SRRAMEgwKCFJBSzExMjAwEA0SCwoHTkFOT19HMRAOEhIKDlRMT1JBX1YyXzFfMVA4EA8SDwoLVExPUkFfVDNfUzMQEBIUChBOQU5PX0cxX0VYUExPUkVSEBESEQoNTkFOT19HMl9VTFRSQRASEg0KCUxPUkFfVFlQRRATEgsKB1dJUEhPTkUQFBIOCgpXSU9fV00xMTEwEBUSCwoHUkFLMjU2MBAWEhMKD0hFTFRFQ19IUlVfMzYwMRAXEhoKFkhFTFRFQ19XSVJFTEVTU19CUklER0UQGBIOCgpTVEFUSU9OX0cxEBkSDAoIUkFLMTEzMTAQGhIUChBTRU5TRUxPUkFfUlAyMDQwEBsSEAoMU0VOU0VMT1JBX1MzEBwSDQoJQ0FOQVJZT05FEB0SDwoLUlAyMDQwX0xPUkEQHhIOCgpTVEFUSU9OX0cyEB8SEQoNTE9SQV9SRUxBWV9WMRAgEg4KCk5SRjUyODQwREsQIRIHCgNQUFIQIhIPCgtHRU5JRUJMT0NLUxAjEhEKDU5SRjUyX1VOS05PV04QJBINCglQT1JURFVJTk8QJRIPCgtBTkRST0lEX1NJTRAmEgoKBkRJWV9WMRAnEhUKEU5SRjUyODQwX1BDQTEwMDU5ECgSCgoGRFJfREVWECkSCwoHTTVTVEFDSxAqEg0KCUhFTFRFQ19WMxArEhEKDUhFTFRFQ19XU0xfVjMQLBITCg9CRVRBRlBWXzI0MDBfVFgQLRIXChNCRVRBRlBWXzkwMF9OQU5PX1RYEC4SDAoIUlBJX1BJQ08QLxIbChdIRUxURUNfV0lSRUxFU1NfVFJBQ0tFUhAwEhkKFUhFTFRFQ19XSVJFTEVTU19QQVBFUhAxEgoKBlRfREVDSxAyEg4KClRfV0FUQ0hfUzMQMxIRCg1QSUNPTVBVVEVSX1MzEDQSDwoLSEVMVEVDX0hUNjIQNRISCg5FQllURV9FU1AzMl9TMxA2EhEKDUVTUDMyX1MzX1BJQ08QNxINCglDSEFUVEVSXzIQOBIeChpIRUxURUNfV0lSRUxFU1NfUEFQRVJfVjFfMBA5EiAKHEhFTFRFQ19XSVJFTEVTU19UUkFDS0VSX1YxXzAQOhILCgdVTlBIT05FEDsSDAoIVERfTE9SQUMQPBITCg9DREVCWVRFX0VPUkFfUzMQPRIPCgtUV0NfTUVTSF9WNBA+EhYKEk5SRjUyX1BST01JQ1JPX0RJWRA/Eh8KG1JBRElPTUFTVEVSXzkwMF9CQU5ESVRfTkFOTxBAEhwKGEhFTFRFQ19DQVBTVUxFX1NFTlNPUl9WMxBBEh0KGUhFTFRFQ19WSVNJT05fTUFTVEVSX1QxOTAQQhIdChlIRUxURUNfVklTSU9OX01BU1RFUl9FMjEzEEMSHQoZSEVMVEVDX1ZJU0lPTl9NQVNURVJfRTI5MBBEEhkKFUhFTFRFQ19NRVNIX05PREVfVDExNBBFEhYKElNFTlNFQ0FQX0lORElDQVRPUhBGEhMKD1RSQUNLRVJfVDEwMDBfRRBHEgsKB1JBSzMxNzIQSBIKCgZXSU9fRTUQSRIaChZSQURJT01BU1RFUl85MDBfQkFORElUEEoSEwoPTUUyNUxTMDFfNFkxMFREEEsSGAoUUlAyMDQwX0ZFQVRIRVJfUkZNOTUQTBIVChFNNVNUQUNLX0NPUkVCQVNJQxBNEhEKDU01U1RBQ0tfQ09SRTIQThINCglSUElfUElDTzIQTxISCg5NNVNUQUNLX0NPUkVTMxBQEhEKDVNFRUVEX1hJQU9fUzMQURILCgdNUzI0U0YxEFISDAoIVExPUkFfQzYQUxIPCgtXSVNNRVNIX1RBUBBUEg0KCVJPVVRBU1RJQxBVEgwKCE1FU0hfVEFCEFYSDAoITUVTSExJTksQVxISCg5YSUFPX05SRjUyX0tJVBBYEhAKDFRISU5LTk9ERV9NMRBZEhAKDFRISU5LTk9ERV9NMhBaEg8KC1RfRVRIX0VMSVRFEFsSFQoRSEVMVEVDX1NFTlNPUl9IVUIQXBIaChZSRVNFUlZFRF9GUklFRF9DSElDS0VOEF0SFgoSSEVMVEVDX01FU0hfUE9DS0VUEF4SFAoQU0VFRURfU09MQVJfTk9ERRBfEhgKFE5PTUFEU1RBUl9NRVRFT1JfUFJPEGASDQoJQ1JPV1BBTkVMEGESCwoHTElOS18zMhBiEhgKFFNFRUVEX1dJT19UUkFDS0VSX0wxEGMSHQoZU0VFRURfV0lPX1RSQUNLRVJfTDFfRUlOSxBkEhQKEFFXQU5UWl9USU5ZX0FSTVMQZRIOCgpUX0RFQ0tfUFJPEGYSEAoMVF9MT1JBX1BBR0VSEGcSHQoZR0FUNTYyX01FU0hfVFJJQUxfVFJBQ0tFUhBoEg8KClBSSVZBVEVfSFcQ/wEqLAoJQ29uc3RhbnRzEggKBFpFUk8QABIVChBEQVRBX1BBWUxPQURfTEVOEOkBKrQCChFDcml0aWNhbEVycm9yQ29kZRIICgROT05FEAASDwoLVFhfV0FUQ0hET0cQARIUChBTTEVFUF9FTlRFUl9XQUlUEAISDAoITk9fUkFESU8QAxIPCgtVTlNQRUNJRklFRBAEEhUKEVVCTE9YX1VOSVRfRkFJTEVEEAUSDQoJTk9fQVhQMTkyEAYSGQoVSU5WQUxJRF9SQURJT19TRVRUSU5HEAcSEwoPVFJBTlNNSVRfRkFJTEVEEAgSDAoIQlJPV05PVVQQCRISCg5TWDEyNjJfRkFJTFVSRRAKEhEKDVJBRElPX1NQSV9CVUcQCxIgChxGTEFTSF9DT1JSVVBUSU9OX1JFQ09WRVJBQkxFEAwSIgoeRkxBU0hfQ09SUlVQVElPTl9VTlJFQ09WRVJBQkxFEA0qgAMKD0V4Y2x1ZGVkTW9kdWxlcxIRCg1FWENMVURFRF9OT05FEAASDwoLTVFUVF9DT05GSUcQARIRCg1TRVJJQUxfQ09ORklHEAISEwoPRVhUTk9USUZfQ09ORklHEAQSFwoTU1RPUkVGT1JXQVJEX0NPTkZJRxAIEhQKEFJBTkdFVEVTVF9DT05GSUcQEBIUChBURUxFTUVUUllfQ09ORklHECASFAoQQ0FOTkVETVNHX0NPTkZJRxBAEhEKDEFVRElPX0NPTkZJRxCAARIaChVSRU1PVEVIQVJEV0FSRV9DT05GSUcQgAISGAoTTkVJR0hCT1JJTkZPX0NPTkZJRxCABBIbChZBTUJJRU5UTElHSFRJTkdfQ09ORklHEIAIEhsKFkRFVEVDVElPTlNFTlNPUl9DT05GSUcQgBASFgoRUEFYQ09VTlRFUl9DT05GSUcQgCASFQoQQkxVRVRPT1RIX0NPTkZJRxCAQBIUCg5ORVRXT1JLX0NPTkZJRxCAgAFCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKTWVzaFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [
-	Br,
-	R,
-	z,
-	va,
-	Sa,
-	Fa,
-	Kr
-]), za = /* @__PURE__ */ I(H, 0), Ba = /* @__PURE__ */ function(e) {
+}({}), Ba = /* @__PURE__ */ N(La, 0, 0), z = m({
+	ChunkedPayloadResponseSchema: () => Ao,
+	ChunkedPayloadSchema: () => Oo,
+	ClientNotificationSchema: () => mo,
+	CompressedSchema: () => So,
+	Constants: () => No,
+	ConstantsSchema: () => Po,
+	CriticalErrorCode: () => Fo,
+	CriticalErrorCodeSchema: () => Io,
+	DataSchema: () => Za,
+	DeviceMetadataSchema: () => To,
+	DuplicatedPublicKeySchema: () => vo,
+	ExcludedModules: () => Lo,
+	ExcludedModulesSchema: () => Ro,
+	FileInfoSchema: () => bo,
+	FromRadioSchema: () => po,
+	HardwareModel: () => jo,
+	HardwareModelSchema: () => Mo,
+	HeartbeatSchema: () => Eo,
+	KeyVerificationFinalSchema: () => _o,
+	KeyVerificationNumberInformSchema: () => ho,
+	KeyVerificationNumberRequestSchema: () => go,
+	KeyVerificationSchema: () => Qa,
+	LogRecordSchema: () => co,
+	LogRecord_Level: () => lo,
+	LogRecord_LevelSchema: () => uo,
+	LowEntropyKeySchema: () => yo,
+	MeshPacketSchema: () => to,
+	MeshPacket_Delayed: () => io,
+	MeshPacket_DelayedSchema: () => ao,
+	MeshPacket_Priority: () => no,
+	MeshPacket_PrioritySchema: () => ro,
+	MqttClientProxyMessageSchema: () => eo,
+	MyNodeInfoSchema: () => so,
+	NeighborInfoSchema: () => Co,
+	NeighborSchema: () => wo,
+	NodeInfoSchema: () => oo,
+	NodeRemoteHardwarePinSchema: () => Do,
+	PositionSchema: () => Va,
+	Position_AltSource: () => Wa,
+	Position_AltSourceSchema: () => Ga,
+	Position_LocSource: () => Ha,
+	Position_LocSourceSchema: () => Ua,
+	QueueStatusSchema: () => fo,
+	RouteDiscoverySchema: () => qa,
+	RoutingSchema: () => Ja,
+	Routing_Error: () => Ya,
+	Routing_ErrorSchema: () => Xa,
+	ToRadioSchema: () => xo,
+	UserSchema: () => Ka,
+	WaypointSchema: () => $a,
+	file_mesh: () => B,
+	resend_chunksSchema: () => ko
+}), B = /* @__PURE__ */ Br("CgptZXNoLnByb3RvEgptZXNodGFzdGljIocHCghQb3NpdGlvbhIXCgpsYXRpdHVkZV9pGAEgASgPSACIAQESGAoLbG9uZ2l0dWRlX2kYAiABKA9IAYgBARIVCghhbHRpdHVkZRgDIAEoBUgCiAEBEgwKBHRpbWUYBCABKAcSNwoPbG9jYXRpb25fc291cmNlGAUgASgOMh4ubWVzaHRhc3RpYy5Qb3NpdGlvbi5Mb2NTb3VyY2USNwoPYWx0aXR1ZGVfc291cmNlGAYgASgOMh4ubWVzaHRhc3RpYy5Qb3NpdGlvbi5BbHRTb3VyY2USEQoJdGltZXN0YW1wGAcgASgHEh8KF3RpbWVzdGFtcF9taWxsaXNfYWRqdXN0GAggASgFEhkKDGFsdGl0dWRlX2hhZRgJIAEoEUgDiAEBEigKG2FsdGl0dWRlX2dlb2lkYWxfc2VwYXJhdGlvbhgKIAEoEUgEiAEBEgwKBFBET1AYCyABKA0SDAoESERPUBgMIAEoDRIMCgRWRE9QGA0gASgNEhQKDGdwc19hY2N1cmFjeRgOIAEoDRIZCgxncm91bmRfc3BlZWQYDyABKA1IBYgBARIZCgxncm91bmRfdHJhY2sYECABKA1IBogBARITCgtmaXhfcXVhbGl0eRgRIAEoDRIQCghmaXhfdHlwZRgSIAEoDRIUCgxzYXRzX2luX3ZpZXcYEyABKA0SEQoJc2Vuc29yX2lkGBQgASgNEhMKC25leHRfdXBkYXRlGBUgASgNEhIKCnNlcV9udW1iZXIYFiABKA0SFgoOcHJlY2lzaW9uX2JpdHMYFyABKA0iTgoJTG9jU291cmNlEg0KCUxPQ19VTlNFVBAAEg4KCkxPQ19NQU5VQUwQARIQCgxMT0NfSU5URVJOQUwQAhIQCgxMT0NfRVhURVJOQUwQAyJiCglBbHRTb3VyY2USDQoJQUxUX1VOU0VUEAASDgoKQUxUX01BTlVBTBABEhAKDEFMVF9JTlRFUk5BTBACEhAKDEFMVF9FWFRFUk5BTBADEhIKDkFMVF9CQVJPTUVUUklDEARCDQoLX2xhdGl0dWRlX2lCDgoMX2xvbmdpdHVkZV9pQgsKCV9hbHRpdHVkZUIPCg1fYWx0aXR1ZGVfaGFlQh4KHF9hbHRpdHVkZV9nZW9pZGFsX3NlcGFyYXRpb25CDwoNX2dyb3VuZF9zcGVlZEIPCg1fZ3JvdW5kX3RyYWNrIooCCgRVc2VyEgoKAmlkGAEgASgJEhEKCWxvbmdfbmFtZRgCIAEoCRISCgpzaG9ydF9uYW1lGAMgASgJEhMKB21hY2FkZHIYBCABKAxCAhgBEisKCGh3X21vZGVsGAUgASgOMhkubWVzaHRhc3RpYy5IYXJkd2FyZU1vZGVsEhMKC2lzX2xpY2Vuc2VkGAYgASgIEjIKBHJvbGUYByABKA4yJC5tZXNodGFzdGljLkNvbmZpZy5EZXZpY2VDb25maWcuUm9sZRISCgpwdWJsaWNfa2V5GAggASgMEhwKD2lzX3VubWVzc2FnYWJsZRgJIAEoCEgAiAEBQhIKEF9pc191bm1lc3NhZ2FibGUiWgoOUm91dGVEaXNjb3ZlcnkSDQoFcm91dGUYASADKAcSEwoLc25yX3Rvd2FyZHMYAiADKAUSEgoKcm91dGVfYmFjaxgDIAMoBxIQCghzbnJfYmFjaxgEIAMoBSLiAwoHUm91dGluZxIzCg1yb3V0ZV9yZXF1ZXN0GAEgASgLMhoubWVzaHRhc3RpYy5Sb3V0ZURpc2NvdmVyeUgAEjEKC3JvdXRlX3JlcGx5GAIgASgLMhoubWVzaHRhc3RpYy5Sb3V0ZURpc2NvdmVyeUgAEjEKDGVycm9yX3JlYXNvbhgDIAEoDjIZLm1lc2h0YXN0aWMuUm91dGluZy5FcnJvckgAIrACCgVFcnJvchIICgROT05FEAASDAoITk9fUk9VVEUQARILCgdHT1RfTkFLEAISCwoHVElNRU9VVBADEhAKDE5PX0lOVEVSRkFDRRAEEhIKDk1BWF9SRVRSQU5TTUlUEAUSDgoKTk9fQ0hBTk5FTBAGEg0KCVRPT19MQVJHRRAHEg8KC05PX1JFU1BPTlNFEAgSFAoQRFVUWV9DWUNMRV9MSU1JVBAJEg8KC0JBRF9SRVFVRVNUECASEgoOTk9UX0FVVEhPUklaRUQQIRIOCgpQS0lfRkFJTEVEECISFgoSUEtJX1VOS05PV05fUFVCS0VZECMSGQoVQURNSU5fQkFEX1NFU1NJT05fS0VZECQSIQodQURNSU5fUFVCTElDX0tFWV9VTkFVVEhPUklaRUQQJUIJCgd2YXJpYW50IssBCgREYXRhEiQKB3BvcnRudW0YASABKA4yEy5tZXNodGFzdGljLlBvcnROdW0SDwoHcGF5bG9hZBgCIAEoDBIVCg13YW50X3Jlc3BvbnNlGAMgASgIEgwKBGRlc3QYBCABKAcSDgoGc291cmNlGAUgASgHEhIKCnJlcXVlc3RfaWQYBiABKAcSEAoIcmVwbHlfaWQYByABKAcSDQoFZW1vamkYCCABKAcSFQoIYml0ZmllbGQYCSABKA1IAIgBAUILCglfYml0ZmllbGQiPgoPS2V5VmVyaWZpY2F0aW9uEg0KBW5vbmNlGAEgASgEEg0KBWhhc2gxGAIgASgMEg0KBWhhc2gyGAMgASgMIrwBCghXYXlwb2ludBIKCgJpZBgBIAEoDRIXCgpsYXRpdHVkZV9pGAIgASgPSACIAQESGAoLbG9uZ2l0dWRlX2kYAyABKA9IAYgBARIOCgZleHBpcmUYBCABKA0SEQoJbG9ja2VkX3RvGAUgASgNEgwKBG5hbWUYBiABKAkSEwoLZGVzY3JpcHRpb24YByABKAkSDAoEaWNvbhgIIAEoB0INCgtfbGF0aXR1ZGVfaUIOCgxfbG9uZ2l0dWRlX2kibAoWTXF0dENsaWVudFByb3h5TWVzc2FnZRINCgV0b3BpYxgBIAEoCRIOCgRkYXRhGAIgASgMSAASDgoEdGV4dBgDIAEoCUgAEhAKCHJldGFpbmVkGAQgASgIQhEKD3BheWxvYWRfdmFyaWFudCKbBQoKTWVzaFBhY2tldBIMCgRmcm9tGAEgASgHEgoKAnRvGAIgASgHEg8KB2NoYW5uZWwYAyABKA0SIwoHZGVjb2RlZBgEIAEoCzIQLm1lc2h0YXN0aWMuRGF0YUgAEhMKCWVuY3J5cHRlZBgFIAEoDEgAEgoKAmlkGAYgASgHEg8KB3J4X3RpbWUYByABKAcSDgoGcnhfc25yGAggASgCEhEKCWhvcF9saW1pdBgJIAEoDRIQCgh3YW50X2FjaxgKIAEoCBIxCghwcmlvcml0eRgLIAEoDjIfLm1lc2h0YXN0aWMuTWVzaFBhY2tldC5Qcmlvcml0eRIPCgdyeF9yc3NpGAwgASgFEjMKB2RlbGF5ZWQYDSABKA4yHi5tZXNodGFzdGljLk1lc2hQYWNrZXQuRGVsYXllZEICGAESEAoIdmlhX21xdHQYDiABKAgSEQoJaG9wX3N0YXJ0GA8gASgNEhIKCnB1YmxpY19rZXkYECABKAwSFQoNcGtpX2VuY3J5cHRlZBgRIAEoCBIQCghuZXh0X2hvcBgSIAEoDRISCgpyZWxheV9ub2RlGBMgASgNEhAKCHR4X2FmdGVyGBQgASgNIn4KCFByaW9yaXR5EgkKBVVOU0VUEAASBwoDTUlOEAESDgoKQkFDS0dST1VORBAKEgsKB0RFRkFVTFQQQBIMCghSRUxJQUJMRRBGEgwKCFJFU1BPTlNFEFASCAoESElHSBBkEgkKBUFMRVJUEG4SBwoDQUNLEHgSBwoDTUFYEH8iQgoHRGVsYXllZBIMCghOT19ERUxBWRAAEhUKEURFTEFZRURfQlJPQURDQVNUEAESEgoOREVMQVlFRF9ESVJFQ1QQAkIRCg9wYXlsb2FkX3ZhcmlhbnQixwIKCE5vZGVJbmZvEgsKA251bRgBIAEoDRIeCgR1c2VyGAIgASgLMhAubWVzaHRhc3RpYy5Vc2VyEiYKCHBvc2l0aW9uGAMgASgLMhQubWVzaHRhc3RpYy5Qb3NpdGlvbhILCgNzbnIYBCABKAISEgoKbGFzdF9oZWFyZBgFIAEoBxIxCg5kZXZpY2VfbWV0cmljcxgGIAEoCzIZLm1lc2h0YXN0aWMuRGV2aWNlTWV0cmljcxIPCgdjaGFubmVsGAcgASgNEhAKCHZpYV9tcXR0GAggASgIEhYKCWhvcHNfYXdheRgJIAEoDUgAiAEBEhMKC2lzX2Zhdm9yaXRlGAogASgIEhIKCmlzX2lnbm9yZWQYCyABKAgSIAoYaXNfa2V5X21hbnVhbGx5X3ZlcmlmaWVkGAwgASgIQgwKCl9ob3BzX2F3YXkidAoKTXlOb2RlSW5mbxITCgtteV9ub2RlX251bRgBIAEoDRIUCgxyZWJvb3RfY291bnQYCCABKA0SFwoPbWluX2FwcF92ZXJzaW9uGAsgASgNEhEKCWRldmljZV9pZBgMIAEoDBIPCgdwaW9fZW52GA0gASgJIsABCglMb2dSZWNvcmQSDwoHbWVzc2FnZRgBIAEoCRIMCgR0aW1lGAIgASgHEg4KBnNvdXJjZRgDIAEoCRIqCgVsZXZlbBgEIAEoDjIbLm1lc2h0YXN0aWMuTG9nUmVjb3JkLkxldmVsIlgKBUxldmVsEgkKBVVOU0VUEAASDAoIQ1JJVElDQUwQMhIJCgVFUlJPUhAoEgsKB1dBUk5JTkcQHhIICgRJTkZPEBQSCQoFREVCVUcQChIJCgVUUkFDRRAFIlAKC1F1ZXVlU3RhdHVzEgsKA3JlcxgBIAEoBRIMCgRmcmVlGAIgASgNEg4KBm1heGxlbhgDIAEoDRIWCg5tZXNoX3BhY2tldF9pZBgEIAEoDSL5BQoJRnJvbVJhZGlvEgoKAmlkGAEgASgNEigKBnBhY2tldBgCIAEoCzIWLm1lc2h0YXN0aWMuTWVzaFBhY2tldEgAEikKB215X2luZm8YAyABKAsyFi5tZXNodGFzdGljLk15Tm9kZUluZm9IABIpCglub2RlX2luZm8YBCABKAsyFC5tZXNodGFzdGljLk5vZGVJbmZvSAASJAoGY29uZmlnGAUgASgLMhIubWVzaHRhc3RpYy5Db25maWdIABIrCgpsb2dfcmVjb3JkGAYgASgLMhUubWVzaHRhc3RpYy5Mb2dSZWNvcmRIABIcChJjb25maWdfY29tcGxldGVfaWQYByABKA1IABISCghyZWJvb3RlZBgIIAEoCEgAEjAKDG1vZHVsZUNvbmZpZxgJIAEoCzIYLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnSAASJgoHY2hhbm5lbBgKIAEoCzITLm1lc2h0YXN0aWMuQ2hhbm5lbEgAEi4KC3F1ZXVlU3RhdHVzGAsgASgLMhcubWVzaHRhc3RpYy5RdWV1ZVN0YXR1c0gAEioKDHhtb2RlbVBhY2tldBgMIAEoCzISLm1lc2h0YXN0aWMuWE1vZGVtSAASLgoIbWV0YWRhdGEYDSABKAsyGi5tZXNodGFzdGljLkRldmljZU1ldGFkYXRhSAASRAoWbXF0dENsaWVudFByb3h5TWVzc2FnZRgOIAEoCzIiLm1lc2h0YXN0aWMuTXF0dENsaWVudFByb3h5TWVzc2FnZUgAEigKCGZpbGVJbmZvGA8gASgLMhQubWVzaHRhc3RpYy5GaWxlSW5mb0gAEjwKEmNsaWVudE5vdGlmaWNhdGlvbhgQIAEoCzIeLm1lc2h0YXN0aWMuQ2xpZW50Tm90aWZpY2F0aW9uSAASNAoOZGV2aWNldWlDb25maWcYESABKAsyGi5tZXNodGFzdGljLkRldmljZVVJQ29uZmlnSABCEQoPcGF5bG9hZF92YXJpYW50IvoDChJDbGllbnROb3RpZmljYXRpb24SFQoIcmVwbHlfaWQYASABKA1IAYgBARIMCgR0aW1lGAIgASgHEioKBWxldmVsGAMgASgOMhsubWVzaHRhc3RpYy5Mb2dSZWNvcmQuTGV2ZWwSDwoHbWVzc2FnZRgEIAEoCRJRCh5rZXlfdmVyaWZpY2F0aW9uX251bWJlcl9pbmZvcm0YCyABKAsyJy5tZXNodGFzdGljLktleVZlcmlmaWNhdGlvbk51bWJlckluZm9ybUgAElMKH2tleV92ZXJpZmljYXRpb25fbnVtYmVyX3JlcXVlc3QYDCABKAsyKC5tZXNodGFzdGljLktleVZlcmlmaWNhdGlvbk51bWJlclJlcXVlc3RIABJCChZrZXlfdmVyaWZpY2F0aW9uX2ZpbmFsGA0gASgLMiAubWVzaHRhc3RpYy5LZXlWZXJpZmljYXRpb25GaW5hbEgAEkAKFWR1cGxpY2F0ZWRfcHVibGljX2tleRgOIAEoCzIfLm1lc2h0YXN0aWMuRHVwbGljYXRlZFB1YmxpY0tleUgAEjQKD2xvd19lbnRyb3B5X2tleRgPIAEoCzIZLm1lc2h0YXN0aWMuTG93RW50cm9weUtleUgAQhEKD3BheWxvYWRfdmFyaWFudEILCglfcmVwbHlfaWQiXgobS2V5VmVyaWZpY2F0aW9uTnVtYmVySW5mb3JtEg0KBW5vbmNlGAEgASgEEhcKD3JlbW90ZV9sb25nbmFtZRgCIAEoCRIXCg9zZWN1cml0eV9udW1iZXIYAyABKA0iRgocS2V5VmVyaWZpY2F0aW9uTnVtYmVyUmVxdWVzdBINCgVub25jZRgBIAEoBBIXCg9yZW1vdGVfbG9uZ25hbWUYAiABKAkicQoUS2V5VmVyaWZpY2F0aW9uRmluYWwSDQoFbm9uY2UYASABKAQSFwoPcmVtb3RlX2xvbmduYW1lGAIgASgJEhAKCGlzU2VuZGVyGAMgASgIEh8KF3ZlcmlmaWNhdGlvbl9jaGFyYWN0ZXJzGAQgASgJIhUKE0R1cGxpY2F0ZWRQdWJsaWNLZXkiDwoNTG93RW50cm9weUtleSIxCghGaWxlSW5mbxIRCglmaWxlX25hbWUYASABKAkSEgoKc2l6ZV9ieXRlcxgCIAEoDSKUAgoHVG9SYWRpbxIoCgZwYWNrZXQYASABKAsyFi5tZXNodGFzdGljLk1lc2hQYWNrZXRIABIYCg53YW50X2NvbmZpZ19pZBgDIAEoDUgAEhQKCmRpc2Nvbm5lY3QYBCABKAhIABIqCgx4bW9kZW1QYWNrZXQYBSABKAsyEi5tZXNodGFzdGljLlhNb2RlbUgAEkQKFm1xdHRDbGllbnRQcm94eU1lc3NhZ2UYBiABKAsyIi5tZXNodGFzdGljLk1xdHRDbGllbnRQcm94eU1lc3NhZ2VIABIqCgloZWFydGJlYXQYByABKAsyFS5tZXNodGFzdGljLkhlYXJ0YmVhdEgAQhEKD3BheWxvYWRfdmFyaWFudCJACgpDb21wcmVzc2VkEiQKB3BvcnRudW0YASABKA4yEy5tZXNodGFzdGljLlBvcnROdW0SDAoEZGF0YRgCIAEoDCKHAQoMTmVpZ2hib3JJbmZvEg8KB25vZGVfaWQYASABKA0SFwoPbGFzdF9zZW50X2J5X2lkGAIgASgNEiQKHG5vZGVfYnJvYWRjYXN0X2ludGVydmFsX3NlY3MYAyABKA0SJwoJbmVpZ2hib3JzGAQgAygLMhQubWVzaHRhc3RpYy5OZWlnaGJvciJkCghOZWlnaGJvchIPCgdub2RlX2lkGAEgASgNEgsKA3NuchgCIAEoAhIUCgxsYXN0X3J4X3RpbWUYAyABKAcSJAocbm9kZV9icm9hZGNhc3RfaW50ZXJ2YWxfc2VjcxgEIAEoDSLXAgoORGV2aWNlTWV0YWRhdGESGAoQZmlybXdhcmVfdmVyc2lvbhgBIAEoCRIcChRkZXZpY2Vfc3RhdGVfdmVyc2lvbhgCIAEoDRITCgtjYW5TaHV0ZG93bhgDIAEoCBIPCgdoYXNXaWZpGAQgASgIEhQKDGhhc0JsdWV0b290aBgFIAEoCBITCgtoYXNFdGhlcm5ldBgGIAEoCBIyCgRyb2xlGAcgASgOMiQubWVzaHRhc3RpYy5Db25maWcuRGV2aWNlQ29uZmlnLlJvbGUSFgoOcG9zaXRpb25fZmxhZ3MYCCABKA0SKwoIaHdfbW9kZWwYCSABKA4yGS5tZXNodGFzdGljLkhhcmR3YXJlTW9kZWwSGQoRaGFzUmVtb3RlSGFyZHdhcmUYCiABKAgSDgoGaGFzUEtDGAsgASgIEhgKEGV4Y2x1ZGVkX21vZHVsZXMYDCABKA0iCwoJSGVhcnRiZWF0IlUKFU5vZGVSZW1vdGVIYXJkd2FyZVBpbhIQCghub2RlX251bRgBIAEoDRIqCgNwaW4YAiABKAsyHS5tZXNodGFzdGljLlJlbW90ZUhhcmR3YXJlUGluImUKDkNodW5rZWRQYXlsb2FkEhIKCnBheWxvYWRfaWQYASABKA0SEwoLY2h1bmtfY291bnQYAiABKA0SEwoLY2h1bmtfaW5kZXgYAyABKA0SFQoNcGF5bG9hZF9jaHVuaxgEIAEoDCIfCg1yZXNlbmRfY2h1bmtzEg4KBmNodW5rcxgBIAMoDSKqAQoWQ2h1bmtlZFBheWxvYWRSZXNwb25zZRISCgpwYXlsb2FkX2lkGAEgASgNEhoKEHJlcXVlc3RfdHJhbnNmZXIYAiABKAhIABIZCg9hY2NlcHRfdHJhbnNmZXIYAyABKAhIABIyCg1yZXNlbmRfY2h1bmtzGAQgASgLMhkubWVzaHRhc3RpYy5yZXNlbmRfY2h1bmtzSABCEQoPcGF5bG9hZF92YXJpYW50KvcPCg1IYXJkd2FyZU1vZGVsEgkKBVVOU0VUEAASDAoIVExPUkFfVjIQARIMCghUTE9SQV9WMRACEhIKDlRMT1JBX1YyXzFfMVA2EAMSCQoFVEJFQU0QBBIPCgtIRUxURUNfVjJfMBAFEg4KClRCRUFNX1YwUDcQBhIKCgZUX0VDSE8QBxIQCgxUTE9SQV9WMV8xUDMQCBILCgdSQUs0NjMxEAkSDwoLSEVMVEVDX1YyXzEQChINCglIRUxURUNfVjEQCxIYChRMSUxZR09fVEJFQU1fUzNfQ09SRRAMEgwKCFJBSzExMjAwEA0SCwoHTkFOT19HMRAOEhIKDlRMT1JBX1YyXzFfMVA4EA8SDwoLVExPUkFfVDNfUzMQEBIUChBOQU5PX0cxX0VYUExPUkVSEBESEQoNTkFOT19HMl9VTFRSQRASEg0KCUxPUkFfVFlQRRATEgsKB1dJUEhPTkUQFBIOCgpXSU9fV00xMTEwEBUSCwoHUkFLMjU2MBAWEhMKD0hFTFRFQ19IUlVfMzYwMRAXEhoKFkhFTFRFQ19XSVJFTEVTU19CUklER0UQGBIOCgpTVEFUSU9OX0cxEBkSDAoIUkFLMTEzMTAQGhIUChBTRU5TRUxPUkFfUlAyMDQwEBsSEAoMU0VOU0VMT1JBX1MzEBwSDQoJQ0FOQVJZT05FEB0SDwoLUlAyMDQwX0xPUkEQHhIOCgpTVEFUSU9OX0cyEB8SEQoNTE9SQV9SRUxBWV9WMRAgEg4KCk5SRjUyODQwREsQIRIHCgNQUFIQIhIPCgtHRU5JRUJMT0NLUxAjEhEKDU5SRjUyX1VOS05PV04QJBINCglQT1JURFVJTk8QJRIPCgtBTkRST0lEX1NJTRAmEgoKBkRJWV9WMRAnEhUKEU5SRjUyODQwX1BDQTEwMDU5ECgSCgoGRFJfREVWECkSCwoHTTVTVEFDSxAqEg0KCUhFTFRFQ19WMxArEhEKDUhFTFRFQ19XU0xfVjMQLBITCg9CRVRBRlBWXzI0MDBfVFgQLRIXChNCRVRBRlBWXzkwMF9OQU5PX1RYEC4SDAoIUlBJX1BJQ08QLxIbChdIRUxURUNfV0lSRUxFU1NfVFJBQ0tFUhAwEhkKFUhFTFRFQ19XSVJFTEVTU19QQVBFUhAxEgoKBlRfREVDSxAyEg4KClRfV0FUQ0hfUzMQMxIRCg1QSUNPTVBVVEVSX1MzEDQSDwoLSEVMVEVDX0hUNjIQNRISCg5FQllURV9FU1AzMl9TMxA2EhEKDUVTUDMyX1MzX1BJQ08QNxINCglDSEFUVEVSXzIQOBIeChpIRUxURUNfV0lSRUxFU1NfUEFQRVJfVjFfMBA5EiAKHEhFTFRFQ19XSVJFTEVTU19UUkFDS0VSX1YxXzAQOhILCgdVTlBIT05FEDsSDAoIVERfTE9SQUMQPBITCg9DREVCWVRFX0VPUkFfUzMQPRIPCgtUV0NfTUVTSF9WNBA+EhYKEk5SRjUyX1BST01JQ1JPX0RJWRA/Eh8KG1JBRElPTUFTVEVSXzkwMF9CQU5ESVRfTkFOTxBAEhwKGEhFTFRFQ19DQVBTVUxFX1NFTlNPUl9WMxBBEh0KGUhFTFRFQ19WSVNJT05fTUFTVEVSX1QxOTAQQhIdChlIRUxURUNfVklTSU9OX01BU1RFUl9FMjEzEEMSHQoZSEVMVEVDX1ZJU0lPTl9NQVNURVJfRTI5MBBEEhkKFUhFTFRFQ19NRVNIX05PREVfVDExNBBFEhYKElNFTlNFQ0FQX0lORElDQVRPUhBGEhMKD1RSQUNLRVJfVDEwMDBfRRBHEgsKB1JBSzMxNzIQSBIKCgZXSU9fRTUQSRIaChZSQURJT01BU1RFUl85MDBfQkFORElUEEoSEwoPTUUyNUxTMDFfNFkxMFREEEsSGAoUUlAyMDQwX0ZFQVRIRVJfUkZNOTUQTBIVChFNNVNUQUNLX0NPUkVCQVNJQxBNEhEKDU01U1RBQ0tfQ09SRTIQThINCglSUElfUElDTzIQTxISCg5NNVNUQUNLX0NPUkVTMxBQEhEKDVNFRUVEX1hJQU9fUzMQURILCgdNUzI0U0YxEFISDAoIVExPUkFfQzYQUxIPCgtXSVNNRVNIX1RBUBBUEg0KCVJPVVRBU1RJQxBVEgwKCE1FU0hfVEFCEFYSDAoITUVTSExJTksQVxISCg5YSUFPX05SRjUyX0tJVBBYEhAKDFRISU5LTk9ERV9NMRBZEhAKDFRISU5LTk9ERV9NMhBaEg8KC1RfRVRIX0VMSVRFEFsSFQoRSEVMVEVDX1NFTlNPUl9IVUIQXBIaChZSRVNFUlZFRF9GUklFRF9DSElDS0VOEF0SFgoSSEVMVEVDX01FU0hfUE9DS0VUEF4SFAoQU0VFRURfU09MQVJfTk9ERRBfEhgKFE5PTUFEU1RBUl9NRVRFT1JfUFJPEGASDQoJQ1JPV1BBTkVMEGESCwoHTElOS18zMhBiEhgKFFNFRUVEX1dJT19UUkFDS0VSX0wxEGMSHQoZU0VFRURfV0lPX1RSQUNLRVJfTDFfRUlOSxBkEhQKEFFXQU5UWl9USU5ZX0FSTVMQZRIOCgpUX0RFQ0tfUFJPEGYSEAoMVF9MT1JBX1BBR0VSEGcSHQoZR0FUNTYyX01FU0hfVFJJQUxfVFJBQ0tFUhBoEg8KClBSSVZBVEVfSFcQ/wEqLAoJQ29uc3RhbnRzEggKBFpFUk8QABIVChBEQVRBX1BBWUxPQURfTEVOEOkBKrQCChFDcml0aWNhbEVycm9yQ29kZRIICgROT05FEAASDwoLVFhfV0FUQ0hET0cQARIUChBTTEVFUF9FTlRFUl9XQUlUEAISDAoITk9fUkFESU8QAxIPCgtVTlNQRUNJRklFRBAEEhUKEVVCTE9YX1VOSVRfRkFJTEVEEAUSDQoJTk9fQVhQMTkyEAYSGQoVSU5WQUxJRF9SQURJT19TRVRUSU5HEAcSEwoPVFJBTlNNSVRfRkFJTEVEEAgSDAoIQlJPV05PVVQQCRISCg5TWDEyNjJfRkFJTFVSRRAKEhEKDVJBRElPX1NQSV9CVUcQCxIgChxGTEFTSF9DT1JSVVBUSU9OX1JFQ09WRVJBQkxFEAwSIgoeRkxBU0hfQ09SUlVQVElPTl9VTlJFQ09WRVJBQkxFEA0qgAMKD0V4Y2x1ZGVkTW9kdWxlcxIRCg1FWENMVURFRF9OT05FEAASDwoLTVFUVF9DT05GSUcQARIRCg1TRVJJQUxfQ09ORklHEAISEwoPRVhUTk9USUZfQ09ORklHEAQSFwoTU1RPUkVGT1JXQVJEX0NPTkZJRxAIEhQKEFJBTkdFVEVTVF9DT05GSUcQEBIUChBURUxFTUVUUllfQ09ORklHECASFAoQQ0FOTkVETVNHX0NPTkZJRxBAEhEKDEFVRElPX0NPTkZJRxCAARIaChVSRU1PVEVIQVJEV0FSRV9DT05GSUcQgAISGAoTTkVJR0hCT1JJTkZPX0NPTkZJRxCABBIbChZBTUJJRU5UTElHSFRJTkdfQ09ORklHEIAIEhsKFkRFVEVDVElPTlNFTlNPUl9DT05GSUcQgBASFgoRUEFYQ09VTlRFUl9DT05GSUcQgCASFQoQQkxVRVRPT1RIX0NPTkZJRxCAQBIUCg5ORVRXT1JLX0NPTkZJRxCAgAFCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKTWVzaFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [
+	Hr,
+	F,
+	I,
+	ba,
+	wa,
+	La,
+	Jr
+]), Va = /* @__PURE__ */ P(B, 0), Ha = /* @__PURE__ */ function(e) {
 	return e[e.LOC_UNSET = 0] = "LOC_UNSET", e[e.LOC_MANUAL = 1] = "LOC_MANUAL", e[e.LOC_INTERNAL = 2] = "LOC_INTERNAL", e[e.LOC_EXTERNAL = 3] = "LOC_EXTERNAL", e;
-}({}), Va = /* @__PURE__ */ P(H, 0, 0), Ha = /* @__PURE__ */ function(e) {
+}({}), Ua = /* @__PURE__ */ N(B, 0, 0), Wa = /* @__PURE__ */ function(e) {
 	return e[e.ALT_UNSET = 0] = "ALT_UNSET", e[e.ALT_MANUAL = 1] = "ALT_MANUAL", e[e.ALT_INTERNAL = 2] = "ALT_INTERNAL", e[e.ALT_EXTERNAL = 3] = "ALT_EXTERNAL", e[e.ALT_BAROMETRIC = 4] = "ALT_BAROMETRIC", e;
-}({}), Ua = /* @__PURE__ */ P(H, 0, 1), Wa = /* @__PURE__ */ I(H, 1), Ga = /* @__PURE__ */ I(H, 2), Ka = /* @__PURE__ */ I(H, 3), qa = /* @__PURE__ */ function(e) {
+}({}), Ga = /* @__PURE__ */ N(B, 0, 1), Ka = /* @__PURE__ */ P(B, 1), qa = /* @__PURE__ */ P(B, 2), Ja = /* @__PURE__ */ P(B, 3), Ya = /* @__PURE__ */ function(e) {
 	return e[e.NONE = 0] = "NONE", e[e.NO_ROUTE = 1] = "NO_ROUTE", e[e.GOT_NAK = 2] = "GOT_NAK", e[e.TIMEOUT = 3] = "TIMEOUT", e[e.NO_INTERFACE = 4] = "NO_INTERFACE", e[e.MAX_RETRANSMIT = 5] = "MAX_RETRANSMIT", e[e.NO_CHANNEL = 6] = "NO_CHANNEL", e[e.TOO_LARGE = 7] = "TOO_LARGE", e[e.NO_RESPONSE = 8] = "NO_RESPONSE", e[e.DUTY_CYCLE_LIMIT = 9] = "DUTY_CYCLE_LIMIT", e[e.BAD_REQUEST = 32] = "BAD_REQUEST", e[e.NOT_AUTHORIZED = 33] = "NOT_AUTHORIZED", e[e.PKI_FAILED = 34] = "PKI_FAILED", e[e.PKI_UNKNOWN_PUBKEY = 35] = "PKI_UNKNOWN_PUBKEY", e[e.ADMIN_BAD_SESSION_KEY = 36] = "ADMIN_BAD_SESSION_KEY", e[e.ADMIN_PUBLIC_KEY_UNAUTHORIZED = 37] = "ADMIN_PUBLIC_KEY_UNAUTHORIZED", e;
-}({}), Ja = /* @__PURE__ */ P(H, 3, 0), Ya = /* @__PURE__ */ I(H, 4), Xa = /* @__PURE__ */ I(H, 5), Za = /* @__PURE__ */ I(H, 6), Qa = /* @__PURE__ */ I(H, 7), $a = /* @__PURE__ */ I(H, 8), eo = /* @__PURE__ */ function(e) {
+}({}), Xa = /* @__PURE__ */ N(B, 3, 0), Za = /* @__PURE__ */ P(B, 4), Qa = /* @__PURE__ */ P(B, 5), $a = /* @__PURE__ */ P(B, 6), eo = /* @__PURE__ */ P(B, 7), to = /* @__PURE__ */ P(B, 8), no = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.MIN = 1] = "MIN", e[e.BACKGROUND = 10] = "BACKGROUND", e[e.DEFAULT = 64] = "DEFAULT", e[e.RELIABLE = 70] = "RELIABLE", e[e.RESPONSE = 80] = "RESPONSE", e[e.HIGH = 100] = "HIGH", e[e.ALERT = 110] = "ALERT", e[e.ACK = 120] = "ACK", e[e.MAX = 127] = "MAX", e;
-}({}), to = /* @__PURE__ */ P(H, 8, 0), no = /* @__PURE__ */ function(e) {
+}({}), ro = /* @__PURE__ */ N(B, 8, 0), io = /* @__PURE__ */ function(e) {
 	return e[e.NO_DELAY = 0] = "NO_DELAY", e[e.DELAYED_BROADCAST = 1] = "DELAYED_BROADCAST", e[e.DELAYED_DIRECT = 2] = "DELAYED_DIRECT", e;
-}({}), ro = /* @__PURE__ */ P(H, 8, 1), io = /* @__PURE__ */ I(H, 9), ao = /* @__PURE__ */ I(H, 10), oo = /* @__PURE__ */ I(H, 11), so = /* @__PURE__ */ function(e) {
+}({}), ao = /* @__PURE__ */ N(B, 8, 1), oo = /* @__PURE__ */ P(B, 9), so = /* @__PURE__ */ P(B, 10), co = /* @__PURE__ */ P(B, 11), lo = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.CRITICAL = 50] = "CRITICAL", e[e.ERROR = 40] = "ERROR", e[e.WARNING = 30] = "WARNING", e[e.INFO = 20] = "INFO", e[e.DEBUG = 10] = "DEBUG", e[e.TRACE = 5] = "TRACE", e;
-}({}), co = /* @__PURE__ */ P(H, 11, 0), lo = /* @__PURE__ */ I(H, 12), uo = /* @__PURE__ */ I(H, 13), fo = /* @__PURE__ */ I(H, 14), po = /* @__PURE__ */ I(H, 15), mo = /* @__PURE__ */ I(H, 16), ho = /* @__PURE__ */ I(H, 17), go = /* @__PURE__ */ I(H, 18), _o = /* @__PURE__ */ I(H, 19), vo = /* @__PURE__ */ I(H, 20), yo = /* @__PURE__ */ I(H, 21), bo = /* @__PURE__ */ I(H, 22), xo = /* @__PURE__ */ I(H, 23), So = /* @__PURE__ */ I(H, 24), Co = /* @__PURE__ */ I(H, 25), wo = /* @__PURE__ */ I(H, 26), To = /* @__PURE__ */ I(H, 27), Eo = /* @__PURE__ */ I(H, 28), Do = /* @__PURE__ */ I(H, 29), Oo = /* @__PURE__ */ I(H, 30), ko = /* @__PURE__ */ function(e) {
+}({}), uo = /* @__PURE__ */ N(B, 11, 0), fo = /* @__PURE__ */ P(B, 12), po = /* @__PURE__ */ P(B, 13), mo = /* @__PURE__ */ P(B, 14), ho = /* @__PURE__ */ P(B, 15), go = /* @__PURE__ */ P(B, 16), _o = /* @__PURE__ */ P(B, 17), vo = /* @__PURE__ */ P(B, 18), yo = /* @__PURE__ */ P(B, 19), bo = /* @__PURE__ */ P(B, 20), xo = /* @__PURE__ */ P(B, 21), So = /* @__PURE__ */ P(B, 22), Co = /* @__PURE__ */ P(B, 23), wo = /* @__PURE__ */ P(B, 24), To = /* @__PURE__ */ P(B, 25), Eo = /* @__PURE__ */ P(B, 26), Do = /* @__PURE__ */ P(B, 27), Oo = /* @__PURE__ */ P(B, 28), ko = /* @__PURE__ */ P(B, 29), Ao = /* @__PURE__ */ P(B, 30), jo = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.TLORA_V2 = 1] = "TLORA_V2", e[e.TLORA_V1 = 2] = "TLORA_V1", e[e.TLORA_V2_1_1P6 = 3] = "TLORA_V2_1_1P6", e[e.TBEAM = 4] = "TBEAM", e[e.HELTEC_V2_0 = 5] = "HELTEC_V2_0", e[e.TBEAM_V0P7 = 6] = "TBEAM_V0P7", e[e.T_ECHO = 7] = "T_ECHO", e[e.TLORA_V1_1P3 = 8] = "TLORA_V1_1P3", e[e.RAK4631 = 9] = "RAK4631", e[e.HELTEC_V2_1 = 10] = "HELTEC_V2_1", e[e.HELTEC_V1 = 11] = "HELTEC_V1", e[e.LILYGO_TBEAM_S3_CORE = 12] = "LILYGO_TBEAM_S3_CORE", e[e.RAK11200 = 13] = "RAK11200", e[e.NANO_G1 = 14] = "NANO_G1", e[e.TLORA_V2_1_1P8 = 15] = "TLORA_V2_1_1P8", e[e.TLORA_T3_S3 = 16] = "TLORA_T3_S3", e[e.NANO_G1_EXPLORER = 17] = "NANO_G1_EXPLORER", e[e.NANO_G2_ULTRA = 18] = "NANO_G2_ULTRA", e[e.LORA_TYPE = 19] = "LORA_TYPE", e[e.WIPHONE = 20] = "WIPHONE", e[e.WIO_WM1110 = 21] = "WIO_WM1110", e[e.RAK2560 = 22] = "RAK2560", e[e.HELTEC_HRU_3601 = 23] = "HELTEC_HRU_3601", e[e.HELTEC_WIRELESS_BRIDGE = 24] = "HELTEC_WIRELESS_BRIDGE", e[e.STATION_G1 = 25] = "STATION_G1", e[e.RAK11310 = 26] = "RAK11310", e[e.SENSELORA_RP2040 = 27] = "SENSELORA_RP2040", e[e.SENSELORA_S3 = 28] = "SENSELORA_S3", e[e.CANARYONE = 29] = "CANARYONE", e[e.RP2040_LORA = 30] = "RP2040_LORA", e[e.STATION_G2 = 31] = "STATION_G2", e[e.LORA_RELAY_V1 = 32] = "LORA_RELAY_V1", e[e.NRF52840DK = 33] = "NRF52840DK", e[e.PPR = 34] = "PPR", e[e.GENIEBLOCKS = 35] = "GENIEBLOCKS", e[e.NRF52_UNKNOWN = 36] = "NRF52_UNKNOWN", e[e.PORTDUINO = 37] = "PORTDUINO", e[e.ANDROID_SIM = 38] = "ANDROID_SIM", e[e.DIY_V1 = 39] = "DIY_V1", e[e.NRF52840_PCA10059 = 40] = "NRF52840_PCA10059", e[e.DR_DEV = 41] = "DR_DEV", e[e.M5STACK = 42] = "M5STACK", e[e.HELTEC_V3 = 43] = "HELTEC_V3", e[e.HELTEC_WSL_V3 = 44] = "HELTEC_WSL_V3", e[e.BETAFPV_2400_TX = 45] = "BETAFPV_2400_TX", e[e.BETAFPV_900_NANO_TX = 46] = "BETAFPV_900_NANO_TX", e[e.RPI_PICO = 47] = "RPI_PICO", e[e.HELTEC_WIRELESS_TRACKER = 48] = "HELTEC_WIRELESS_TRACKER", e[e.HELTEC_WIRELESS_PAPER = 49] = "HELTEC_WIRELESS_PAPER", e[e.T_DECK = 50] = "T_DECK", e[e.T_WATCH_S3 = 51] = "T_WATCH_S3", e[e.PICOMPUTER_S3 = 52] = "PICOMPUTER_S3", e[e.HELTEC_HT62 = 53] = "HELTEC_HT62", e[e.EBYTE_ESP32_S3 = 54] = "EBYTE_ESP32_S3", e[e.ESP32_S3_PICO = 55] = "ESP32_S3_PICO", e[e.CHATTER_2 = 56] = "CHATTER_2", e[e.HELTEC_WIRELESS_PAPER_V1_0 = 57] = "HELTEC_WIRELESS_PAPER_V1_0", e[e.HELTEC_WIRELESS_TRACKER_V1_0 = 58] = "HELTEC_WIRELESS_TRACKER_V1_0", e[e.UNPHONE = 59] = "UNPHONE", e[e.TD_LORAC = 60] = "TD_LORAC", e[e.CDEBYTE_EORA_S3 = 61] = "CDEBYTE_EORA_S3", e[e.TWC_MESH_V4 = 62] = "TWC_MESH_V4", e[e.NRF52_PROMICRO_DIY = 63] = "NRF52_PROMICRO_DIY", e[e.RADIOMASTER_900_BANDIT_NANO = 64] = "RADIOMASTER_900_BANDIT_NANO", e[e.HELTEC_CAPSULE_SENSOR_V3 = 65] = "HELTEC_CAPSULE_SENSOR_V3", e[e.HELTEC_VISION_MASTER_T190 = 66] = "HELTEC_VISION_MASTER_T190", e[e.HELTEC_VISION_MASTER_E213 = 67] = "HELTEC_VISION_MASTER_E213", e[e.HELTEC_VISION_MASTER_E290 = 68] = "HELTEC_VISION_MASTER_E290", e[e.HELTEC_MESH_NODE_T114 = 69] = "HELTEC_MESH_NODE_T114", e[e.SENSECAP_INDICATOR = 70] = "SENSECAP_INDICATOR", e[e.TRACKER_T1000_E = 71] = "TRACKER_T1000_E", e[e.RAK3172 = 72] = "RAK3172", e[e.WIO_E5 = 73] = "WIO_E5", e[e.RADIOMASTER_900_BANDIT = 74] = "RADIOMASTER_900_BANDIT", e[e.ME25LS01_4Y10TD = 75] = "ME25LS01_4Y10TD", e[e.RP2040_FEATHER_RFM95 = 76] = "RP2040_FEATHER_RFM95", e[e.M5STACK_COREBASIC = 77] = "M5STACK_COREBASIC", e[e.M5STACK_CORE2 = 78] = "M5STACK_CORE2", e[e.RPI_PICO2 = 79] = "RPI_PICO2", e[e.M5STACK_CORES3 = 80] = "M5STACK_CORES3", e[e.SEEED_XIAO_S3 = 81] = "SEEED_XIAO_S3", e[e.MS24SF1 = 82] = "MS24SF1", e[e.TLORA_C6 = 83] = "TLORA_C6", e[e.WISMESH_TAP = 84] = "WISMESH_TAP", e[e.ROUTASTIC = 85] = "ROUTASTIC", e[e.MESH_TAB = 86] = "MESH_TAB", e[e.MESHLINK = 87] = "MESHLINK", e[e.XIAO_NRF52_KIT = 88] = "XIAO_NRF52_KIT", e[e.THINKNODE_M1 = 89] = "THINKNODE_M1", e[e.THINKNODE_M2 = 90] = "THINKNODE_M2", e[e.T_ETH_ELITE = 91] = "T_ETH_ELITE", e[e.HELTEC_SENSOR_HUB = 92] = "HELTEC_SENSOR_HUB", e[e.RESERVED_FRIED_CHICKEN = 93] = "RESERVED_FRIED_CHICKEN", e[e.HELTEC_MESH_POCKET = 94] = "HELTEC_MESH_POCKET", e[e.SEEED_SOLAR_NODE = 95] = "SEEED_SOLAR_NODE", e[e.NOMADSTAR_METEOR_PRO = 96] = "NOMADSTAR_METEOR_PRO", e[e.CROWPANEL = 97] = "CROWPANEL", e[e.LINK_32 = 98] = "LINK_32", e[e.SEEED_WIO_TRACKER_L1 = 99] = "SEEED_WIO_TRACKER_L1", e[e.SEEED_WIO_TRACKER_L1_EINK = 100] = "SEEED_WIO_TRACKER_L1_EINK", e[e.QWANTZ_TINY_ARMS = 101] = "QWANTZ_TINY_ARMS", e[e.T_DECK_PRO = 102] = "T_DECK_PRO", e[e.T_LORA_PAGER = 103] = "T_LORA_PAGER", e[e.GAT562_MESH_TRIAL_TRACKER = 104] = "GAT562_MESH_TRIAL_TRACKER", e[e.PRIVATE_HW = 255] = "PRIVATE_HW", e;
-}({}), Ao = /* @__PURE__ */ P(H, 0), jo = /* @__PURE__ */ function(e) {
+}({}), Mo = /* @__PURE__ */ N(B, 0), No = /* @__PURE__ */ function(e) {
 	return e[e.ZERO = 0] = "ZERO", e[e.DATA_PAYLOAD_LEN = 233] = "DATA_PAYLOAD_LEN", e;
-}({}), Mo = /* @__PURE__ */ P(H, 1), No = /* @__PURE__ */ function(e) {
+}({}), Po = /* @__PURE__ */ N(B, 1), Fo = /* @__PURE__ */ function(e) {
 	return e[e.NONE = 0] = "NONE", e[e.TX_WATCHDOG = 1] = "TX_WATCHDOG", e[e.SLEEP_ENTER_WAIT = 2] = "SLEEP_ENTER_WAIT", e[e.NO_RADIO = 3] = "NO_RADIO", e[e.UNSPECIFIED = 4] = "UNSPECIFIED", e[e.UBLOX_UNIT_FAILED = 5] = "UBLOX_UNIT_FAILED", e[e.NO_AXP192 = 6] = "NO_AXP192", e[e.INVALID_RADIO_SETTING = 7] = "INVALID_RADIO_SETTING", e[e.TRANSMIT_FAILED = 8] = "TRANSMIT_FAILED", e[e.BROWNOUT = 9] = "BROWNOUT", e[e.SX1262_FAILURE = 10] = "SX1262_FAILURE", e[e.RADIO_SPI_BUG = 11] = "RADIO_SPI_BUG", e[e.FLASH_CORRUPTION_RECOVERABLE = 12] = "FLASH_CORRUPTION_RECOVERABLE", e[e.FLASH_CORRUPTION_UNRECOVERABLE = 13] = "FLASH_CORRUPTION_UNRECOVERABLE", e;
-}({}), Po = /* @__PURE__ */ P(H, 2), Fo = /* @__PURE__ */ function(e) {
+}({}), Io = /* @__PURE__ */ N(B, 2), Lo = /* @__PURE__ */ function(e) {
 	return e[e.EXCLUDED_NONE = 0] = "EXCLUDED_NONE", e[e.MQTT_CONFIG = 1] = "MQTT_CONFIG", e[e.SERIAL_CONFIG = 2] = "SERIAL_CONFIG", e[e.EXTNOTIF_CONFIG = 4] = "EXTNOTIF_CONFIG", e[e.STOREFORWARD_CONFIG = 8] = "STOREFORWARD_CONFIG", e[e.RANGETEST_CONFIG = 16] = "RANGETEST_CONFIG", e[e.TELEMETRY_CONFIG = 32] = "TELEMETRY_CONFIG", e[e.CANNEDMSG_CONFIG = 64] = "CANNEDMSG_CONFIG", e[e.AUDIO_CONFIG = 128] = "AUDIO_CONFIG", e[e.REMOTEHARDWARE_CONFIG = 256] = "REMOTEHARDWARE_CONFIG", e[e.NEIGHBORINFO_CONFIG = 512] = "NEIGHBORINFO_CONFIG", e[e.AMBIENTLIGHTING_CONFIG = 1024] = "AMBIENTLIGHTING_CONFIG", e[e.DETECTIONSENSOR_CONFIG = 2048] = "DETECTIONSENSOR_CONFIG", e[e.PAXCOUNTER_CONFIG = 4096] = "PAXCOUNTER_CONFIG", e[e.BLUETOOTH_CONFIG = 8192] = "BLUETOOTH_CONFIG", e[e.NETWORK_CONFIG = 16384] = "NETWORK_CONFIG", e;
-}({}), Io = /* @__PURE__ */ P(H, 3), U = m({
-	AdminMessageSchema: () => Ro,
-	AdminMessage_BackupLocation: () => Wo,
-	AdminMessage_BackupLocationSchema: () => Go,
-	AdminMessage_ConfigType: () => Bo,
-	AdminMessage_ConfigTypeSchema: () => Vo,
-	AdminMessage_InputEventSchema: () => zo,
-	AdminMessage_ModuleConfigType: () => Ho,
-	AdminMessage_ModuleConfigTypeSchema: () => Uo,
-	HamParametersSchema: () => Ko,
-	KeyVerificationAdminSchema: () => Yo,
-	KeyVerificationAdmin_MessageType: () => Xo,
-	KeyVerificationAdmin_MessageTypeSchema: () => Zo,
-	NodeRemoteHardwarePinsResponseSchema: () => qo,
-	SharedContactSchema: () => Jo,
-	file_admin: () => Lo
-}), Lo = /* @__PURE__ */ F("CgthZG1pbi5wcm90bxIKbWVzaHRhc3RpYyLWGAoMQWRtaW5NZXNzYWdlEhcKD3Nlc3Npb25fcGFzc2tleRhlIAEoDBIdChNnZXRfY2hhbm5lbF9yZXF1ZXN0GAEgASgNSAASMwoUZ2V0X2NoYW5uZWxfcmVzcG9uc2UYAiABKAsyEy5tZXNodGFzdGljLkNoYW5uZWxIABIbChFnZXRfb3duZXJfcmVxdWVzdBgDIAEoCEgAEi4KEmdldF9vd25lcl9yZXNwb25zZRgEIAEoCzIQLm1lc2h0YXN0aWMuVXNlckgAEkEKEmdldF9jb25maWdfcmVxdWVzdBgFIAEoDjIjLm1lc2h0YXN0aWMuQWRtaW5NZXNzYWdlLkNvbmZpZ1R5cGVIABIxChNnZXRfY29uZmlnX3Jlc3BvbnNlGAYgASgLMhIubWVzaHRhc3RpYy5Db25maWdIABJOChlnZXRfbW9kdWxlX2NvbmZpZ19yZXF1ZXN0GAcgASgOMikubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuTW9kdWxlQ29uZmlnVHlwZUgAEj4KGmdldF9tb2R1bGVfY29uZmlnX3Jlc3BvbnNlGAggASgLMhgubWVzaHRhc3RpYy5Nb2R1bGVDb25maWdIABI0CipnZXRfY2FubmVkX21lc3NhZ2VfbW9kdWxlX21lc3NhZ2VzX3JlcXVlc3QYCiABKAhIABI1CitnZXRfY2FubmVkX21lc3NhZ2VfbW9kdWxlX21lc3NhZ2VzX3Jlc3BvbnNlGAsgASgJSAASJQobZ2V0X2RldmljZV9tZXRhZGF0YV9yZXF1ZXN0GAwgASgISAASQgocZ2V0X2RldmljZV9tZXRhZGF0YV9yZXNwb25zZRgNIAEoCzIaLm1lc2h0YXN0aWMuRGV2aWNlTWV0YWRhdGFIABIeChRnZXRfcmluZ3RvbmVfcmVxdWVzdBgOIAEoCEgAEh8KFWdldF9yaW5ndG9uZV9yZXNwb25zZRgPIAEoCUgAEi4KJGdldF9kZXZpY2VfY29ubmVjdGlvbl9zdGF0dXNfcmVxdWVzdBgQIAEoCEgAElMKJWdldF9kZXZpY2VfY29ubmVjdGlvbl9zdGF0dXNfcmVzcG9uc2UYESABKAsyIi5tZXNodGFzdGljLkRldmljZUNvbm5lY3Rpb25TdGF0dXNIABIxCgxzZXRfaGFtX21vZGUYEiABKAsyGS5tZXNodGFzdGljLkhhbVBhcmFtZXRlcnNIABIvCiVnZXRfbm9kZV9yZW1vdGVfaGFyZHdhcmVfcGluc19yZXF1ZXN0GBMgASgISAASXAomZ2V0X25vZGVfcmVtb3RlX2hhcmR3YXJlX3BpbnNfcmVzcG9uc2UYFCABKAsyKi5tZXNodGFzdGljLk5vZGVSZW1vdGVIYXJkd2FyZVBpbnNSZXNwb25zZUgAEiAKFmVudGVyX2RmdV9tb2RlX3JlcXVlc3QYFSABKAhIABIdChNkZWxldGVfZmlsZV9yZXF1ZXN0GBYgASgJSAASEwoJc2V0X3NjYWxlGBcgASgNSAASRQoSYmFja3VwX3ByZWZlcmVuY2VzGBggASgOMicubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuQmFja3VwTG9jYXRpb25IABJGChNyZXN0b3JlX3ByZWZlcmVuY2VzGBkgASgOMicubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuQmFja3VwTG9jYXRpb25IABJMChlyZW1vdmVfYmFja3VwX3ByZWZlcmVuY2VzGBogASgOMicubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuQmFja3VwTG9jYXRpb25IABI/ChBzZW5kX2lucHV0X2V2ZW50GBsgASgLMiMubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuSW5wdXRFdmVudEgAEiUKCXNldF9vd25lchggIAEoCzIQLm1lc2h0YXN0aWMuVXNlckgAEioKC3NldF9jaGFubmVsGCEgASgLMhMubWVzaHRhc3RpYy5DaGFubmVsSAASKAoKc2V0X2NvbmZpZxgiIAEoCzISLm1lc2h0YXN0aWMuQ29uZmlnSAASNQoRc2V0X21vZHVsZV9jb25maWcYIyABKAsyGC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZ0gAEiwKInNldF9jYW5uZWRfbWVzc2FnZV9tb2R1bGVfbWVzc2FnZXMYJCABKAlIABIeChRzZXRfcmluZ3RvbmVfbWVzc2FnZRglIAEoCUgAEhsKEXJlbW92ZV9ieV9ub2RlbnVtGCYgASgNSAASGwoRc2V0X2Zhdm9yaXRlX25vZGUYJyABKA1IABIeChRyZW1vdmVfZmF2b3JpdGVfbm9kZRgoIAEoDUgAEjIKEnNldF9maXhlZF9wb3NpdGlvbhgpIAEoCzIULm1lc2h0YXN0aWMuUG9zaXRpb25IABIfChVyZW1vdmVfZml4ZWRfcG9zaXRpb24YKiABKAhIABIXCg1zZXRfdGltZV9vbmx5GCsgASgHSAASHwoVZ2V0X3VpX2NvbmZpZ19yZXF1ZXN0GCwgASgISAASPAoWZ2V0X3VpX2NvbmZpZ19yZXNwb25zZRgtIAEoCzIaLm1lc2h0YXN0aWMuRGV2aWNlVUlDb25maWdIABI1Cg9zdG9yZV91aV9jb25maWcYLiABKAsyGi5tZXNodGFzdGljLkRldmljZVVJQ29uZmlnSAASGgoQc2V0X2lnbm9yZWRfbm9kZRgvIAEoDUgAEh0KE3JlbW92ZV9pZ25vcmVkX25vZGUYMCABKA1IABIdChNiZWdpbl9lZGl0X3NldHRpbmdzGEAgASgISAASHgoUY29tbWl0X2VkaXRfc2V0dGluZ3MYQSABKAhIABIwCgthZGRfY29udGFjdBhCIAEoCzIZLm1lc2h0YXN0aWMuU2hhcmVkQ29udGFjdEgAEjwKEGtleV92ZXJpZmljYXRpb24YQyABKAsyIC5tZXNodGFzdGljLktleVZlcmlmaWNhdGlvbkFkbWluSAASHgoUZmFjdG9yeV9yZXNldF9kZXZpY2UYXiABKAVIABIcChJyZWJvb3Rfb3RhX3NlY29uZHMYXyABKAVIABIYCg5leGl0X3NpbXVsYXRvchhgIAEoCEgAEhgKDnJlYm9vdF9zZWNvbmRzGGEgASgFSAASGgoQc2h1dGRvd25fc2Vjb25kcxhiIAEoBUgAEh4KFGZhY3RvcnlfcmVzZXRfY29uZmlnGGMgASgFSAASFgoMbm9kZWRiX3Jlc2V0GGQgASgFSAAaUwoKSW5wdXRFdmVudBISCgpldmVudF9jb2RlGAEgASgNEg8KB2tiX2NoYXIYAiABKA0SDwoHdG91Y2hfeBgDIAEoDRIPCgd0b3VjaF95GAQgASgNItYBCgpDb25maWdUeXBlEhEKDURFVklDRV9DT05GSUcQABITCg9QT1NJVElPTl9DT05GSUcQARIQCgxQT1dFUl9DT05GSUcQAhISCg5ORVRXT1JLX0NPTkZJRxADEhIKDkRJU1BMQVlfQ09ORklHEAQSDwoLTE9SQV9DT05GSUcQBRIUChBCTFVFVE9PVEhfQ09ORklHEAYSEwoPU0VDVVJJVFlfQ09ORklHEAcSFQoRU0VTU0lPTktFWV9DT05GSUcQCBITCg9ERVZJQ0VVSV9DT05GSUcQCSK7AgoQTW9kdWxlQ29uZmlnVHlwZRIPCgtNUVRUX0NPTkZJRxAAEhEKDVNFUklBTF9DT05GSUcQARITCg9FWFROT1RJRl9DT05GSUcQAhIXChNTVE9SRUZPUldBUkRfQ09ORklHEAMSFAoQUkFOR0VURVNUX0NPTkZJRxAEEhQKEFRFTEVNRVRSWV9DT05GSUcQBRIUChBDQU5ORURNU0dfQ09ORklHEAYSEAoMQVVESU9fQ09ORklHEAcSGQoVUkVNT1RFSEFSRFdBUkVfQ09ORklHEAgSFwoTTkVJR0hCT1JJTkZPX0NPTkZJRxAJEhoKFkFNQklFTlRMSUdIVElOR19DT05GSUcQChIaChZERVRFQ1RJT05TRU5TT1JfQ09ORklHEAsSFQoRUEFYQ09VTlRFUl9DT05GSUcQDCIjCg5CYWNrdXBMb2NhdGlvbhIJCgVGTEFTSBAAEgYKAlNEEAFCEQoPcGF5bG9hZF92YXJpYW50IlsKDUhhbVBhcmFtZXRlcnMSEQoJY2FsbF9zaWduGAEgASgJEhAKCHR4X3Bvd2VyGAIgASgFEhEKCWZyZXF1ZW5jeRgDIAEoAhISCgpzaG9ydF9uYW1lGAQgASgJImYKHk5vZGVSZW1vdGVIYXJkd2FyZVBpbnNSZXNwb25zZRJEChlub2RlX3JlbW90ZV9oYXJkd2FyZV9waW5zGAEgAygLMiEubWVzaHRhc3RpYy5Ob2RlUmVtb3RlSGFyZHdhcmVQaW4iWAoNU2hhcmVkQ29udGFjdBIQCghub2RlX251bRgBIAEoDRIeCgR1c2VyGAIgASgLMhAubWVzaHRhc3RpYy5Vc2VyEhUKDXNob3VsZF9pZ25vcmUYAyABKAginAIKFEtleVZlcmlmaWNhdGlvbkFkbWluEkIKDG1lc3NhZ2VfdHlwZRgBIAEoDjIsLm1lc2h0YXN0aWMuS2V5VmVyaWZpY2F0aW9uQWRtaW4uTWVzc2FnZVR5cGUSFgoOcmVtb3RlX25vZGVudW0YAiABKA0SDQoFbm9uY2UYAyABKAQSHAoPc2VjdXJpdHlfbnVtYmVyGAQgASgNSACIAQEiZwoLTWVzc2FnZVR5cGUSGQoVSU5JVElBVEVfVkVSSUZJQ0FUSU9OEAASGwoXUFJPVklERV9TRUNVUklUWV9OVU1CRVIQARINCglET19WRVJJRlkQAhIRCg1ET19OT1RfVkVSSUZZEANCEgoQX3NlY3VyaXR5X251bWJlckJgChNjb20uZ2Vla3N2aWxsZS5tZXNoQgtBZG1pblByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [
-	Br,
-	R,
-	Ii,
-	H,
-	z,
-	Kr
-]), Ro = /* @__PURE__ */ I(Lo, 0), zo = /* @__PURE__ */ I(Lo, 0, 0), Bo = /* @__PURE__ */ function(e) {
+}({}), Ro = /* @__PURE__ */ N(B, 3), V = m({
+	AdminMessageSchema: () => Bo,
+	AdminMessage_BackupLocation: () => Ko,
+	AdminMessage_BackupLocationSchema: () => qo,
+	AdminMessage_ConfigType: () => Ho,
+	AdminMessage_ConfigTypeSchema: () => Uo,
+	AdminMessage_InputEventSchema: () => Vo,
+	AdminMessage_ModuleConfigType: () => Wo,
+	AdminMessage_ModuleConfigTypeSchema: () => Go,
+	HamParametersSchema: () => Jo,
+	KeyVerificationAdminSchema: () => Zo,
+	KeyVerificationAdmin_MessageType: () => Qo,
+	KeyVerificationAdmin_MessageTypeSchema: () => $o,
+	NodeRemoteHardwarePinsResponseSchema: () => Yo,
+	SharedContactSchema: () => Xo,
+	file_admin: () => zo
+}), zo = /* @__PURE__ */ Br("CgthZG1pbi5wcm90bxIKbWVzaHRhc3RpYyLWGAoMQWRtaW5NZXNzYWdlEhcKD3Nlc3Npb25fcGFzc2tleRhlIAEoDBIdChNnZXRfY2hhbm5lbF9yZXF1ZXN0GAEgASgNSAASMwoUZ2V0X2NoYW5uZWxfcmVzcG9uc2UYAiABKAsyEy5tZXNodGFzdGljLkNoYW5uZWxIABIbChFnZXRfb3duZXJfcmVxdWVzdBgDIAEoCEgAEi4KEmdldF9vd25lcl9yZXNwb25zZRgEIAEoCzIQLm1lc2h0YXN0aWMuVXNlckgAEkEKEmdldF9jb25maWdfcmVxdWVzdBgFIAEoDjIjLm1lc2h0YXN0aWMuQWRtaW5NZXNzYWdlLkNvbmZpZ1R5cGVIABIxChNnZXRfY29uZmlnX3Jlc3BvbnNlGAYgASgLMhIubWVzaHRhc3RpYy5Db25maWdIABJOChlnZXRfbW9kdWxlX2NvbmZpZ19yZXF1ZXN0GAcgASgOMikubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuTW9kdWxlQ29uZmlnVHlwZUgAEj4KGmdldF9tb2R1bGVfY29uZmlnX3Jlc3BvbnNlGAggASgLMhgubWVzaHRhc3RpYy5Nb2R1bGVDb25maWdIABI0CipnZXRfY2FubmVkX21lc3NhZ2VfbW9kdWxlX21lc3NhZ2VzX3JlcXVlc3QYCiABKAhIABI1CitnZXRfY2FubmVkX21lc3NhZ2VfbW9kdWxlX21lc3NhZ2VzX3Jlc3BvbnNlGAsgASgJSAASJQobZ2V0X2RldmljZV9tZXRhZGF0YV9yZXF1ZXN0GAwgASgISAASQgocZ2V0X2RldmljZV9tZXRhZGF0YV9yZXNwb25zZRgNIAEoCzIaLm1lc2h0YXN0aWMuRGV2aWNlTWV0YWRhdGFIABIeChRnZXRfcmluZ3RvbmVfcmVxdWVzdBgOIAEoCEgAEh8KFWdldF9yaW5ndG9uZV9yZXNwb25zZRgPIAEoCUgAEi4KJGdldF9kZXZpY2VfY29ubmVjdGlvbl9zdGF0dXNfcmVxdWVzdBgQIAEoCEgAElMKJWdldF9kZXZpY2VfY29ubmVjdGlvbl9zdGF0dXNfcmVzcG9uc2UYESABKAsyIi5tZXNodGFzdGljLkRldmljZUNvbm5lY3Rpb25TdGF0dXNIABIxCgxzZXRfaGFtX21vZGUYEiABKAsyGS5tZXNodGFzdGljLkhhbVBhcmFtZXRlcnNIABIvCiVnZXRfbm9kZV9yZW1vdGVfaGFyZHdhcmVfcGluc19yZXF1ZXN0GBMgASgISAASXAomZ2V0X25vZGVfcmVtb3RlX2hhcmR3YXJlX3BpbnNfcmVzcG9uc2UYFCABKAsyKi5tZXNodGFzdGljLk5vZGVSZW1vdGVIYXJkd2FyZVBpbnNSZXNwb25zZUgAEiAKFmVudGVyX2RmdV9tb2RlX3JlcXVlc3QYFSABKAhIABIdChNkZWxldGVfZmlsZV9yZXF1ZXN0GBYgASgJSAASEwoJc2V0X3NjYWxlGBcgASgNSAASRQoSYmFja3VwX3ByZWZlcmVuY2VzGBggASgOMicubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuQmFja3VwTG9jYXRpb25IABJGChNyZXN0b3JlX3ByZWZlcmVuY2VzGBkgASgOMicubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuQmFja3VwTG9jYXRpb25IABJMChlyZW1vdmVfYmFja3VwX3ByZWZlcmVuY2VzGBogASgOMicubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuQmFja3VwTG9jYXRpb25IABI/ChBzZW5kX2lucHV0X2V2ZW50GBsgASgLMiMubWVzaHRhc3RpYy5BZG1pbk1lc3NhZ2UuSW5wdXRFdmVudEgAEiUKCXNldF9vd25lchggIAEoCzIQLm1lc2h0YXN0aWMuVXNlckgAEioKC3NldF9jaGFubmVsGCEgASgLMhMubWVzaHRhc3RpYy5DaGFubmVsSAASKAoKc2V0X2NvbmZpZxgiIAEoCzISLm1lc2h0YXN0aWMuQ29uZmlnSAASNQoRc2V0X21vZHVsZV9jb25maWcYIyABKAsyGC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZ0gAEiwKInNldF9jYW5uZWRfbWVzc2FnZV9tb2R1bGVfbWVzc2FnZXMYJCABKAlIABIeChRzZXRfcmluZ3RvbmVfbWVzc2FnZRglIAEoCUgAEhsKEXJlbW92ZV9ieV9ub2RlbnVtGCYgASgNSAASGwoRc2V0X2Zhdm9yaXRlX25vZGUYJyABKA1IABIeChRyZW1vdmVfZmF2b3JpdGVfbm9kZRgoIAEoDUgAEjIKEnNldF9maXhlZF9wb3NpdGlvbhgpIAEoCzIULm1lc2h0YXN0aWMuUG9zaXRpb25IABIfChVyZW1vdmVfZml4ZWRfcG9zaXRpb24YKiABKAhIABIXCg1zZXRfdGltZV9vbmx5GCsgASgHSAASHwoVZ2V0X3VpX2NvbmZpZ19yZXF1ZXN0GCwgASgISAASPAoWZ2V0X3VpX2NvbmZpZ19yZXNwb25zZRgtIAEoCzIaLm1lc2h0YXN0aWMuRGV2aWNlVUlDb25maWdIABI1Cg9zdG9yZV91aV9jb25maWcYLiABKAsyGi5tZXNodGFzdGljLkRldmljZVVJQ29uZmlnSAASGgoQc2V0X2lnbm9yZWRfbm9kZRgvIAEoDUgAEh0KE3JlbW92ZV9pZ25vcmVkX25vZGUYMCABKA1IABIdChNiZWdpbl9lZGl0X3NldHRpbmdzGEAgASgISAASHgoUY29tbWl0X2VkaXRfc2V0dGluZ3MYQSABKAhIABIwCgthZGRfY29udGFjdBhCIAEoCzIZLm1lc2h0YXN0aWMuU2hhcmVkQ29udGFjdEgAEjwKEGtleV92ZXJpZmljYXRpb24YQyABKAsyIC5tZXNodGFzdGljLktleVZlcmlmaWNhdGlvbkFkbWluSAASHgoUZmFjdG9yeV9yZXNldF9kZXZpY2UYXiABKAVIABIcChJyZWJvb3Rfb3RhX3NlY29uZHMYXyABKAVIABIYCg5leGl0X3NpbXVsYXRvchhgIAEoCEgAEhgKDnJlYm9vdF9zZWNvbmRzGGEgASgFSAASGgoQc2h1dGRvd25fc2Vjb25kcxhiIAEoBUgAEh4KFGZhY3RvcnlfcmVzZXRfY29uZmlnGGMgASgFSAASFgoMbm9kZWRiX3Jlc2V0GGQgASgFSAAaUwoKSW5wdXRFdmVudBISCgpldmVudF9jb2RlGAEgASgNEg8KB2tiX2NoYXIYAiABKA0SDwoHdG91Y2hfeBgDIAEoDRIPCgd0b3VjaF95GAQgASgNItYBCgpDb25maWdUeXBlEhEKDURFVklDRV9DT05GSUcQABITCg9QT1NJVElPTl9DT05GSUcQARIQCgxQT1dFUl9DT05GSUcQAhISCg5ORVRXT1JLX0NPTkZJRxADEhIKDkRJU1BMQVlfQ09ORklHEAQSDwoLTE9SQV9DT05GSUcQBRIUChBCTFVFVE9PVEhfQ09ORklHEAYSEwoPU0VDVVJJVFlfQ09ORklHEAcSFQoRU0VTU0lPTktFWV9DT05GSUcQCBITCg9ERVZJQ0VVSV9DT05GSUcQCSK7AgoQTW9kdWxlQ29uZmlnVHlwZRIPCgtNUVRUX0NPTkZJRxAAEhEKDVNFUklBTF9DT05GSUcQARITCg9FWFROT1RJRl9DT05GSUcQAhIXChNTVE9SRUZPUldBUkRfQ09ORklHEAMSFAoQUkFOR0VURVNUX0NPTkZJRxAEEhQKEFRFTEVNRVRSWV9DT05GSUcQBRIUChBDQU5ORURNU0dfQ09ORklHEAYSEAoMQVVESU9fQ09ORklHEAcSGQoVUkVNT1RFSEFSRFdBUkVfQ09ORklHEAgSFwoTTkVJR0hCT1JJTkZPX0NPTkZJRxAJEhoKFkFNQklFTlRMSUdIVElOR19DT05GSUcQChIaChZERVRFQ1RJT05TRU5TT1JfQ09ORklHEAsSFQoRUEFYQ09VTlRFUl9DT05GSUcQDCIjCg5CYWNrdXBMb2NhdGlvbhIJCgVGTEFTSBAAEgYKAlNEEAFCEQoPcGF5bG9hZF92YXJpYW50IlsKDUhhbVBhcmFtZXRlcnMSEQoJY2FsbF9zaWduGAEgASgJEhAKCHR4X3Bvd2VyGAIgASgFEhEKCWZyZXF1ZW5jeRgDIAEoAhISCgpzaG9ydF9uYW1lGAQgASgJImYKHk5vZGVSZW1vdGVIYXJkd2FyZVBpbnNSZXNwb25zZRJEChlub2RlX3JlbW90ZV9oYXJkd2FyZV9waW5zGAEgAygLMiEubWVzaHRhc3RpYy5Ob2RlUmVtb3RlSGFyZHdhcmVQaW4iWAoNU2hhcmVkQ29udGFjdBIQCghub2RlX251bRgBIAEoDRIeCgR1c2VyGAIgASgLMhAubWVzaHRhc3RpYy5Vc2VyEhUKDXNob3VsZF9pZ25vcmUYAyABKAginAIKFEtleVZlcmlmaWNhdGlvbkFkbWluEkIKDG1lc3NhZ2VfdHlwZRgBIAEoDjIsLm1lc2h0YXN0aWMuS2V5VmVyaWZpY2F0aW9uQWRtaW4uTWVzc2FnZVR5cGUSFgoOcmVtb3RlX25vZGVudW0YAiABKA0SDQoFbm9uY2UYAyABKAQSHAoPc2VjdXJpdHlfbnVtYmVyGAQgASgNSACIAQEiZwoLTWVzc2FnZVR5cGUSGQoVSU5JVElBVEVfVkVSSUZJQ0FUSU9OEAASGwoXUFJPVklERV9TRUNVUklUWV9OVU1CRVIQARINCglET19WRVJJRlkQAhIRCg1ET19OT1RfVkVSSUZZEANCEgoQX3NlY3VyaXR5X251bWJlckJgChNjb20uZ2Vla3N2aWxsZS5tZXNoQgtBZG1pblByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [
+	Hr,
+	F,
+	Ri,
+	B,
+	I,
+	Jr
+]), Bo = /* @__PURE__ */ P(zo, 0), Vo = /* @__PURE__ */ P(zo, 0, 0), Ho = /* @__PURE__ */ function(e) {
 	return e[e.DEVICE_CONFIG = 0] = "DEVICE_CONFIG", e[e.POSITION_CONFIG = 1] = "POSITION_CONFIG", e[e.POWER_CONFIG = 2] = "POWER_CONFIG", e[e.NETWORK_CONFIG = 3] = "NETWORK_CONFIG", e[e.DISPLAY_CONFIG = 4] = "DISPLAY_CONFIG", e[e.LORA_CONFIG = 5] = "LORA_CONFIG", e[e.BLUETOOTH_CONFIG = 6] = "BLUETOOTH_CONFIG", e[e.SECURITY_CONFIG = 7] = "SECURITY_CONFIG", e[e.SESSIONKEY_CONFIG = 8] = "SESSIONKEY_CONFIG", e[e.DEVICEUI_CONFIG = 9] = "DEVICEUI_CONFIG", e;
-}({}), Vo = /* @__PURE__ */ P(Lo, 0, 0), Ho = /* @__PURE__ */ function(e) {
+}({}), Uo = /* @__PURE__ */ N(zo, 0, 0), Wo = /* @__PURE__ */ function(e) {
 	return e[e.MQTT_CONFIG = 0] = "MQTT_CONFIG", e[e.SERIAL_CONFIG = 1] = "SERIAL_CONFIG", e[e.EXTNOTIF_CONFIG = 2] = "EXTNOTIF_CONFIG", e[e.STOREFORWARD_CONFIG = 3] = "STOREFORWARD_CONFIG", e[e.RANGETEST_CONFIG = 4] = "RANGETEST_CONFIG", e[e.TELEMETRY_CONFIG = 5] = "TELEMETRY_CONFIG", e[e.CANNEDMSG_CONFIG = 6] = "CANNEDMSG_CONFIG", e[e.AUDIO_CONFIG = 7] = "AUDIO_CONFIG", e[e.REMOTEHARDWARE_CONFIG = 8] = "REMOTEHARDWARE_CONFIG", e[e.NEIGHBORINFO_CONFIG = 9] = "NEIGHBORINFO_CONFIG", e[e.AMBIENTLIGHTING_CONFIG = 10] = "AMBIENTLIGHTING_CONFIG", e[e.DETECTIONSENSOR_CONFIG = 11] = "DETECTIONSENSOR_CONFIG", e[e.PAXCOUNTER_CONFIG = 12] = "PAXCOUNTER_CONFIG", e;
-}({}), Uo = /* @__PURE__ */ P(Lo, 0, 1), Wo = /* @__PURE__ */ function(e) {
+}({}), Go = /* @__PURE__ */ N(zo, 0, 1), Ko = /* @__PURE__ */ function(e) {
 	return e[e.FLASH = 0] = "FLASH", e[e.SD = 1] = "SD", e;
-}({}), Go = /* @__PURE__ */ P(Lo, 0, 2), Ko = /* @__PURE__ */ I(Lo, 1), qo = /* @__PURE__ */ I(Lo, 2), Jo = /* @__PURE__ */ I(Lo, 3), Yo = /* @__PURE__ */ I(Lo, 4), Xo = /* @__PURE__ */ function(e) {
+}({}), qo = /* @__PURE__ */ N(zo, 0, 2), Jo = /* @__PURE__ */ P(zo, 1), Yo = /* @__PURE__ */ P(zo, 2), Xo = /* @__PURE__ */ P(zo, 3), Zo = /* @__PURE__ */ P(zo, 4), Qo = /* @__PURE__ */ function(e) {
 	return e[e.INITIATE_VERIFICATION = 0] = "INITIATE_VERIFICATION", e[e.PROVIDE_SECURITY_NUMBER = 1] = "PROVIDE_SECURITY_NUMBER", e[e.DO_VERIFY = 2] = "DO_VERIFY", e[e.DO_NOT_VERIFY = 3] = "DO_NOT_VERIFY", e;
-}({}), Zo = /* @__PURE__ */ P(Lo, 4, 0), Qo = m({
-	ChannelSetSchema: () => es,
-	file_apponly: () => $o
-}), $o = /* @__PURE__ */ F("Cg1hcHBvbmx5LnByb3RvEgptZXNodGFzdGljIm8KCkNoYW5uZWxTZXQSLQoIc2V0dGluZ3MYASADKAsyGy5tZXNodGFzdGljLkNoYW5uZWxTZXR0aW5ncxIyCgtsb3JhX2NvbmZpZxgCIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWdCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQXBwT25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [Br, R]), es = /* @__PURE__ */ I($o, 0), ts = m({
-	ContactSchema: () => ss,
-	GeoChatSchema: () => is,
-	GroupSchema: () => as,
-	MemberRole: () => ds,
-	MemberRoleSchema: () => fs,
-	PLISchema: () => cs,
-	StatusSchema: () => os,
-	TAKPacketSchema: () => rs,
-	Team: () => ls,
-	TeamSchema: () => us,
-	file_atak: () => ns
-}), ns = /* @__PURE__ */ F("CgphdGFrLnByb3RvEgptZXNodGFzdGljIvgBCglUQUtQYWNrZXQSFQoNaXNfY29tcHJlc3NlZBgBIAEoCBIkCgdjb250YWN0GAIgASgLMhMubWVzaHRhc3RpYy5Db250YWN0EiAKBWdyb3VwGAMgASgLMhEubWVzaHRhc3RpYy5Hcm91cBIiCgZzdGF0dXMYBCABKAsyEi5tZXNodGFzdGljLlN0YXR1cxIeCgNwbGkYBSABKAsyDy5tZXNodGFzdGljLlBMSUgAEiMKBGNoYXQYBiABKAsyEy5tZXNodGFzdGljLkdlb0NoYXRIABIQCgZkZXRhaWwYByABKAxIAEIRCg9wYXlsb2FkX3ZhcmlhbnQiXAoHR2VvQ2hhdBIPCgdtZXNzYWdlGAEgASgJEg8KAnRvGAIgASgJSACIAQESGAoLdG9fY2FsbHNpZ24YAyABKAlIAYgBAUIFCgNfdG9CDgoMX3RvX2NhbGxzaWduIk0KBUdyb3VwEiQKBHJvbGUYASABKA4yFi5tZXNodGFzdGljLk1lbWJlclJvbGUSHgoEdGVhbRgCIAEoDjIQLm1lc2h0YXN0aWMuVGVhbSIZCgZTdGF0dXMSDwoHYmF0dGVyeRgBIAEoDSI0CgdDb250YWN0EhAKCGNhbGxzaWduGAEgASgJEhcKD2RldmljZV9jYWxsc2lnbhgCIAEoCSJfCgNQTEkSEgoKbGF0aXR1ZGVfaRgBIAEoDxITCgtsb25naXR1ZGVfaRgCIAEoDxIQCghhbHRpdHVkZRgDIAEoBRINCgVzcGVlZBgEIAEoDRIOCgZjb3Vyc2UYBSABKA0qwAEKBFRlYW0SFAoQVW5zcGVjaWZlZF9Db2xvchAAEgkKBVdoaXRlEAESCgoGWWVsbG93EAISCgoGT3JhbmdlEAMSCwoHTWFnZW50YRAEEgcKA1JlZBAFEgoKBk1hcm9vbhAGEgoKBlB1cnBsZRAHEg0KCURhcmtfQmx1ZRAIEggKBEJsdWUQCRIICgRDeWFuEAoSCAoEVGVhbBALEgkKBUdyZWVuEAwSDgoKRGFya19HcmVlbhANEgkKBUJyb3duEA4qfwoKTWVtYmVyUm9sZRIOCgpVbnNwZWNpZmVkEAASDgoKVGVhbU1lbWJlchABEgwKCFRlYW1MZWFkEAISBgoCSFEQAxIKCgZTbmlwZXIQBBIJCgVNZWRpYxAFEhMKD0ZvcndhcmRPYnNlcnZlchAGEgcKA1JUTxAHEgYKAks5EAhCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKQVRBS1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), rs = /* @__PURE__ */ I(ns, 0), is = /* @__PURE__ */ I(ns, 1), as = /* @__PURE__ */ I(ns, 2), os = /* @__PURE__ */ I(ns, 3), ss = /* @__PURE__ */ I(ns, 4), cs = /* @__PURE__ */ I(ns, 5), ls = /* @__PURE__ */ function(e) {
+}({}), $o = /* @__PURE__ */ N(zo, 4, 0), es = m({
+	ChannelSetSchema: () => ns,
+	file_apponly: () => ts
+}), ts = /* @__PURE__ */ Br("Cg1hcHBvbmx5LnByb3RvEgptZXNodGFzdGljIm8KCkNoYW5uZWxTZXQSLQoIc2V0dGluZ3MYASADKAsyGy5tZXNodGFzdGljLkNoYW5uZWxTZXR0aW5ncxIyCgtsb3JhX2NvbmZpZxgCIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWdCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQXBwT25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [Hr, F]), ns = /* @__PURE__ */ P(ts, 0), rs = m({
+	ContactSchema: () => ls,
+	GeoChatSchema: () => os,
+	GroupSchema: () => ss,
+	MemberRole: () => ps,
+	MemberRoleSchema: () => ms,
+	PLISchema: () => us,
+	StatusSchema: () => cs,
+	TAKPacketSchema: () => as,
+	Team: () => ds,
+	TeamSchema: () => fs,
+	file_atak: () => is
+}), is = /* @__PURE__ */ Br("CgphdGFrLnByb3RvEgptZXNodGFzdGljIvgBCglUQUtQYWNrZXQSFQoNaXNfY29tcHJlc3NlZBgBIAEoCBIkCgdjb250YWN0GAIgASgLMhMubWVzaHRhc3RpYy5Db250YWN0EiAKBWdyb3VwGAMgASgLMhEubWVzaHRhc3RpYy5Hcm91cBIiCgZzdGF0dXMYBCABKAsyEi5tZXNodGFzdGljLlN0YXR1cxIeCgNwbGkYBSABKAsyDy5tZXNodGFzdGljLlBMSUgAEiMKBGNoYXQYBiABKAsyEy5tZXNodGFzdGljLkdlb0NoYXRIABIQCgZkZXRhaWwYByABKAxIAEIRCg9wYXlsb2FkX3ZhcmlhbnQiXAoHR2VvQ2hhdBIPCgdtZXNzYWdlGAEgASgJEg8KAnRvGAIgASgJSACIAQESGAoLdG9fY2FsbHNpZ24YAyABKAlIAYgBAUIFCgNfdG9CDgoMX3RvX2NhbGxzaWduIk0KBUdyb3VwEiQKBHJvbGUYASABKA4yFi5tZXNodGFzdGljLk1lbWJlclJvbGUSHgoEdGVhbRgCIAEoDjIQLm1lc2h0YXN0aWMuVGVhbSIZCgZTdGF0dXMSDwoHYmF0dGVyeRgBIAEoDSI0CgdDb250YWN0EhAKCGNhbGxzaWduGAEgASgJEhcKD2RldmljZV9jYWxsc2lnbhgCIAEoCSJfCgNQTEkSEgoKbGF0aXR1ZGVfaRgBIAEoDxITCgtsb25naXR1ZGVfaRgCIAEoDxIQCghhbHRpdHVkZRgDIAEoBRINCgVzcGVlZBgEIAEoDRIOCgZjb3Vyc2UYBSABKA0qwAEKBFRlYW0SFAoQVW5zcGVjaWZlZF9Db2xvchAAEgkKBVdoaXRlEAESCgoGWWVsbG93EAISCgoGT3JhbmdlEAMSCwoHTWFnZW50YRAEEgcKA1JlZBAFEgoKBk1hcm9vbhAGEgoKBlB1cnBsZRAHEg0KCURhcmtfQmx1ZRAIEggKBEJsdWUQCRIICgRDeWFuEAoSCAoEVGVhbBALEgkKBUdyZWVuEAwSDgoKRGFya19HcmVlbhANEgkKBUJyb3duEA4qfwoKTWVtYmVyUm9sZRIOCgpVbnNwZWNpZmVkEAASDgoKVGVhbU1lbWJlchABEgwKCFRlYW1MZWFkEAISBgoCSFEQAxIKCgZTbmlwZXIQBBIJCgVNZWRpYxAFEhMKD0ZvcndhcmRPYnNlcnZlchAGEgcKA1JUTxAHEgYKAks5EAhCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKQVRBS1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), as = /* @__PURE__ */ P(is, 0), os = /* @__PURE__ */ P(is, 1), ss = /* @__PURE__ */ P(is, 2), cs = /* @__PURE__ */ P(is, 3), ls = /* @__PURE__ */ P(is, 4), us = /* @__PURE__ */ P(is, 5), ds = /* @__PURE__ */ function(e) {
 	return e[e.Unspecifed_Color = 0] = "Unspecifed_Color", e[e.White = 1] = "White", e[e.Yellow = 2] = "Yellow", e[e.Orange = 3] = "Orange", e[e.Magenta = 4] = "Magenta", e[e.Red = 5] = "Red", e[e.Maroon = 6] = "Maroon", e[e.Purple = 7] = "Purple", e[e.Dark_Blue = 8] = "Dark_Blue", e[e.Blue = 9] = "Blue", e[e.Cyan = 10] = "Cyan", e[e.Teal = 11] = "Teal", e[e.Green = 12] = "Green", e[e.Dark_Green = 13] = "Dark_Green", e[e.Brown = 14] = "Brown", e;
-}({}), us = /* @__PURE__ */ P(ns, 0), ds = /* @__PURE__ */ function(e) {
+}({}), fs = /* @__PURE__ */ N(is, 0), ps = /* @__PURE__ */ function(e) {
 	return e[e.Unspecifed = 0] = "Unspecifed", e[e.TeamMember = 1] = "TeamMember", e[e.TeamLead = 2] = "TeamLead", e[e.HQ = 3] = "HQ", e[e.Sniper = 4] = "Sniper", e[e.Medic = 5] = "Medic", e[e.ForwardObserver = 6] = "ForwardObserver", e[e.RTO = 7] = "RTO", e[e.K9 = 8] = "K9", e;
-}({}), fs = /* @__PURE__ */ P(ns, 1), ps = m({
-	CannedMessageModuleConfigSchema: () => hs,
-	file_cannedmessages: () => ms
-}), ms = /* @__PURE__ */ F("ChRjYW5uZWRtZXNzYWdlcy5wcm90bxIKbWVzaHRhc3RpYyItChlDYW5uZWRNZXNzYWdlTW9kdWxlQ29uZmlnEhAKCG1lc3NhZ2VzGAEgASgJQm4KE2NvbS5nZWVrc3ZpbGxlLm1lc2hCGUNhbm5lZE1lc3NhZ2VDb25maWdQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), hs = /* @__PURE__ */ I(ms, 0), gs = m({
-	LocalConfigSchema: () => vs,
-	LocalModuleConfigSchema: () => ys,
-	file_localonly: () => _s
-}), _s = /* @__PURE__ */ F("Cg9sb2NhbG9ubHkucHJvdG8SCm1lc2h0YXN0aWMisgMKC0xvY2FsQ29uZmlnEi8KBmRldmljZRgBIAEoCzIfLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZxIzCghwb3NpdGlvbhgCIAEoCzIhLm1lc2h0YXN0aWMuQ29uZmlnLlBvc2l0aW9uQ29uZmlnEi0KBXBvd2VyGAMgASgLMh4ubWVzaHRhc3RpYy5Db25maWcuUG93ZXJDb25maWcSMQoHbmV0d29yaxgEIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLk5ldHdvcmtDb25maWcSMQoHZGlzcGxheRgFIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWcSKwoEbG9yYRgGIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcSNQoJYmx1ZXRvb3RoGAcgASgLMiIubWVzaHRhc3RpYy5Db25maWcuQmx1ZXRvb3RoQ29uZmlnEg8KB3ZlcnNpb24YCCABKA0SMwoIc2VjdXJpdHkYCSABKAsyIS5tZXNodGFzdGljLkNvbmZpZy5TZWN1cml0eUNvbmZpZyL7BgoRTG9jYWxNb2R1bGVDb25maWcSMQoEbXF0dBgBIAEoCzIjLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk1RVFRDb25maWcSNQoGc2VyaWFsGAIgASgLMiUubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuU2VyaWFsQ29uZmlnElIKFWV4dGVybmFsX25vdGlmaWNhdGlvbhgDIAEoCzIzLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkV4dGVybmFsTm90aWZpY2F0aW9uQ29uZmlnEkIKDXN0b3JlX2ZvcndhcmQYBCABKAsyKy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TdG9yZUZvcndhcmRDb25maWcSPAoKcmFuZ2VfdGVzdBgFIAEoCzIoLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlJhbmdlVGVzdENvbmZpZxI7Cgl0ZWxlbWV0cnkYBiABKAsyKC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5UZWxlbWV0cnlDb25maWcSRAoOY2FubmVkX21lc3NhZ2UYByABKAsyLC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5DYW5uZWRNZXNzYWdlQ29uZmlnEjMKBWF1ZGlvGAkgASgLMiQubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQXVkaW9Db25maWcSRgoPcmVtb3RlX2hhcmR3YXJlGAogASgLMi0ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuUmVtb3RlSGFyZHdhcmVDb25maWcSQgoNbmVpZ2hib3JfaW5mbxgLIAEoCzIrLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk5laWdoYm9ySW5mb0NvbmZpZxJIChBhbWJpZW50X2xpZ2h0aW5nGAwgASgLMi4ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQW1iaWVudExpZ2h0aW5nQ29uZmlnEkgKEGRldGVjdGlvbl9zZW5zb3IYDSABKAsyLi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5EZXRlY3Rpb25TZW5zb3JDb25maWcSPQoKcGF4Y291bnRlchgOIAEoCzIpLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlBheGNvdW50ZXJDb25maWcSDwoHdmVyc2lvbhgIIAEoDUJkChNjb20uZ2Vla3N2aWxsZS5tZXNoQg9Mb2NhbE9ubHlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z", [R, z]), vs = /* @__PURE__ */ I(_s, 0), ys = /* @__PURE__ */ I(_s, 1), bs = m({
-	DeviceProfileSchema: () => Ss,
-	file_clientonly: () => xs
-}), xs = /* @__PURE__ */ F("ChBjbGllbnRvbmx5LnByb3RvEgptZXNodGFzdGljIqkDCg1EZXZpY2VQcm9maWxlEhYKCWxvbmdfbmFtZRgBIAEoCUgAiAEBEhcKCnNob3J0X25hbWUYAiABKAlIAYgBARIYCgtjaGFubmVsX3VybBgDIAEoCUgCiAEBEiwKBmNvbmZpZxgEIAEoCzIXLm1lc2h0YXN0aWMuTG9jYWxDb25maWdIA4gBARI5Cg1tb2R1bGVfY29uZmlnGAUgASgLMh0ubWVzaHRhc3RpYy5Mb2NhbE1vZHVsZUNvbmZpZ0gEiAEBEjEKDmZpeGVkX3Bvc2l0aW9uGAYgASgLMhQubWVzaHRhc3RpYy5Qb3NpdGlvbkgFiAEBEhUKCHJpbmd0b25lGAcgASgJSAaIAQESHAoPY2FubmVkX21lc3NhZ2VzGAggASgJSAeIAQFCDAoKX2xvbmdfbmFtZUINCgtfc2hvcnRfbmFtZUIOCgxfY2hhbm5lbF91cmxCCQoHX2NvbmZpZ0IQCg5fbW9kdWxlX2NvbmZpZ0IRCg9fZml4ZWRfcG9zaXRpb25CCwoJX3Jpbmd0b25lQhIKEF9jYW5uZWRfbWVzc2FnZXNCZQoTY29tLmdlZWtzdmlsbGUubWVzaEIQQ2xpZW50T25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [_s, H]), Ss = /* @__PURE__ */ I(xs, 0), Cs = m({
-	MapReportSchema: () => Es,
-	ServiceEnvelopeSchema: () => Ts,
-	file_mqtt: () => ws
-}), ws = /* @__PURE__ */ F("CgptcXR0LnByb3RvEgptZXNodGFzdGljImEKD1NlcnZpY2VFbnZlbG9wZRImCgZwYWNrZXQYASABKAsyFi5tZXNodGFzdGljLk1lc2hQYWNrZXQSEgoKY2hhbm5lbF9pZBgCIAEoCRISCgpnYXRld2F5X2lkGAMgASgJIt8DCglNYXBSZXBvcnQSEQoJbG9uZ19uYW1lGAEgASgJEhIKCnNob3J0X25hbWUYAiABKAkSMgoEcm9sZRgDIAEoDjIkLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZy5Sb2xlEisKCGh3X21vZGVsGAQgASgOMhkubWVzaHRhc3RpYy5IYXJkd2FyZU1vZGVsEhgKEGZpcm13YXJlX3ZlcnNpb24YBSABKAkSOAoGcmVnaW9uGAYgASgOMigubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZy5SZWdpb25Db2RlEj8KDG1vZGVtX3ByZXNldBgHIAEoDjIpLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcuTW9kZW1QcmVzZXQSGwoTaGFzX2RlZmF1bHRfY2hhbm5lbBgIIAEoCBISCgpsYXRpdHVkZV9pGAkgASgPEhMKC2xvbmdpdHVkZV9pGAogASgPEhAKCGFsdGl0dWRlGAsgASgFEhoKEnBvc2l0aW9uX3ByZWNpc2lvbhgMIAEoDRIeChZudW1fb25saW5lX2xvY2FsX25vZGVzGA0gASgNEiEKGWhhc19vcHRlZF9yZXBvcnRfbG9jYXRpb24YDiABKAhCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKTVFUVFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [R, H]), Ts = /* @__PURE__ */ I(ws, 0), Es = /* @__PURE__ */ I(ws, 1), Ds = m({
-	PaxcountSchema: () => ks,
-	file_paxcount: () => Os
-}), Os = /* @__PURE__ */ F("Cg5wYXhjb3VudC5wcm90bxIKbWVzaHRhc3RpYyI1CghQYXhjb3VudBIMCgR3aWZpGAEgASgNEgsKA2JsZRgCIAEoDRIOCgZ1cHRpbWUYAyABKA1CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIOUGF4Y291bnRQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), ks = /* @__PURE__ */ I(Os, 0), As = m({
-	PowerMonSchema: () => Ms,
-	PowerMon_State: () => Ns,
-	PowerMon_StateSchema: () => Ps,
-	PowerStressMessageSchema: () => Fs,
-	PowerStressMessage_Opcode: () => Is,
-	PowerStressMessage_OpcodeSchema: () => Ls,
-	file_powermon: () => js
-}), js = /* @__PURE__ */ F("Cg5wb3dlcm1vbi5wcm90bxIKbWVzaHRhc3RpYyLgAQoIUG93ZXJNb24i0wEKBVN0YXRlEggKBE5vbmUQABIRCg1DUFVfRGVlcFNsZWVwEAESEgoOQ1BVX0xpZ2h0U2xlZXAQAhIMCghWZXh0MV9PbhAEEg0KCUxvcmFfUlhPbhAIEg0KCUxvcmFfVFhPbhAQEhEKDUxvcmFfUlhBY3RpdmUQIBIJCgVCVF9PbhBAEgsKBkxFRF9PbhCAARIOCglTY3JlZW5fT24QgAISEwoOU2NyZWVuX0RyYXdpbmcQgAQSDAoHV2lmaV9PbhCACBIPCgpHUFNfQWN0aXZlEIAQIv8CChJQb3dlclN0cmVzc01lc3NhZ2USMgoDY21kGAEgASgOMiUubWVzaHRhc3RpYy5Qb3dlclN0cmVzc01lc3NhZ2UuT3Bjb2RlEhMKC251bV9zZWNvbmRzGAIgASgCIp8CCgZPcGNvZGUSCQoFVU5TRVQQABIOCgpQUklOVF9JTkZPEAESDwoLRk9SQ0VfUVVJRVQQAhINCglFTkRfUVVJRVQQAxINCglTQ1JFRU5fT04QEBIOCgpTQ1JFRU5fT0ZGEBESDAoIQ1BVX0lETEUQIBIRCg1DUFVfREVFUFNMRUVQECESDgoKQ1BVX0ZVTExPThAiEgoKBkxFRF9PThAwEgsKB0xFRF9PRkYQMRIMCghMT1JBX09GRhBAEgsKB0xPUkFfVFgQQRILCgdMT1JBX1JYEEISCgoGQlRfT0ZGEFASCQoFQlRfT04QURIMCghXSUZJX09GRhBgEgsKB1dJRklfT04QYRILCgdHUFNfT0ZGEHASCgoGR1BTX09OEHFCYwoTY29tLmdlZWtzdmlsbGUubWVzaEIOUG93ZXJNb25Qcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), Ms = /* @__PURE__ */ I(js, 0), Ns = /* @__PURE__ */ function(e) {
+}({}), ms = /* @__PURE__ */ N(is, 1), hs = m({
+	CannedMessageModuleConfigSchema: () => _s,
+	file_cannedmessages: () => gs
+}), gs = /* @__PURE__ */ Br("ChRjYW5uZWRtZXNzYWdlcy5wcm90bxIKbWVzaHRhc3RpYyItChlDYW5uZWRNZXNzYWdlTW9kdWxlQ29uZmlnEhAKCG1lc3NhZ2VzGAEgASgJQm4KE2NvbS5nZWVrc3ZpbGxlLm1lc2hCGUNhbm5lZE1lc3NhZ2VDb25maWdQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), _s = /* @__PURE__ */ P(gs, 0), vs = m({
+	LocalConfigSchema: () => bs,
+	LocalModuleConfigSchema: () => xs,
+	file_localonly: () => ys
+}), ys = /* @__PURE__ */ Br("Cg9sb2NhbG9ubHkucHJvdG8SCm1lc2h0YXN0aWMisgMKC0xvY2FsQ29uZmlnEi8KBmRldmljZRgBIAEoCzIfLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZxIzCghwb3NpdGlvbhgCIAEoCzIhLm1lc2h0YXN0aWMuQ29uZmlnLlBvc2l0aW9uQ29uZmlnEi0KBXBvd2VyGAMgASgLMh4ubWVzaHRhc3RpYy5Db25maWcuUG93ZXJDb25maWcSMQoHbmV0d29yaxgEIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLk5ldHdvcmtDb25maWcSMQoHZGlzcGxheRgFIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWcSKwoEbG9yYRgGIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcSNQoJYmx1ZXRvb3RoGAcgASgLMiIubWVzaHRhc3RpYy5Db25maWcuQmx1ZXRvb3RoQ29uZmlnEg8KB3ZlcnNpb24YCCABKA0SMwoIc2VjdXJpdHkYCSABKAsyIS5tZXNodGFzdGljLkNvbmZpZy5TZWN1cml0eUNvbmZpZyL7BgoRTG9jYWxNb2R1bGVDb25maWcSMQoEbXF0dBgBIAEoCzIjLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk1RVFRDb25maWcSNQoGc2VyaWFsGAIgASgLMiUubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuU2VyaWFsQ29uZmlnElIKFWV4dGVybmFsX25vdGlmaWNhdGlvbhgDIAEoCzIzLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkV4dGVybmFsTm90aWZpY2F0aW9uQ29uZmlnEkIKDXN0b3JlX2ZvcndhcmQYBCABKAsyKy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TdG9yZUZvcndhcmRDb25maWcSPAoKcmFuZ2VfdGVzdBgFIAEoCzIoLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlJhbmdlVGVzdENvbmZpZxI7Cgl0ZWxlbWV0cnkYBiABKAsyKC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5UZWxlbWV0cnlDb25maWcSRAoOY2FubmVkX21lc3NhZ2UYByABKAsyLC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5DYW5uZWRNZXNzYWdlQ29uZmlnEjMKBWF1ZGlvGAkgASgLMiQubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQXVkaW9Db25maWcSRgoPcmVtb3RlX2hhcmR3YXJlGAogASgLMi0ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuUmVtb3RlSGFyZHdhcmVDb25maWcSQgoNbmVpZ2hib3JfaW5mbxgLIAEoCzIrLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk5laWdoYm9ySW5mb0NvbmZpZxJIChBhbWJpZW50X2xpZ2h0aW5nGAwgASgLMi4ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQW1iaWVudExpZ2h0aW5nQ29uZmlnEkgKEGRldGVjdGlvbl9zZW5zb3IYDSABKAsyLi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5EZXRlY3Rpb25TZW5zb3JDb25maWcSPQoKcGF4Y291bnRlchgOIAEoCzIpLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlBheGNvdW50ZXJDb25maWcSDwoHdmVyc2lvbhgIIAEoDUJkChNjb20uZ2Vla3N2aWxsZS5tZXNoQg9Mb2NhbE9ubHlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z", [F, I]), bs = /* @__PURE__ */ P(ys, 0), xs = /* @__PURE__ */ P(ys, 1), Ss = m({
+	DeviceProfileSchema: () => ws,
+	file_clientonly: () => Cs
+}), Cs = /* @__PURE__ */ Br("ChBjbGllbnRvbmx5LnByb3RvEgptZXNodGFzdGljIqkDCg1EZXZpY2VQcm9maWxlEhYKCWxvbmdfbmFtZRgBIAEoCUgAiAEBEhcKCnNob3J0X25hbWUYAiABKAlIAYgBARIYCgtjaGFubmVsX3VybBgDIAEoCUgCiAEBEiwKBmNvbmZpZxgEIAEoCzIXLm1lc2h0YXN0aWMuTG9jYWxDb25maWdIA4gBARI5Cg1tb2R1bGVfY29uZmlnGAUgASgLMh0ubWVzaHRhc3RpYy5Mb2NhbE1vZHVsZUNvbmZpZ0gEiAEBEjEKDmZpeGVkX3Bvc2l0aW9uGAYgASgLMhQubWVzaHRhc3RpYy5Qb3NpdGlvbkgFiAEBEhUKCHJpbmd0b25lGAcgASgJSAaIAQESHAoPY2FubmVkX21lc3NhZ2VzGAggASgJSAeIAQFCDAoKX2xvbmdfbmFtZUINCgtfc2hvcnRfbmFtZUIOCgxfY2hhbm5lbF91cmxCCQoHX2NvbmZpZ0IQCg5fbW9kdWxlX2NvbmZpZ0IRCg9fZml4ZWRfcG9zaXRpb25CCwoJX3Jpbmd0b25lQhIKEF9jYW5uZWRfbWVzc2FnZXNCZQoTY29tLmdlZWtzdmlsbGUubWVzaEIQQ2xpZW50T25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [ys, B]), ws = /* @__PURE__ */ P(Cs, 0), Ts = m({
+	MapReportSchema: () => Os,
+	ServiceEnvelopeSchema: () => Ds,
+	file_mqtt: () => Es
+}), Es = /* @__PURE__ */ Br("CgptcXR0LnByb3RvEgptZXNodGFzdGljImEKD1NlcnZpY2VFbnZlbG9wZRImCgZwYWNrZXQYASABKAsyFi5tZXNodGFzdGljLk1lc2hQYWNrZXQSEgoKY2hhbm5lbF9pZBgCIAEoCRISCgpnYXRld2F5X2lkGAMgASgJIt8DCglNYXBSZXBvcnQSEQoJbG9uZ19uYW1lGAEgASgJEhIKCnNob3J0X25hbWUYAiABKAkSMgoEcm9sZRgDIAEoDjIkLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZy5Sb2xlEisKCGh3X21vZGVsGAQgASgOMhkubWVzaHRhc3RpYy5IYXJkd2FyZU1vZGVsEhgKEGZpcm13YXJlX3ZlcnNpb24YBSABKAkSOAoGcmVnaW9uGAYgASgOMigubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZy5SZWdpb25Db2RlEj8KDG1vZGVtX3ByZXNldBgHIAEoDjIpLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcuTW9kZW1QcmVzZXQSGwoTaGFzX2RlZmF1bHRfY2hhbm5lbBgIIAEoCBISCgpsYXRpdHVkZV9pGAkgASgPEhMKC2xvbmdpdHVkZV9pGAogASgPEhAKCGFsdGl0dWRlGAsgASgFEhoKEnBvc2l0aW9uX3ByZWNpc2lvbhgMIAEoDRIeChZudW1fb25saW5lX2xvY2FsX25vZGVzGA0gASgNEiEKGWhhc19vcHRlZF9yZXBvcnRfbG9jYXRpb24YDiABKAhCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKTVFUVFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [F, B]), Ds = /* @__PURE__ */ P(Es, 0), Os = /* @__PURE__ */ P(Es, 1), ks = m({
+	PaxcountSchema: () => js,
+	file_paxcount: () => As
+}), As = /* @__PURE__ */ Br("Cg5wYXhjb3VudC5wcm90bxIKbWVzaHRhc3RpYyI1CghQYXhjb3VudBIMCgR3aWZpGAEgASgNEgsKA2JsZRgCIAEoDRIOCgZ1cHRpbWUYAyABKA1CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIOUGF4Y291bnRQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), js = /* @__PURE__ */ P(As, 0), Ms = m({
+	PowerMonSchema: () => Ps,
+	PowerMon_State: () => Fs,
+	PowerMon_StateSchema: () => Is,
+	PowerStressMessageSchema: () => Ls,
+	PowerStressMessage_Opcode: () => Rs,
+	PowerStressMessage_OpcodeSchema: () => zs,
+	file_powermon: () => Ns
+}), Ns = /* @__PURE__ */ Br("Cg5wb3dlcm1vbi5wcm90bxIKbWVzaHRhc3RpYyLgAQoIUG93ZXJNb24i0wEKBVN0YXRlEggKBE5vbmUQABIRCg1DUFVfRGVlcFNsZWVwEAESEgoOQ1BVX0xpZ2h0U2xlZXAQAhIMCghWZXh0MV9PbhAEEg0KCUxvcmFfUlhPbhAIEg0KCUxvcmFfVFhPbhAQEhEKDUxvcmFfUlhBY3RpdmUQIBIJCgVCVF9PbhBAEgsKBkxFRF9PbhCAARIOCglTY3JlZW5fT24QgAISEwoOU2NyZWVuX0RyYXdpbmcQgAQSDAoHV2lmaV9PbhCACBIPCgpHUFNfQWN0aXZlEIAQIv8CChJQb3dlclN0cmVzc01lc3NhZ2USMgoDY21kGAEgASgOMiUubWVzaHRhc3RpYy5Qb3dlclN0cmVzc01lc3NhZ2UuT3Bjb2RlEhMKC251bV9zZWNvbmRzGAIgASgCIp8CCgZPcGNvZGUSCQoFVU5TRVQQABIOCgpQUklOVF9JTkZPEAESDwoLRk9SQ0VfUVVJRVQQAhINCglFTkRfUVVJRVQQAxINCglTQ1JFRU5fT04QEBIOCgpTQ1JFRU5fT0ZGEBESDAoIQ1BVX0lETEUQIBIRCg1DUFVfREVFUFNMRUVQECESDgoKQ1BVX0ZVTExPThAiEgoKBkxFRF9PThAwEgsKB0xFRF9PRkYQMRIMCghMT1JBX09GRhBAEgsKB0xPUkFfVFgQQRILCgdMT1JBX1JYEEISCgoGQlRfT0ZGEFASCQoFQlRfT04QURIMCghXSUZJX09GRhBgEgsKB1dJRklfT04QYRILCgdHUFNfT0ZGEHASCgoGR1BTX09OEHFCYwoTY29tLmdlZWtzdmlsbGUubWVzaEIOUG93ZXJNb25Qcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), Ps = /* @__PURE__ */ P(Ns, 0), Fs = /* @__PURE__ */ function(e) {
 	return e[e.None = 0] = "None", e[e.CPU_DeepSleep = 1] = "CPU_DeepSleep", e[e.CPU_LightSleep = 2] = "CPU_LightSleep", e[e.Vext1_On = 4] = "Vext1_On", e[e.Lora_RXOn = 8] = "Lora_RXOn", e[e.Lora_TXOn = 16] = "Lora_TXOn", e[e.Lora_RXActive = 32] = "Lora_RXActive", e[e.BT_On = 64] = "BT_On", e[e.LED_On = 128] = "LED_On", e[e.Screen_On = 256] = "Screen_On", e[e.Screen_Drawing = 512] = "Screen_Drawing", e[e.Wifi_On = 1024] = "Wifi_On", e[e.GPS_Active = 2048] = "GPS_Active", e;
-}({}), Ps = /* @__PURE__ */ P(js, 0, 0), Fs = /* @__PURE__ */ I(js, 1), Is = /* @__PURE__ */ function(e) {
+}({}), Is = /* @__PURE__ */ N(Ns, 0, 0), Ls = /* @__PURE__ */ P(Ns, 1), Rs = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.PRINT_INFO = 1] = "PRINT_INFO", e[e.FORCE_QUIET = 2] = "FORCE_QUIET", e[e.END_QUIET = 3] = "END_QUIET", e[e.SCREEN_ON = 16] = "SCREEN_ON", e[e.SCREEN_OFF = 17] = "SCREEN_OFF", e[e.CPU_IDLE = 32] = "CPU_IDLE", e[e.CPU_DEEPSLEEP = 33] = "CPU_DEEPSLEEP", e[e.CPU_FULLON = 34] = "CPU_FULLON", e[e.LED_ON = 48] = "LED_ON", e[e.LED_OFF = 49] = "LED_OFF", e[e.LORA_OFF = 64] = "LORA_OFF", e[e.LORA_TX = 65] = "LORA_TX", e[e.LORA_RX = 66] = "LORA_RX", e[e.BT_OFF = 80] = "BT_OFF", e[e.BT_ON = 81] = "BT_ON", e[e.WIFI_OFF = 96] = "WIFI_OFF", e[e.WIFI_ON = 97] = "WIFI_ON", e[e.GPS_OFF = 112] = "GPS_OFF", e[e.GPS_ON = 113] = "GPS_ON", e;
-}({}), Ls = /* @__PURE__ */ P(js, 1, 0), Rs = m({
-	HardwareMessageSchema: () => Bs,
-	HardwareMessage_Type: () => Vs,
-	HardwareMessage_TypeSchema: () => Hs,
-	file_remote_hardware: () => zs
-}), zs = /* @__PURE__ */ F("ChVyZW1vdGVfaGFyZHdhcmUucHJvdG8SCm1lc2h0YXN0aWMi1gEKD0hhcmR3YXJlTWVzc2FnZRIuCgR0eXBlGAEgASgOMiAubWVzaHRhc3RpYy5IYXJkd2FyZU1lc3NhZ2UuVHlwZRIRCglncGlvX21hc2sYAiABKAQSEgoKZ3Bpb192YWx1ZRgDIAEoBCJsCgRUeXBlEgkKBVVOU0VUEAASDwoLV1JJVEVfR1BJT1MQARIPCgtXQVRDSF9HUElPUxACEhEKDUdQSU9TX0NIQU5HRUQQAxIOCgpSRUFEX0dQSU9TEAQSFAoQUkVBRF9HUElPU19SRVBMWRAFQmMKE2NvbS5nZWVrc3ZpbGxlLm1lc2hCDlJlbW90ZUhhcmR3YXJlWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Bs = /* @__PURE__ */ I(zs, 0), Vs = /* @__PURE__ */ function(e) {
+}({}), zs = /* @__PURE__ */ N(Ns, 1, 0), Bs = m({
+	HardwareMessageSchema: () => Hs,
+	HardwareMessage_Type: () => Us,
+	HardwareMessage_TypeSchema: () => Ws,
+	file_remote_hardware: () => Vs
+}), Vs = /* @__PURE__ */ Br("ChVyZW1vdGVfaGFyZHdhcmUucHJvdG8SCm1lc2h0YXN0aWMi1gEKD0hhcmR3YXJlTWVzc2FnZRIuCgR0eXBlGAEgASgOMiAubWVzaHRhc3RpYy5IYXJkd2FyZU1lc3NhZ2UuVHlwZRIRCglncGlvX21hc2sYAiABKAQSEgoKZ3Bpb192YWx1ZRgDIAEoBCJsCgRUeXBlEgkKBVVOU0VUEAASDwoLV1JJVEVfR1BJT1MQARIPCgtXQVRDSF9HUElPUxACEhEKDUdQSU9TX0NIQU5HRUQQAxIOCgpSRUFEX0dQSU9TEAQSFAoQUkVBRF9HUElPU19SRVBMWRAFQmMKE2NvbS5nZWVrc3ZpbGxlLm1lc2hCDlJlbW90ZUhhcmR3YXJlWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Hs = /* @__PURE__ */ P(Vs, 0), Us = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.WRITE_GPIOS = 1] = "WRITE_GPIOS", e[e.WATCH_GPIOS = 2] = "WATCH_GPIOS", e[e.GPIOS_CHANGED = 3] = "GPIOS_CHANGED", e[e.READ_GPIOS = 4] = "READ_GPIOS", e[e.READ_GPIOS_REPLY = 5] = "READ_GPIOS_REPLY", e;
-}({}), Hs = /* @__PURE__ */ P(zs, 0, 0), Us = m({
-	RTTTLConfigSchema: () => Gs,
-	file_rtttl: () => Ws
-}), Ws = /* @__PURE__ */ F("CgtydHR0bC5wcm90bxIKbWVzaHRhc3RpYyIfCgtSVFRUTENvbmZpZxIQCghyaW5ndG9uZRgBIAEoCUJmChNjb20uZ2Vla3N2aWxsZS5tZXNoQhFSVFRUTENvbmZpZ1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), Gs = /* @__PURE__ */ I(Ws, 0), Ks = m({
-	StoreAndForwardSchema: () => Js,
-	StoreAndForward_HeartbeatSchema: () => Zs,
-	StoreAndForward_HistorySchema: () => Xs,
-	StoreAndForward_RequestResponse: () => Qs,
-	StoreAndForward_RequestResponseSchema: () => $s,
-	StoreAndForward_StatisticsSchema: () => Ys,
-	file_storeforward: () => qs
-}), qs = /* @__PURE__ */ F("ChJzdG9yZWZvcndhcmQucHJvdG8SCm1lc2h0YXN0aWMinAcKD1N0b3JlQW5kRm9yd2FyZBI3CgJychgBIAEoDjIrLm1lc2h0YXN0aWMuU3RvcmVBbmRGb3J3YXJkLlJlcXVlc3RSZXNwb25zZRI3CgVzdGF0cxgCIAEoCzImLm1lc2h0YXN0aWMuU3RvcmVBbmRGb3J3YXJkLlN0YXRpc3RpY3NIABI2CgdoaXN0b3J5GAMgASgLMiMubWVzaHRhc3RpYy5TdG9yZUFuZEZvcndhcmQuSGlzdG9yeUgAEjoKCWhlYXJ0YmVhdBgEIAEoCzIlLm1lc2h0YXN0aWMuU3RvcmVBbmRGb3J3YXJkLkhlYXJ0YmVhdEgAEg4KBHRleHQYBSABKAxIABrNAQoKU3RhdGlzdGljcxIWCg5tZXNzYWdlc190b3RhbBgBIAEoDRIWCg5tZXNzYWdlc19zYXZlZBgCIAEoDRIUCgxtZXNzYWdlc19tYXgYAyABKA0SDwoHdXBfdGltZRgEIAEoDRIQCghyZXF1ZXN0cxgFIAEoDRIYChByZXF1ZXN0c19oaXN0b3J5GAYgASgNEhEKCWhlYXJ0YmVhdBgHIAEoCBISCgpyZXR1cm5fbWF4GAggASgNEhUKDXJldHVybl93aW5kb3cYCSABKA0aSQoHSGlzdG9yeRIYChBoaXN0b3J5X21lc3NhZ2VzGAEgASgNEg4KBndpbmRvdxgCIAEoDRIUCgxsYXN0X3JlcXVlc3QYAyABKA0aLgoJSGVhcnRiZWF0Eg4KBnBlcmlvZBgBIAEoDRIRCglzZWNvbmRhcnkYAiABKA0ivAIKD1JlcXVlc3RSZXNwb25zZRIJCgVVTlNFVBAAEhAKDFJPVVRFUl9FUlJPUhABEhQKEFJPVVRFUl9IRUFSVEJFQVQQAhIPCgtST1VURVJfUElORxADEg8KC1JPVVRFUl9QT05HEAQSDwoLUk9VVEVSX0JVU1kQBRISCg5ST1VURVJfSElTVE9SWRAGEhAKDFJPVVRFUl9TVEFUUxAHEhYKElJPVVRFUl9URVhUX0RJUkVDVBAIEhkKFVJPVVRFUl9URVhUX0JST0FEQ0FTVBAJEhAKDENMSUVOVF9FUlJPUhBAEhIKDkNMSUVOVF9ISVNUT1JZEEESEAoMQ0xJRU5UX1NUQVRTEEISDwoLQ0xJRU5UX1BJTkcQQxIPCgtDTElFTlRfUE9ORxBEEhAKDENMSUVOVF9BQk9SVBBqQgkKB3ZhcmlhbnRCagoTY29tLmdlZWtzdmlsbGUubWVzaEIVU3RvcmVBbmRGb3J3YXJkUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Js = /* @__PURE__ */ I(qs, 0), Ys = /* @__PURE__ */ I(qs, 0, 0), Xs = /* @__PURE__ */ I(qs, 0, 1), Zs = /* @__PURE__ */ I(qs, 0, 2), Qs = /* @__PURE__ */ function(e) {
+}({}), Ws = /* @__PURE__ */ N(Vs, 0, 0), Gs = m({
+	RTTTLConfigSchema: () => qs,
+	file_rtttl: () => Ks
+}), Ks = /* @__PURE__ */ Br("CgtydHR0bC5wcm90bxIKbWVzaHRhc3RpYyIfCgtSVFRUTENvbmZpZxIQCghyaW5ndG9uZRgBIAEoCUJmChNjb20uZ2Vla3N2aWxsZS5tZXNoQhFSVFRUTENvbmZpZ1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), qs = /* @__PURE__ */ P(Ks, 0), Js = m({
+	StoreAndForwardSchema: () => Xs,
+	StoreAndForward_HeartbeatSchema: () => $s,
+	StoreAndForward_HistorySchema: () => Qs,
+	StoreAndForward_RequestResponse: () => ec,
+	StoreAndForward_RequestResponseSchema: () => tc,
+	StoreAndForward_StatisticsSchema: () => Zs,
+	file_storeforward: () => Ys
+}), Ys = /* @__PURE__ */ Br("ChJzdG9yZWZvcndhcmQucHJvdG8SCm1lc2h0YXN0aWMinAcKD1N0b3JlQW5kRm9yd2FyZBI3CgJychgBIAEoDjIrLm1lc2h0YXN0aWMuU3RvcmVBbmRGb3J3YXJkLlJlcXVlc3RSZXNwb25zZRI3CgVzdGF0cxgCIAEoCzImLm1lc2h0YXN0aWMuU3RvcmVBbmRGb3J3YXJkLlN0YXRpc3RpY3NIABI2CgdoaXN0b3J5GAMgASgLMiMubWVzaHRhc3RpYy5TdG9yZUFuZEZvcndhcmQuSGlzdG9yeUgAEjoKCWhlYXJ0YmVhdBgEIAEoCzIlLm1lc2h0YXN0aWMuU3RvcmVBbmRGb3J3YXJkLkhlYXJ0YmVhdEgAEg4KBHRleHQYBSABKAxIABrNAQoKU3RhdGlzdGljcxIWCg5tZXNzYWdlc190b3RhbBgBIAEoDRIWCg5tZXNzYWdlc19zYXZlZBgCIAEoDRIUCgxtZXNzYWdlc19tYXgYAyABKA0SDwoHdXBfdGltZRgEIAEoDRIQCghyZXF1ZXN0cxgFIAEoDRIYChByZXF1ZXN0c19oaXN0b3J5GAYgASgNEhEKCWhlYXJ0YmVhdBgHIAEoCBISCgpyZXR1cm5fbWF4GAggASgNEhUKDXJldHVybl93aW5kb3cYCSABKA0aSQoHSGlzdG9yeRIYChBoaXN0b3J5X21lc3NhZ2VzGAEgASgNEg4KBndpbmRvdxgCIAEoDRIUCgxsYXN0X3JlcXVlc3QYAyABKA0aLgoJSGVhcnRiZWF0Eg4KBnBlcmlvZBgBIAEoDRIRCglzZWNvbmRhcnkYAiABKA0ivAIKD1JlcXVlc3RSZXNwb25zZRIJCgVVTlNFVBAAEhAKDFJPVVRFUl9FUlJPUhABEhQKEFJPVVRFUl9IRUFSVEJFQVQQAhIPCgtST1VURVJfUElORxADEg8KC1JPVVRFUl9QT05HEAQSDwoLUk9VVEVSX0JVU1kQBRISCg5ST1VURVJfSElTVE9SWRAGEhAKDFJPVVRFUl9TVEFUUxAHEhYKElJPVVRFUl9URVhUX0RJUkVDVBAIEhkKFVJPVVRFUl9URVhUX0JST0FEQ0FTVBAJEhAKDENMSUVOVF9FUlJPUhBAEhIKDkNMSUVOVF9ISVNUT1JZEEESEAoMQ0xJRU5UX1NUQVRTEEISDwoLQ0xJRU5UX1BJTkcQQxIPCgtDTElFTlRfUE9ORxBEEhAKDENMSUVOVF9BQk9SVBBqQgkKB3ZhcmlhbnRCagoTY29tLmdlZWtzdmlsbGUubWVzaEIVU3RvcmVBbmRGb3J3YXJkUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Xs = /* @__PURE__ */ P(Ys, 0), Zs = /* @__PURE__ */ P(Ys, 0, 0), Qs = /* @__PURE__ */ P(Ys, 0, 1), $s = /* @__PURE__ */ P(Ys, 0, 2), ec = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.ROUTER_ERROR = 1] = "ROUTER_ERROR", e[e.ROUTER_HEARTBEAT = 2] = "ROUTER_HEARTBEAT", e[e.ROUTER_PING = 3] = "ROUTER_PING", e[e.ROUTER_PONG = 4] = "ROUTER_PONG", e[e.ROUTER_BUSY = 5] = "ROUTER_BUSY", e[e.ROUTER_HISTORY = 6] = "ROUTER_HISTORY", e[e.ROUTER_STATS = 7] = "ROUTER_STATS", e[e.ROUTER_TEXT_DIRECT = 8] = "ROUTER_TEXT_DIRECT", e[e.ROUTER_TEXT_BROADCAST = 9] = "ROUTER_TEXT_BROADCAST", e[e.CLIENT_ERROR = 64] = "CLIENT_ERROR", e[e.CLIENT_HISTORY = 65] = "CLIENT_HISTORY", e[e.CLIENT_STATS = 66] = "CLIENT_STATS", e[e.CLIENT_PING = 67] = "CLIENT_PING", e[e.CLIENT_PONG = 68] = "CLIENT_PONG", e[e.CLIENT_ABORT = 106] = "CLIENT_ABORT", e;
-}({}), $s = /* @__PURE__ */ P(qs, 0, 0), ec = {
+}({}), tc = /* @__PURE__ */ N(Ys, 0, 0), nc = {
 	broadcastNum: 0xffffffff,
 	minFwVer: 2.2
-}, tc = {
+}, rc = {
 	reset: [0, 0],
 	bold: [1, 22],
 	dim: [2, 22],
@@ -9253,17 +9253,17 @@ var zr = m({
 	bgCyanBright: [106, 49],
 	bgWhiteBright: [107, 49]
 };
-function nc(e, t, n, r = !1) {
-	let i = String(t), a = (e, t) => `\u001b[${t[0]}m${e}\u001b[${t[1]}m`, o = (e, t) => t != null && typeof t == "string" ? a(e, tc[t]) : t != null && Array.isArray(t) ? t.reduce((e, t) => o(e, t), e) : t != null && t[e.trim()] != null ? o(e, t[e.trim()]) : t != null && t["*"] != null ? o(e, t["*"]) : e;
+function ic(e, t, n, r = !1) {
+	let i = String(t), a = (e, t) => `\u001b[${t[0]}m${e}\u001b[${t[1]}m`, o = (e, t) => t != null && typeof t == "string" ? a(e, rc[t]) : t != null && Array.isArray(t) ? t.reduce((e, t) => o(e, t), e) : t != null && t[e.trim()] != null ? o(e, t[e.trim()]) : t != null && t["*"] != null ? o(e, t["*"]) : e;
 	return i.replace(/{{(.+?)}}/g, (t, i) => {
 		let s = n[i] == null ? r ? "" : t : String(n[i]);
-		return e.stylePrettyLogs ? o(s, e?.prettyLogStyles?.[i] ?? null) + a("", tc.reset) : s;
+		return e.stylePrettyLogs ? o(s, e?.prettyLogStyles?.[i] ?? null) + a("", rc.reset) : s;
 	});
 }
-function rc(e, t = 2, n = 0) {
+function ac(e, t = 2, n = 0) {
 	return e != null && isNaN(e) ? "" : (e = e == null ? e : e + n, t === 2 ? e == null ? "--" : e < 10 ? "0" + e : e.toString() : e == null ? "---" : e < 10 ? "00" + e : e < 100 ? "0" + e : e.toString());
 }
-function ic(e) {
+function oc(e) {
 	return {
 		href: e.href,
 		protocol: e.protocol,
@@ -9282,38 +9282,38 @@ function ic(e) {
 		origin: e.origin
 	};
 }
-var ac = {
-	getCallerStackFrame: cc,
-	getErrorTrace: lc,
-	getMeta: sc,
-	transportJSON: hc,
-	transportFormatted: mc,
-	isBuffer: gc,
-	isError: dc,
-	prettyFormatLogObj: fc,
-	prettyFormatErrorObj: pc
-}, oc = {
+var sc = {
+	getCallerStackFrame: uc,
+	getErrorTrace: dc,
+	getMeta: lc,
+	transportJSON: _c,
+	transportFormatted: gc,
+	isBuffer: vc,
+	isError: pc,
+	prettyFormatLogObj: mc,
+	prettyFormatErrorObj: hc
+}, cc = {
 	runtime: "Nodejs",
 	runtimeVersion: process?.version,
 	hostname: ue ? ue() : void 0
 };
-function sc(e, t, n, r, i, a) {
-	return Object.assign({}, oc, {
+function lc(e, t, n, r, i, a) {
+	return Object.assign({}, cc, {
 		name: i,
 		parentNames: a,
 		date: /* @__PURE__ */ new Date(),
 		logLevelId: e,
 		logLevelName: t,
-		path: r ? void 0 : cc(n)
+		path: r ? void 0 : uc(n)
 	});
 }
-function cc(e, t = Error()) {
-	return uc(t?.stack?.split("\n")?.filter((e) => e.includes("    at "))?.[e]);
+function uc(e, t = Error()) {
+	return fc(t?.stack?.split("\n")?.filter((e) => e.includes("    at "))?.[e]);
 }
-function lc(e) {
-	return e?.stack?.split("\n")?.reduce((e, t) => (t.includes("    at ") && e.push(uc(t)), e), []);
+function dc(e) {
+	return e?.stack?.split("\n")?.reduce((e, t) => (t.includes("    at ") && e.push(fc(t)), e), []);
 }
-function uc(e) {
+function fc(e) {
 	let t = {
 		fullFilePath: void 0,
 		fileName: void 0,
@@ -9331,28 +9331,28 @@ function uc(e) {
 	}
 	return t;
 }
-function dc(e) {
+function pc(e) {
 	return me?.isNativeError == null ? e instanceof Error : me.isNativeError(e);
 }
-function fc(e, t) {
-	return e.reduce((e, n) => (dc(n) ? e.errors.push(pc(n, t)) : e.args.push(n), e), {
+function mc(e, t) {
+	return e.reduce((e, n) => (pc(n) ? e.errors.push(hc(n, t)) : e.args.push(n), e), {
 		args: [],
 		errors: []
 	});
 }
-function pc(e, t) {
-	let n = lc(e).map((e) => nc(t, t.prettyErrorStackTemplate, { ...e }, !0)), r = {
+function hc(e, t) {
+	let n = dc(e).map((e) => ic(t, t.prettyErrorStackTemplate, { ...e }, !0)), r = {
 		errorName: ` ${e.name} `,
 		errorMessage: Object.getOwnPropertyNames(e).reduce((t, n) => (n !== "stack" && t.push(e[n]), t), []).join(", "),
 		errorStack: n.join("\n")
 	};
-	return nc(t, t.prettyErrorTemplate, r);
+	return ic(t, t.prettyErrorTemplate, r);
 }
-function mc(e, t, n, r) {
+function gc(e, t, n, r) {
 	let i = (n.length > 0 && t.length > 0 ? "\n" : "") + n.join("\n");
 	r.prettyInspectOptions.colors = r.stylePrettyLogs, console.log(e + pe(r.prettyInspectOptions, ...t) + i);
 }
-function hc(e) {
+function _c(e) {
 	console.log(t(e));
 	function t(e) {
 		let t = /* @__PURE__ */ new Set();
@@ -9365,12 +9365,12 @@ function hc(e) {
 		});
 	}
 }
-function gc(e) {
+function vc(e) {
 	return Buffer.isBuffer(e);
 }
-var _c = class {
+var yc = class {
 	constructor(e, t, n = 4) {
-		this.logObj = t, this.stackDepthLevel = n, this.runtime = ac, this.settings = {
+		this.logObj = t, this.stackDepthLevel = n, this.runtime = sc, this.settings = {
 			type: e?.type ?? "pretty",
 			name: e?.name,
 			parentNames: e?.parentNames,
@@ -9467,7 +9467,7 @@ var _c = class {
 		if (e instanceof Set) return new Set(e);
 		if (Array.isArray(e)) return e.map((e) => this._recursiveCloneAndMaskValuesOfKeys(e, t, n));
 		if (e instanceof Date) return new Date(e.getTime());
-		if (e instanceof URL) return ic(e);
+		if (e instanceof URL) return oc(e);
 		if (typeof e == "object" && e) {
 			let r = this.runtime.isError(e) ? this._cloneError(e) : Object.create(Object.getPrototypeOf(e));
 			return Object.getOwnPropertyNames(e).reduce((r, i) => (r[i] = t.includes(this.settings?.maskValuesOfKeysCaseInsensitive === !0 ? i.toLowerCase() : i) ? this.settings.maskPlaceholder : (() => {
@@ -9543,13 +9543,13 @@ var _c = class {
 	_prettyFormatLogObjMeta(e) {
 		if (e == null) return "";
 		let t = this.settings.prettyLogTemplate, n = {};
-		t.includes("{{yyyy}}.{{mm}}.{{dd}} {{hh}}:{{MM}}:{{ss}}:{{ms}}") ? t = t.replace("{{yyyy}}.{{mm}}.{{dd}} {{hh}}:{{MM}}:{{ss}}:{{ms}}", "{{dateIsoStr}}") : this.settings.prettyLogTimeZone === "UTC" ? (n.yyyy = e?.date?.getUTCFullYear() ?? "----", n.mm = rc(e?.date?.getUTCMonth(), 2, 1), n.dd = rc(e?.date?.getUTCDate(), 2), n.hh = rc(e?.date?.getUTCHours(), 2), n.MM = rc(e?.date?.getUTCMinutes(), 2), n.ss = rc(e?.date?.getUTCSeconds(), 2), n.ms = rc(e?.date?.getUTCMilliseconds(), 3)) : (n.yyyy = e?.date?.getFullYear() ?? "----", n.mm = rc(e?.date?.getMonth(), 2, 1), n.dd = rc(e?.date?.getDate(), 2), n.hh = rc(e?.date?.getHours(), 2), n.MM = rc(e?.date?.getMinutes(), 2), n.ss = rc(e?.date?.getSeconds(), 2), n.ms = rc(e?.date?.getMilliseconds(), 3));
+		t.includes("{{yyyy}}.{{mm}}.{{dd}} {{hh}}:{{MM}}:{{ss}}:{{ms}}") ? t = t.replace("{{yyyy}}.{{mm}}.{{dd}} {{hh}}:{{MM}}:{{ss}}:{{ms}}", "{{dateIsoStr}}") : this.settings.prettyLogTimeZone === "UTC" ? (n.yyyy = e?.date?.getUTCFullYear() ?? "----", n.mm = ac(e?.date?.getUTCMonth(), 2, 1), n.dd = ac(e?.date?.getUTCDate(), 2), n.hh = ac(e?.date?.getUTCHours(), 2), n.MM = ac(e?.date?.getUTCMinutes(), 2), n.ss = ac(e?.date?.getUTCSeconds(), 2), n.ms = ac(e?.date?.getUTCMilliseconds(), 3)) : (n.yyyy = e?.date?.getFullYear() ?? "----", n.mm = ac(e?.date?.getMonth(), 2, 1), n.dd = ac(e?.date?.getDate(), 2), n.hh = ac(e?.date?.getHours(), 2), n.MM = ac(e?.date?.getMinutes(), 2), n.ss = ac(e?.date?.getSeconds(), 2), n.ms = ac(e?.date?.getMilliseconds(), 3));
 		let r = this.settings.prettyLogTimeZone === "UTC" ? e?.date : /* @__PURE__ */ new Date(e?.date?.getTime() - e?.date?.getTimezoneOffset() * 6e4);
 		n.rawIsoStr = r?.toISOString(), n.dateIsoStr = r?.toISOString().replace("T", " ").replace("Z", ""), n.logLevelName = e?.logLevelName, n.fileNameWithLine = e?.path?.fileNameWithLine ?? "", n.filePathWithLine = e?.path?.filePathWithLine ?? "", n.fullFilePath = e?.path?.fullFilePath ?? "";
 		let i = this.settings.parentNames?.join(this.settings.prettyErrorParentNamesSeparator);
-		return i = i != null && e?.name != null ? i + this.settings.prettyErrorParentNamesSeparator : void 0, n.name = e?.name != null || i != null ? (i ?? "") + e?.name ?? "" : "", n.nameWithDelimiterPrefix = n.name.length > 0 ? this.settings.prettyErrorLoggerNameDelimiter + n.name : "", n.nameWithDelimiterSuffix = n.name.length > 0 ? n.name + this.settings.prettyErrorLoggerNameDelimiter : "", this.settings.overwrite?.addPlaceholders != null && this.settings.overwrite?.addPlaceholders(e, n), nc(this.settings, t, n);
+		return i = i != null && e?.name != null ? i + this.settings.prettyErrorParentNamesSeparator : void 0, n.name = e?.name != null || i != null ? (i ?? "") + e?.name ?? "" : "", n.nameWithDelimiterPrefix = n.name.length > 0 ? this.settings.prettyErrorLoggerNameDelimiter + n.name : "", n.nameWithDelimiterSuffix = n.name.length > 0 ? n.name + this.settings.prettyErrorLoggerNameDelimiter : "", this.settings.overwrite?.addPlaceholders != null && this.settings.overwrite?.addPlaceholders(e, n), ic(this.settings, t, n);
 	}
-}, vc = class extends _c {
+}, bc = class extends yc {
 	constructor(e, t) {
 		let n = typeof window < "u" && typeof document < "u", r = n ? window.chrome !== void 0 && window.CSS !== void 0 && window.CSS.supports("color", "green") : !1, i = n ? /^((?!chrome|android).)*safari/i.test(navigator.userAgent) : !1;
 		e ||= {}, e.stylePrettyLogs = e.stylePrettyLogs && n && !r ? !1 : e.stylePrettyLogs, super(e, t, i ? 4 : 5);
@@ -9581,20 +9581,20 @@ var _c = class {
 	getSubLogger(e, t) {
 		return super.getSubLogger(e, t);
 	}
-}, W = se({
-	ChannelNumber: () => xc,
-	DeviceStatusEnum: () => yc,
-	Emitter: () => G,
-	EmitterScope: () => bc
-}), yc = /* @__PURE__ */ function(e) {
+}, H = se({
+	ChannelNumber: () => Cc,
+	DeviceStatusEnum: () => xc,
+	Emitter: () => U,
+	EmitterScope: () => Sc
+}), xc = /* @__PURE__ */ function(e) {
 	return e[e.DeviceRestarting = 1] = "DeviceRestarting", e[e.DeviceDisconnected = 2] = "DeviceDisconnected", e[e.DeviceConnecting = 3] = "DeviceConnecting", e[e.DeviceReconnecting = 4] = "DeviceReconnecting", e[e.DeviceConnected = 5] = "DeviceConnected", e[e.DeviceConfiguring = 6] = "DeviceConfiguring", e[e.DeviceConfigured = 7] = "DeviceConfigured", e;
-}({}), bc = /* @__PURE__ */ function(e) {
+}({}), Sc = /* @__PURE__ */ function(e) {
 	return e[e.MeshDevice = 1] = "MeshDevice", e[e.SerialConnection = 2] = "SerialConnection", e[e.NodeSerialConnection = 3] = "NodeSerialConnection", e[e.BleConnection = 4] = "BleConnection", e[e.HttpConnection = 5] = "HttpConnection", e;
-}({}), G = /* @__PURE__ */ function(e) {
+}({}), U = /* @__PURE__ */ function(e) {
 	return e[e.Constructor = 0] = "Constructor", e[e.SendText = 1] = "SendText", e[e.SendWaypoint = 2] = "SendWaypoint", e[e.SendPacket = 3] = "SendPacket", e[e.SendRaw = 4] = "SendRaw", e[e.SetConfig = 5] = "SetConfig", e[e.SetModuleConfig = 6] = "SetModuleConfig", e[e.ConfirmSetConfig = 7] = "ConfirmSetConfig", e[e.SetOwner = 8] = "SetOwner", e[e.SetChannel = 9] = "SetChannel", e[e.ConfirmSetChannel = 10] = "ConfirmSetChannel", e[e.ClearChannel = 11] = "ClearChannel", e[e.GetChannel = 12] = "GetChannel", e[e.GetAllChannels = 13] = "GetAllChannels", e[e.GetConfig = 14] = "GetConfig", e[e.GetModuleConfig = 15] = "GetModuleConfig", e[e.GetOwner = 16] = "GetOwner", e[e.Configure = 17] = "Configure", e[e.HandleFromRadio = 18] = "HandleFromRadio", e[e.HandleMeshPacket = 19] = "HandleMeshPacket", e[e.Connect = 20] = "Connect", e[e.Ping = 21] = "Ping", e[e.ReadFromRadio = 22] = "ReadFromRadio", e[e.WriteToRadio = 23] = "WriteToRadio", e[e.SetDebugMode = 24] = "SetDebugMode", e[e.GetMetadata = 25] = "GetMetadata", e[e.ResetNodes = 26] = "ResetNodes", e[e.Shutdown = 27] = "Shutdown", e[e.Reboot = 28] = "Reboot", e[e.RebootOta = 29] = "RebootOta", e[e.FactoryReset = 30] = "FactoryReset", e[e.EnterDfuMode = 31] = "EnterDfuMode", e[e.RemoveNodeByNum = 32] = "RemoveNodeByNum", e[e.SetCannedMessages = 33] = "SetCannedMessages", e[e.Disconnect = 34] = "Disconnect", e[e.ConnectionStatus = 35] = "ConnectionStatus", e;
-}({}), xc = /* @__PURE__ */ function(e) {
+}({}), Cc = /* @__PURE__ */ function(e) {
 	return e[e.Primary = 0] = "Primary", e[e.Channel1 = 1] = "Channel1", e[e.Channel2 = 2] = "Channel2", e[e.Channel3 = 3] = "Channel3", e[e.Channel4 = 4] = "Channel4", e[e.Channel5 = 5] = "Channel5", e[e.Channel6 = 6] = "Channel6", e[e.Admin = 7] = "Admin", e;
-}({}), Sc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherWrapper.js": ((e) => {
+}({}), wc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherWrapper.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DispatcherWrapper = class {
 		constructor(e) {
 			this._subscribe = (t) => e.subscribe(t), this._unsubscribe = (t) => e.unsubscribe(t), this._one = (t) => e.one(t), this._has = (t) => e.has(t), this._clear = () => e.clear(), this._count = () => e.count, this._onSubscriptionChange = () => e.onSubscriptionChange;
@@ -9627,7 +9627,7 @@ var _c = class {
 			this._clear();
 		}
 	};
-}) }), Cc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/Subscription.js": ((e) => {
+}) }), Tc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/Subscription.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.Subscription = class {
 		constructor(e, t) {
 			this.handler = e, this.isOnce = t, this.isExecuted = !1;
@@ -9642,7 +9642,7 @@ var _c = class {
 			}
 		}
 	};
-}) }), wc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/management/EventManagement.js": ((e) => {
+}) }), Ec = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/management/EventManagement.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.EventManagement = class {
 		constructor(e) {
 			this.unsub = e, this.propagationStopped = !1;
@@ -9651,9 +9651,9 @@ var _c = class {
 			this.propagationStopped = !0;
 		}
 	};
-}) }), Tc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherBase.js": ((e) => {
+}) }), Dc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = Sc(), n = Cc(), r = wc();
+	let t = wc(), n = Tc(), r = Ec();
 	var i = class {
 		constructor() {
 			this._subscriptions = [];
@@ -9727,13 +9727,13 @@ var _c = class {
 		}
 	};
 	e.SubscriptionChangeEventDispatcher = a;
-}) }), Ec = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatchError.js": ((e) => {
+}) }), Oc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatchError.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DispatchError = class extends Error {
 		constructor(e) {
 			super(e);
 		}
 	};
-}) }), Dc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/EventListBase.js": ((e) => {
+}) }), kc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/EventListBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.EventListBase = class {
 		constructor() {
 			this._events = {};
@@ -9746,7 +9746,7 @@ var _c = class {
 			delete this._events[e];
 		}
 	};
-}) }), Oc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/handling/HandlingBase.js": ((e) => {
+}) }), Ac = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/handling/HandlingBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.HandlingBase = class {
 		constructor(e) {
 			this.events = e;
@@ -9770,7 +9770,7 @@ var _c = class {
 			this.unsubscribe(e, t);
 		}
 	};
-}) }), kc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/PromiseSubscription.js": ((e) => {
+}) }), jc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/PromiseSubscription.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.PromiseSubscription = class {
 		constructor(e, t) {
 			this.handler = e, this.isOnce = t, this.isExecuted = !1;
@@ -9789,9 +9789,9 @@ var _c = class {
 			}
 		}
 	};
-}) }), Ac = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/PromiseDispatcherBase.js": ((e) => {
+}) }), Mc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/PromiseDispatcherBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = kc(), n = wc(), r = Tc(), i = Ec();
+	let t = jc(), n = Ec(), r = Dc(), i = Oc();
 	e.PromiseDispatcherBase = class extends r.DispatcherBase {
 		_dispatch(e, t, n) {
 			throw new i.DispatchError("_dispatch not supported. Use _dispatchAsPromise.");
@@ -9807,9 +9807,9 @@ var _c = class {
 			return e ? null : { propagationStopped: !1 };
 		}
 	};
-}) }), jc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/index.js": ((e) => {
+}) }), Nc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/index.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.SubscriptionChangeEventDispatcher = e.HandlingBase = e.PromiseDispatcherBase = e.PromiseSubscription = e.DispatchError = e.EventManagement = e.EventListBase = e.DispatcherWrapper = e.DispatcherBase = e.Subscription = void 0;
-	let t = Tc();
+	let t = Dc();
 	Object.defineProperty(e, "DispatcherBase", {
 		enumerable: !0,
 		get: function() {
@@ -9821,65 +9821,65 @@ var _c = class {
 			return t.SubscriptionChangeEventDispatcher;
 		}
 	});
-	let n = Ec();
+	let n = Oc();
 	Object.defineProperty(e, "DispatchError", {
 		enumerable: !0,
 		get: function() {
 			return n.DispatchError;
 		}
 	});
-	let r = Sc();
+	let r = wc();
 	Object.defineProperty(e, "DispatcherWrapper", {
 		enumerable: !0,
 		get: function() {
 			return r.DispatcherWrapper;
 		}
 	});
-	let i = Dc();
+	let i = kc();
 	Object.defineProperty(e, "EventListBase", {
 		enumerable: !0,
 		get: function() {
 			return i.EventListBase;
 		}
 	});
-	let a = wc();
+	let a = Ec();
 	Object.defineProperty(e, "EventManagement", {
 		enumerable: !0,
 		get: function() {
 			return a.EventManagement;
 		}
 	});
-	let o = Oc();
+	let o = Ac();
 	Object.defineProperty(e, "HandlingBase", {
 		enumerable: !0,
 		get: function() {
 			return o.HandlingBase;
 		}
 	});
-	let s = Ac();
+	let s = Mc();
 	Object.defineProperty(e, "PromiseDispatcherBase", {
 		enumerable: !0,
 		get: function() {
 			return s.PromiseDispatcherBase;
 		}
 	});
-	let c = kc();
+	let c = jc();
 	Object.defineProperty(e, "PromiseSubscription", {
 		enumerable: !0,
 		get: function() {
 			return c.PromiseSubscription;
 		}
 	});
-	let l = Cc();
+	let l = Tc();
 	Object.defineProperty(e, "Subscription", {
 		enumerable: !0,
 		get: function() {
 			return l.Subscription;
 		}
 	});
-}) }), Mc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventDispatcher.js": ((e) => {
+}) }), Pc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventDispatcher.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = jc();
+	let t = Nc();
 	e.SimpleEventDispatcher = class extends t.DispatcherBase {
 		constructor() {
 			super();
@@ -9896,9 +9896,9 @@ var _c = class {
 			return super.asEvent();
 		}
 	};
-}) }), Nc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventList.js": ((e) => {
+}) }), Fc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventList.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = jc(), n = Mc();
+	let t = Nc(), n = Pc();
 	e.SimpleEventList = class extends t.EventListBase {
 		constructor() {
 			super();
@@ -9907,17 +9907,17 @@ var _c = class {
 			return new n.SimpleEventDispatcher();
 		}
 	};
-}) }), Pc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventHandlingBase.js": ((e) => {
+}) }), Ic = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventHandlingBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = jc(), n = Nc();
+	let t = Nc(), n = Fc();
 	e.SimpleEventHandlingBase = class extends t.HandlingBase {
 		constructor() {
 			super(new n.SimpleEventList());
 		}
 	};
-}) }), Fc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/NonUniformSimpleEventList.js": ((e) => {
+}) }), Lc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/NonUniformSimpleEventList.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = Mc();
+	let t = Pc();
 	e.NonUniformSimpleEventList = class {
 		constructor() {
 			this._events = {};
@@ -9934,43 +9934,43 @@ var _c = class {
 			return new t.SimpleEventDispatcher();
 		}
 	};
-}) }), Ic = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/index.js": ((e) => {
+}) }), Rc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/index.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.NonUniformSimpleEventList = e.SimpleEventList = e.SimpleEventHandlingBase = e.SimpleEventDispatcher = void 0;
-	let t = Mc();
+	let t = Pc();
 	Object.defineProperty(e, "SimpleEventDispatcher", {
 		enumerable: !0,
 		get: function() {
 			return t.SimpleEventDispatcher;
 		}
 	});
-	let n = Pc();
+	let n = Ic();
 	Object.defineProperty(e, "SimpleEventHandlingBase", {
 		enumerable: !0,
 		get: function() {
 			return n.SimpleEventHandlingBase;
 		}
 	});
-	let r = Fc();
+	let r = Lc();
 	Object.defineProperty(e, "NonUniformSimpleEventList", {
 		enumerable: !0,
 		get: function() {
 			return r.NonUniformSimpleEventList;
 		}
 	});
-	let i = Nc();
+	let i = Fc();
 	Object.defineProperty(e, "SimpleEventList", {
 		enumerable: !0,
 		get: function() {
 			return i.SimpleEventList;
 		}
 	});
-}) }), K = /* @__PURE__ */ le(Ic(), 1), Lc = class {
+}) }), W = /* @__PURE__ */ le(Rc(), 1), zc = class {
 	constructor() {
-		this.onLogEvent = new K.SimpleEventDispatcher(), this.onFromRadio = new K.SimpleEventDispatcher(), this.onMeshPacket = new K.SimpleEventDispatcher(), this.onMyNodeInfo = new K.SimpleEventDispatcher(), this.onNodeInfoPacket = new K.SimpleEventDispatcher(), this.onChannelPacket = new K.SimpleEventDispatcher(), this.onConfigPacket = new K.SimpleEventDispatcher(), this.onModuleConfigPacket = new K.SimpleEventDispatcher(), this.onAtakPacket = new K.SimpleEventDispatcher(), this.onMessagePacket = new K.SimpleEventDispatcher(), this.onRemoteHardwarePacket = new K.SimpleEventDispatcher(), this.onPositionPacket = new K.SimpleEventDispatcher(), this.onUserPacket = new K.SimpleEventDispatcher(), this.onRoutingPacket = new K.SimpleEventDispatcher(), this.onDeviceMetadataPacket = new K.SimpleEventDispatcher(), this.onCannedMessageModulePacket = new K.SimpleEventDispatcher(), this.onWaypointPacket = new K.SimpleEventDispatcher(), this.onAudioPacket = new K.SimpleEventDispatcher(), this.onDetectionSensorPacket = new K.SimpleEventDispatcher(), this.onPingPacket = new K.SimpleEventDispatcher(), this.onIpTunnelPacket = new K.SimpleEventDispatcher(), this.onPaxcounterPacket = new K.SimpleEventDispatcher(), this.onSerialPacket = new K.SimpleEventDispatcher(), this.onStoreForwardPacket = new K.SimpleEventDispatcher(), this.onRangeTestPacket = new K.SimpleEventDispatcher(), this.onTelemetryPacket = new K.SimpleEventDispatcher(), this.onZpsPacket = new K.SimpleEventDispatcher(), this.onSimulatorPacket = new K.SimpleEventDispatcher(), this.onTraceRoutePacket = new K.SimpleEventDispatcher(), this.onNeighborInfoPacket = new K.SimpleEventDispatcher(), this.onAtakPluginPacket = new K.SimpleEventDispatcher(), this.onMapReportPacket = new K.SimpleEventDispatcher(), this.onPrivatePacket = new K.SimpleEventDispatcher(), this.onAtakForwarderPacket = new K.SimpleEventDispatcher(), this.onClientNotificationPacket = new K.SimpleEventDispatcher(), this.onDeviceStatus = new K.SimpleEventDispatcher(), this.onLogRecord = new K.SimpleEventDispatcher(), this.onMeshHeartbeat = new K.SimpleEventDispatcher(), this.onDeviceDebugLog = new K.SimpleEventDispatcher(), this.onPendingSettingsChange = new K.SimpleEventDispatcher(), this.onQueueStatus = new K.SimpleEventDispatcher();
+		this.onLogEvent = new W.SimpleEventDispatcher(), this.onFromRadio = new W.SimpleEventDispatcher(), this.onMeshPacket = new W.SimpleEventDispatcher(), this.onMyNodeInfo = new W.SimpleEventDispatcher(), this.onNodeInfoPacket = new W.SimpleEventDispatcher(), this.onChannelPacket = new W.SimpleEventDispatcher(), this.onConfigPacket = new W.SimpleEventDispatcher(), this.onModuleConfigPacket = new W.SimpleEventDispatcher(), this.onAtakPacket = new W.SimpleEventDispatcher(), this.onMessagePacket = new W.SimpleEventDispatcher(), this.onRemoteHardwarePacket = new W.SimpleEventDispatcher(), this.onPositionPacket = new W.SimpleEventDispatcher(), this.onUserPacket = new W.SimpleEventDispatcher(), this.onRoutingPacket = new W.SimpleEventDispatcher(), this.onDeviceMetadataPacket = new W.SimpleEventDispatcher(), this.onCannedMessageModulePacket = new W.SimpleEventDispatcher(), this.onWaypointPacket = new W.SimpleEventDispatcher(), this.onAudioPacket = new W.SimpleEventDispatcher(), this.onDetectionSensorPacket = new W.SimpleEventDispatcher(), this.onPingPacket = new W.SimpleEventDispatcher(), this.onIpTunnelPacket = new W.SimpleEventDispatcher(), this.onPaxcounterPacket = new W.SimpleEventDispatcher(), this.onSerialPacket = new W.SimpleEventDispatcher(), this.onStoreForwardPacket = new W.SimpleEventDispatcher(), this.onRangeTestPacket = new W.SimpleEventDispatcher(), this.onTelemetryPacket = new W.SimpleEventDispatcher(), this.onZpsPacket = new W.SimpleEventDispatcher(), this.onSimulatorPacket = new W.SimpleEventDispatcher(), this.onTraceRoutePacket = new W.SimpleEventDispatcher(), this.onNeighborInfoPacket = new W.SimpleEventDispatcher(), this.onAtakPluginPacket = new W.SimpleEventDispatcher(), this.onMapReportPacket = new W.SimpleEventDispatcher(), this.onPrivatePacket = new W.SimpleEventDispatcher(), this.onAtakForwarderPacket = new W.SimpleEventDispatcher(), this.onClientNotificationPacket = new W.SimpleEventDispatcher(), this.onDeviceStatus = new W.SimpleEventDispatcher(), this.onLogRecord = new W.SimpleEventDispatcher(), this.onMeshHeartbeat = new W.SimpleEventDispatcher(), this.onDeviceDebugLog = new W.SimpleEventDispatcher(), this.onPendingSettingsChange = new W.SimpleEventDispatcher(), this.onQueueStatus = new W.SimpleEventDispatcher();
 	}
-}, Rc = /* @__PURE__ */ le(Ic(), 1), zc = class {
+}, Bc = /* @__PURE__ */ le(Rc(), 1), Vc = class {
 	constructor() {
-		this.queue = [], this.lock = !1, this.ackNotifier = new Rc.SimpleEventDispatcher(), this.errorNotifier = new Rc.SimpleEventDispatcher(), this.timeout = 6e4;
+		this.queue = [], this.lock = !1, this.ackNotifier = new Bc.SimpleEventDispatcher(), this.errorNotifier = new Bc.SimpleEventDispatcher(), this.timeout = 6e4;
 	}
 	getState() {
 		return this.queue;
@@ -9991,14 +9991,14 @@ var _c = class {
 				}), setTimeout(() => {
 					if (this.queue.findIndex((t) => t.id === e.id) !== -1) {
 						this.remove(e.id);
-						let r = Mr(V.ToRadioSchema, e.data);
+						let r = Nr(z.ToRadioSchema, e.data);
 						if (r.payloadVariant.case === "heartbeat" || r.payloadVariant.case === "wantConfigId") {
 							t(e.id);
 							return;
 						}
 						console.warn(`Packet ${e.id} of type ${r.payloadVariant.case} timed out`), n({
 							id: e.id,
-							error: V.Routing_Error.TIMEOUT
+							error: z.Routing_Error.TIMEOUT
 						});
 					}
 				}, this.timeout);
@@ -10013,7 +10013,7 @@ var _c = class {
 		this.ackNotifier.dispatch(e);
 	}
 	processError(e) {
-		console.error(`Error received for packet ${e.id}: ${V.Routing_Error[e.error]}`), this.errorNotifier.dispatch(e);
+		console.error(`Error received for packet ${e.id}: ${z.Routing_Error[e.error]}`), this.errorNotifier.dispatch(e);
 	}
 	wait(e) {
 		let t = this.queue.find((t) => t.id === e);
@@ -10041,7 +10041,7 @@ var _c = class {
 			t.releaseLock(), this.lock = !1;
 		}
 	}
-}, Bc = () => {
+}, Hc = () => {
 	let e = new Uint8Array([]), t = new TextDecoder();
 	return new TransformStream({ transform(n, r) {
 		e = new Uint8Array([...e, ...n]);
@@ -10064,7 +10064,7 @@ var _c = class {
 			} else i = !0;
 		}
 	} });
-}, Vc = () => new TransformStream({ transform(e, t) {
+}, Uc = () => new TransformStream({ transform(e, t) {
 	let n = e.length, r = new Uint8Array([
 		148,
 		195,
@@ -10072,19 +10072,19 @@ var _c = class {
 		n & 255
 	]);
 	t.enqueue(new Uint8Array([...r, ...e]));
-} }), Hc = class {
+} }), Wc = class {
 	constructor(e) {
 		this.sendRaw = e, this.rxBuffer = [], this.txBuffer = [], this.textEncoder = new TextEncoder(), this.counter = 0;
 	}
 	async downloadFile(e) {
-		return await this.sendCommand(Pa.XModem_Control.STX, this.textEncoder.encode(e), 0);
+		return await this.sendCommand(Ia.XModem_Control.STX, this.textEncoder.encode(e), 0);
 	}
 	async uploadFile(e, t) {
 		for (let e = 0; e < t.length; e += 128) this.txBuffer.push(t.slice(e, e + 128));
-		return await this.sendCommand(Pa.XModem_Control.SOH, this.textEncoder.encode(e), 0);
+		return await this.sendCommand(Ia.XModem_Control.SOH, this.textEncoder.encode(e), 0);
 	}
 	async sendCommand(e, t, n, r) {
-		let i = j(V.ToRadioSchema, { payloadVariant: {
+		let i = A(z.ToRadioSchema, { payloadVariant: {
 			case: "xmodemPacket",
 			value: {
 				buffer: t,
@@ -10093,24 +10093,24 @@ var _c = class {
 				crc16: r
 			}
 		} });
-		return await this.sendRaw(N(V.ToRadioSchema, i));
+		return await this.sendRaw(M(z.ToRadioSchema, i));
 	}
 	async handlePacket(e) {
 		switch (await new Promise((e) => setTimeout(e, 100)), e.control) {
-			case Pa.XModem_Control.NUL: break;
-			case Pa.XModem_Control.SOH: return this.counter = e.seq, this.validateCrc16(e) ? (this.rxBuffer[this.counter] = e.buffer, this.sendCommand(Pa.XModem_Control.ACK)) : await this.sendCommand(Pa.XModem_Control.NAK, void 0, e.seq);
-			case Pa.XModem_Control.STX:
-			case Pa.XModem_Control.EOT: break;
-			case Pa.XModem_Control.ACK:
-				if (this.counter++, this.txBuffer[this.counter - 1]) return this.sendCommand(Pa.XModem_Control.SOH, this.txBuffer[this.counter - 1], this.counter, ge(this.txBuffer[this.counter - 1] ?? /* @__PURE__ */ new Uint8Array()));
-				if (this.counter === this.txBuffer.length + 1) return this.sendCommand(Pa.XModem_Control.EOT);
+			case Ia.XModem_Control.NUL: break;
+			case Ia.XModem_Control.SOH: return this.counter = e.seq, this.validateCrc16(e) ? (this.rxBuffer[this.counter] = e.buffer, this.sendCommand(Ia.XModem_Control.ACK)) : await this.sendCommand(Ia.XModem_Control.NAK, void 0, e.seq);
+			case Ia.XModem_Control.STX:
+			case Ia.XModem_Control.EOT: break;
+			case Ia.XModem_Control.ACK:
+				if (this.counter++, this.txBuffer[this.counter - 1]) return this.sendCommand(Ia.XModem_Control.SOH, this.txBuffer[this.counter - 1], this.counter, ge(this.txBuffer[this.counter - 1] ?? /* @__PURE__ */ new Uint8Array()));
+				if (this.counter === this.txBuffer.length + 1) return this.sendCommand(Ia.XModem_Control.EOT);
 				this.clear();
 				break;
-			case Pa.XModem_Control.NAK: return this.sendCommand(Pa.XModem_Control.SOH, this.txBuffer[this.counter], this.counter, ge(this.txBuffer[this.counter - 1] ?? /* @__PURE__ */ new Uint8Array()));
-			case Pa.XModem_Control.CAN:
+			case Ia.XModem_Control.NAK: return this.sendCommand(Ia.XModem_Control.SOH, this.txBuffer[this.counter], this.counter, ge(this.txBuffer[this.counter - 1] ?? /* @__PURE__ */ new Uint8Array()));
+			case Ia.XModem_Control.CAN:
 				this.clear();
 				break;
-			case Pa.XModem_Control.CTRLZ:
+			case Ia.XModem_Control.CTRLZ:
 		}
 		return Promise.resolve(0);
 	}
@@ -10120,26 +10120,26 @@ var _c = class {
 	clear() {
 		this.counter = 0, this.rxBuffer = [], this.txBuffer = [];
 	}
-}, Uc = se({
-	EventSystem: () => Lc,
-	Queue: () => zc,
-	Xmodem: () => Hc,
-	fromDeviceStream: () => Bc,
-	toDeviceStream: () => Vc
-}), Wc = (e) => new WritableStream({ write(t) {
+}, Gc = se({
+	EventSystem: () => zc,
+	Queue: () => Vc,
+	Xmodem: () => Wc,
+	fromDeviceStream: () => Hc,
+	toDeviceStream: () => Uc
+}), Kc = (e) => new WritableStream({ write(t) {
 	switch (t.type) {
 		case "status": {
 			let { status: n, reason: r } = t.data;
-			e.updateDeviceStatus(n), e.log.info(G[G.ConnectionStatus], `🔗 ${yc[n]} ${r ? `(${r})` : ""}`);
+			e.updateDeviceStatus(n), e.log.info(U[U.ConnectionStatus], `🔗 ${xc[n]} ${r ? `(${r})` : ""}`);
 			break;
 		}
 		case "debug": break;
 		case "packet": {
 			let n;
 			try {
-				n = Mr(V.FromRadioSchema, t.data);
+				n = Nr(z.FromRadioSchema, t.data);
 			} catch (t) {
-				e.log.error(G[G.HandleFromRadio], "⚠️  Received undecodable packet", t);
+				e.log.error(U[U.HandleFromRadio], "⚠️  Received undecodable packet", t);
 				break;
 			}
 			switch (e.events.onFromRadio.dispatch(n), n.payloadVariant.case) {
@@ -10147,20 +10147,20 @@ var _c = class {
 					try {
 						e.handleMeshPacket(n.payloadVariant.value);
 					} catch (t) {
-						e.log.error(G[G.HandleFromRadio], "⚠️  Unable to handle mesh packet", t);
+						e.log.error(U[U.HandleFromRadio], "⚠️  Unable to handle mesh packet", t);
 					}
 					break;
 				case "myInfo":
-					e.events.onMyNodeInfo.dispatch(n.payloadVariant.value), e.log.info(G[G.HandleFromRadio], "📱 Received Node info for this device");
+					e.events.onMyNodeInfo.dispatch(n.payloadVariant.value), e.log.info(U[U.HandleFromRadio], "📱 Received Node info for this device");
 					break;
 				case "nodeInfo":
-					e.log.info(G[G.HandleFromRadio], `📱 Received Node Info packet for node: ${n.payloadVariant.value.num}`), e.events.onNodeInfoPacket.dispatch(n.payloadVariant.value), n.payloadVariant.value.position && e.events.onPositionPacket.dispatch({
+					e.log.info(U[U.HandleFromRadio], `📱 Received Node Info packet for node: ${n.payloadVariant.value.num}`), e.events.onNodeInfoPacket.dispatch(n.payloadVariant.value), n.payloadVariant.value.position && e.events.onPositionPacket.dispatch({
 						id: n.id,
 						rxTime: /* @__PURE__ */ new Date(),
 						from: n.payloadVariant.value.num,
 						to: n.payloadVariant.value.num,
 						type: "direct",
-						channel: xc.Primary,
+						channel: Cc.Primary,
 						data: n.payloadVariant.value.position
 					}), n.payloadVariant.value.user && e.events.onUserPacket.dispatch({
 						id: n.id,
@@ -10168,77 +10168,77 @@ var _c = class {
 						from: n.payloadVariant.value.num,
 						to: n.payloadVariant.value.num,
 						type: "direct",
-						channel: xc.Primary,
+						channel: Cc.Primary,
 						data: n.payloadVariant.value.user
 					});
 					break;
 				case "config":
-					n.payloadVariant.value.payloadVariant.case ? e.log.trace(G[G.HandleFromRadio], `💾 Received Config packet of variant: ${n.payloadVariant.value.payloadVariant.case}`) : e.log.warn(G[G.HandleFromRadio], "⚠️ Received Config packet of variant: UNK"), e.events.onConfigPacket.dispatch(n.payloadVariant.value);
+					n.payloadVariant.value.payloadVariant.case ? e.log.trace(U[U.HandleFromRadio], `💾 Received Config packet of variant: ${n.payloadVariant.value.payloadVariant.case}`) : e.log.warn(U[U.HandleFromRadio], "⚠️ Received Config packet of variant: UNK"), e.events.onConfigPacket.dispatch(n.payloadVariant.value);
 					break;
 				case "logRecord":
-					e.log.trace(G[G.HandleFromRadio], "Received onLogRecord"), e.events.onLogRecord.dispatch(n.payloadVariant.value);
+					e.log.trace(U[U.HandleFromRadio], "Received onLogRecord"), e.events.onLogRecord.dispatch(n.payloadVariant.value);
 					break;
 				case "configCompleteId":
-					n.payloadVariant.value !== e.configId && e.log.error(G[G.HandleFromRadio], `❌ Invalid config id received from device, expected ${e.configId} but received ${n.payloadVariant.value}`), e.log.info(G[G.HandleFromRadio], `⚙️ Valid config id received from device: ${e.configId}`), e.updateDeviceStatus(yc.DeviceConfigured);
+					n.payloadVariant.value !== e.configId && e.log.error(U[U.HandleFromRadio], `❌ Invalid config id received from device, expected ${e.configId} but received ${n.payloadVariant.value}`), e.log.info(U[U.HandleFromRadio], `⚙️ Valid config id received from device: ${e.configId}`), e.updateDeviceStatus(xc.DeviceConfigured);
 					break;
 				case "rebooted":
 					e.configure().catch(() => {});
 					break;
 				case "moduleConfig":
-					n.payloadVariant.value.payloadVariant.case ? e.log.trace(G[G.HandleFromRadio], `💾 Received Module Config packet of variant: ${n.payloadVariant.value.payloadVariant.case}`) : e.log.warn(G[G.HandleFromRadio], "⚠️ Received Module Config packet of variant: UNK"), e.events.onModuleConfigPacket.dispatch(n.payloadVariant.value);
+					n.payloadVariant.value.payloadVariant.case ? e.log.trace(U[U.HandleFromRadio], `💾 Received Module Config packet of variant: ${n.payloadVariant.value.payloadVariant.case}`) : e.log.warn(U[U.HandleFromRadio], "⚠️ Received Module Config packet of variant: UNK"), e.events.onModuleConfigPacket.dispatch(n.payloadVariant.value);
 					break;
 				case "channel":
-					e.log.trace(G[G.HandleFromRadio], `🔐 Received Channel: ${n.payloadVariant.value.index}`), e.events.onChannelPacket.dispatch(n.payloadVariant.value);
+					e.log.trace(U[U.HandleFromRadio], `🔐 Received Channel: ${n.payloadVariant.value.index}`), e.events.onChannelPacket.dispatch(n.payloadVariant.value);
 					break;
 				case "queueStatus":
-					e.log.trace(G[G.HandleFromRadio], `🚧 Received Queue Status: ${n.payloadVariant.value}`), e.events.onQueueStatus.dispatch(n.payloadVariant.value);
+					e.log.trace(U[U.HandleFromRadio], `🚧 Received Queue Status: ${n.payloadVariant.value}`), e.events.onQueueStatus.dispatch(n.payloadVariant.value);
 					break;
 				case "xmodemPacket":
 					e.xModem.handlePacket(n.payloadVariant.value);
 					break;
 				case "metadata":
-					Number.parseFloat(n.payloadVariant.value.firmwareVersion) < ec.minFwVer && e.log.fatal(G[G.HandleFromRadio], `Device firmware outdated. Min supported: ${ec.minFwVer} got : ${n.payloadVariant.value.firmwareVersion}`), e.log.debug(G[G.GetMetadata], "🏷️ Received metadata packet"), e.events.onDeviceMetadataPacket.dispatch({
+					Number.parseFloat(n.payloadVariant.value.firmwareVersion) < nc.minFwVer && e.log.fatal(U[U.HandleFromRadio], `Device firmware outdated. Min supported: ${nc.minFwVer} got : ${n.payloadVariant.value.firmwareVersion}`), e.log.debug(U[U.GetMetadata], "🏷️ Received metadata packet"), e.events.onDeviceMetadataPacket.dispatch({
 						id: n.id,
 						rxTime: /* @__PURE__ */ new Date(),
 						from: 0,
 						to: 0,
 						type: "direct",
-						channel: xc.Primary,
+						channel: Cc.Primary,
 						data: n.payloadVariant.value
 					});
 					break;
 				case "mqttClientProxyMessage": break;
 				case "clientNotification":
-					e.log.trace(G[G.HandleFromRadio], `📣 Received ClientNotification: ${n.payloadVariant.value.message}`), e.events.onClientNotificationPacket.dispatch(n.payloadVariant.value);
+					e.log.trace(U[U.HandleFromRadio], `📣 Received ClientNotification: ${n.payloadVariant.value.message}`), e.events.onClientNotificationPacket.dispatch(n.payloadVariant.value);
 					break;
-				default: e.log.warn(G[G.HandleFromRadio], `⚠️ Unhandled payload variant: ${n.payloadVariant.case}`);
+				default: e.log.warn(U[U.HandleFromRadio], `⚠️ Unhandled payload variant: ${n.payloadVariant.case}`);
 			}
 		}
 	}
-} }), Gc = class {
+} }), qc = class {
 	constructor(e, t) {
-		this.log = new vc({
+		this.log = new bc({
 			name: "iMeshDevice",
 			prettyLogTemplate: "{{hh}}:{{MM}}:{{ss}}:{{ms}}	{{logLevelName}}	[{{name}}]	"
-		}), this.transport = e, this.deviceStatus = yc.DeviceDisconnected, this.isConfigured = !1, this.pendingSettingsChanges = !1, this.myNodeInfo = j(V.MyNodeInfoSchema), this.configId = t ?? this.generateRandId(), this.queue = new zc(), this.events = new Lc(), this.xModem = new Hc(this.sendRaw.bind(this)), this.events.onDeviceStatus.subscribe((e) => {
-			this.deviceStatus = e, e === yc.DeviceConfigured ? this.isConfigured = !0 : e === yc.DeviceConfiguring ? this.isConfigured = !1 : e === yc.DeviceDisconnected && (this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this.complete());
+		}), this.transport = e, this.deviceStatus = xc.DeviceDisconnected, this.isConfigured = !1, this.pendingSettingsChanges = !1, this.myNodeInfo = A(z.MyNodeInfoSchema), this.configId = t ?? this.generateRandId(), this.queue = new Vc(), this.events = new zc(), this.xModem = new Wc(this.sendRaw.bind(this)), this.events.onDeviceStatus.subscribe((e) => {
+			this.deviceStatus = e, e === xc.DeviceConfigured ? this.isConfigured = !0 : e === xc.DeviceConfiguring ? this.isConfigured = !1 : e === xc.DeviceDisconnected && (this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this.complete());
 		}), this.events.onMyNodeInfo.subscribe((e) => {
 			this.myNodeInfo = e;
 		}), this.events.onPendingSettingsChange.subscribe((e) => {
 			this.pendingSettingsChanges = e;
-		}), this.transport.fromDevice.pipeTo(Wc(this));
+		}), this.transport.fromDevice.pipeTo(Kc(this));
 	}
 	async sendText(e, t, n, r, i, a) {
-		this.log.debug(G[G.SendText], `📤 Sending message to ${t ?? "broadcast"} on channel ${r?.toString() ?? 0}`);
+		this.log.debug(U[U.SendText], `📤 Sending message to ${t ?? "broadcast"} on channel ${r?.toString() ?? 0}`);
 		let o = new TextEncoder();
-		return await this.sendPacket(o.encode(e), B.PortNum.TEXT_MESSAGE_APP, t ?? "broadcast", r, n, !1, !0, i, a);
+		return await this.sendPacket(o.encode(e), R.PortNum.TEXT_MESSAGE_APP, t ?? "broadcast", r, n, !1, !0, i, a);
 	}
 	sendWaypoint(e, t, n) {
-		return this.log.debug(G[G.SendWaypoint], `📤 Sending waypoint to ${t} on channel ${n?.toString() ?? 0}`), e.id = this.generateRandId(), this.sendPacket(N(V.WaypointSchema, e), B.PortNum.WAYPOINT_APP, t, n, !0, !1);
+		return this.log.debug(U[U.SendWaypoint], `📤 Sending waypoint to ${t} on channel ${n?.toString() ?? 0}`), e.id = this.generateRandId(), this.sendPacket(M(z.WaypointSchema, e), R.PortNum.WAYPOINT_APP, t, n, !0, !1);
 	}
-	async sendPacket(e, t, n, r = xc.Primary, i = !0, a = !0, o = !1, s, c) {
-		this.log.trace(G[G.SendPacket], `📤 Sending ${B.PortNum[t]} to ${n}`);
-		let l = j(V.MeshPacketSchema, {
+	async sendPacket(e, t, n, r = Cc.Primary, i = !0, a = !0, o = !1, s, c) {
+		this.log.trace(U[U.SendPacket], `📤 Sending ${R.PortNum[t]} to ${n}`);
+		let l = A(z.MeshPacketSchema, {
 			payloadVariant: {
 				case: "decoded",
 				value: {
@@ -10253,15 +10253,15 @@ var _c = class {
 				}
 			},
 			from: this.myNodeInfo.myNodeNum,
-			to: n === "broadcast" ? ec.broadcastNum : n === "self" ? this.myNodeInfo.myNodeNum : n,
+			to: n === "broadcast" ? nc.broadcastNum : n === "self" ? this.myNodeInfo.myNodeNum : n,
 			id: this.generateRandId(),
 			wantAck: i,
 			channel: r
-		}), u = j(V.ToRadioSchema, { payloadVariant: {
+		}), u = A(z.ToRadioSchema, { payloadVariant: {
 			case: "packet",
 			value: l
 		} });
-		return o && (l.rxTime = Math.trunc(Date.now() / 1e3), this.handleMeshPacket(l)), await this.sendRaw(N(V.ToRadioSchema, u), l.id);
+		return o && (l.rxTime = Math.trunc(Date.now() / 1e3), this.handleMeshPacket(l)), await this.sendRaw(M(z.ToRadioSchema, u), l.id);
 	}
 	async sendRaw(e, t = this.generateRandId()) {
 		if (e.length > 512) throw Error("Message longer than 512 bytes, it will not be sent!");
@@ -10271,227 +10271,227 @@ var _c = class {
 		}), await this.queue.processQueue(this.transport.toDevice), this.queue.wait(t);
 	}
 	async setConfig(e) {
-		this.log.debug(G[G.SetConfig], `⚙️ Setting config, Variant: ${e.payloadVariant.case ?? "Unknown"}`), this.pendingSettingsChanges || await this.beginEditSettings();
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.SetConfig], `⚙️ Setting config, Variant: ${e.payloadVariant.case ?? "Unknown"}`), this.pendingSettingsChanges || await this.beginEditSettings();
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setConfig",
 			value: e
 		} });
-		return this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async setModuleConfig(e) {
-		this.log.debug(G[G.SetModuleConfig], "⚙️ Setting module config");
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.SetModuleConfig], "⚙️ Setting module config");
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setModuleConfig",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async setCannedMessages(e) {
-		this.log.debug(G[G.SetCannedMessages], "⚙️ Setting CannedMessages");
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.SetCannedMessages], "⚙️ Setting CannedMessages");
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setCannedMessageModuleMessages",
 			value: e.messages
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async setOwner(e) {
-		this.log.debug(G[G.SetOwner], "👤 Setting owner");
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.SetOwner], "👤 Setting owner");
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setOwner",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async setChannel(e) {
-		this.log.debug(G[G.SetChannel], `📻 Setting Channel: ${e.index}`);
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.SetChannel], `📻 Setting Channel: ${e.index}`);
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setChannel",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async enterDfuMode() {
-		this.log.debug(G[G.EnterDfuMode], "🔌 Entering DFU mode");
-		let e = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.EnterDfuMode], "🔌 Entering DFU mode");
+		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "enterDfuModeRequest",
 			value: !0
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, e), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async setPosition(e) {
-		return await this.sendPacket(N(V.PositionSchema, e), B.PortNum.POSITION_APP, "self");
+		return await this.sendPacket(M(z.PositionSchema, e), R.PortNum.POSITION_APP, "self");
 	}
 	async setFixedPosition(e, t) {
-		let n = j(U.AdminMessageSchema, { payloadVariant: {
+		let n = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setFixedPosition",
-			value: j(V.PositionSchema, {
+			value: A(z.PositionSchema, {
 				latitudeI: Math.floor(e / 1e-7),
 				longitudeI: Math.floor(t / 1e-7)
 			})
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, n), B.PortNum.ADMIN_APP, "self", 0, !0, !1);
+		return await this.sendPacket(M(V.AdminMessageSchema, n), R.PortNum.ADMIN_APP, "self", 0, !0, !1);
 	}
 	async removeFixedPosition() {
-		let e = j(U.AdminMessageSchema, { payloadVariant: {
+		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "removeFixedPosition",
 			value: !0
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, e), B.PortNum.ADMIN_APP, "self", 0, !0, !1);
+		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self", 0, !0, !1);
 	}
 	async getChannel(e) {
-		this.log.debug(G[G.GetChannel], `📻 Requesting Channel: ${e}`);
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.GetChannel], `📻 Requesting Channel: ${e}`);
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getChannelRequest",
 			value: e + 1
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async getConfig(e) {
-		this.log.debug(G[G.GetConfig], "⚙️ Requesting config");
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.GetConfig], "⚙️ Requesting config");
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getConfigRequest",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async getModuleConfig(e) {
-		this.log.debug(G[G.GetModuleConfig], "⚙️ Requesting module config");
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.GetModuleConfig], "⚙️ Requesting module config");
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getModuleConfigRequest",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async getOwner() {
-		this.log.debug(G[G.GetOwner], "👤 Requesting owner");
-		let e = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.GetOwner], "👤 Requesting owner");
+		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getOwnerRequest",
 			value: !0
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, e), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async getMetadata(e) {
-		this.log.debug(G[G.GetMetadata], `🏷️ Requesting metadata from ${e}`);
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.GetMetadata], `🏷️ Requesting metadata from ${e}`);
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getDeviceMetadataRequest",
 			value: !0
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, e, xc.Admin);
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, e, Cc.Admin);
 	}
 	async clearChannel(e) {
-		this.log.debug(G[G.ClearChannel], `📻 Clearing Channel ${e}`);
-		let t = j(zr.ChannelSchema, {
+		this.log.debug(U[U.ClearChannel], `📻 Clearing Channel ${e}`);
+		let t = A(Vr.ChannelSchema, {
 			index: e,
-			role: zr.Channel_Role.DISABLED
-		}), n = j(U.AdminMessageSchema, { payloadVariant: {
+			role: Vr.Channel_Role.DISABLED
+		}), n = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setChannel",
 			value: t
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, n), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, n), R.PortNum.ADMIN_APP, "self");
 	}
 	async beginEditSettings() {
 		this.events.onPendingSettingsChange.dispatch(!0);
-		let e = j(U.AdminMessageSchema, { payloadVariant: {
+		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "beginEditSettings",
 			value: !0
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, e), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async commitEditSettings() {
 		this.events.onPendingSettingsChange.dispatch(!1);
-		let e = j(U.AdminMessageSchema, { payloadVariant: {
+		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "commitEditSettings",
 			value: !0
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, e), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async resetNodes() {
-		this.log.debug(G[G.ResetNodes], "📻 Resetting NodeDB");
-		let e = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.ResetNodes], "📻 Resetting NodeDB");
+		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "nodedbReset",
 			value: 1
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, e), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async removeNodeByNum(e) {
-		this.log.debug(G[G.RemoveNodeByNum], `📻 Removing Node ${e} from NodeDB`);
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.RemoveNodeByNum], `📻 Removing Node ${e} from NodeDB`);
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "removeByNodenum",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async shutdown(e) {
-		this.log.debug(G[G.Shutdown], `🔌 Shutting down ${e > 2 ? "now" : `in ${e} seconds`}`);
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.Shutdown], `🔌 Shutting down ${e > 2 ? "now" : `in ${e} seconds`}`);
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "shutdownSeconds",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async reboot(e) {
-		this.log.debug(G[G.Reboot], `🔌 Rebooting node ${e === 0 ? "now" : `in ${e} seconds`}`);
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.Reboot], `🔌 Rebooting node ${e === 0 ? "now" : `in ${e} seconds`}`);
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "rebootSeconds",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async rebootOta(e) {
-		this.log.debug(G[G.RebootOta], `🔌 Rebooting into OTA mode ${e === 0 ? "now" : `in ${e} seconds`}`);
-		let t = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.RebootOta], `🔌 Rebooting into OTA mode ${e === 0 ? "now" : `in ${e} seconds`}`);
+		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "rebootOtaSeconds",
 			value: e
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, t), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async factoryResetDevice() {
-		this.log.debug(G[G.FactoryReset], "♻️ Factory resetting device");
-		let e = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.FactoryReset], "♻️ Factory resetting device");
+		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "factoryResetDevice",
 			value: 1
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, e), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async factoryResetConfig() {
-		this.log.debug(G[G.FactoryReset], "♻️ Factory resetting config");
-		let e = j(U.AdminMessageSchema, { payloadVariant: {
+		this.log.debug(U[U.FactoryReset], "♻️ Factory resetting config");
+		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "factoryResetConfig",
 			value: 1
 		} });
-		return await this.sendPacket(N(U.AdminMessageSchema, e), B.PortNum.ADMIN_APP, "self");
+		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	configure() {
-		this.log.debug(G[G.Configure], "⚙️ Requesting device configuration"), this.updateDeviceStatus(yc.DeviceConfiguring);
-		let e = j(V.ToRadioSchema, { payloadVariant: {
+		this.log.debug(U[U.Configure], "⚙️ Requesting device configuration"), this.updateDeviceStatus(xc.DeviceConfiguring);
+		let e = A(z.ToRadioSchema, { payloadVariant: {
 			case: "wantConfigId",
 			value: this.configId
 		} });
-		return this.sendRaw(N(V.ToRadioSchema, e)).catch((e) => {
-			throw this.deviceStatus === yc.DeviceDisconnected ? Error("Device connection lost") : e;
+		return this.sendRaw(M(z.ToRadioSchema, e)).catch((e) => {
+			throw this.deviceStatus === xc.DeviceDisconnected ? Error("Device connection lost") : e;
 		});
 	}
 	heartbeat() {
-		this.log.debug(G[G.Ping], "❤️ Send heartbeat ping to radio");
-		let e = j(V.ToRadioSchema, { payloadVariant: {
+		this.log.debug(U[U.Ping], "❤️ Send heartbeat ping to radio");
+		let e = A(z.ToRadioSchema, { payloadVariant: {
 			case: "heartbeat",
 			value: {}
 		} });
-		return this.sendRaw(N(V.ToRadioSchema, e));
+		return this.sendRaw(M(z.ToRadioSchema, e));
 	}
 	setHeartbeatInterval(e) {
 		this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this._heartbeatIntervalId = setInterval(() => {
 			this.heartbeat().catch((e) => {
-				this.log.error(G[G.Ping], `⚠️ Unable to send heartbeat: ${e.message}`);
+				this.log.error(U[U.Ping], `⚠️ Unable to send heartbeat: ${e.message}`);
 			});
 		}, e);
 	}
 	async traceRoute(e) {
-		let t = j(V.RouteDiscoverySchema, { route: [] });
-		return await this.sendPacket(N(V.RouteDiscoverySchema, t), B.PortNum.TRACEROUTE_APP, e);
+		let t = A(z.RouteDiscoverySchema, { route: [] });
+		return await this.sendPacket(M(z.RouteDiscoverySchema, t), R.PortNum.TRACEROUTE_APP, e);
 	}
 	async requestPosition(e) {
-		return await this.sendPacket(/* @__PURE__ */ new Uint8Array(), B.PortNum.POSITION_APP, e);
+		return await this.sendPacket(/* @__PURE__ */ new Uint8Array(), R.PortNum.POSITION_APP, e);
 	}
 	updateDeviceStatus(e) {
 		e !== this.deviceStatus && this.events.onDeviceStatus.dispatch(e);
@@ -10505,7 +10505,7 @@ var _c = class {
 		this.queue.clear();
 	}
 	async disconnect() {
-		this.log.debug(G[G.Disconnect], "🔌 Disconnecting from device"), this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this.complete(), await this.transport.toDevice.close(), await this.transport.disconnect();
+		this.log.debug(U[U.Disconnect], "🔌 Disconnecting from device"), this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this.complete(), await this.transport.toDevice.close(), await this.transport.disconnect();
 	}
 	handleMeshPacket(e) {
 		switch (this.events.onMeshPacket.dispatch(e), e.from !== this.myNodeInfo.myNodeNum && this.events.onMeshHeartbeat.dispatch(/* @__PURE__ */ new Date()), e.payloadVariant.case) {
@@ -10513,7 +10513,7 @@ var _c = class {
 				this.handleDecodedPacket(e.payloadVariant.value, e);
 				break;
 			case "encrypted":
-				this.log.debug(G[G.HandleMeshPacket], "🔐 Device received encrypted data packet, ignoring.");
+				this.log.debug(U[U.HandleMeshPacket], "🔐 Device received encrypted data packet, ignoring.");
 				break;
 			default: throw Error(`Unhandled case ${e.payloadVariant.case}`);
 		}
@@ -10522,43 +10522,43 @@ var _c = class {
 		let n, r, i = {
 			id: t.id,
 			rxTime: /* @__PURE__ */ new Date(t.rxTime * 1e3),
-			type: t.to === ec.broadcastNum ? "broadcast" : "direct",
+			type: t.to === nc.broadcastNum ? "broadcast" : "direct",
 			from: t.from,
 			to: t.to,
 			channel: t.channel
 		};
-		switch (this.log.trace(G[G.HandleMeshPacket], `📦 Received ${B.PortNum[e.portnum]} packet`), e.portnum) {
-			case B.PortNum.TEXT_MESSAGE_APP:
+		switch (this.log.trace(U[U.HandleMeshPacket], `📦 Received ${R.PortNum[e.portnum]} packet`), e.portnum) {
+			case R.PortNum.TEXT_MESSAGE_APP:
 				this.events.onMessagePacket.dispatch({
 					...i,
 					data: new TextDecoder().decode(e.payload)
 				});
 				break;
-			case B.PortNum.REMOTE_HARDWARE_APP:
+			case R.PortNum.REMOTE_HARDWARE_APP:
 				this.events.onRemoteHardwarePacket.dispatch({
 					...i,
-					data: Mr(Rs.HardwareMessageSchema, e.payload)
+					data: Nr(Bs.HardwareMessageSchema, e.payload)
 				});
 				break;
-			case B.PortNum.POSITION_APP:
+			case R.PortNum.POSITION_APP:
 				this.events.onPositionPacket.dispatch({
 					...i,
-					data: Mr(V.PositionSchema, e.payload)
+					data: Nr(z.PositionSchema, e.payload)
 				});
 				break;
-			case B.PortNum.NODEINFO_APP:
+			case R.PortNum.NODEINFO_APP:
 				this.events.onUserPacket.dispatch({
 					...i,
-					data: Mr(V.UserSchema, e.payload)
+					data: Nr(z.UserSchema, e.payload)
 				});
 				break;
-			case B.PortNum.ROUTING_APP:
-				switch (r = Mr(V.RoutingSchema, e.payload), this.events.onRoutingPacket.dispatch({
+			case R.PortNum.ROUTING_APP:
+				switch (r = Nr(z.RoutingSchema, e.payload), this.events.onRoutingPacket.dispatch({
 					...i,
 					data: r
 				}), r.variant.case) {
 					case "errorReason":
-						r.variant.value === V.Routing_Error.NONE ? this.queue.processAck(e.requestId) : this.queue.processError({
+						r.variant.value === z.Routing_Error.NONE ? this.queue.processAck(e.requestId) : this.queue.processError({
 							id: e.requestId,
 							error: r.variant.value
 						});
@@ -10568,8 +10568,8 @@ var _c = class {
 					default: throw Error(`Unhandled case ${r.variant.case}`);
 				}
 				break;
-			case B.PortNum.ADMIN_APP:
-				switch (n = Mr(U.AdminMessageSchema, e.payload), n.payloadVariant.case) {
+			case R.PortNum.ADMIN_APP:
+				switch (n = Nr(V.AdminMessageSchema, e.payload), n.payloadVariant.case) {
 					case "getChannelResponse":
 						this.events.onChannelPacket.dispatch(n.payloadVariant.value);
 						break;
@@ -10586,123 +10586,123 @@ var _c = class {
 						this.events.onModuleConfigPacket.dispatch(n.payloadVariant.value);
 						break;
 					case "getDeviceMetadataResponse":
-						this.log.debug(G[G.GetMetadata], `🏷️ Received metadata packet from ${e.source}`), this.events.onDeviceMetadataPacket.dispatch({
+						this.log.debug(U[U.GetMetadata], `🏷️ Received metadata packet from ${e.source}`), this.events.onDeviceMetadataPacket.dispatch({
 							...i,
 							data: n.payloadVariant.value
 						});
 						break;
 					case "getCannedMessageModuleMessagesResponse":
-						this.log.debug(G[G.GetMetadata], "🥫 Received CannedMessage Module Messages response packet"), this.events.onCannedMessageModulePacket.dispatch({
+						this.log.debug(U[U.GetMetadata], "🥫 Received CannedMessage Module Messages response packet"), this.events.onCannedMessageModulePacket.dispatch({
 							...i,
 							data: n.payloadVariant.value
 						});
 						break;
-					default: this.log.error(G[G.HandleMeshPacket], `⚠️ Received unhandled AdminMessage, type ${n.payloadVariant.case ?? "undefined"}`, e.payload);
+					default: this.log.error(U[U.HandleMeshPacket], `⚠️ Received unhandled AdminMessage, type ${n.payloadVariant.case ?? "undefined"}`, e.payload);
 				}
 				break;
-			case B.PortNum.WAYPOINT_APP:
+			case R.PortNum.WAYPOINT_APP:
 				this.events.onWaypointPacket.dispatch({
 					...i,
-					data: Mr(V.WaypointSchema, e.payload)
+					data: Nr(z.WaypointSchema, e.payload)
 				});
 				break;
-			case B.PortNum.AUDIO_APP:
+			case R.PortNum.AUDIO_APP:
 				this.events.onAudioPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.DETECTION_SENSOR_APP:
+			case R.PortNum.DETECTION_SENSOR_APP:
 				this.events.onDetectionSensorPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.REPLY_APP:
+			case R.PortNum.REPLY_APP:
 				this.events.onPingPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.IP_TUNNEL_APP:
+			case R.PortNum.IP_TUNNEL_APP:
 				this.events.onIpTunnelPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.PAXCOUNTER_APP:
+			case R.PortNum.PAXCOUNTER_APP:
 				this.events.onPaxcounterPacket.dispatch({
 					...i,
-					data: Mr(Ds.PaxcountSchema, e.payload)
+					data: Nr(ks.PaxcountSchema, e.payload)
 				});
 				break;
-			case B.PortNum.SERIAL_APP:
+			case R.PortNum.SERIAL_APP:
 				this.events.onSerialPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.STORE_FORWARD_APP:
+			case R.PortNum.STORE_FORWARD_APP:
 				this.events.onStoreForwardPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.RANGE_TEST_APP:
+			case R.PortNum.RANGE_TEST_APP:
 				this.events.onRangeTestPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.TELEMETRY_APP:
+			case R.PortNum.TELEMETRY_APP:
 				this.events.onTelemetryPacket.dispatch({
 					...i,
-					data: Mr(xa.TelemetrySchema, e.payload)
+					data: Nr(Ca.TelemetrySchema, e.payload)
 				});
 				break;
-			case B.PortNum.ZPS_APP:
+			case R.PortNum.ZPS_APP:
 				this.events.onZpsPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.SIMULATOR_APP:
+			case R.PortNum.SIMULATOR_APP:
 				this.events.onSimulatorPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.TRACEROUTE_APP:
+			case R.PortNum.TRACEROUTE_APP:
 				this.events.onTraceRoutePacket.dispatch({
 					...i,
-					data: Mr(V.RouteDiscoverySchema, e.payload)
+					data: Nr(z.RouteDiscoverySchema, e.payload)
 				});
 				break;
-			case B.PortNum.NEIGHBORINFO_APP:
+			case R.PortNum.NEIGHBORINFO_APP:
 				this.events.onNeighborInfoPacket.dispatch({
 					...i,
-					data: Mr(V.NeighborInfoSchema, e.payload)
+					data: Nr(z.NeighborInfoSchema, e.payload)
 				});
 				break;
-			case B.PortNum.ATAK_PLUGIN:
+			case R.PortNum.ATAK_PLUGIN:
 				this.events.onAtakPluginPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.MAP_REPORT_APP:
+			case R.PortNum.MAP_REPORT_APP:
 				this.events.onMapReportPacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.PRIVATE_APP:
+			case R.PortNum.PRIVATE_APP:
 				this.events.onPrivatePacket.dispatch({
 					...i,
 					data: e.payload
 				});
 				break;
-			case B.PortNum.ATAK_FORWARDER:
+			case R.PortNum.ATAK_FORWARDER:
 				this.events.onAtakForwarderPacket.dispatch({
 					...i,
 					data: e.payload
@@ -10711,7 +10711,7 @@ var _c = class {
 			default: throw Error(`Unhandled case ${e.portnum}`);
 		}
 	}
-}, Kc = class e {
+}, Jc = class e {
 	static async create(t) {
 		let n = await navigator.serial.requestPort();
 		return await n.open({ baudRate: t || 115200 }), new e(n);
@@ -10720,18 +10720,18 @@ var _c = class {
 		return t.readable && t.writable || await t.open({ baudRate: n || 115200 }), new e(t);
 	}
 	constructor(e) {
-		if (this.pipePromise = null, this.lastStatus = W.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, !e.readable || !e.writable) throw Error("Stream not accessible");
+		if (this.pipePromise = null, this.lastStatus = H.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, !e.readable || !e.writable) throw Error("Stream not accessible");
 		this.connection = e, this.portReadable = e.readable, this.abortController = new AbortController();
-		let t = this.abortController, n = Uc.toDeviceStream();
+		let t = this.abortController, n = Gc.toDeviceStream();
 		this.pipePromise = n.readable.pipeTo(e.writable, { signal: this.abortController.signal }).catch((e) => {
-			t.signal.aborted || (console.error("Error piping data to serial port:", e), this.connection.close().catch(() => {}), this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "write-error"));
+			t.signal.aborted || (console.error("Error piping data to serial port:", e), this.connection.close().catch(() => {}), this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "write-error"));
 		}), this._toDevice = n.writable, this._fromDevice = new ReadableStream({ start: async (e) => {
-			this.fromDeviceController = e, this.emitStatus(W.DeviceStatusEnum.DeviceConnecting);
-			let t = this.portReadable.pipeThrough(Uc.fromDeviceStream()), n = t.getReader(), r = (e) => {
+			this.fromDeviceController = e, this.emitStatus(H.DeviceStatusEnum.DeviceConnecting);
+			let t = this.portReadable.pipeThrough(Gc.fromDeviceStream()), n = t.getReader(), r = (e) => {
 				let { port: t } = e;
-				t && t === this.connection && this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "serial-disconnected");
+				t && t === this.connection && this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "serial-disconnected");
 			};
-			navigator.serial.addEventListener("disconnect", r), this.emitStatus(W.DeviceStatusEnum.DeviceConnected);
+			navigator.serial.addEventListener("disconnect", r), this.emitStatus(H.DeviceStatusEnum.DeviceConnected);
 			try {
 				for (;;) {
 					let { value: t, done: r } = await n.read();
@@ -10740,7 +10740,7 @@ var _c = class {
 				}
 				e.close();
 			} catch (n) {
-				this.closingByUser || this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "read-error"), e.error(n instanceof Error ? n : Error(String(n)));
+				this.closingByUser || this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "read-error"), e.error(n instanceof Error ? n : Error(String(n)));
 				try {
 					await t.cancel();
 				} catch {}
@@ -10773,28 +10773,28 @@ var _c = class {
 		} catch (e) {
 			console.warn("Could not cleanly disconnect serial port:", e);
 		} finally {
-			this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "user"), this.closingByUser = !1;
+			this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "user"), this.closingByUser = !1;
 		}
 	}
 	async reconnect() {
-		this.emitStatus(W.DeviceStatusEnum.DeviceConnecting, "reconnect");
+		this.emitStatus(H.DeviceStatusEnum.DeviceConnecting, "reconnect");
 		try {
 			if (!this.connection.readable || !this.connection.writable) throw Error("Stream not accessible");
 			this.portReadable = this.connection.readable, this.abortController = new AbortController();
 			let e = this.abortController;
-			this.pipePromise = Uc.toDeviceStream().readable.pipeTo(this.connection.writable, { signal: this.abortController.signal }).catch((t) => {
-				e.signal.aborted || (console.error("Error piping data to serial port (reconnect):", t), this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "write-error"));
-			}), this.emitStatus(W.DeviceStatusEnum.DeviceConnected, "reconnected");
+			this.pipePromise = Gc.toDeviceStream().readable.pipeTo(this.connection.writable, { signal: this.abortController.signal }).catch((t) => {
+				e.signal.aborted || (console.error("Error piping data to serial port (reconnect):", t), this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "write-error"));
+			}), this.emitStatus(H.DeviceStatusEnum.DeviceConnected, "reconnected");
 		} catch (e) {
-			throw this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "reconnect-failed"), e;
+			throw this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "reconnect-failed"), e;
 		}
 	}
 };
 // node_modules/@meshtastic/transport-web-bluetooth/dist/mod.js
-function qc(e) {
+function Yc(e) {
 	return e.buffer instanceof ArrayBuffer && e.byteOffset === 0 && e.byteLength === e.buffer.byteLength ? e.buffer : e.slice().buffer;
 }
-var Jc = class e {
+var Xc = class e {
 	static {
 		this.ToRadioUuid = "f75c76d2-129e-4dad-a1dd-7866124401e7";
 	}
@@ -10822,23 +10822,23 @@ var Jc = class e {
 		return new e(i, a, o, n);
 	}
 	constructor(e, t, n, r) {
-		this.lastStatus = W.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.reading = !1, this.onGattDisconnected = () => {
-			this.closingByUser || this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "gatt-disconnected");
+		this.lastStatus = H.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.reading = !1, this.onGattDisconnected = () => {
+			this.closingByUser || this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "gatt-disconnected");
 		}, this.onFromNumChanged = () => {
 			this.readFromRadio();
 		}, this.toRadioCharacteristic = e, this.fromRadioCharacteristic = t, this.fromNumCharacteristic = n, this.gattServer = r, this._fromDevice = new ReadableStream({ start: async (e) => {
-			this.fromDeviceController = e, this.emitStatus(W.DeviceStatusEnum.DeviceConnecting), this.gattServer.device.addEventListener("gattserverdisconnected", this.onGattDisconnected);
+			this.fromDeviceController = e, this.emitStatus(H.DeviceStatusEnum.DeviceConnecting), this.gattServer.device.addEventListener("gattserverdisconnected", this.onGattDisconnected);
 			try {
-				await this.fromNumCharacteristic.startNotifications(), this.fromNumCharacteristic.addEventListener("characteristicvaluechanged", this.onFromNumChanged), this.emitStatus(W.DeviceStatusEnum.DeviceConnected), this.readFromRadio();
+				await this.fromNumCharacteristic.startNotifications(), this.fromNumCharacteristic.addEventListener("characteristicvaluechanged", this.onFromNumChanged), this.emitStatus(H.DeviceStatusEnum.DeviceConnected), this.readFromRadio();
 			} catch {
-				this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "notify-failed"), this.gattServer.device.removeEventListener("gattserverdisconnected", this.onGattDisconnected);
+				this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "notify-failed"), this.gattServer.device.removeEventListener("gattserverdisconnected", this.onGattDisconnected);
 			}
 		} }), this._toDevice = new WritableStream({ write: async (e) => {
 			try {
-				let t = qc(e);
+				let t = Yc(e);
 				await this.toRadioCharacteristic.writeValue(t), this.readFromRadio();
 			} catch (e) {
-				throw this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "write-error"), e;
+				throw this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "write-error"), e;
 			}
 		} });
 	}
@@ -10850,7 +10850,7 @@ var Jc = class e {
 	}
 	disconnect() {
 		try {
-			this.closingByUser = !0, this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "user");
+			this.closingByUser = !0, this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "user");
 			try {
 				this.fromNumCharacteristic.stopNotifications?.();
 			} catch {}
@@ -10873,7 +10873,7 @@ var Jc = class e {
 					});
 				}
 			} catch (e) {
-				throw this.closingByUser || this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "read-error"), e;
+				throw this.closingByUser || this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "read-error"), e;
 			} finally {
 				this.reading = !1;
 			}
@@ -10891,29 +10891,29 @@ var Jc = class e {
 	enqueue(e) {
 		this.fromDeviceController?.enqueue(e);
 	}
-}, Yc = 3e3, Xc = 7e3, Zc = 4e3;
-function Qc(e) {
+}, Zc = 3e3, Qc = 7e3, $c = 4e3;
+function el(e) {
 	return e.buffer instanceof ArrayBuffer && e.byteOffset === 0 && e.byteLength === e.buffer.byteLength ? e.buffer : e.slice().buffer;
 }
-var $c = class e {
+var tl = class e {
 	static async create(t, n) {
 		let r = `${n ? "https" : "http"}://${t}`;
 		return await fetch(`${r}/api/v1/toradio`, { method: "OPTIONS" }), new e(r);
 	}
 	constructor(e) {
-		this.lastStatus = W.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.url = e, this.receiveBatchRequests = !1, this.fetchInterval = Yc, this.fetching = !1, this._toDevice = new WritableStream({ write: async (e) => {
+		this.lastStatus = H.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.url = e, this.receiveBatchRequests = !1, this.fetchInterval = Zc, this.fetching = !1, this._toDevice = new WritableStream({ write: async (e) => {
 			try {
 				await this.writeToRadio(e);
 			} catch (e) {
 				if (!this.closingByUser) {
-					this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "write-timeout" : "write-error");
+					this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "write-timeout" : "write-error");
 					return;
 				}
 				throw e;
 			}
 		} }), this._fromDevice = new ReadableStream({
 			start: (e) => {
-				this.fromDeviceController = e, this.emitStatus(W.DeviceStatusEnum.DeviceConnecting), this.safePoll(), this.interval = setInterval(() => void this.safePoll(), this.fetchInterval);
+				this.fromDeviceController = e, this.emitStatus(H.DeviceStatusEnum.DeviceConnecting), this.safePoll(), this.interval = setInterval(() => void this.safePoll(), this.fetchInterval);
 			},
 			cancel: () => {
 				this.interval && clearInterval(this.interval), this.interval = void 0;
@@ -10925,7 +10925,7 @@ var $c = class e {
 		for (; e.byteLength > 0;) {
 			let t = new AbortController();
 			this.inflightReadController = t;
-			let n = AbortSignal.any([t.signal, AbortSignal.timeout(Xc)]);
+			let n = AbortSignal.any([t.signal, AbortSignal.timeout(Qc)]);
 			try {
 				let t = await fetch(`${this.url}/api/v1/fromradio?all=${this.receiveBatchRequests ? "true" : "false"}`, {
 					method: "GET",
@@ -10933,7 +10933,7 @@ var $c = class e {
 					signal: n
 				});
 				if (!t.ok) throw Error(`fromradio ${t.status} ${t.statusText}`);
-				this.emitStatus(W.DeviceStatusEnum.DeviceConnected), e = await t.arrayBuffer(), e.byteLength > 0 && this.fromDeviceController?.enqueue({
+				this.emitStatus(H.DeviceStatusEnum.DeviceConnected), e = await t.arrayBuffer(), e.byteLength > 0 && this.fromDeviceController?.enqueue({
 					type: "packet",
 					data: new Uint8Array(e)
 				});
@@ -10947,13 +10947,13 @@ var $c = class e {
 			let t = await fetch(`${this.url}/api/v1/toradio`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/x-protobuf" },
-				body: Qc(e),
-				signal: AbortSignal.timeout(Zc)
+				body: el(e),
+				signal: AbortSignal.timeout($c)
 			});
 			if (!t.ok) throw Error(`toradio ${t.status} ${t.statusText}`);
 		} catch (e) {
 			if (!this.closingByUser) {
-				this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "write-timeout" : "write-error");
+				this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "write-timeout" : "write-error");
 				return;
 			}
 			throw e;
@@ -10970,7 +10970,7 @@ var $c = class e {
 		try {
 			this.inflightReadController?.abort();
 		} catch {}
-		return this.inflightReadController = void 0, this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, "user"), Promise.resolve();
+		return this.inflightReadController = void 0, this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "user"), Promise.resolve();
 	}
 	emitStatus(e, t) {
 		e !== this.lastStatus && (this.lastStatus = e, this.fromDeviceController?.enqueue({
@@ -10990,18 +10990,18 @@ var $c = class e {
 			try {
 				await this.readFromRadio();
 			} catch (e) {
-				this.closingByUser || this.emitStatus(W.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "read-timeout" : "read-error");
+				this.closingByUser || this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "read-timeout" : "read-error");
 			} finally {
 				this.fetching = !1;
 			}
 		}
 	}
-}, el = 7, tl = 2, nl = (e) => String(e ?? "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-async function rl(e) {
-	if (e = nl(e), !e) throw p("Bitte die Adresse des Geräts eingeben (steht auf dem Gerät unter Menü → WLAN & Web).");
+}, nl = 7, rl = 2, il = (e) => String(e ?? "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+async function al(e) {
+	if (e = il(e), !e) throw p("Bitte die Adresse des Geräts eingeben (steht auf dem Gerät unter Menü → WLAN & Web).");
 	let t;
 	try {
-		t = await $c.create(e, !0);
+		t = await tl.create(e, !0);
 	} catch {
 		throw Object.assign(p(`Das Gerät unter ${e} ist nicht erreichbar.`), { unreachable: !0 });
 	}
@@ -11011,7 +11011,7 @@ async function rl(e) {
 		await n(e), setTimeout(() => void t.safePoll(), 30);
 	}, t;
 }
-function il(e, t, n, r) {
+function ol(e, t, n, r) {
 	let i = Date.now();
 	e.events.onFromRadio.subscribe(() => i = Date.now());
 	let a = setInterval(() => {
@@ -11021,11 +11021,11 @@ function il(e, t, n, r) {
 	}, 3e3);
 	return () => clearInterval(a);
 }
-var al = (e, t) => {
+var sl = (e, t) => {
 	let n = (e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
-}, ol = class {
+}, cl = class {
 	constructor(e, t) {
 		this.onText = e, this.onStatus = t, this.device = null, this.kind = null;
 	}
@@ -11035,7 +11035,7 @@ var al = (e, t) => {
 	async connect(e, t) {
 		this.device && await this.disconnect(), this.onStatus("verbinde …", !1);
 		try {
-			let n = e === "serial" ? await Kc.create(115200) : e === "wlan" ? await rl(t) : await Jc.create(), r = new Gc(n);
+			let n = e === "serial" ? await Jc.create(115200) : e === "wlan" ? await al(t) : await Xc.create(), r = new qc(n);
 			this.device = r, this.transport = n, this.kind = e, this.ready = !1, r.events.onMeshPacket.subscribe((e) => {
 				let t = e?.payloadVariant?.case === "decoded" ? e.payloadVariant.value : null;
 				if (t && t.portnum === 287) {
@@ -11043,9 +11043,9 @@ var al = (e, t) => {
 					e.startsWith("m|") && (this.version = e.split("|")[2]), e !== "hb" && this.onText(e);
 				}
 			}), r.events.onDeviceStatus.subscribe((e) => {
-				e === el && !this.ready ? (this.ready = !0, this.stopWatch?.(), this.stopWatch = il(r, (e) => this.send(e), () => al(this.version, "0.7.7"), () => {
+				e === nl && !this.ready ? (this.ready = !0, this.stopWatch?.(), this.stopWatch = ol(r, (e) => this.send(e), () => sl(this.version, "0.7.7"), () => {
 					this.device === r && (this.cleanup(r, n), this.onStatus("Verbindung verloren (Gerät neu gestartet?)", !1));
-				}), this.onStatus("verbunden", !0)) : e === tl && this.device === r && !this.closing && (this.cleanup(r, n), this.onStatus("Verbindung verloren", !1));
+				}), this.onStatus("verbunden", !0)) : e === rl && this.device === r && !this.closing && (this.cleanup(r, n), this.onStatus("Verbindung verloren", !1));
 			}), r.configure().catch(() => {});
 		} catch (e) {
 			throw this.device = null, this.onStatus("nicht verbunden", !1), e;
@@ -11069,46 +11069,46 @@ var al = (e, t) => {
 	async disconnect() {
 		this.closing = !0, await this.cleanup(this.device, this.transport), this.closing = !1, this.onStatus("nicht verbunden", !1);
 	}
-}, sl = .01, cl = .015, ll = 1e-5, ul = 1, dl = 2, fl = 3, pl = 4, ml = 5, hl = 6, gl = 7, _l = 8, vl = 20, yl = 21, bl = 22, xl = 23, Sl = 24, Cl = {
-	motorway: [ul, 1],
-	trunk: [ul, 1],
-	primary: [ul, 1],
-	secondary: [ul, 1],
-	motorway_link: [ul, 1],
-	trunk_link: [ul, 1],
-	primary_link: [ul, 1],
-	tertiary: [dl, 1],
-	secondary_link: [dl, 1],
-	tertiary_link: [dl, 1],
-	unclassified: [fl, 2],
-	residential: [fl, 2],
-	living_street: [fl, 2],
-	service: [fl, 3],
-	track: [pl, 2],
-	pedestrian: [ml, 3],
-	footway: [ml, 3],
-	path: [ml, 3],
-	cycleway: [ml, 3],
-	bridleway: [ml, 3],
-	steps: [ml, 3]
-}, wl = {
-	city: [vl, 1],
-	town: [yl, 1],
-	village: [bl, 1],
-	suburb: [xl, 1],
-	hamlet: [bl, 2]
-}, Tl = /* @__PURE__ */ new Set([
-	ul,
-	hl,
-	gl,
+}, ll = .01, ul = .015, dl = 1e-5, fl = 1, pl = 2, ml = 3, hl = 4, gl = 5, _l = 6, vl = 7, yl = 8, bl = 20, xl = 21, Sl = 22, Cl = 23, wl = 24, Tl = {
+	motorway: [fl, 1],
+	trunk: [fl, 1],
+	primary: [fl, 1],
+	secondary: [fl, 1],
+	motorway_link: [fl, 1],
+	trunk_link: [fl, 1],
+	primary_link: [fl, 1],
+	tertiary: [pl, 1],
+	secondary_link: [pl, 1],
+	tertiary_link: [pl, 1],
+	unclassified: [ml, 2],
+	residential: [ml, 2],
+	living_street: [ml, 2],
+	service: [ml, 3],
+	track: [hl, 2],
+	pedestrian: [gl, 3],
+	footway: [gl, 3],
+	path: [gl, 3],
+	cycleway: [gl, 3],
+	bridleway: [gl, 3],
+	steps: [gl, 3]
+}, El = {
+	city: [bl, 1],
+	town: [xl, 1],
+	village: [Sl, 1],
+	suburb: [Cl, 1],
+	hamlet: [Sl, 2]
+}, Dl = /* @__PURE__ */ new Set([
+	fl,
 	_l,
 	vl,
-	yl
-]), El = {
+	yl,
+	bl,
+	xl
+]), Ol = {
 	lat: .8,
 	lon: 1.2
-}, Dl = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
-async function Ol([e, t, n, r], i = () => {}, a = !1) {
+}, kl = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+async function Al([e, t, n, r], i = () => {}, a = !1) {
 	let o = `[out:json][timeout:180];
 (
   way${a ? "[\"highway\"~\"^(motorway|trunk|primary|secondary|tertiary)(_link)?$\"]" : "[\"highway\"]"}(${e},${t},${n},${r});
@@ -11120,7 +11120,7 @@ async function Ol([e, t, n, r], i = () => {}, a = !1) {
 );
 out geom;`, s;
 	for (let e = 0; e < 4; e++) {
-		let t = Dl[e % Dl.length];
+		let t = kl[e % kl.length];
 		try {
 			i(e ? `OpenStreetMap-Server ausgelastet, neuer Versuch (${e + 1}/4) …` : "Lade OpenStreetMap-Daten …");
 			let n = await fetch(t, {
@@ -11135,31 +11135,31 @@ out geom;`, s;
 	}
 	throw Error("OpenStreetMap-Daten nicht erreichbar (" + (s?.message ?? s) + "). Bitte später nochmal versuchen.");
 }
-function kl(e) {
+function jl(e) {
 	let t = e.tags ?? {};
-	return e.type === "node" ? wl[t.place] && t.name ? [...wl[t.place], t.name] : t.name && (t.amenity || t.railway === "station") ? [
-		Sl,
+	return e.type === "node" ? El[t.place] && t.name ? [...El[t.place], t.name] : t.name && (t.amenity || t.railway === "station") ? [
+		wl,
 		3,
 		t.name
-	] : null : Cl[t.highway] ? t.area === "yes" ? null : [...Cl[t.highway], null] : t.railway ? [
-		hl,
+	] : null : Tl[t.highway] ? t.area === "yes" ? null : [...Tl[t.highway], null] : t.railway ? [
+		_l,
 		1,
 		null
 	] : t.waterway === "river" || t.waterway === "canal" ? [
-		gl,
+		vl,
 		1,
 		null
 	] : t.waterway === "stream" ? [
-		gl,
+		vl,
 		3,
 		null
 	] : t.natural === "water" ? [
-		_l,
+		yl,
 		1,
 		null
 	] : null;
 }
-function Al(e, t, n) {
+function Ml(e, t, n) {
 	if (e.length < 3) return e;
 	let r = Math.cos(n * Math.PI / 180), i = e.map(([e, t]) => [t * 111320 * r, e * 110540]), a = Array(e.length).fill(!1);
 	a[0] = a[e.length - 1] = !0;
@@ -11174,7 +11174,7 @@ function Al(e, t, n) {
 	}
 	return e.filter((e, t) => a[t]);
 }
-function jl(e, t, n) {
+function Nl(e, t, n) {
 	let r = [e[0]];
 	for (let i = 1; i < e.length; i++) {
 		let [a, o] = e[i - 1], [s, c] = e[i], l = Math.floor(Math.max(Math.abs(s - a) / t, Math.abs(c - o) / n));
@@ -11183,20 +11183,20 @@ function jl(e, t, n) {
 	}
 	return r;
 }
-var Ml = class {
+var Pl = class {
 	constructor([e, t, n, r]) {
 		Object.assign(this, {
 			s: e,
 			w: t,
 			n,
 			e: r
-		}), this.nx = Math.max(1, Math.ceil((r - t) / cl)), this.ny = Math.max(1, Math.ceil((n - e) / sl)), this.tiles = Array.from({ length: this.nx * this.ny }, () => []);
+		}), this.nx = Math.max(1, Math.ceil((r - t) / ul)), this.ny = Math.max(1, Math.ceil((n - e) / ll)), this.tiles = Array.from({ length: this.nx * this.ny }, () => []);
 	}
 	tileOf(e, t) {
-		return [Math.min(this.nx - 1, Math.max(0, Math.floor((t - this.w) / cl))), Math.min(this.ny - 1, Math.max(0, Math.floor((e - this.s) / sl)))];
+		return [Math.min(this.nx - 1, Math.max(0, Math.floor((t - this.w) / ul))), Math.min(this.ny - 1, Math.max(0, Math.floor((e - this.s) / ll)))];
 	}
 	put(e, t, n, r, i = null) {
-		let a = this.s + t * sl, o = this.w + e * cl, s = r.map(([e, t]) => [Math.round((e - a) / ll), Math.round((t - o) / ll)]), c = s.map((e, t) => t ? [e[0] - s[t - 1][0], e[1] - s[t - 1][1]] : e);
+		let a = this.s + t * ll, o = this.w + e * ul, s = r.map(([e, t]) => [Math.round((e - a) / dl), Math.round((t - o) / dl)]), c = s.map((e, t) => t ? [e[0] - s[t - 1][0], e[1] - s[t - 1][1]] : e);
 		if (c.some((e) => e.some((e) => e < -32768 || e > 32767))) return;
 		let l = [c[0], ...c.slice(1).filter((e) => e[0] || e[1])];
 		if (i === null && l.length < 2) return;
@@ -11210,7 +11210,7 @@ var Ml = class {
 	}
 	addLine(e, t) {
 		if (t.filter(([e, t]) => e >= this.s - .02 && e <= this.n + .02 && t >= this.w - .03 && t <= this.e + .03).length < 2) return;
-		t = jl(t, sl / 2, cl / 2);
+		t = Nl(t, ll / 2, ul / 2);
 		let n = [], r = null;
 		for (let i = 0; i < t.length; i++) {
 			let a = this.tileOf(...t[i]);
@@ -11240,29 +11240,29 @@ var Ml = class {
 		}), r;
 	}
 };
-function Nl(e, t, n, r) {
-	let i = new Ml(t), a = (t[0] + t[2]) / 2;
+function Fl(e, t, n, r) {
+	let i = new Pl(t), a = (t[0] + t[2]) / 2;
 	for (let t of e.elements) {
-		let e = kl(t);
+		let e = jl(t);
 		if (!e || e[1] > Math.max(n, 1)) continue;
 		let [o, , s] = e;
-		if (n !== 0 || Tl.has(o)) {
+		if (n !== 0 || Dl.has(o)) {
 			if (t.type === "node") i.addPoint(o, t.lat, t.lon, s);
 			else if (t.geometry) {
 				let e = t.geometry.filter(Boolean).map((e) => [e.lat, e.lon]);
-				e.length >= 2 && i.addLine(o, Al(e, r, a));
+				e.length >= 2 && i.addLine(o, Ml(e, r, a));
 			}
 		}
 	}
 	return i.build(n);
 }
-async function Pl(e, t, n = 700, r = 1, i = () => {}) {
+async function Il(e, t, n = 700, r = 1, i = () => {}) {
 	let a = null;
 	for (let o = r; o < 4 && !(!a && o > r); o++) {
 		let r = !1;
 		for (let s of [6, 10]) {
 			i(`Baue Detailstufe ${o} …`), await new Promise((e) => setTimeout(e, 0));
-			let c = Nl(e, t, o, s);
+			let c = Fl(e, t, o, s);
 			if (c.length / 1024 <= n) {
 				a = {
 					bytes: c,
@@ -11277,72 +11277,72 @@ async function Pl(e, t, n = 700, r = 1, i = () => {}) {
 	return a;
 }
 // src/map-main.js
-var Fl = "thinkkira-waypoints", Il = 64, Ll = 19, Rl, zl, Bl, Vl, q = Yl(), Hl = null, J = {
+var Ll = "thinkkira-waypoints", Rl = 64, zl = 19, Bl, Vl, Hl, Ul, G = Zl(), Wl = null, K = {
 	status: "nicht verbunden",
 	host: localStorage.getItem("tk-wlan-host") ?? "",
 	version: null,
 	dev: null,
 	buf: [],
 	uploading: !1
-}, Ul = new ol(Wl, (e, t) => {
-	J.status = e, J.dev = null, Zu = null, Qu = !1, Eu = null, t && ["get", "wpl"].forEach((e) => Ul.send(e)), $(), e.startsWith("Verbindung verloren") && Q(e + " Bitte neu verbinden.", !0);
+}, Gl = new cl(Kl, (e, t) => {
+	K.status = e, K.dev = null, td = null, nd = !1, rd = [], Ou = null, t && ["get", "wpl"].forEach((e) => Gl.send(e)), $(), e.startsWith("Verbindung verloren") && Z(e + " Bitte neu verbinden.", !0);
 });
-function Wl(e) {
-	Au = Date.now();
+function Kl(e) {
+	Mu = Date.now();
 	let t = e.split("|");
-	if (t[0] === "m") J.version = t[2];
-	else if (t[0] === "p" && t[1] === "end") J.dev = J.buf, J.buf = [];
-	else if (t[0] === "p") J.buf.push({
+	if (t[0] === "m") K.version = t[2];
+	else if (t[0] === "p" && t[1] === "end") K.dev = K.buf, K.buf = [];
+	else if (t[0] === "p") K.buf.push({
 		name: t[2],
 		lat: t[3] * 1e-7,
 		lon: t[4] * 1e-7
 	});
-	else if (t[0] === "t") return Fu(e.slice(2));
-	else if (t[0] === "R") return od(t);
-	else if (t[0] === "err") Qu = !1, Q("Gerät meldet: " + t[1], !0);
+	else if (t[0] === "t") return Lu(e.slice(2));
+	else if (t[0] === "R") return bd(t);
+	else if (t[0] === "err") nd = !1, rd = [], Z("Gerät meldet: " + t[1], !0);
 	else return;
 	$();
 }
-var Gl = (e, t) => {
+var ql = (e, t) => {
 	let n = (e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
-}, Kl = (e, t) => e.name === t.name && Math.abs(e.lat - t.lat) < 2e-6 && Math.abs(e.lon - t.lon) < 2e-6;
-async function ql() {
-	if (!J.dev) return Q("Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
-	let e = q.filter((e) => !J.dev.some((t) => Kl(t, e)));
-	if (!e.length) return Q("Alle Wegpunkte sind schon auf dem Gerät.");
-	let t = Il - J.dev.length;
-	if (e.length > t) return Q(`Auf dem Gerät ist nur Platz für ${t} weitere Wegpunkte (höchstens ${Il}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, !0);
-	let n = Gl(J.version, "0.5.1");
-	J.uploading = !0, $();
-	for (let t of e) Ul.send(`${n ? "wpq" : "wpa"}|${Ql(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`), await new Promise((e) => setTimeout(e, n ? 150 : 600));
-	J.dev = null, Ul.send("wpl"), J.uploading = !1, Q(`${e.length} Wegpunkt${e.length === 1 ? "" : "e"} aufs Gerät geladen.`), $();
+}, Jl = (e, t) => e.name === t.name && Math.abs(e.lat - t.lat) < 2e-6 && Math.abs(e.lon - t.lon) < 2e-6;
+async function Yl() {
+	if (!K.dev) return Z("Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
+	let e = G.filter((e) => !K.dev.some((t) => Jl(t, e)));
+	if (!e.length) return Z("Alle Wegpunkte sind schon auf dem Gerät.");
+	let t = Rl - K.dev.length;
+	if (e.length > t) return Z(`Auf dem Gerät ist nur Platz für ${t} weitere Wegpunkte (höchstens ${Rl}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, !0);
+	let n = ql(K.version, "0.5.1");
+	K.uploading = !0, $();
+	for (let t of e) Gl.send(`${n ? "wpq" : "wpa"}|${eu(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`), await new Promise((e) => setTimeout(e, n ? 150 : 600));
+	K.dev = null, Gl.send("wpl"), K.uploading = !1, Z(`${e.length} Wegpunkt${e.length === 1 ? "" : "e"} aufs Gerät geladen.`), $();
 }
-function Jl() {
-	if (!J.dev) return Q("Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
-	let e = J.dev.filter((e) => !q.some((t) => Kl(e, t)));
-	e.forEach((e) => q.push({
-		id: Zl(),
+function Xl() {
+	if (!K.dev) return Z("Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
+	let e = K.dev.filter((e) => !G.some((t) => Jl(e, t)));
+	e.forEach((e) => G.push({
+		id: $l(),
 		...e
-	})), Xl(), au(), e.length && su(), Q(e.length ? `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät."), $();
+	})), Ql(), su(), e.length && lu(), Z(e.length ? `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät."), $();
 }
-function Yl() {
+function Zl() {
 	try {
-		let e = JSON.parse(localStorage.getItem(Fl) ?? "[]");
+		let e = JSON.parse(localStorage.getItem(Ll) ?? "[]");
 		return Array.isArray(e) ? e.filter((e) => isFinite(e.lat) && isFinite(e.lon)) : [];
 	} catch {
 		return [];
 	}
 }
-function Xl() {
-	localStorage.setItem(Fl, JSON.stringify(q));
+function Ql() {
+	localStorage.setItem(Ll, JSON.stringify(G));
 }
-var Zl = () => Math.random().toString(36).slice(2, 10), Ql = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").trim().slice(0, Ll) || "WP";
-function $l() {
-	for (let e = 1;; e++) if (!q.some((t) => t.name === "WP " + e)) return "WP " + e;
+var $l = () => Math.random().toString(36).slice(2, 10), eu = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").trim().slice(0, zl) || "WP";
+function tu() {
+	for (let e = 1;; e++) if (!G.some((t) => t.name === "WP " + e)) return "WP " + e;
 }
-function eu(e) {
+function nu(e) {
 	let t = (e) => String(e).replace(/[<>&"]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
@@ -11351,25 +11351,25 @@ function eu(e) {
 	})[e]);
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n${e.map((e) => `  <wpt lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${t(e.name)}</name></wpt>`).join("\n")}\n</gpx>\n`;
 }
-function tu(e) {
+function ru(e) {
 	let t = new DOMParser().parseFromString(e, "application/xml");
 	if (t.querySelector("parsererror")) throw Error("Die Datei ist keine gültige GPX-Datei.");
 	return [...t.querySelectorAll("wpt")].map((e) => ({
-		id: Zl(),
+		id: $l(),
 		lat: parseFloat(e.getAttribute("lat")),
 		lon: parseFloat(e.getAttribute("lon")),
-		name: Ql(e.querySelector("name")?.textContent)
+		name: eu(e.querySelector("name")?.textContent)
 	})).filter((e) => isFinite(e.lat) && isFinite(e.lon) && Math.abs(e.lat) <= 90 && Math.abs(e.lon) <= 180);
 }
-function nu() {
-	if (!q.length) return Q("Es sind noch keine Wegpunkte gesetzt.", !0);
+function iu() {
+	if (!G.length) return Z("Es sind noch keine Wegpunkte gesetzt.", !0);
 	let e = f("a", {
-		href: URL.createObjectURL(new Blob([eu(q)], { type: "application/gpx+xml" })),
+		href: URL.createObjectURL(new Blob([nu(G)], { type: "application/gpx+xml" })),
 		download: "thinkkira-wegpunkte.gpx"
 	});
 	document.body.append(e), e.click(), e.remove(), setTimeout(() => URL.revokeObjectURL(e.href), 5e3);
 }
-function ru() {
+function au() {
 	let e = f("input", {
 		type: "file",
 		accept: ".gpx,application/gpx+xml,application/xml"
@@ -11377,17 +11377,17 @@ function ru() {
 	e.addEventListener("change", async () => {
 		let t = e.files[0];
 		if (t) try {
-			let e = await t.text(), n = tu(e), r = Nu(e);
-			if (r.length >= 2 && Pu(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Q(`Track mit ${r.length} Punkten geladen.`) : Q("In der Datei sind keine Wegpunkte und kein Track.", !0);
-			let i = n.filter((e) => !q.some((t) => Kl(t, e)));
-			q.push(...i), Xl(), au(), su(), $(), Q(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
+			let e = await t.text(), n = ru(e), r = Fu(e);
+			if (r.length >= 2 && Iu(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Z(`Track mit ${r.length} Punkten geladen.`) : Z("In der Datei sind keine Wegpunkte und kein Track.", !0);
+			let i = n.filter((e) => !G.some((t) => Jl(t, e)));
+			G.push(...i), Ql(), su(), lu(), $(), Z(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
 		} catch (e) {
-			Q(e.message, !0);
+			Z(e.message, !0);
 		}
 	}), e.click();
 }
-function iu(e) {
-	let t = e.id === Hl ? "#dc3545" : "#0d6efd";
+function ou(e) {
+	let t = e.id === Wl ? "#dc3545" : "#0d6efd";
 	return l.default.divIcon({
 		className: "",
 		html: `<i class="fas fa-map-marker-alt" style="font-size:28px;color:${t};text-shadow:0 0 2px #fff"></i>`,
@@ -11396,11 +11396,11 @@ function iu(e) {
 		tooltipAnchor: [0, -26]
 	});
 }
-function au() {
-	Bl.clearLayers();
-	for (let e of q) {
+function su() {
+	Hl.clearLayers();
+	for (let e of G) {
 		let t = l.default.marker([e.lat, e.lon], {
-			icon: iu(e),
+			icon: ou(e),
 			draggable: !0,
 			title: e.name
 		});
@@ -11408,33 +11408,33 @@ function au() {
 			permanent: !0,
 			direction: "top",
 			className: "small"
-		}), t.on("click", () => ou(e.id)), t.on("dragend", () => {
+		}), t.on("click", () => cu(e.id)), t.on("dragend", () => {
 			let n = t.getLatLng();
-			e.lat = +n.lat.toFixed(7), e.lon = +n.lng.toFixed(7), Xl(), $();
-		}), Bl.addLayer(t);
+			e.lat = +n.lat.toFixed(7), e.lon = +n.lng.toFixed(7), Ql(), $();
+		}), Hl.addLayer(t);
 	}
 }
-function ou(e, t = !1) {
-	Hl = e, au(), $();
-	let n = q.find((t) => t.id === e);
-	t && n && zl.setView([n.lat, n.lon], Math.max(zl.getZoom(), 14)), Rl.querySelector(`[data-wp="${e}"]`)?.scrollIntoView({ block: "nearest" });
+function cu(e, t = !1) {
+	Wl = e, su(), $();
+	let n = G.find((t) => t.id === e);
+	t && n && Vl.setView([n.lat, n.lon], Math.max(Vl.getZoom(), 14)), Bl.querySelector(`[data-wp="${e}"]`)?.scrollIntoView({ block: "nearest" });
 }
-function su() {
-	q.length === 1 ? zl.setView([q[0].lat, q[0].lon], 14) : q.length && zl.fitBounds(l.default.latLngBounds(q.map((e) => [e.lat, e.lon])), {
+function lu() {
+	G.length === 1 ? Vl.setView([G[0].lat, G[0].lon], 14) : G.length && Vl.fitBounds(l.default.latLngBounds(G.map((e) => [e.lat, e.lon])), {
 		padding: [30, 30],
 		maxZoom: 15
 	});
 }
-async function cu(e) {
+async function uu(e) {
 	if (e = e.trim(), e) try {
 		let [t] = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q=" + encodeURIComponent(e))).json();
-		if (!t) return Q("Ort nicht gefunden.", !0);
-		zl.setView([+t.lat, +t.lon], 14);
+		if (!t) return Z("Ort nicht gefunden.", !0);
+		Vl.setView([+t.lat, +t.lon], 14);
 	} catch {
-		Q("Die Ortssuche ist gerade nicht erreichbar.", !0);
+		Z("Die Ortssuche ist gerade nicht erreichbar.", !0);
 	}
 }
-var Y = {
+var q = {
 	area: null,
 	rect: null,
 	m1: null,
@@ -11444,40 +11444,40 @@ var Y = {
 	busy: !1,
 	status: "",
 	result: null
-}, lu = (e) => [(e[2] - e[0]) * 111.1, (e[3] - e[1]) * 111.3 * Math.cos((e[0] + e[2]) / 2 * Math.PI / 180)], uu = (e) => e[2] - e[0] > El.lat + .001 || e[3] - e[1] > El.lon + .001, du = (e) => l.default.divIcon({
+}, du = (e) => [(e[2] - e[0]) * 111.1, (e[3] - e[1]) * 111.3 * Math.cos((e[0] + e[2]) / 2 * Math.PI / 180)], fu = (e) => e[2] - e[0] > Ol.lat + .001 || e[3] - e[1] > Ol.lon + .001, pu = (e) => l.default.divIcon({
 	className: "",
 	html: `<div style="width:26px;height:26px;border-radius:50%;background:#198754;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 3px #000;cursor:move">${e}</div>`,
 	iconSize: [26, 26],
 	iconAnchor: [13, 13]
 });
-function fu() {
-	let [e, t] = Y.corners;
-	if (!e || (Y.m1 || (Y.m1 = l.default.marker(e, {
-		icon: du(1),
+function mu() {
+	let [e, t] = q.corners;
+	if (!e || (q.m1 || (q.m1 = l.default.marker(e, {
+		icon: pu(1),
 		draggable: !0,
 		title: "Ecke 1 – ziehen zum Verschieben"
-	}).addTo(zl), Y.m1.on("drag", () => hu(0)), Y.m1.on("dragend", () => _u())), Y.m1.setLatLng(e), !t)) return;
-	Y.m2 || (Y.m2 = l.default.marker(t, {
-		icon: du(2),
+	}).addTo(Vl), q.m1.on("drag", () => _u(0)), q.m1.on("dragend", () => yu())), q.m1.setLatLng(e), !t)) return;
+	q.m2 || (q.m2 = l.default.marker(t, {
+		icon: pu(2),
 		draggable: !0,
 		title: "Ecke 2 – ziehen zum Verschieben"
-	}).addTo(zl), Y.m2.on("drag", () => hu(1)), Y.m2.on("dragend", () => _u())), Y.m2.setLatLng(t);
-	let n = mu(), r = {
-		color: uu(n) ? "#dc3545" : "#198754",
+	}).addTo(Vl), q.m2.on("drag", () => _u(1)), q.m2.on("dragend", () => yu())), q.m2.setLatLng(t);
+	let n = gu(), r = {
+		color: fu(n) ? "#dc3545" : "#198754",
 		weight: 3,
 		fillOpacity: .08,
 		interactive: !1
 	};
-	Y.rect ? Y.rect.setBounds([[n[0], n[1]], [n[2], n[3]]]).setStyle(r) : Y.rect = l.default.rectangle([[n[0], n[1]], [n[2], n[3]]], r).addTo(zl);
+	q.rect ? q.rect.setBounds([[n[0], n[1]], [n[2], n[3]]]).setStyle(r) : q.rect = l.default.rectangle([[n[0], n[1]], [n[2], n[3]]], r).addTo(Vl);
 	let i = {
 		n: [n[2], (n[1] + n[3]) / 2],
 		s: [n[0], (n[1] + n[3]) / 2],
 		w: [(n[0] + n[2]) / 2, n[1]],
 		e: [(n[0] + n[2]) / 2, n[3]]
 	};
-	if (Y.edges) for (let e of Object.keys(i)) Y.edges[e].setLatLng(i[e]);
+	if (q.edges) for (let e of Object.keys(i)) q.edges[e].setLatLng(i[e]);
 	else {
-		Y.edges = {};
+		q.edges = {};
 		for (let e of Object.keys(i)) {
 			let t = e === "n" || e === "s", n = l.default.marker(i[e], {
 				icon: l.default.divIcon({
@@ -11488,21 +11488,21 @@ function fu() {
 				}),
 				draggable: !0,
 				title: "Grenze verschieben"
-			}).addTo(zl);
-			n.on("drag", () => pu(e)), n.on("dragend", () => _u()), Y.edges[e] = n;
+			}).addTo(Vl);
+			n.on("drag", () => hu(e)), n.on("dragend", () => yu()), q.edges[e] = n;
 		}
 	}
 }
-function pu(e) {
-	let t = Y.edges[e].getLatLng(), [n, r, i, a] = mu(), o = .005, s = (e, t, n) => {
-		for (let r of Y.corners) e && r.lat === t && (r.lat = n), !e && r.lng === t && (r.lng = n);
+function hu(e) {
+	let t = q.edges[e].getLatLng(), [n, r, i, a] = gu(), o = .005, s = (e, t, n) => {
+		for (let r of q.corners) e && r.lat === t && (r.lat = n), !e && r.lng === t && (r.lng = n);
 	};
-	e === "n" && s(!0, i, Math.min(n + El.lat, Math.max(n + o, t.lat))), e === "s" && s(!0, n, Math.max(i - El.lat, Math.min(i - o, t.lat))), e === "e" && s(!1, a, Math.min(r + El.lon, Math.max(r + o, t.lng))), e === "w" && s(!1, r, Math.max(a - El.lon, Math.min(a - o, t.lng))), Y.corners = Y.corners.map((e) => l.default.latLng(e.lat, e.lng)), Y.result = null, fu();
-	let c = Rl.querySelector(".tk-area-info");
-	c && (c.textContent = yu(mu()));
+	e === "n" && s(!0, i, Math.min(n + Ol.lat, Math.max(n + o, t.lat))), e === "s" && s(!0, n, Math.max(i - Ol.lat, Math.min(i - o, t.lat))), e === "e" && s(!1, a, Math.min(r + Ol.lon, Math.max(r + o, t.lng))), e === "w" && s(!1, r, Math.max(a - Ol.lon, Math.min(a - o, t.lng))), q.corners = q.corners.map((e) => l.default.latLng(e.lat, e.lng)), q.result = null, mu();
+	let c = Bl.querySelector(".tk-area-info");
+	c && (c.textContent = xu(gu()));
 }
-var mu = () => {
-	let [e, t] = Y.corners;
+var gu = () => {
+	let [e, t] = q.corners;
 	return [
 		Math.min(e.lat, t.lat),
 		Math.min(e.lng, t.lng),
@@ -11510,102 +11510,102 @@ var mu = () => {
 		Math.max(e.lng, t.lng)
 	];
 };
-function hu(e) {
-	let t = e ? Y.m2 : Y.m1, n = t.getLatLng(), r = Y.corners[1 - e];
+function _u(e) {
+	let t = e ? q.m2 : q.m1, n = t.getLatLng(), r = q.corners[1 - e];
 	if (r) {
-		let e = Math.max(r.lat - El.lat, Math.min(r.lat + El.lat, n.lat)), i = Math.max(r.lng - El.lon, Math.min(r.lng + El.lon, n.lng));
+		let e = Math.max(r.lat - Ol.lat, Math.min(r.lat + Ol.lat, n.lat)), i = Math.max(r.lng - Ol.lon, Math.min(r.lng + Ol.lon, n.lng));
 		(e !== n.lat || i !== n.lng) && (n = l.default.latLng(e, i), t.setLatLng(n));
 	}
-	Y.corners[e] = n, Y.result = null, fu();
-	let i = Rl.querySelector(".tk-area-info");
-	i && Y.corners[1] && (i.textContent = yu(mu()));
+	q.corners[e] = n, q.result = null, mu();
+	let i = Bl.querySelector(".tk-area-info");
+	i && q.corners[1] && (i.textContent = xu(gu()));
 }
-function gu() {
-	Y.m1?.remove(), Y.m2?.remove(), Y.rect?.remove(), Object.values(Y.edges ?? {}).forEach((e) => e.remove()), Y.m1 = Y.m2 = Y.rect = Y.edges = null, Y.corners = [], Y.area = null, Y.result = null;
+function vu() {
+	q.m1?.remove(), q.m2?.remove(), q.rect?.remove(), Object.values(q.edges ?? {}).forEach((e) => e.remove()), q.m1 = q.m2 = q.rect = q.edges = null, q.corners = [], q.area = null, q.result = null;
 }
-function _u(e) {
-	e && (gu(), Y.corners = [l.default.latLng(e[0], e[1]), l.default.latLng(e[2], e[3])]), Y.corners.length === 2 && (Y.area = { box: mu().map((e) => +e.toFixed(4)) }, fu()), Y.result = null, $();
+function yu(e) {
+	e && (vu(), q.corners = [l.default.latLng(e[0], e[1]), l.default.latLng(e[2], e[3])]), q.corners.length === 2 && (q.area = { box: gu().map((e) => +e.toFixed(4)) }, mu()), q.result = null, $();
 }
-function vu(e) {
-	if (!Y.area?.pick) return !1;
-	if (!Y.corners.length) return Y.corners = [e], fu(), Q("Ecke 1 ist gesetzt. Jetzt die gegenüberliegende Ecke 2 anklicken."), !0;
-	let t = e, n = Y.corners[0];
-	return t = l.default.latLng(Math.max(n.lat - El.lat, Math.min(n.lat + El.lat, t.lat)), Math.max(n.lng - El.lon, Math.min(n.lng + El.lon, t.lng))), Y.corners[1] = t, t.lat !== e.lat || t.lng !== e.lng ? Q("Das Gebiet wurde auf die erlaubte Größe begrenzt.") : Q("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben."), _u(), !0;
+function bu(e) {
+	if (!q.area?.pick) return !1;
+	if (!q.corners.length) return q.corners = [e], mu(), Z("Ecke 1 ist gesetzt. Jetzt die gegenüberliegende Ecke 2 anklicken."), !0;
+	let t = e, n = q.corners[0];
+	return t = l.default.latLng(Math.max(n.lat - Ol.lat, Math.min(n.lat + Ol.lat, t.lat)), Math.max(n.lng - Ol.lon, Math.min(n.lng + Ol.lon, t.lng))), q.corners[1] = t, t.lat !== e.lat || t.lng !== e.lng ? Z("Das Gebiet wurde auf die erlaubte Größe begrenzt.") : Z("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben."), yu(), !0;
 }
-var yu = (e) => {
-	let [t, n] = lu(e);
-	return `Gebiet: ${n.toFixed(0)} × ${t.toFixed(0)} km` + (uu(e) ? " – zu groß, höchstens etwa 80 × 90 km. Ecken oder Seiten zusammenschieben." : ". Ecken (1, 2) und Seiten lassen sich verschieben, bis die Höchstgröße erreicht ist.");
+var xu = (e) => {
+	let [t, n] = du(e);
+	return `Gebiet: ${n.toFixed(0)} × ${t.toFixed(0)} km` + (fu(e) ? " – zu groß, höchstens etwa 80 × 90 km. Ecken oder Seiten zusammenschieben." : ". Ecken (1, 2) und Seiten lassen sich verschieben, bis die Höchstgröße erreicht ist.");
 };
-async function bu() {
-	let e = Y.area?.box;
+async function Su() {
+	let e = q.area?.box;
 	if (!e) return;
-	if (uu(e)) return Q("Das Gebiet ist zu groß. Bitte höchstens etwa 80 × 90 km wählen.", !0);
-	Y.busy = !0, Y.result = null;
+	if (fu(e)) return Z("Das Gebiet ist zu groß. Bitte höchstens etwa 80 × 90 km wählen.", !0);
+	q.busy = !0, q.result = null;
 	let t = (e) => {
-		Y.status = e, $();
+		q.status = e, $();
 	};
 	try {
-		let n = await Ol(e, t, (e[2] - e[0]) * (e[3] - e[1]) > .08), r = await Pl(n, e, 700, 0, t), i = {
+		let n = await Al(e, t, (e[2] - e[0]) * (e[3] - e[1]) > .08), r = await Il(n, e, 700, 0, t), i = {
 			city: 0,
 			town: 1,
 			village: 2
 		}, a = n.elements.filter((t) => t.type === "node" && i[t.tags?.place] !== void 0 && t.tags.name && t.lat >= e[0] && t.lat <= e[2] && t.lon >= e[1] && t.lon <= e[3]).sort((e, t) => i[e.tags.place] - i[t.tags.place] || (+t.tags.population || 0) - (+e.tags.population || 0))[0], o = (a?.tags.name ?? "gebiet").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-		Y.result = {
+		q.result = {
 			...r,
 			name: `karte-${o || "gebiet"}.tkm`,
 			place: a?.tags.name
-		}, Y.status = "";
+		}, q.status = "";
 	} catch (e) {
-		Y.status = "", Q(e.message ?? String(e), !0);
+		q.status = "", Z(e.message ?? String(e), !0);
 	}
-	Y.busy = !1, $();
+	q.busy = !1, $();
 }
-function xu() {
-	let e = Y.result, t = f("a", {
+function Cu() {
+	let e = q.result, t = f("a", {
 		href: URL.createObjectURL(new Blob([e.bytes], { type: "application/octet-stream" })),
 		download: e.name
 	});
 	document.body.append(t), t.click(), t.remove(), setTimeout(() => URL.revokeObjectURL(t.href), 5e3);
 }
-function Su() {
-	let e = Y.area?.box, t = !!Y.area?.pick, n = [
+function wu() {
+	let e = q.area?.box, t = !!q.area?.pick, n = [
 		"nur Hauptstraßen",
 		"Straßen",
 		"Straßen und Wege",
 		"alle Wege und Pfade"
-	], r = e ? f("div", { class: "small tk-area-info " + (uu(e) ? "text-danger" : "text-muted") }, yu(e)) : t ? f("div", { class: "small text-warning-emphasis" }, Y.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.") : null;
-	return pd("offline", "fa-map", "Eigene Offline-Karte erstellen", null, f("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), als Datei speichern. Aufs Gerät kommt sie im Konfigurator unter Offline-Karte → „Datei wählen“."), f("div", {}, md(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
-		gu(), t || (Y.area = { pick: [] }, Q("Erste Ecke des Gebiets auf der Karte anklicken.")), $();
-	}, Y.busy), md("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
-		let e = zl.getBounds(), t = e.getCenter(), n = Math.min(El.lat, e.getNorth() - e.getSouth()) / 2, r = Math.min(El.lon, e.getEast() - e.getWest()) / 2;
-		_u([
+	], r = e ? f("div", { class: "small tk-area-info " + (fu(e) ? "text-danger" : "text-muted") }, xu(e)) : t ? f("div", { class: "small text-warning-emphasis" }, q.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.") : null;
+	return Od("offline", "fa-map", "Eigene Offline-Karte erstellen", null, f("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), als Datei speichern. Aufs Gerät kommt sie im Konfigurator unter Offline-Karte → „Datei wählen“."), f("div", {}, Q(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
+		vu(), t || (q.area = { pick: [] }, Z("Erste Ecke des Gebiets auf der Karte anklicken.")), $();
+	}, q.busy), Q("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
+		let e = Vl.getBounds(), t = e.getCenter(), n = Math.min(Ol.lat, e.getNorth() - e.getSouth()) / 2, r = Math.min(Ol.lon, e.getEast() - e.getWest()) / 2;
+		yu([
 			t.lat - n,
 			t.lng - r,
 			t.lat + n,
 			t.lng + r
-		]), (n * 2 >= El.lat || r * 2 >= El.lon) && Q("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
-	}, Y.busy)), r, e ? md("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (gu(), $()), Y.busy) : null, e ? md(Y.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", bu, Y.busy || uu(e)) : null, Y.status ? f("div", { class: "small mt-2" }, f("i", { class: "fas fa-spinner fa-spin me-1" }), Y.status) : null, Y.result ? f("div", { class: "mt-2" }, f("div", { class: "small" }, `Fertig: ${Y.result.place ? Y.result.place + ", " : ""}${Math.round(Y.result.bytes.length / 1024)} KB, Detail: ${n[Y.result.level]}.`), md("Karte speichern (.tkm)", "fa-save", "success", xu)) : null, f("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
+		]), (n * 2 >= Ol.lat || r * 2 >= Ol.lon) && Z("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
+	}, q.busy)), r, e ? Q("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (vu(), $()), q.busy) : null, e ? Q(q.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", Su, q.busy || fu(e)) : null, q.status ? f("div", { class: "small mt-2" }, f("i", { class: "fas fa-spinner fa-spin me-1" }), q.status) : null, q.result ? f("div", { class: "mt-2" }, f("div", { class: "small" }, `Fertig: ${q.result.place ? q.result.place + ", " : ""}${Math.round(q.result.bytes.length / 1024)} KB, Detail: ${n[q.result.level]}.`), Q("Karte speichern (.tkm)", "fa-save", "success", Cu)) : null, f("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
 }
-var Cu = "thinkkira-track", X = Mu(), wu, Tu, Eu = null, Du = 0, Ou, ku = 0, Au = 0;
-function ju() {
-	clearTimeout(Ou), Ou = setTimeout(() => {
-		if (Eu === null) return;
-		if (Eu === "" && ku++ < 1) return Ul.send("trk"), ju();
-		let e = Eu.length;
-		Eu = null;
-		let t = Date.now() - Au < 2e4;
-		Q(e ? `Der Track kam nur teilweise an (${e} Zeichen). Bitte nochmal holen.` : t ? "Das Gerät antwortet, schickt aber keinen Track. Bitte Gerät neu starten und nochmal versuchen." : "Vom Gerät kommt gerade gar keine Antwort. Bitte trennen, neu verbinden und nochmal versuchen.", !0), $();
+var Tu = "thinkkira-track", J = Pu(), Eu, Du, Ou = null, ku = 0, Au, ju = 0, Mu = 0;
+function Nu() {
+	clearTimeout(Au), Au = setTimeout(() => {
+		if (Ou === null) return;
+		if (Ou === "" && ju++ < 1) return Gl.send("trk"), Nu();
+		let e = Ou.length;
+		Ou = null;
+		let t = Date.now() - Mu < 2e4;
+		Z(e ? `Der Track kam nur teilweise an (${e} Zeichen). Bitte nochmal holen.` : t ? "Das Gerät antwortet, schickt aber keinen Track. Bitte Gerät neu starten und nochmal versuchen." : "Vom Gerät kommt gerade gar keine Antwort. Bitte trennen, neu verbinden und nochmal versuchen.", !0), $();
 	}, 1e4);
 }
-function Mu() {
+function Pu() {
 	try {
-		let e = JSON.parse(localStorage.getItem(Cu) ?? "null");
+		let e = JSON.parse(localStorage.getItem(Tu) ?? "null");
 		return e && Array.isArray(e.pts) && e.pts.length >= 2 ? e : null;
 	} catch {
 		return null;
 	}
 }
-function Nu(e) {
+function Fu(e) {
 	return [...new DOMParser().parseFromString(e, "application/xml").querySelectorAll("trkpt, rtept")].map((e) => {
 		let t = Date.parse(e.querySelector("time")?.textContent ?? "");
 		return [
@@ -11615,222 +11615,276 @@ function Nu(e) {
 		];
 	}).filter(([e, t]) => isFinite(e) && isFinite(t) && Math.abs(e) <= 90 && Math.abs(t) <= 180 && (e || t));
 }
-function Pu(e, t = "ThinkKira Track") {
-	X = {
+function Iu(e, t = "ThinkKira Track") {
+	J = {
 		name: t,
 		pts: e
-	}, Du = 0;
+	}, ku = 0;
 	try {
-		localStorage.setItem(Cu, JSON.stringify(X));
+		localStorage.setItem(Tu, JSON.stringify(J));
 	} catch {
-		Q("Der Track ist zu groß, um ihn im Browser zu behalten. Er wird nur bis zum Neuladen angezeigt.", !0);
+		Z("Der Track ist zu groß, um ihn im Browser zu behalten. Er wird nur bis zum Neuladen angezeigt.", !0);
 	}
-	Uu(!0), $();
+	Gu(!0), $();
 }
-function Fu(e) {
-	if (e === "cleared") return Q("Track im Gerät gelöscht.");
-	if (Eu === null) return;
+function Lu(e) {
+	if (e === "cleared") return Z("Track im Gerät gelöscht.");
+	if (Ou === null) return;
 	if (!e.startsWith("end|")) {
-		Eu = (Eu ?? "") + e, ju();
+		Ou = (Ou ?? "") + e, Nu();
 		return;
 	}
-	clearTimeout(Ou);
-	let t = (Eu ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number)).filter((e) => e.length >= 2 && (e[0] || e[1])).map(([e, t, n]) => [
+	clearTimeout(Au);
+	let t = (Ou ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number)).filter((e) => e.length >= 2 && (e[0] || e[1])).map(([e, t, n]) => [
 		e * 1e-7,
 		t * 1e-7,
 		n || 0
 	]);
-	if (Eu = null, t.length < 2) return Q(t.length ? "Im Track ist erst ein Punkt. Etwas laufen und später nochmal holen." : "Der Track im Gerät ist leer.", !0), $();
-	Pu(t, "ThinkKira Track " + (/* @__PURE__ */ new Date((t[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE")), Q(`${t.length} Track-Punkte vom Gerät geholt.`);
+	if (Ou = null, t.length < 2) return Z(t.length ? "Im Track ist erst ein Punkt. Etwas laufen und später nochmal holen." : "Der Track im Gerät ist leer.", !0), $();
+	Iu(t, "ThinkKira Track " + (/* @__PURE__ */ new Date((t[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE")), Z(`${t.length} Track-Punkte vom Gerät geholt.`);
 }
-var Iu = (e, t) => {
+var Ru = (e, t) => {
 	let n = Math.PI / 180, r = (t[0] - e[0]) * n, i = (t[1] - e[1]) * n, a = Math.sin(r / 2) ** 2 + Math.cos(e[0] * n) * Math.cos(t[0] * n) * Math.sin(i / 2) ** 2;
 	return 12742e3 * Math.asin(Math.sqrt(a));
-}, Lu = (e) => e.reduce((t, n, r) => (t.push(r ? t[r - 1] + Iu(e[r - 1], n) : 0), t), []), Ru = (e) => e < 1e3 ? Math.round(e) + " m" : (e / 1e3).toFixed(e < 1e4 ? 2 : 1).replace(".", ",") + " km", zu = (e) => e >= 3600 ? `${Math.floor(e / 3600)} h ${String(Math.floor(e % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(e / 60))} min`, Bu = (e) => e ? (/* @__PURE__ */ new Date(e * 1e3)).toLocaleString("de-DE", {
+}, zu = (e) => e.reduce((t, n, r) => (t.push(r ? t[r - 1] + Ru(e[r - 1], n) : 0), t), []), Bu = (e) => e < 1e3 ? Math.round(e) + " m" : (e / 1e3).toFixed(e < 1e4 ? 2 : 1).replace(".", ",") + " km", Vu = (e) => e >= 3600 ? `${Math.floor(e / 3600)} h ${String(Math.floor(e % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(e / 60))} min`, Hu = (e) => e ? (/* @__PURE__ */ new Date(e * 1e3)).toLocaleString("de-DE", {
 	day: "2-digit",
 	month: "2-digit",
 	hour: "2-digit",
 	minute: "2-digit",
 	second: "2-digit"
-}) : "ohne Zeit", Vu = (e, t) => l.default.divIcon({
+}) : "ohne Zeit", Uu = (e, t) => l.default.divIcon({
 	className: "",
 	html: `<div style="padding:1px 6px;border-radius:10px;background:${t};color:#fff;font-weight:bold;font-size:12px;border:2px solid #fff;box-shadow:0 0 3px #000;white-space:nowrap">${e}</div>`,
 	iconSize: null,
 	iconAnchor: [10, 10]
 });
-function Hu(e) {
-	let t = X.pts[e], n = X.cum, r = X.pts[0][2];
-	return `Punkt ${e + 1} von ${X.pts.length}<br>${Bu(t[2])}${t[2] && r ? " · nach " + zu(t[2] - r) : ""}<br>${Ru(n[e])} ab Start`;
+function Wu(e) {
+	let t = J.pts[e], n = J.cum, r = J.pts[0][2];
+	return `Punkt ${e + 1} von ${J.pts.length}<br>${Hu(t[2])}${t[2] && r ? " · nach " + Vu(t[2] - r) : ""}<br>${Bu(n[e])} ab Start`;
 }
-function Uu(e = !1) {
-	if (wu?.remove(), wu = null, Tu = null, !X || !zl) return;
-	X.cum = Lu(X.pts);
-	let t = X.pts.map((e) => [e[0], e[1]]);
-	wu = l.default.layerGroup().addTo(zl), l.default.polyline(t, {
+function Gu(e = !1) {
+	if (Eu?.remove(), Eu = null, Du = null, !J || !Vl) return;
+	J.cum = zu(J.pts);
+	let t = J.pts.map((e) => [e[0], e[1]]);
+	Eu = l.default.layerGroup().addTo(Vl), l.default.polyline(t, {
 		color: "#fff",
 		weight: 8,
 		opacity: .8,
 		interactive: !1
-	}).addTo(wu);
+	}).addTo(Eu);
 	let n = l.default.polyline(t, {
 		color: "#6f42c1",
 		weight: 4,
 		bubblingMouseEvents: !1
-	}).addTo(wu);
-	X.pts.length <= 3e3 && t.forEach((e, t) => l.default.circleMarker(e, {
+	}).addTo(Eu);
+	J.pts.length <= 3e3 && t.forEach((e, t) => l.default.circleMarker(e, {
 		radius: 3,
 		color: "#6f42c1",
 		weight: 1,
 		fillColor: "#fff",
 		fillOpacity: 1,
 		bubblingMouseEvents: !1
-	}).bindTooltip(() => Hu(t)).on("click", () => Wu(t)).addTo(wu)), n.on("mousemove", (e) => {
+	}).bindTooltip(() => Wu(t)).on("click", () => Ku(t)).addTo(Eu)), n.on("mousemove", (e) => {
 		let t = 0, r = 1e400;
-		X.pts.forEach((n, i) => {
+		J.pts.forEach((n, i) => {
 			let a = (n[0] - e.latlng.lat) ** 2 + (n[1] - e.latlng.lng) ** 2;
 			a < r && (r = a, t = i);
-		}), n.bindTooltip(Hu(t), { sticky: !0 }).openTooltip(e.latlng);
+		}), n.bindTooltip(Wu(t), { sticky: !0 }).openTooltip(e.latlng);
 	}), l.default.marker(t[0], {
-		icon: Vu("Start", "#198754"),
+		icon: Uu("Start", "#198754"),
 		interactive: !1
-	}).addTo(wu), l.default.marker(t[t.length - 1], {
-		icon: Vu("Ende", "#dc3545"),
+	}).addTo(Eu), l.default.marker(t[t.length - 1], {
+		icon: Uu("Ende", "#dc3545"),
 		interactive: !1
-	}).addTo(wu), Tu = l.default.circleMarker(t[Du] ?? t[0], {
+	}).addTo(Eu), Du = l.default.circleMarker(t[ku] ?? t[0], {
 		radius: 8,
 		color: "#fd7e14",
 		weight: 3,
 		fillColor: "#fff",
 		fillOpacity: 1,
 		interactive: !1
-	}), Du && Tu.addTo(wu), e && zl.fitBounds(n.getBounds(), {
+	}), ku && Du.addTo(Eu), e && Vl.fitBounds(n.getBounds(), {
 		padding: [30, 30],
 		maxZoom: 17
 	});
 }
-function Wu(e, t = !1) {
-	if (Du = e, !Tu) return;
-	Tu.setLatLng([X.pts[e][0], X.pts[e][1]]), wu.hasLayer(Tu) || Tu.addTo(wu), t && zl.panTo(Tu.getLatLng(), { animate: !1 });
-	let n = Rl.querySelector(".tk-trk-pos");
-	n && (n.innerHTML = Hu(e));
-	let r = Rl.querySelector(".tk-trk-slider");
+function Ku(e, t = !1) {
+	if (ku = e, !Du) return;
+	Du.setLatLng([J.pts[e][0], J.pts[e][1]]), Eu.hasLayer(Du) || Du.addTo(Eu), t && Vl.panTo(Du.getLatLng(), { animate: !1 });
+	let n = Bl.querySelector(".tk-trk-pos");
+	n && (n.innerHTML = Wu(e));
+	let r = Bl.querySelector(".tk-trk-slider");
 	r && +r.value !== e && (r.value = String(e));
 }
-function Gu() {
-	let e = X.pts.map(([e, t, n]) => `    <trkpt lat="${e.toFixed(7)}" lon="${t.toFixed(7)}">${n ? `<time>${(/* @__PURE__ */ new Date(n * 1e3)).toISOString()}</time>` : ""}</trkpt>`).join("\n"), t = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${((e) => String(e).replace(/[<>&]/g, (e) => ({
+function qu() {
+	let e = J.pts.map(([e, t, n]) => `    <trkpt lat="${e.toFixed(7)}" lon="${t.toFixed(7)}">${n ? `<time>${(/* @__PURE__ */ new Date(n * 1e3)).toISOString()}</time>` : ""}</trkpt>`).join("\n"), t = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${((e) => String(e).replace(/[<>&]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
 		"&": "&amp;"
-	})[e]))(X.name)}</name><trkseg>\n${e}\n</trkseg></trk>\n</gpx>\n`, n = f("a", {
+	})[e]))(J.name)}</name><trkseg>\n${e}\n</trkseg></trk>\n</gpx>\n`, n = f("a", {
 		href: URL.createObjectURL(new Blob([t], { type: "application/gpx+xml" })),
 		download: "thinkkira-track.gpx"
 	});
 	document.body.append(n), n.click(), n.remove(), setTimeout(() => URL.revokeObjectURL(n.href), 5e3);
 }
-function Ku() {
-	let e = Ul.connected, t = e ? md(Eu === null ? "Track vom Gerät holen" : "Wird gelesen …", "fa-download", "primary", () => {
-		Eu = "", ku = 0, Ul.send("get"), Ul.send("trk"), ju(), $();
-	}, Eu !== null) : null;
-	if (!X) return pd("track", "fa-route", "Track (aufgezeichneter Weg)", null, t, f("div", { class: "form-text" }, e ? "Holt den im Gerät aufgezeichneten Weg und zeigt ihn auf der Karte." : "Gerät oben verbinden und „Track vom Gerät holen“ – oder eine GPX-Datei mit Track über „GPX laden“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."));
-	let n = X.pts, r = n.length, i = X.cum ?? Lu(n), a = n[0][2], o = n[r - 1][2], s = a && o > a ? o - a : 0, c = f("input", {
+function Ju() {
+	let e = Gl.connected, t = e ? Q(Ou === null ? "Track vom Gerät holen" : "Wird gelesen …", "fa-download", "primary", () => {
+		Ou = "", ju = 0, Gl.send("get"), Gl.send("trk"), Nu(), $();
+	}, Ou !== null) : null;
+	if (!J) return Od("track", "fa-route", "Track (aufgezeichneter Weg)", null, t, f("div", { class: "form-text" }, e ? "Holt den im Gerät aufgezeichneten Weg und zeigt ihn auf der Karte." : "Gerät oben verbinden und „Track vom Gerät holen“ – oder eine GPX-Datei mit Track über „GPX laden“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."));
+	let n = J.pts, r = n.length, i = J.cum ?? zu(n), a = n[0][2], o = n[r - 1][2], s = a && o > a ? o - a : 0, c = f("input", {
 		type: "range",
 		class: "form-range tk-trk-slider",
 		min: "0",
 		max: String(r - 1),
-		value: String(Du),
+		value: String(ku),
 		"aria-label": "Punkt im Track wählen"
 	});
-	c.addEventListener("input", () => Wu(+c.value, !0));
+	c.addEventListener("input", () => Ku(+c.value, !0));
 	let l = f("div", { class: "small tk-trk-pos" }, "Regler bewegen oder auf die Linie bzw. einen Punkt zeigen, um Zeit und Strecke zu sehen.");
-	return Du && X.cum && (l.innerHTML = Hu(Du)), pd("track", "fa-route", "Track (aufgezeichneter Weg)", f("span", { class: "badge text-bg-primary" }, r + " Punkte"), f("div", { class: "small" }, f("b", {}, X.name)), f("div", { class: "small text-muted" }, `${r} Punkte · ${Ru(i[r - 1])}` + (s ? ` · ${zu(s)} · Ø ${(i[r - 1] / s * 3.6).toFixed(1).replace(".", ",")} km/h` : ""), a ? f("br") : null, a ? `${Bu(a)} bis ${Bu(o)}` : null), f("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"), c, l, f("div", {}, md("Zeigen", "fa-expand", "outline-secondary", () => Uu(!0)), md("Als GPX speichern", "fa-save", "outline-primary", Gu), t, md("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
-		X = null, localStorage.removeItem(Cu), Uu(), $();
+	return ku && J.cum && (l.innerHTML = Wu(ku)), Od("track", "fa-route", "Track (aufgezeichneter Weg)", f("span", { class: "badge text-bg-primary" }, r + " Punkte"), f("div", { class: "small" }, f("b", {}, J.name)), f("div", { class: "small text-muted" }, `${r} Punkte · ${Bu(i[r - 1])}` + (s ? ` · ${Vu(s)} · Ø ${(i[r - 1] / s * 3.6).toFixed(1).replace(".", ",")} km/h` : ""), a ? f("br") : null, a ? `${Hu(a)} bis ${Hu(o)}` : null), f("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"), c, l, f("div", {}, Q("Zeigen", "fa-expand", "outline-secondary", () => Gu(!0)), Q("Als GPX speichern", "fa-save", "outline-primary", qu), t, Q("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
+		J = null, localStorage.removeItem(Tu), Gu(), $();
 	})));
 }
-var qu = "thinkkira-route", Ju = 40, Z = $u(), Yu = !1, Xu, Zu = null, Qu = !1;
-function $u() {
+var Yu = "thinkkira-routes", Xu = 40, Zu = 12, Y = sd(), Qu = Math.min(+(localStorage.getItem(Yu + "-sel") ?? 0) || 0, Y.length - 1), X = Y[Qu].pts, $u = !1, ed, td = null, nd = !1, rd = [], id = 0, ad = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").replace(/^#+/, "").trim().slice(0, zl);
+function od(e) {
+	return Array.isArray(e) ? e.filter((e) => isFinite(e?.lat) && isFinite(e?.lon)).slice(0, Xu) : [];
+}
+function sd() {
+	let e = [];
 	try {
-		let e = JSON.parse(localStorage.getItem(qu) ?? "[]");
-		return Array.isArray(e) ? e.filter((e) => isFinite(e?.lat) && isFinite(e?.lon)).slice(0, Ju) : [];
-	} catch {
-		return [];
-	}
+		let t = JSON.parse(localStorage.getItem(Yu) ?? "null");
+		if (Array.isArray(t)) e = t.filter((e) => e && typeof e.name == "string").map((e) => ({
+			name: ad(e.name) || "Route",
+			pts: od(e.pts)
+		}));
+		else {
+			let t = od(JSON.parse(localStorage.getItem("thinkkira-route") ?? "[]"));
+			t.length && (e = [{
+				name: "Route",
+				pts: t
+			}]);
+		}
+	} catch {}
+	return e.length ? e.slice(0, Zu) : [{
+		name: "Route 1",
+		pts: []
+	}];
 }
-function ed() {
-	localStorage.setItem(qu, JSON.stringify(Z));
+function cd() {
+	localStorage.setItem(Yu, JSON.stringify(Y)), localStorage.setItem(Yu + "-sel", String(Qu));
 }
-var td = () => Z.reduce((e, t, n) => e + (n ? Iu([Z[n - 1].lat, Z[n - 1].lon], [t.lat, t.lon]) : 0), 0), nd = (e) => l.default.divIcon({
+function ld(e) {
+	Qu = Math.max(0, Math.min(e, Y.length - 1)), X = Y[Qu].pts, cd(), pd(), $();
+}
+function ud(e) {
+	let t = ad(e) || "Route";
+	for (let n = 2; Y.some((e) => e.name === t); n++) t = `${ad(e).slice(0, 16)} ${n}`;
+	return t;
+}
+var dd = () => X.reduce((e, t, n) => e + (n ? Ru([X[n - 1].lat, X[n - 1].lon], [t.lat, t.lon]) : 0), 0), fd = (e) => l.default.divIcon({
 	className: "",
 	html: `<div style="background:#6f42c1;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font:bold 12px sans-serif;box-shadow:0 0 3px #000">${e}</div>`,
 	iconSize: [24, 24],
 	iconAnchor: [12, 12]
 });
-function rd() {
-	Xu?.remove(), Z.length && (Xu = l.default.layerGroup().addTo(zl), Z.length > 1 && l.default.polyline(Z.map((e) => [e.lat, e.lon]), {
+function pd() {
+	ed?.remove(), X.length && (ed = l.default.layerGroup().addTo(Vl), X.length > 1 && l.default.polyline(X.map((e) => [e.lat, e.lon]), {
 		color: "#6f42c1",
 		weight: 4,
 		dashArray: "8 6"
-	}).addTo(Xu), Z.forEach((e, t) => {
+	}).addTo(ed), X.forEach((e, t) => {
 		let n = l.default.marker([e.lat, e.lon], {
-			icon: nd(t + 1),
+			icon: fd(t + 1),
 			draggable: !0,
 			title: `${t + 1}. ${e.name} – ziehen zum Verschieben`
-		}).addTo(Xu);
+		}).addTo(ed);
 		n.on("dragend", () => {
 			let t = n.getLatLng();
-			e.lat = +t.lat.toFixed(7), e.lon = +t.lng.toFixed(7), ed(), rd(), $();
+			e.lat = +t.lat.toFixed(7), e.lon = +t.lng.toFixed(7), cd(), pd(), $();
 		});
 	}));
 }
-function id(e) {
-	return Yu ? Z.length >= Ju ? (Q(`Mehr als ${Ju} Punkte kann das Gerät nicht speichern.`, !0), !0) : (Z.push({
-		name: "Punkt " + (Z.length + 1),
+function md(e) {
+	return $u ? X.length >= Xu ? (Z(`Mehr als ${Xu} Punkte kann das Gerät nicht speichern.`, !0), !0) : (X.push({
+		name: "Punkt " + (X.length + 1),
 		lat: +e.lat.toFixed(7),
 		lon: +e.lng.toFixed(7)
-	}), ed(), rd(), $(), !0) : !1;
+	}), cd(), pd(), $(), !0) : !1;
 }
-async function ad() {
-	Qu = !0, $(), Ul.send("rtb");
-	for (let e of Z) Ul.send(`rta|${Ql(e.name)}|${Math.round(e.lat * 1e7)}|${Math.round(e.lon * 1e7)}`);
-	Ul.send("rte"), setTimeout(() => {
-		Qu && (Qu = !1, Q("Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", !0), $());
+var hd = () => ql(K.version, "0.7.9");
+function gd(e) {
+	Gl.send(hd() ? `rtb|${ad(e.name)}` : "rtb");
+	for (let t of e.pts) Gl.send(`rta|${eu(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`);
+	Gl.send("rte");
+}
+var _d;
+function vd() {
+	clearTimeout(_d), _d = setTimeout(() => {
+		nd && (nd = !1, rd = [], Z("Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", !0), $());
 	}, 2e4);
 }
-function od(e) {
-	if (e[1] === "ok") Qu = !1, Q(`Route mit ${e[2]} Punkten aufs Gerät geladen. Am Gerät: Navigation → Menü → „Route navigieren“.`);
-	else if (e[1] === "end") {
-		if (Zu === null) return;
-		Zu.length ? (Z = Zu, ed(), rd(), sd(), Q(`Route mit ${Z.length} Punkten vom Gerät geholt.`)) : Q("Auf dem Gerät ist keine Route gespeichert.", !0), Zu = null;
-	} else Zu !== null && Zu.push({
+function yd(e = !1) {
+	rd = (e ? Y : [Y[Qu]]).filter((e) => e.pts.length), rd.length && (id = rd.length, nd = !0, $(), gd(rd[0]), vd());
+}
+function bd(e) {
+	if (e[1] === "ok") {
+		let t = rd.shift();
+		if (rd.length) {
+			gd(rd[0]), vd();
+			return;
+		}
+		nd = !1, clearTimeout(_d);
+		let n = (e) => +e == 1 ? "1 Route" : `${e} Routen`;
+		t ? Z(`${id > 1 ? `${id} Routen` : `„${t.name}“`} aufs Gerät geladen.${e[3] ? ` Auf dem Gerät: ${n(e[3])}.` : ""} Am Gerät: Navigation → Menü → „Route navigieren“.`) : e[2] === "0" && Z(`Route auf dem Gerät gelöscht. Noch ${n(e[3] ?? 0)}.`);
+	} else if (e[1] === "end") {
+		if (td === null) return;
+		let e = td.filter((e) => e.pts.length);
+		if (e.length) {
+			for (let t of e) {
+				let e = Y.findIndex((e) => e.name === t.name);
+				e >= 0 ? Y[e].pts = t.pts : Y.length < Zu && (Y.length === 1 && !Y[0].pts.length ? Y[0] = t : Y.push(t));
+			}
+			Qu = Math.max(0, Y.findIndex((t) => t.name === e[0].name)), X = Y[Qu].pts, cd(), pd(), xd(), Z(e.length === 1 ? `Route „${e[0].name}“ mit ${e[0].pts.length} Punkten vom Gerät geholt.` : `${e.length} Routen vom Gerät geholt.`);
+		} else Z("Auf dem Gerät ist keine Route gespeichert.", !0);
+		td = null;
+	} else td !== null && (e[1] === "#" ? td.push({
+		name: ad(e[2]) || "Route",
+		pts: []
+	}) : (td.length || td.push({
+		name: "Route",
+		pts: []
+	}), td.at(-1).pts.push({
 		name: e[1],
 		lat: e[2] * 1e-7,
 		lon: e[3] * 1e-7
-	});
+	})));
 	$();
 }
-function sd() {
-	Z.length && zl.fitBounds(l.default.latLngBounds(Z.map((e) => [e.lat, e.lon])).pad(.2));
+function xd() {
+	X.length && Vl.fitBounds(l.default.latLngBounds(X.map((e) => [e.lat, e.lon])).pad(.2));
 }
-function cd() {
-	let e = Z.map((e) => `  <rtept lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${e.name.replace(/[<&>"]/g, "")}</name></rtept>`).join("\n"), t = f("a", {
-		href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>ThinkKira Route</name>\n${e}\n</rte>\n</gpx>\n`], { type: "application/gpx+xml" })),
-		download: "thinkkira-route.gpx"
+function Sd() {
+	let e = X.map((e) => `  <rtept lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${e.name.replace(/[<&>"]/g, "")}</name></rtept>`).join("\n"), t = f("a", {
+		href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>${Y[Qu].name.replace(/[<&>"]/g, "")}</name>\n${e}\n</rte>\n</gpx>\n`], { type: "application/gpx+xml" })),
+		download: `thinkkira-${Y[Qu].name.replace(/[^\w-]+/g, "_")}.gpx`
 	});
 	document.body.append(t), t.click(), t.remove(), setTimeout(() => URL.revokeObjectURL(t.href), 5e3);
 }
-function ld(e, t) {
+function Cd(e, t) {
 	let n = f("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: e.name,
-		maxlength: String(Ll),
+		maxlength: String(zl),
 		"aria-label": `Name von Punkt ${t + 1}`
 	});
 	n.addEventListener("input", () => {
-		e.name = Ql(n.value), ed();
+		e.name = eu(n.value), cd();
 	});
 	let r = (e) => () => {
-		Z.splice(t + e, 0, Z.splice(t, 1)[0]), ed(), rd(), $();
-	}, i = t ? Iu([Z[t - 1].lat, Z[t - 1].lon], [e.lat, e.lon]) : 0;
+		X.splice(t + e, 0, X.splice(t, 1)[0]), cd(), pd(), $();
+	}, i = t ? Ru([X[t - 1].lat, X[t - 1].lon], [e.lat, e.lon]) : 0;
 	return f("li", { class: "list-group-item px-2 py-1" }, f("div", { class: "d-flex gap-1 align-items-center" }, f("span", {
 		class: "badge rounded-pill",
 		style: "background:#6f42c1"
@@ -11847,92 +11901,137 @@ function ld(e, t) {
 		title: "Nach unten",
 		"aria-label": "Nach unten",
 		onclick: r(1),
-		disabled: t < Z.length - 1 ? null : ""
+		disabled: t < X.length - 1 ? null : ""
 	}, f("i", { class: "fas fa-arrow-down" })), f("button", {
 		type: "button",
 		class: "btn btn-sm btn-light",
 		title: "Entfernen",
 		"aria-label": "Entfernen",
 		onclick: () => {
-			Z.splice(t, 1), ed(), rd(), $();
+			X.splice(t, 1), cd(), pd(), $();
 		}
-	}, f("i", { class: "fas fa-trash" }))), t ? f("div", { class: "small text-muted" }, `${Ru(i)} ab Punkt ${t}`) : null);
+	}, f("i", { class: "fas fa-trash" }))), t ? f("div", { class: "small text-muted" }, `${Bu(i)} ab Punkt ${t}`) : null);
 }
-function ud() {
-	let e = Ul.connected, t = e && Gl(J.version, "0.7.7");
-	return pd("route", "fa-map-signs", "Route planen", Z.length ? f("span", {
+function wd() {
+	let e = f("select", {
+		class: "form-select form-select-sm",
+		"aria-label": "Route wählen",
+		onchange: (e) => ld(+e.target.value)
+	}, ...Y.map((e, t) => f("option", {
+		value: String(t),
+		selected: t === Qu ? "" : null
+	}, `${e.name} (${e.pts.length})`))), t = f("input", {
+		type: "text",
+		class: "form-control form-control-sm",
+		value: Y[Qu].name,
+		maxlength: String(zl),
+		"aria-label": "Name der Route",
+		placeholder: "Name der Route"
+	});
+	return t.addEventListener("change", () => {
+		let e = ad(t.value);
+		!e || Y.some((t, n) => n !== Qu && t.name === e) ? (Z(e ? `Es gibt schon eine Route „${e}“.` : "Die Route braucht einen Namen.", !0), t.value = Y[Qu].name) : (Y[Qu].name = e, cd(), $());
+	}), f("div", { class: "mt-1" }, f("div", { class: "d-flex gap-1" }, e, f("button", {
+		type: "button",
+		class: "btn btn-sm btn-outline-secondary text-nowrap",
+		title: "Neue Route",
+		disabled: Y.length >= Zu ? "" : null,
+		onclick: () => {
+			Y.push({
+				name: ud(`Route ${Y.length + 1}`),
+				pts: []
+			}), $u = !0, ld(Y.length - 1);
+		}
+	}, f("i", { class: "fas fa-plus" }), " Neu"), f("button", {
+		type: "button",
+		class: "btn btn-sm btn-outline-danger",
+		title: "Route hier löschen",
+		"aria-label": "Route hier löschen",
+		onclick: () => {
+			(!Y[Qu].pts.length || confirm(`Route „${Y[Qu].name}“ hier im Browser löschen?`)) && (Y.splice(Qu, 1), Y.length || Y.push({
+				name: "Route 1",
+				pts: []
+			}), ld(Math.min(Qu, Y.length - 1)));
+		}
+	}, f("i", { class: "fas fa-trash" }))), f("div", { class: "input-group input-group-sm mt-1" }, f("span", { class: "input-group-text" }, "Name"), t));
+}
+function Td() {
+	let e = Gl.connected, t = e && ql(K.version, "0.7.7");
+	return Od("route", "fa-map-signs", "Route planen", X.length ? f("span", {
 		class: "badge",
 		style: "background:#6f42c1"
-	}, `${Z.length} · ${Ru(td())}`) : null, f("div", { class: "form-check form-switch mt-1" }, f("input", {
+	}, `${X.length} · ${Bu(dd())}`) : null, wd(), f("div", { class: "form-check form-switch mt-1" }, f("input", {
 		type: "checkbox",
 		class: "form-check-input",
 		id: "tk-route-plan",
-		checked: Yu ? "" : null,
+		checked: $u ? "" : null,
 		onchange: (e) => {
-			Yu = e.target.checked, $();
+			$u = e.target.checked, $();
 		}
 	}), f("label", {
 		class: "form-check-label small",
 		for: "tk-route-plan"
-	}, "Klick auf die Karte setzt Routenpunkte")), f("div", { class: "form-text mt-0" }, "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Setze die Punkte deshalb an Abzweigungen."), md("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
-		for (let e of q) Z.length < Ju && Z.push({
+	}, "Klick auf die Karte setzt Routenpunkte")), f("div", { class: "form-text mt-0" }, "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Setze die Punkte deshalb an Abzweigungen."), Q("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
+		for (let e of G) X.length < Xu && X.push({
 			name: e.name,
 			lat: e.lat,
 			lon: e.lon
 		});
-		ed(), rd(), $();
-	}, !q.length), Z.length ? md("Zeigen", "fa-expand", "outline-secondary", sd) : null, Z.length ? md("Als GPX speichern", "fa-save", "outline-primary", cd) : null, Z.length ? md("Leeren", "fa-trash", "outline-danger", () => {
-		Z = [], ed(), rd(), $();
-	}) : null, e ? f("div", {}, md(Qu ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", ad, !t || Qu || Z.length < 1), md("Vom Gerät holen", "fa-download", "outline-secondary", () => {
-		Zu = [], Ul.send("rtl");
-	}, !t), t ? null : f("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.")) : null, Z.length ? f("ul", {
+		cd(), pd(), $();
+	}, !G.length), X.length ? Q("Zeigen", "fa-expand", "outline-secondary", xd) : null, X.length ? Q("Als GPX speichern", "fa-save", "outline-primary", Sd) : null, X.length ? Q("Punkte leeren", "fa-eraser", "outline-danger", () => {
+		X.length = 0, cd(), pd(), $();
+	}) : null, e ? f("div", {}, Q(nd ? "Lädt …" : "Diese aufs Gerät", "fa-upload", "primary", () => yd(!1), !t || nd || X.length < 1), t && hd() && Y.filter((e) => e.pts.length).length > 1 ? Q("Alle aufs Gerät", "fa-upload", "outline-primary", () => yd(!0), nd) : null, Q("Vom Gerät holen", "fa-download", "outline-secondary", () => {
+		td = [], Gl.send("rtl");
+	}, !t || nd), t && hd() ? Q("Auf dem Gerät löschen", "fa-trash", "outline-danger", () => {
+		confirm(`Route „${Y[Qu].name}“ auf dem Gerät löschen? Hier im Browser bleibt sie erhalten.`) && Gl.send(`rtd|${ad(Y[Qu].name)}`);
+	}, nd) : null, t ? null : f("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren."), t && !hd() ? f("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null) : null, X.length ? f("ul", {
 		class: "list-group mt-2",
 		style: "max-height:40vh;overflow:auto"
-	}, ...Z.map(ld)) : f("div", { class: "form-text" }, "Schalter oben einschalten und nacheinander auf die Karte klicken."));
+	}, ...X.map(Cd)) : f("div", { class: "form-text" }, "Schalter oben einschalten und nacheinander auf die Karte klicken."));
 }
-var dd = "tk-map-fold", fd = new Set(JSON.parse(localStorage.getItem(dd) ?? "[]"));
-function pd(e, t, n, r, ...i) {
-	let a = fd.has(e);
+var Ed = "tk-map-fold", Dd = new Set(JSON.parse(localStorage.getItem(Ed) ?? "[]"));
+function Od(e, t, n, r, ...i) {
+	let a = Dd.has(e);
 	return f("div", { class: "card card-body mb-3 py-2" }, f("button", {
 		type: "button",
 		class: "btn btn-link p-0 text-start text-decoration-none fw-bold w-100 d-flex align-items-center gap-1",
 		style: "color:inherit",
 		"aria-expanded": a ? "false" : "true",
 		onclick: () => {
-			a ? fd.delete(e) : fd.add(e), localStorage.setItem(dd, JSON.stringify([...fd])), $();
+			a ? Dd.delete(e) : Dd.add(e), localStorage.setItem(Ed, JSON.stringify([...Dd])), $();
 		}
 	}, f("i", { class: "fas " + t + " me-1" }), f("span", { class: "flex-grow-1" }, n), r ?? null, f("i", { class: "fas " + (a ? "fa-chevron-down" : "fa-chevron-up") + " small text-muted" })), ...a ? [] : i.filter(Boolean));
 }
-function Q(e, t = !1) {
-	let n = Rl.querySelector(".tk-msg");
-	n.replaceChildren(f("div", { class: "alert py-2 mb-2 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(Vl), Vl = setTimeout(() => n.replaceChildren(), t ? 2e4 : 6e3);
+function Z(e, t = !1) {
+	let n = Bl.querySelector(".tk-msg");
+	n.replaceChildren(f("div", { class: "alert py-2 mb-2 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(Ul), Ul = setTimeout(() => n.replaceChildren(), t ? 2e4 : 6e3);
 }
-var md = (e, t, n, r, i = !1) => f("button", {
+var Q = (e, t, n, r, i = !1) => f("button", {
 	type: "button",
 	class: "btn btn-sm btn-" + n + " me-2 mt-2",
 	onclick: r,
 	disabled: i ? "" : null
 }, f("i", { class: "fas " + t + " me-1" }), e);
-function hd() {
-	let e = Ul.connected, t = !!Ul.device && !e, n = f("input", {
+function kd() {
+	let e = Gl.connected, t = !!Gl.device && !e, n = f("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		placeholder: "Adresse im WLAN",
-		value: J.host,
+		value: K.host,
 		"aria-label": "Adresse des Geräts im WLAN"
 	});
-	n.addEventListener("input", () => J.host = n.value);
+	n.addEventListener("input", () => K.host = n.value);
 	let r = (e) => async () => {
 		try {
-			e === "wlan" && localStorage.setItem("tk-wlan-host", J.host = nl(J.host)), await Ul.connect(e, J.host);
+			e === "wlan" && localStorage.setItem("tk-wlan-host", K.host = il(K.host)), await Gl.connect(e, K.host);
 		} catch (e) {
-			Q(e.unreachable ? e.message + " Gerät und Computer im selben WLAN? Einmal https://" + J.host + " öffnen und die Zertifikats-Warnung bestätigen, dann nochmal verbinden." : "Verbindung fehlgeschlagen: " + (e.message ?? e), !0);
+			Z(e.unreachable ? e.message + " Gerät und Computer im selben WLAN? Einmal https://" + K.host + " öffnen und die Zertifikats-Warnung bestätigen, dann nochmal verbinden." : "Verbindung fehlgeschlagen: " + (e.message ?? e), !0);
 		}
-	}, i = J.dev ? `${J.dev.length} von ${Il} Wegpunkten auf dem Gerät` : e ? "Wegpunkte werden gelesen …" : "", a = (e, t) => (e === "serial" ? "serial" in navigator : "bluetooth" in navigator) ? r(t) : () => Q((t === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden.", !0);
-	return pd("device", "fa-plug", "Gerät", f("span", { class: "badge " + (e ? "text-bg-success" : "text-bg-secondary") }, e ? "verbunden" : "nicht verbunden"), e || t ? f("div", { class: "d-flex align-items-center gap-2 mt-2" }, f("span", { class: "small flex-grow-1" }, J.status + (e && J.version ? " · ThinkKira " + J.version : "")), f("button", {
+	}, i = K.dev ? `${K.dev.length} von ${Rl} Wegpunkten auf dem Gerät` : e ? "Wegpunkte werden gelesen …" : "", a = (e, t) => (e === "serial" ? "serial" in navigator : "bluetooth" in navigator) ? r(t) : () => Z((t === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden.", !0);
+	return Od("device", "fa-plug", "Gerät", f("span", { class: "badge " + (e ? "text-bg-success" : "text-bg-secondary") }, e ? "verbunden" : "nicht verbunden"), e || t ? f("div", { class: "d-flex align-items-center gap-2 mt-2" }, f("span", { class: "small flex-grow-1" }, K.status + (e && K.version ? " · ThinkKira " + K.version : "")), f("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
-		onclick: () => Ul.disconnect()
+		onclick: () => Gl.disconnect()
 	}, f("i", { class: "fas fa-times me-1" }), "Trennen")) : f("div", { class: "mt-2" }, f("div", { class: "d-flex gap-2 mb-2" }, f("button", {
 		type: "button",
 		class: "btn btn-sm btn-primary flex-fill",
@@ -11945,82 +12044,82 @@ function hd() {
 		type: "button",
 		class: "btn btn-primary",
 		onclick: r("wlan")
-	}, f("i", { class: "fas fa-wifi me-1" }), "WLAN"))), e ? f("div", {}, md(J.uploading ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", ql, J.uploading || !q.length), md("Vom Gerät holen", "fa-download", "outline-secondary", Jl, J.uploading), f("div", { class: "form-text" }, i + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")) : f("div", { class: "form-text" }, "Optional. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
+	}, f("i", { class: "fas fa-wifi me-1" }), "WLAN"))), e ? f("div", {}, Q(K.uploading ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", Yl, K.uploading || !G.length), Q("Vom Gerät holen", "fa-download", "outline-secondary", Xl, K.uploading), f("div", { class: "form-text" }, i + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")) : f("div", { class: "form-text" }, "Optional. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
 }
-function gd(e) {
+function Ad(e) {
 	let t = f("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: e.name,
-		maxlength: String(Ll),
+		maxlength: String(zl),
 		"aria-label": "Name des Wegpunkts"
 	});
 	return t.addEventListener("input", () => {
-		e.name = Ql(t.value), Xl();
-	}), t.addEventListener("change", () => au()), f("li", {
-		class: "list-group-item px-2 py-1" + (e.id === Hl ? " active" : ""),
+		e.name = eu(t.value), Ql();
+	}), t.addEventListener("change", () => su()), f("li", {
+		class: "list-group-item px-2 py-1" + (e.id === Wl ? " active" : ""),
 		"data-wp": e.id
 	}, f("div", { class: "d-flex gap-1 align-items-center" }, t, f("button", {
 		type: "button",
 		class: "btn btn-sm btn-light",
 		title: "Auf der Karte zeigen",
 		"aria-label": "Auf der Karte zeigen",
-		onclick: () => ou(e.id, !0)
+		onclick: () => cu(e.id, !0)
 	}, f("i", { class: "fas fa-crosshairs" })), f("button", {
 		type: "button",
 		class: "btn btn-sm btn-light",
 		title: "Löschen",
 		"aria-label": "Löschen",
 		onclick: () => {
-			q = q.filter((t) => t !== e), Xl(), au(), $();
+			G = G.filter((t) => t !== e), Ql(), su(), $();
 		}
-	}, f("i", { class: "fas fa-trash" }))), f("div", { class: "small " + (e.id === Hl ? "" : "text-muted") }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`));
+	}, f("i", { class: "fas fa-trash" }))), f("div", { class: "small " + (e.id === Wl ? "" : "text-muted") }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`));
 }
 function $() {
-	let e = Rl.querySelector(".tk-side");
+	let e = Bl.querySelector(".tk-side");
 	if (!e) return;
 	let t = e.querySelector(".list-group")?.scrollTop ?? 0;
-	e.replaceChildren(hd(), pd("wps", "fa-map-marker-alt", "Wegpunkte", f("span", { class: "badge text-bg-primary" }, String(q.length)), f("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), md("Als GPX speichern", "fa-save", "primary", nu, !q.length), md("GPX laden", "fa-folder-open", "outline-secondary", ru), md("Alle zeigen", "fa-expand", "outline-secondary", su, !q.length), q.length ? md("Alle löschen", "fa-trash", "outline-danger", () => {
-		Rl.querySelector(".tk-confirm") ? (q = [], Xl(), au(), $()) : (Q("Nochmal auf „Alle löschen“ klicken, um alle Wegpunkte in diesem Browser zu entfernen. Das Gerät bleibt unverändert.", !0), Rl.querySelector(".tk-msg").firstChild.classList.add("tk-confirm"));
-	}) : null, q.length ? f("ul", {
+	e.replaceChildren(kd(), Od("wps", "fa-map-marker-alt", "Wegpunkte", f("span", { class: "badge text-bg-primary" }, String(G.length)), f("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), Q("Als GPX speichern", "fa-save", "primary", iu, !G.length), Q("GPX laden", "fa-folder-open", "outline-secondary", au), Q("Alle zeigen", "fa-expand", "outline-secondary", lu, !G.length), G.length ? Q("Alle löschen", "fa-trash", "outline-danger", () => {
+		Bl.querySelector(".tk-confirm") ? (G = [], Ql(), su(), $()) : (Z("Nochmal auf „Alle löschen“ klicken, um alle Wegpunkte in diesem Browser zu entfernen. Das Gerät bleibt unverändert.", !0), Bl.querySelector(".tk-msg").firstChild.classList.add("tk-confirm"));
+	}) : null, G.length ? f("ul", {
 		class: "list-group mt-2",
 		style: "max-height:50vh;overflow:auto"
-	}, ...q.map(gd)) : f("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben.")), ud(), Ku(), Su());
+	}, ...G.map(Ad)) : f("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben.")), Td(), Ju(), wu());
 	let n = e.querySelector(".list-group");
 	n && (n.scrollTop = t);
 }
-function _d(e) {
-	Rl = e, document.getElementById("tk-leaflet-css") || document.head.append(f("style", { id: "tk-leaflet-css" }, u));
+function jd(e) {
+	Bl = e, document.getElementById("tk-leaflet-css") || document.head.append(f("style", { id: "tk-leaflet-css" }, u));
 	let t = f("input", {
 		type: "search",
 		class: "form-control form-control-sm",
 		placeholder: "Ort suchen, z. B. Potsdam",
 		"aria-label": "Ort suchen"
 	});
-	t.addEventListener("keydown", (e) => e.key === "Enter" && cu(t.value));
+	t.addEventListener("keydown", (e) => e.key === "Enter" && uu(t.value));
 	let n = f("div", {
 		class: "border rounded",
 		style: "height:70vh;min-height:380px"
 	});
-	Rl.replaceChildren(f("div", { class: "tk-msg" }), f("div", { class: "row g-3" }, f("div", { class: "col-lg-8" }, f("div", { class: "input-group input-group-sm mb-2" }, t, f("button", {
+	Bl.replaceChildren(f("div", { class: "tk-msg" }), f("div", { class: "row g-3" }, f("div", { class: "col-lg-8" }, f("div", { class: "input-group input-group-sm mb-2" }, t, f("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: () => cu(t.value)
-	}, f("i", { class: "fas fa-search me-1" }), "Suchen")), n, f("div", { class: "form-text" }, "Klick auf die Karte setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), f("div", { class: "col-lg-4 tk-side" }))), zl = l.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), l.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+		onclick: () => uu(t.value)
+	}, f("i", { class: "fas fa-search me-1" }), "Suchen")), n, f("div", { class: "form-text" }, "Klick auf die Karte setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), f("div", { class: "col-lg-4 tk-side" }))), Vl = l.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), l.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 		maxZoom: 19,
 		attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
-	}).addTo(zl), Bl = l.default.layerGroup().addTo(zl), zl.on("click", (e) => {
-		if (vu(e.latlng) || id(e.latlng)) return;
+	}).addTo(Vl), Hl = l.default.layerGroup().addTo(Vl), Vl.on("click", (e) => {
+		if (bu(e.latlng) || md(e.latlng)) return;
 		let t = {
-			id: Zl(),
-			name: $l(),
+			id: $l(),
+			name: tu(),
 			lat: +e.latlng.lat.toFixed(7),
 			lon: +e.latlng.lng.toFixed(7)
 		};
-		q.push(t), Xl(), ou(t.id);
-	}), au(), rd(), X ? Uu(!0) : q.length && su(), $(), X && Du && Wu(Du), window.addEventListener("storage", (e) => {
-		e.key === Cu && (X = Mu(), Du = 0, Uu(!0), $());
+		G.push(t), Ql(), cu(t.id);
+	}), su(), pd(), J ? Gu(!0) : G.length && lu(), $(), J && ku && Ku(ku), window.addEventListener("storage", (e) => {
+		e.key === Tu && (J = Pu(), ku = 0, Gu(!0), $());
 	});
 }
-var vd = document.getElementById("tk-map");
-vd && _d(vd);
+var Md = document.getElementById("tk-map");
+Md && jd(Md);

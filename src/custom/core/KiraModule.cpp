@@ -82,10 +82,11 @@ void KiraModule::handleLocal(char *cmd)
         waypointCommand(cmd);
     else if (!strcmp(cmd, "trk"))
         sendTrack();
-    // Route aus der Karte: rtb, rta|name|lat_i|lon_i …, rte → R|ok|n; rtl → R|name|lat_i|lon_i … R|end|n|aktiv
-    else if (!strcmp(cmd, "rtb")) {
+    // Routen mit Namen: rtb|Name, rta|punkt|lat_i|lon_i …, rte → R|ok|punkte|routen;
+    // rtl → je Route R|#|Name, dann R|punkt|lat_i|lon_i …, zuletzt R|end|routen|aktiveRoute|aktiverPunkt; rtd|Name ("" = alle)
+    else if (!strcmp(cmd, "rtb") || !strncmp(cmd, "rtb|", 4)) {
         if (kiraNav)
-            kiraNav->routeBegin();
+            kiraNav->routeBegin(cmd[3] == '|' && cmd[4] ? cmd + 4 : "Route");
     } else if (!strncmp(cmd, "rta|", 4)) {
         char *name = cmd + 4, *la = strchr(name, '|'), *lo = la ? strchr(la + 1, '|') : nullptr;
         if (kiraNav && la && lo) {
@@ -93,16 +94,27 @@ void KiraModule::handleLocal(char *cmd)
             kiraNav->routeAdd(name, strtol(la + 1, nullptr, 10), strtol(lo + 1, nullptr, 10));
         }
     } else if (!strcmp(cmd, "rte")) {
-        bool ok = kiraNav && kiraNav->routeCommit();
-        reply(ok ? ("R|ok|" + std::to_string(kiraNav->route().size())).c_str() : "err|Route nicht gespeichert");
+        int n = kiraNav ? kiraNav->routeCommit() : -1;
+        if (n < 0)
+            reply("err|Route nicht gespeichert");
+        else
+            reply(("R|ok|" + std::to_string(n) + "|" + std::to_string(kiraNav->routes().size())).c_str());
+    } else if (!strncmp(cmd, "rtd|", 4) || !strcmp(cmd, "rtd")) {
+        bool ok = kiraNav && kiraNav->routeDelete(cmd[3] == '|' ? cmd + 4 : "");
+        reply(ok ? ("R|ok|0|" + std::to_string(kiraNav->routes().size())).c_str() : "err|Route nicht gefunden");
     } else if (!strcmp(cmd, "rtl")) {
         if (kiraNav) {
             char b[64];
-            for (const Waypoint &w : kiraNav->route()) {
-                snprintf(b, sizeof(b), "R|%s|%ld|%ld", w.name, (long)w.lat, (long)w.lon);
+            for (const Route &r : kiraNav->routes()) {
+                snprintf(b, sizeof(b), "R|#|%s", r.name);
                 reply(b);
+                for (const Waypoint &w : r.pts) {
+                    snprintf(b, sizeof(b), "R|%s|%ld|%ld", w.name, (long)w.lat, (long)w.lon);
+                    reply(b);
+                }
             }
-            snprintf(b, sizeof(b), "R|end|%u|%d", (unsigned)kiraNav->route().size(), kiraNav->routeIndex());
+            snprintf(b, sizeof(b), "R|end|%u|%d|%d", (unsigned)kiraNav->routes().size(), kiraNav->activeRoute(),
+                     kiraNav->routeIndex());
             reply(b);
         }
     }

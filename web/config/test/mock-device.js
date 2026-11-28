@@ -187,14 +187,28 @@ class FakePort {
       if (cmd.startsWith("ml|")) this.menuUp += cmd.slice(3);
       if (cmd === "me") this.menu = this.menuUp;
       if (cmd.startsWith("mapfollow|")) this.follow = +cmd.slice(10);
-      if (cmd === "rtb") this.routeUp = [];
-      if (cmd.startsWith("rta|")) this.routeUp.push(cmd.slice(4));
-      if (cmd === "rte") this.route = this.routeUp;
+      // Routen mit Namen (ab 0.7.9)
+      this.routes ??= [];
+      if (cmd === "rtb" || cmd.startsWith("rtb|")) this.routeUp = { name: cmd.slice(4) || "Route", pts: [] };
+      if (cmd.startsWith("rta|")) this.routeUp.pts.push(cmd.slice(4));
       if (cmd === "hb") return void this.send(kiraPacket("hb"));
-      if (cmd === "rte") return void this.send(kiraPacket("R|ok|" + this.route.length));
+      if (cmd === "rte") {
+        const i = this.routes.findIndex((r) => r.name === this.routeUp.name);
+        if (i >= 0) this.routes[i] = this.routeUp;
+        else this.routes.push(this.routeUp);
+        return void this.send(kiraPacket(`R|ok|${this.routeUp.pts.length}|${this.routes.length}`));
+      }
+      if (cmd.startsWith("rtd|")) {
+        const n = cmd.slice(4);
+        this.routes = n ? this.routes.filter((r) => r.name !== n) : [];
+        return void this.send(kiraPacket(`R|ok|0|${this.routes.length}`));
+      }
       if (cmd === "rtl") {
-        for (const r of this.route ?? []) this.send(kiraPacket("R|" + r));
-        return void this.send(kiraPacket("R|end|" + (this.route ?? []).length + "|-1"));
+        for (const r of this.routes) {
+          this.send(kiraPacket("R|#|" + r.name));
+          for (const p of r.pts) this.send(kiraPacket("R|" + p));
+        }
+        return void this.send(kiraPacket(`R|end|${this.routes.length}|-1|-1`));
       }
       const replies = {
         mg: ["M|" + (this.menu ?? "P5\nIsys.info|Info\n"), "M|end"],
@@ -209,7 +223,7 @@ class FakePort {
         ui: [this.ui ?? "u|0126345|127|cbgsknm|OK;Ja;Nein;Bin unterwegs"],
         bl: ["b|Watchdog (Task)|1834|142|ThinkKira|1834120|Zeichnen Schoner|0.7.2", "b|Einschalten|-|-|-|-|-|0.7.1", "b|end"],
         wifiscan: ["w|-55|0|Heimnetz", "w|-78|1|Cafe Gast", "w|end|2"],
-        get: ["m|meshtastic|0.7.8", "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
+        get: ["m|meshtastic|0.7.9", "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
         info: ["i|0.2.1|v2|4096|4096|2244|2368|120|8|0|180|87|4012|1", "f|1024"],
         stats: ["s|12|1|5|2|1|1", "h|0a0b0c0d|-91|5.5|12", "r|1|0a0b0c0d|-95|4.0|-93|5.0|30", "s|end"],
         ping: ["r|2|0a0b0c0d|-96|3.5|-94|4.5|0"],

@@ -42,7 +42,8 @@ bool gpsFast()
 static const char *WP_PATH = "/kira/wp.txt";
 static const char *TARGET_PATH = "/kira/target.txt";
 static const char *TRACK_PATH = "/kira/track.txt";
-static const char *ROUTE_PATH = "/kira/route.txt";        // name|lat_i|lon_i je Zeile
+static const char *ROUTE_PATH = "/kira/route.txt";        // bis 0.7.8: eine Route, name|lat_i|lon_i je Zeile
+static const char *ROUTES_PATH = "/kira/routes.txt";      // ab 0.7.9: #Name, dann Punkte
 static const char *ROUTE_POS_PATH = "/kira/routepos.txt"; // Index des angesteuerten Punkts, leer = keine Route
 
 std::string formatDistance(float m)
@@ -112,6 +113,7 @@ KiraNav::KiraNav() : OSThread("KiraNav")
         FSCom.remove(TARGET_PATH);
         FSCom.remove(ROUTE_POS_PATH);
         FSCom.remove(ROUTE_PATH);
+        FSCom.remove(ROUTES_PATH);
         FSCom.remove(TRACK_PATH);
         safeStart = true;
     }
@@ -315,7 +317,7 @@ void KiraNav::saveTarget()
 void KiraNav::setTarget(const Target &t)
 {
     if (rteIdx >= 0) { // anderes Ziel gewählt: Route endet
-        rteIdx = -1;
+        rteIdx = rteNo = -1;
         saveRoutePos();
     }
     tgt = t;
@@ -327,7 +329,7 @@ void KiraNav::setTarget(const Target &t)
 void KiraNav::clearTarget()
 {
     if (rteIdx >= 0) {
-        rteIdx = -1;
+        rteIdx = rteNo = -1;
         saveRoutePos();
     }
     tgt = Target();
@@ -365,92 +367,183 @@ void KiraNav::onArrived()
 
 // ---------------------------------------------------------------- Route
 
-static void parseRoute(const std::string &t, std::vector<Waypoint> &out)
+// Datei /kira/routes.txt: je Route eine Zeile „#Name“, danach Punkte „name|lat_i|lon_i“
+static void parseRoutes(const std::string &t, std::vector<Route> &out)
 {
     out.clear();
     size_t pos = 0;
-    while (pos < t.size() && out.size() < ROUTE_MAX) {
+    while (pos < t.size()) {
         size_t nl = t.find('\n', pos);
         if (nl == std::string::npos)
             nl = t.size();
         std::string line = t.substr(pos, nl - pos);
         pos = nl + 1;
+        if (!line.empty() && line[0] == '#') {
+            if (out.size() >= ROUTES_MAX)
+                break;
+            out.emplace_back();
+            strncpy(out.back().name, line.c_str() + 1, sizeof(out.back().name) - 1);
+            continue;
+        }
         size_t a = line.find('|'), b = line.find('|', a + 1);
         if (a == std::string::npos || b == std::string::npos)
+            continue;
+        if (out.empty()) { // alte Datei ohne Namen
+            out.emplace_back();
+            strncpy(out.back().name, "Route", sizeof(out.back().name) - 1);
+        }
+        if (out.back().pts.size() >= ROUTE_MAX)
             continue;
         Waypoint w;
         strncpy(w.name, line.substr(0, a).c_str(), sizeof(w.name) - 1);
         w.lat = strtol(line.c_str() + a + 1, nullptr, 10);
         w.lon = strtol(line.c_str() + b + 1, nullptr, 10);
         if (w.lat || w.lon)
-            out.push_back(w);
+            out.back().pts.push_back(w);
     }
+}
+
+static void cleanName(char *n)
+{
+    for (char *c = n; *c; c++)
+        if (*c == '|' || *c == '\n' || *c == '\r' || (c == n && *c == '#'))
+            *c = ' ';
 }
 
 void KiraNav::loadRoute()
 {
     rteLoaded = true;
-    parseRoute(readFile(ROUTE_PATH, 3000), rte);
-    std::string p = readFile(ROUTE_POS_PATH, 8);
-    rteIdx = p.empty() ? -1 : (int16_t)atoi(p.c_str());
-    if (rteIdx >= (int)rte.size())
-        rteIdx = -1;
+    std::string t = readFile(ROUTES_PATH, 20000);
+    if (t.empty())
+        t = readFile(ROUTE_PATH, 3000); // bis 0.7.8: eine Route ohne Namen
+    parseRoutes(t, rtes);
+    // routepos: „route|punkt“ (alt: nur „punkt“)
+    std::string p = readFile(ROUTE_POS_PATH, 16);
+    rteNo = -1;
+    rteIdx = -1;
+    if (!p.empty()) {
+        size_t bar = p.find('|');
+        rteNo = bar == std::string::npos ? 0 : (int16_t)atoi(p.c_str());
+        rteIdx = (int16_t)atoi(bar == std::string::npos ? p.c_str() : p.c_str() + bar + 1);
+    }
+    if (rteNo < 0 || rteNo >= (int)rtes.size() || rteIdx < 0 || rteIdx >= (int)rtes[rteNo].pts.size()) {
+        rteNo = rteIdx = -1;
+        rte.clear();
+    } else
+        rte = rtes[rteNo].pts;
 }
 
-const std::vector<Waypoint> &KiraNav::route()
+const std::vector<Route> &KiraNav::routes()
 {
     if (!rteLoaded)
         loadRoute();
-    return rte;
+    return rtes;
 }
 
-void KiraNav::routeBegin()
+bool KiraNav::saveRoutes()
 {
-    rteBuf.clear();
+    std::string t;
+    char b[64];
+    for (const Route &r : rtes) {
+        t += "#";
+        t += r.name;
+        t += "\n";
+        for (const Waypoint &w : r.pts) {
+            snprintf(b, sizeof(b), "%s|%ld|%ld\n", w.name, (long)w.lat, (long)w.lon);
+            t += b;
+        }
+    }
+    rev++;
+    bool ok = writeFile(ROUTES_PATH, t);
+#ifdef FSCom
+    if (ok) {
+        concurrency::LockGuard g(spiLock);
+        FSCom.remove(ROUTE_PATH); // alte Einzel-Route ist übernommen
+    }
+#endif
+    return ok;
+}
+
+void KiraNav::routeBegin(const char *name)
+{
+    rteBuf = Route();
+    strncpy(rteBuf.name, name && *name ? name : "Route", sizeof(rteBuf.name) - 1);
+    cleanName(rteBuf.name);
 }
 
 bool KiraNav::routeAdd(const char *name, int32_t lat, int32_t lon)
 {
-    if (rteBuf.size() >= ROUTE_MAX || (!lat && !lon))
+    if (rteBuf.pts.size() >= ROUTE_MAX || (!lat && !lon))
         return false;
     Waypoint w;
     strncpy(w.name, name, sizeof(w.name) - 1);
-    for (char *c = w.name; *c; c++)
-        if (*c == '|' || *c == '\n')
-            *c = ' ';
+    cleanName(w.name);
     w.lat = lat;
     w.lon = lon;
-    rteBuf.push_back(w);
+    rteBuf.pts.push_back(w);
     return true;
 }
 
-bool KiraNav::routeCommit()
+void KiraNav::stopRouteIf(int no)
 {
-    rte = rteBuf;
-    rteBuf.clear();
-    rteLoaded = true;
-    std::string t;
-    char b[64];
-    for (const Waypoint &w : rte) {
-        snprintf(b, sizeof(b), "%s|%ld|%ld\n", w.name, (long)w.lat, (long)w.lon);
-        t += b;
-    }
-    if (rteIdx >= 0) { // laufende Route durch neue ersetzt: Navigation beenden
-        rteIdx = -1;
+    if (rteNo >= 0 && (no < 0 || no == rteNo)) { // laufende Route geändert/gelöscht: Navigation beenden
+        rteNo = rteIdx = -1;
+        rte.clear();
         saveRoutePos();
         tgt = Target();
         nav.haveTarget = false;
         saveTarget();
     }
-    rev++;
-    return writeFile(ROUTE_PATH, t);
 }
 
-bool KiraNav::startRoute(size_t from)
+int KiraNav::routeCommit()
 {
-    route();
-    if (from >= rte.size())
+    routes();
+    int no = -1;
+    for (size_t i = 0; i < rtes.size(); i++)
+        if (!strcmp(rtes[i].name, rteBuf.name))
+            no = (int)i;
+    if (no < 0) {
+        if (rtes.size() >= ROUTES_MAX)
+            return -1;
+        rtes.push_back(rteBuf);
+        no = (int)rtes.size() - 1;
+    } else {
+        stopRouteIf(no);
+        rtes[no] = rteBuf;
+    }
+    rteBuf = Route();
+    return saveRoutes() ? (int)rtes[no].pts.size() : -1;
+}
+
+bool KiraNav::routeDelete(const char *name)
+{
+    routes();
+    if (!name || !*name) {
+        stopRouteIf(-1);
+        rtes.clear();
+        return saveRoutes();
+    }
+    for (size_t i = 0; i < rtes.size(); i++)
+        if (!strcmp(rtes[i].name, name)) {
+            stopRouteIf((int)i);
+            if (rteNo > (int)i) {
+                rteNo--;
+                saveRoutePos();
+            }
+            rtes.erase(rtes.begin() + i);
+            return saveRoutes();
+        }
+    return false;
+}
+
+bool KiraNav::startRoute(size_t no, size_t from)
+{
+    routes();
+    if (no >= rtes.size() || from >= rtes[no].pts.size())
         return false;
+    rteNo = (int16_t)no;
+    rte = rtes[no].pts;
     rteIdx = (int16_t)from;
     saveRoutePos();
     aimRoute();
@@ -473,7 +566,9 @@ void KiraNav::aimRoute()
 
 void KiraNav::saveRoutePos()
 {
-    writeFile(ROUTE_POS_PATH, rteIdx >= 0 ? std::to_string(rteIdx) : std::string());
+    char b[16];
+    snprintf(b, sizeof(b), "%d|%d", rteNo, rteIdx);
+    writeFile(ROUTE_POS_PATH, rteIdx >= 0 && rteNo >= 0 ? std::string(b) : std::string());
 }
 
 // ---------------------------------------------------------------- Track
