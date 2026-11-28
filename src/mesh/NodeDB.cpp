@@ -1234,6 +1234,9 @@ void NodeDB::installDefaultConfig(bool preserveKey = false)
 #else
     config.device.role = meshtastic_Config_DeviceConfig_Role_CLIENT; // Default to client.
 #endif
+#ifdef THINKKIRA
+    config.device.buzzer_mode = meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED; // ThinkKira: Töne standardmäßig aus
+#endif
 
 #ifdef USERPREFS_CONFIG_LORA_REGION
     config.lora.region = USERPREFS_CONFIG_LORA_REGION;

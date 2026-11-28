@@ -15,7 +15,7 @@ static const char *const ACTIONS[] = {
     "msg.chats",  "msg.clear",    "nav.goto",    "nav.wpsave",   "nav.track",   "map.offline", "nodes.list", "ping",
     "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
-    "map.wphere", "map.gohere"};
+    "map.wphere", "map.gohere", "nav.route"};
 
 const char *const DEFAULT_MENU = "P0\n"
                                  "Ipos.send|Position senden\n"
@@ -29,6 +29,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Imsg.clear|Löschen\n"
                                  "P2\n"
                                  "Inav.goto|Navigieren zu …\n"
+                                 "Inav.route|\n"
                                  "Inav.wpsave|Wegpunkt hier speichern\n"
                                  "Iwp.manage|Wegpunkte verwalten\n"
                                  "Inav.stop|Navigation beenden\n"
@@ -48,6 +49,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Iping|Reichweitentest (Ping)\n"
                                  "P6\n"
                                  "Inav.goto|Navigieren zu …\n"
+                                 "Inav.route|\n"
                                  "Inav.wpsave|Wegpunkt hier speichern\n"
                                  "Inav.stop|Navigation beenden\n"
                                  "P5\n"

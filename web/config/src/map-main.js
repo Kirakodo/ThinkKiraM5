@@ -22,9 +22,12 @@ const live = { status: "nicht verbunden", host: localStorage.getItem("tk-wlan-ho
 const link = new KiraLink(onDeviceText, (text, ok) => {
   live.status = text;
   live.dev = null;
+  routeBuf = null;
+  routeBusy = false;
   trackBuf = null; // Verbindung neu/weg: eine laufende Abfrage ist hinfällig
   if (ok) ["get", "wpl"].forEach((c) => link.send(c));
   renderSide();
+  if (text.startsWith("Verbindung verloren")) msg(text + " Bitte neu verbinden.", true);
 });
 
 function onDeviceText(text) {
@@ -36,7 +39,11 @@ function onDeviceText(text) {
     live.buf = [];
   } else if (f[0] === "p") live.buf.push({ name: f[2], lat: +f[3] * 1e-7, lon: +f[4] * 1e-7 });
   else if (f[0] === "t") return onTrackChunk(text.slice(2));
-  else if (f[0] === "err") msg("Gerät meldet: " + f[1], true);
+  else if (f[0] === "R") return onRouteText(f);
+  else if (f[0] === "err") {
+    routeBusy = false;
+    msg("Gerät meldet: " + f[1], true);
+  }
   else return;
   renderSide();
 }
@@ -657,6 +664,198 @@ function trackBox() {
   );
 }
 
+// ---------- Route planen ----------
+// Punkte in Reihenfolge; das Gerät führt Punkt für Punkt in Luftlinie hin (ab 0.7.7) und schaltet am Punkt weiter.
+const ROUTE_KEY = "thinkkira-route";
+const ROUTE_MAX = 40;
+let route = loadRoute(); // { name, lat, lon }[]
+let routePlan = false; // Klick auf die Karte setzt Routenpunkte statt Wegpunkte
+let routeLayer, routeBuf = null, routeBusy = false;
+function loadRoute() {
+  try {
+    const r = JSON.parse(localStorage.getItem(ROUTE_KEY) ?? "[]");
+    return Array.isArray(r) ? r.filter((p) => isFinite(p?.lat) && isFinite(p?.lon)).slice(0, ROUTE_MAX) : [];
+  } catch {
+    return [];
+  }
+}
+function saveRoute() {
+  localStorage.setItem(ROUTE_KEY, JSON.stringify(route));
+}
+const routeLen = () => route.reduce((m, p, i) => m + (i ? dist([route[i - 1].lat, route[i - 1].lon], [p.lat, p.lon]) : 0), 0);
+const routeIcon = (n) => L.divIcon({ className: "", html: `<div style="background:#6f42c1;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font:bold 12px sans-serif;box-shadow:0 0 3px #000">${n}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+function drawRoute() {
+  routeLayer?.remove();
+  if (!route.length) return;
+  routeLayer = L.layerGroup().addTo(map);
+  if (route.length > 1) L.polyline(route.map((p) => [p.lat, p.lon]), { color: "#6f42c1", weight: 4, dashArray: "8 6" }).addTo(routeLayer);
+  route.forEach((p, i) => {
+    const m = L.marker([p.lat, p.lon], { icon: routeIcon(i + 1), draggable: true, title: `${i + 1}. ${p.name} – ziehen zum Verschieben` }).addTo(routeLayer);
+    m.on("dragend", () => {
+      const ll = m.getLatLng();
+      p.lat = +ll.lat.toFixed(7);
+      p.lon = +ll.lng.toFixed(7);
+      saveRoute();
+      drawRoute();
+      renderSide();
+    });
+  });
+}
+function routeClick(ll) {
+  if (!routePlan) return false;
+  if (route.length >= ROUTE_MAX) {
+    msg(`Mehr als ${ROUTE_MAX} Punkte kann das Gerät nicht speichern.`, true);
+    return true;
+  }
+  route.push({ name: "Punkt " + (route.length + 1), lat: +ll.lat.toFixed(7), lon: +ll.lng.toFixed(7) });
+  saveRoute();
+  drawRoute();
+  renderSide();
+  return true;
+}
+async function routeUpload() {
+  routeBusy = true;
+  renderSide();
+  link.send("rtb");
+  for (const p of route) link.send(`rta|${cleanName(p.name)}|${Math.round(p.lat * 1e7)}|${Math.round(p.lon * 1e7)}`);
+  link.send("rte");
+  setTimeout(() => {
+    if (!routeBusy) return;
+    routeBusy = false;
+    msg("Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", true);
+    renderSide();
+  }, 20000);
+}
+function onRouteText(f) {
+  if (f[1] === "ok") {
+    routeBusy = false;
+    msg(`Route mit ${f[2]} Punkten aufs Gerät geladen. Am Gerät: Navigation → Menü → „Route navigieren“.`);
+  } else if (f[1] === "end") {
+    if (routeBuf === null) return;
+    if (routeBuf.length) {
+      route = routeBuf;
+      saveRoute();
+      drawRoute();
+      fitRoute();
+      msg(`Route mit ${route.length} Punkten vom Gerät geholt.`);
+    } else msg("Auf dem Gerät ist keine Route gespeichert.", true);
+    routeBuf = null;
+  } else if (routeBuf !== null) routeBuf.push({ name: f[1], lat: +f[2] * 1e-7, lon: +f[3] * 1e-7 });
+  renderSide();
+}
+function fitRoute() {
+  if (route.length) map.fitBounds(L.latLngBounds(route.map((p) => [p.lat, p.lon])).pad(0.2));
+}
+function saveRouteGpx() {
+  const pts = route.map((p) => `  <rtept lat="${p.lat.toFixed(7)}" lon="${p.lon.toFixed(7)}"><name>${p.name.replace(/[<&>"]/g, "")}</name></rtept>`).join("\n");
+  const a = el("a", {
+    href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>ThinkKira Route</name>\n${pts}\n</rte>\n</gpx>\n`], { type: "application/gpx+xml" })),
+    download: "thinkkira-route.gpx",
+  });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function routeRow(p, i) {
+  const name = el("input", { type: "text", class: "form-control form-control-sm", value: p.name, maxlength: String(NAME_MAX), "aria-label": `Name von Punkt ${i + 1}` });
+  name.addEventListener("input", () => {
+    p.name = cleanName(name.value);
+    saveRoute();
+  });
+  const move = (d) => () => {
+    route.splice(i + d, 0, route.splice(i, 1)[0]);
+    saveRoute();
+    drawRoute();
+    renderSide();
+  };
+  const legM = i ? dist([route[i - 1].lat, route[i - 1].lon], [p.lat, p.lon]) : 0;
+  return el(
+    "li",
+    { class: "list-group-item px-2 py-1" },
+    el(
+      "div",
+      { class: "d-flex gap-1 align-items-center" },
+      el("span", { class: "badge rounded-pill", style: "background:#6f42c1" }, String(i + 1)),
+      name,
+      el("button", { type: "button", class: "btn btn-sm btn-light", title: "Nach oben", "aria-label": "Nach oben", onclick: move(-1), disabled: i ? null : "" }, el("i", { class: "fas fa-arrow-up" })),
+      el("button", { type: "button", class: "btn btn-sm btn-light", title: "Nach unten", "aria-label": "Nach unten", onclick: move(1), disabled: i < route.length - 1 ? null : "" }, el("i", { class: "fas fa-arrow-down" })),
+      el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn-sm btn-light",
+          title: "Entfernen",
+          "aria-label": "Entfernen",
+          onclick: () => {
+            route.splice(i, 1);
+            saveRoute();
+            drawRoute();
+            renderSide();
+          },
+        },
+        el("i", { class: "fas fa-trash" }),
+      ),
+    ),
+    i ? el("div", { class: "small text-muted" }, `${fmtKm(legM)} ab Punkt ${i}`) : null,
+  );
+}
+function routeBox() {
+  const connected = link.connected;
+  const canDev = connected && versionAtLeast(live.version, "0.7.7");
+  return card(
+    "route",
+    "fa-map-signs",
+    "Route planen",
+    route.length ? el("span", { class: "badge", style: "background:#6f42c1" }, `${route.length} · ${fmtKm(routeLen())}`) : null,
+    el(
+      "div",
+      { class: "form-check form-switch mt-1" },
+      el("input", {
+        type: "checkbox",
+        class: "form-check-input",
+        id: "tk-route-plan",
+        checked: routePlan ? "" : null,
+        onchange: (e) => {
+          routePlan = e.target.checked;
+          renderSide();
+        },
+      }),
+      el("label", { class: "form-check-label small", for: "tk-route-plan" }, "Klick auf die Karte setzt Routenpunkte"),
+    ),
+    el("div", { class: "form-text mt-0" }, "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Setze die Punkte deshalb an Abzweigungen."),
+    button("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
+      for (const w of wps) if (route.length < ROUTE_MAX) route.push({ name: w.name, lat: w.lat, lon: w.lon });
+      saveRoute();
+      drawRoute();
+      renderSide();
+    }, !wps.length),
+    route.length ? button("Zeigen", "fa-expand", "outline-secondary", fitRoute) : null,
+    route.length ? button("Als GPX speichern", "fa-save", "outline-primary", saveRouteGpx) : null,
+    route.length
+      ? button("Leeren", "fa-trash", "outline-danger", () => {
+          route = [];
+          saveRoute();
+          drawRoute();
+          renderSide();
+        })
+      : null,
+    connected
+      ? el(
+          "div",
+          {},
+          button(routeBusy ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", routeUpload, !canDev || routeBusy || route.length < 1),
+          button("Vom Gerät holen", "fa-download", "outline-secondary", () => {
+            routeBuf = [];
+            link.send("rtl");
+          }, !canDev),
+          canDev ? null : el("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren."),
+        )
+      : null,
+    route.length ? el("ul", { class: "list-group mt-2", style: "max-height:40vh;overflow:auto" }, ...route.map(routeRow)) : el("div", { class: "form-text" }, "Schalter oben einschalten und nacheinander auf die Karte klicken."),
+  );
+}
+
 // ---------- Oberfläche ----------
 // Aufklappbare Bereiche; welche zugeklappt sind, merkt sich der Browser
 const FOLD_KEY = "tk-map-fold";
@@ -818,6 +1017,7 @@ function renderSide() {
         ? el("ul", { class: "list-group mt-2", style: "max-height:50vh;overflow:auto" }, ...wps.map(wpRow))
         : el("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben."),
     ),
+    routeBox(),
     trackBox(),
     offlineBox(),
   );
@@ -854,12 +1054,14 @@ function mount(r) {
   layer = L.layerGroup().addTo(map);
   map.on("click", (e) => {
     if (areaClick(e.latlng)) return;
+    if (routeClick(e.latlng)) return;
     const w = { id: newId(), name: nextName(), lat: +e.latlng.lat.toFixed(7), lon: +e.latlng.lng.toFixed(7) };
     wps.push(w);
     save();
     select(w.id);
   });
   drawMarkers();
+  drawRoute();
   if (track) drawTrack(true);
   else if (wps.length) fitAll();
   renderSide();

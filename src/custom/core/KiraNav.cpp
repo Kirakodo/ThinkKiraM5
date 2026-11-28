@@ -42,6 +42,8 @@ bool gpsFast()
 static const char *WP_PATH = "/kira/wp.txt";
 static const char *TARGET_PATH = "/kira/target.txt";
 static const char *TRACK_PATH = "/kira/track.txt";
+static const char *ROUTE_PATH = "/kira/route.txt";        // name|lat_i|lon_i je Zeile
+static const char *ROUTE_POS_PATH = "/kira/routepos.txt"; // Index des angesteuerten Punkts, leer = keine Route
 
 std::string formatDistance(float m)
 {
@@ -100,6 +102,7 @@ KiraNav::KiraNav() : OSThread("KiraNav")
     kiraNav = this;
     arrivalRadius = settings().arrive;
     loadTarget();
+    loadRoute();
     for (size_t off = 0;; off += 512) { // Punkte zählen, ohne die ganze Datei in den Speicher zu laden
         std::string t = trackChunk(off, 512);
         if (t.empty())
@@ -296,6 +299,10 @@ void KiraNav::saveTarget()
 
 void KiraNav::setTarget(const Target &t)
 {
+    if (rteIdx >= 0) { // anderes Ziel gewählt: Route endet
+        rteIdx = -1;
+        saveRoutePos();
+    }
     tgt = t;
     saveTarget();
     rev++;
@@ -304,6 +311,10 @@ void KiraNav::setTarget(const Target &t)
 
 void KiraNav::clearTarget()
 {
+    if (rteIdx >= 0) {
+        rteIdx = -1;
+        saveRoutePos();
+    }
     tgt = Target();
     nav.haveTarget = false;
     saveTarget();
@@ -325,8 +336,129 @@ void KiraNav::onArrived()
         }
     }
 #endif
+    // Route: weiter zum nächsten Punkt
+    if (rteIdx >= 0 && rteIdx + 1 < (int)rte.size()) {
+        rteIdx++;
+        saveRoutePos();
+        aimRoute();
+        legFlag = true;
+        return;
+    }
     arrivedFlag = true;
     clearTarget();
+}
+
+// ---------------------------------------------------------------- Route
+
+static void parseRoute(const std::string &t, std::vector<Waypoint> &out)
+{
+    out.clear();
+    size_t pos = 0;
+    while (pos < t.size() && out.size() < ROUTE_MAX) {
+        size_t nl = t.find('\n', pos);
+        if (nl == std::string::npos)
+            nl = t.size();
+        std::string line = t.substr(pos, nl - pos);
+        pos = nl + 1;
+        size_t a = line.find('|'), b = line.find('|', a + 1);
+        if (a == std::string::npos || b == std::string::npos)
+            continue;
+        Waypoint w;
+        strncpy(w.name, line.substr(0, a).c_str(), sizeof(w.name) - 1);
+        w.lat = strtol(line.c_str() + a + 1, nullptr, 10);
+        w.lon = strtol(line.c_str() + b + 1, nullptr, 10);
+        if (w.lat || w.lon)
+            out.push_back(w);
+    }
+}
+
+void KiraNav::loadRoute()
+{
+    rteLoaded = true;
+    parseRoute(readFile(ROUTE_PATH, 3000), rte);
+    std::string p = readFile(ROUTE_POS_PATH, 8);
+    rteIdx = p.empty() ? -1 : (int16_t)atoi(p.c_str());
+    if (rteIdx >= (int)rte.size())
+        rteIdx = -1;
+}
+
+const std::vector<Waypoint> &KiraNav::route()
+{
+    if (!rteLoaded)
+        loadRoute();
+    return rte;
+}
+
+void KiraNav::routeBegin()
+{
+    rteBuf.clear();
+}
+
+bool KiraNav::routeAdd(const char *name, int32_t lat, int32_t lon)
+{
+    if (rteBuf.size() >= ROUTE_MAX || (!lat && !lon))
+        return false;
+    Waypoint w;
+    strncpy(w.name, name, sizeof(w.name) - 1);
+    for (char *c = w.name; *c; c++)
+        if (*c == '|' || *c == '\n')
+            *c = ' ';
+    w.lat = lat;
+    w.lon = lon;
+    rteBuf.push_back(w);
+    return true;
+}
+
+bool KiraNav::routeCommit()
+{
+    rte = rteBuf;
+    rteBuf.clear();
+    rteLoaded = true;
+    std::string t;
+    char b[64];
+    for (const Waypoint &w : rte) {
+        snprintf(b, sizeof(b), "%s|%ld|%ld\n", w.name, (long)w.lat, (long)w.lon);
+        t += b;
+    }
+    if (rteIdx >= 0) { // laufende Route durch neue ersetzt: Navigation beenden
+        rteIdx = -1;
+        saveRoutePos();
+        tgt = Target();
+        nav.haveTarget = false;
+        saveTarget();
+    }
+    rev++;
+    return writeFile(ROUTE_PATH, t);
+}
+
+bool KiraNav::startRoute(size_t from)
+{
+    route();
+    if (from >= rte.size())
+        return false;
+    rteIdx = (int16_t)from;
+    saveRoutePos();
+    aimRoute();
+    return true;
+}
+
+void KiraNav::aimRoute()
+{
+    const Waypoint &w = rte[rteIdx];
+    Target t;
+    t.kind = TARGET_POINT;
+    snprintf(t.name, sizeof(t.name), "%d/%d %s", rteIdx + 1, (int)rte.size(), w.name);
+    t.lat = w.lat;
+    t.lon = w.lon;
+    tgt = t; // nicht setTarget(): das würde die Route beenden
+    saveTarget();
+    rev++;
+    setIntervalFromNow(0);
+}
+
+void KiraNav::saveRoutePos()
+{
+    writeFile(ROUTE_POS_PATH, rteIdx >= 0 ? std::to_string(rteIdx) : std::string());
 }
 
 // ---------------------------------------------------------------- Track

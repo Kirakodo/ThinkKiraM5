@@ -7,7 +7,7 @@ import "./style.css";
 import { MeshDevice, Protobuf } from "@meshtastic/core";
 import { TransportWebSerial } from "@meshtastic/transport-web-serial";
 import { TransportWebBluetooth } from "@meshtastic/transport-web-bluetooth";
-import { openWlan, cleanHost } from "./live.js";
+import { openWlan, cleanHost, watchDevice } from "./live.js";
 import { create, toJson, fromJson, clone, toBinary } from "@bufbuild/protobuf";
 import { renderMessage, el, group, fehlerText, deFehler } from "./form.js";
 import { SECTION_LABELS } from "./labels.js";
@@ -97,6 +97,12 @@ async function connect(kind) {
 
     device.events.onDeviceStatus.subscribe((s) => {
       if (s === STATUS_CONFIGURED) {
+        state.stopWatch?.();
+        state.stopWatch = watchDevice(device, kiraSend, () => versionAtLeastK("0.7.7"), () => {
+          if (state.device !== device) return;
+          closeConnection(device, transport);
+          resetConnection("Verbindung verloren (Gerät neu gestartet?)");
+        });
         setStatus("verbunden");
         kiraSend(`time|${Math.floor(Date.now() / 1000)}`); // Uhr des Geräts nach dem PC stellen
         kiraSend("get");
@@ -171,6 +177,8 @@ async function closeConnection(device, transport) {
 }
 
 function resetConnection(status) {
+  state.stopWatch?.();
+  state.stopWatch = null;
   state.device = null;
   state.transport = null;
   state.dirty = false;

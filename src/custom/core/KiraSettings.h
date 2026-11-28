@@ -17,7 +17,7 @@ enum LightMode : uint8_t { LIGHT_OFF = 0, LIGHT_ON_KEY = 1, LIGHT_ALWAYS = 2 };
 
 struct Settings {
     RadioMode radioMode = RADIO_MESHTASTIC;
-    LightMode light = LIGHT_ON_KEY; // Hintergrundlicht
+    LightMode light = LIGHT_ALWAYS; // Hintergrundlicht
     bool leds = true;               // LED-Hinweise (blaue LED bei Nachricht)
     uint8_t pages = 0x7F;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass)
     // Designer (Konfigurator): Reihenfolge der Seiten als Ziffern 0–5, Bausteine der Startseite, Schnellantworten
@@ -29,7 +29,7 @@ struct Settings {
     uint16_t sosRepeat = 60;
     uint8_t sosChannel = 0;
     char sosText[48] = "SOS! Notfall";
-    uint8_t refresh = 2; // volles Auffrischen (Blinken): 0 aus, 1 selten, 2 normal, 3 oft – siehe refreshEvery()
+    uint8_t refresh = 0; // volles Auffrischen (Blinken): 0 aus, 1 selten, 2 normal, 3 oft – siehe refreshEvery()
     uint8_t saver = 0;   // Bildschirmschoner: 0 aus, 1/2/3/4 = 1/5/15/30 min ohne Tastendruck
     uint8_t saverStyle = 0;     // KiraSaver.h: Uhr, Logo, Bild, Bild mit Uhr, Infos, Text
     char saverText[64] = "";    // für „Eigener Text“ (z. B. Name und Telefonnummer)

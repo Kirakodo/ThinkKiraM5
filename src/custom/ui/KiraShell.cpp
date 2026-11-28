@@ -420,6 +420,12 @@ int32_t Shell::runOnce()
             }
         }
     }
+    if (kiraNav && kiraNav->legFlag) { // Routenpunkt erreicht, geht automatisch weiter
+        kiraNav->legFlag = false;
+        playChirp();
+        toast(std::string("Weiter: ") + kiraNav->target().name);
+        redraw();
+    }
     if (kiraNav && kiraNav->arrivedFlag) {
         kiraNav->arrivedFlag = false;
         showInfo("Ziel erreicht", {"Du bist angekommen.", "Die Navigation ist beendet."});
@@ -672,6 +678,8 @@ std::string Shell::actionLabel(const std::string &id)
         return kiraNav && kiraNav->tracking() ? "Track stoppen" : "Track starten";
     if (id == "sos")
         return "SOS auslösen";
+    if (id == "nav.route")
+        return kiraNav && kiraNav->routeIndex() >= 0 ? "Route beenden" : "Route navigieren";
     if (id == "display.refresh") {
         static const char *const R[] = {"Auffrischen: aus", "Auffrischen: selten", "Auffrischen: normal", "Auffrischen: oft"};
         return R[s.refresh % 4];
@@ -766,6 +774,20 @@ bool Shell::runAction(const std::string &id)
         kiraNav->setTracking(!kiraNav->tracking());
         closeMenus();
         toast(kiraNav->tracking() ? "Track läuft" : "Track gestoppt (" + std::to_string(kiraNav->trackPoints()) + " Punkte)");
+    } else if (id == "nav.route") {
+        if (!kiraNav)
+            return true;
+        closeMenus();
+        if (kiraNav->routeIndex() >= 0) {
+            kiraNav->clearTarget();
+            toast("Route beendet");
+        } else if (kiraNav->route().empty()) {
+            toast("Keine Route geplant");
+        } else {
+            kiraNav->startRoute(0);
+            page = P_NAV;
+            toast("Route: " + std::to_string(kiraNav->route().size()) + " Punkte");
+        }
     } else if (id == "nav.stop") {
         if (kiraNav)
             kiraNav->clearTarget();

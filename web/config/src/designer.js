@@ -74,7 +74,7 @@ export const DEFAULT_UI = {
   bar: DEFAULT_BAR,
   menus: parseMenu(DEFAULT_MENU_TEXT),
   tips: [],
-  saver: { timeout: 0, style: 0, refresh: 2, text: "", image: "", logo: 1 },
+  saver: { timeout: 0, style: 0, refresh: 0, text: "", image: "", logo: 1 },
 };
 
 // Bildschirmschoner und Auffrischen (muss zu KiraSettings.cpp / KiraSaver.h passen)
@@ -106,7 +106,7 @@ export const SAVER_BYTES = (200 * 200) / 8;
 const cleanSaver = (sv) => ({
   timeout: Math.min(4, Math.max(0, +sv?.timeout || 0)),
   style: Math.min(5, Math.max(0, +sv?.style || 0)),
-  refresh: Math.min(3, Math.max(0, sv?.refresh === undefined ? 2 : +sv.refresh || 0)),
+  refresh: Math.min(3, Math.max(0, sv?.refresh === undefined ? 0 : +sv.refresh || 0)),
   text: String(sv?.text ?? "").replace(/[|\n\r]/g, " ").slice(0, 63),
   image: typeof sv?.image === "string" ? sv.image : "",
   logo: (+sv?.logo || (sv?.logo === undefined ? 1 : 0)) & 0x13, // Bit 0–1 Zusatz, Bit 4 hell auf dunkel

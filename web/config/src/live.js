@@ -41,6 +41,30 @@ export async function openWlan(host) {
   return t;
 }
 
+// Erkennt, wenn das Gerät nicht mehr antwortet (z. B. Neustart bei weiter eingestecktem USB-Kabel):
+// nach 10 s Stille ein Lebenszeichen „hb“ (ab 0.7.7), nach 25 s Stille gilt die Verbindung als verloren.
+// supported() sagt, ob das Gerät „hb“ kennt; ältere Geräte werden nicht überwacht.
+export function watchDevice(device, send, supported, lost) {
+  let last = Date.now();
+  device.events.onFromRadio.subscribe(() => (last = Date.now()));
+  const t = setInterval(() => {
+    if (!supported()) return void (last = Date.now());
+    const idle = Date.now() - last;
+    if (idle > 25000) {
+      clearInterval(t);
+      lost();
+    } else if (idle > 10000) send("hb");
+  }, 3000);
+  return () => clearInterval(t);
+}
+
+export const versionAtLeastV = (v, min) => {
+  const a = (v ?? "0").split(".").map(Number),
+    b = min.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i];
+  return true;
+};
+
 export class KiraLink {
   // onText(text): jede ThinkKira-Antwort; onStatus(text, connected): Verbindungszustand
   constructor(onText, onStatus) {
@@ -66,11 +90,21 @@ export class KiraLink {
       this.ready = false;
       device.events.onMeshPacket.subscribe((p) => {
         const v = p?.payloadVariant?.case === "decoded" ? p.payloadVariant.value : null;
-        if (v && v.portnum === KIRA_PORT) this.onText(new TextDecoder().decode(v.payload));
+        if (v && v.portnum === KIRA_PORT) {
+          const text = new TextDecoder().decode(v.payload);
+          if (text.startsWith("m|")) this.version = text.split("|")[2];
+          if (text !== "hb") this.onText(text);
+        }
       });
       device.events.onDeviceStatus.subscribe((s) => {
         if (s === CONFIGURED && !this.ready) {
           this.ready = true;
+          this.stopWatch?.();
+          this.stopWatch = watchDevice(device, (c) => this.send(c), () => versionAtLeastV(this.version, "0.7.7"), () => {
+            if (this.device !== device) return;
+            this.cleanup(device, transport);
+            this.onStatus("Verbindung verloren (Gerät neu gestartet?)", false);
+          });
           this.onStatus("verbunden", true);
         } else if (s === DISCONNECTED && this.device === device && !this.closing) {
           this.cleanup(device, transport);
@@ -92,7 +126,10 @@ export class KiraLink {
   }
 
   async cleanup(device, transport) {
+    this.stopWatch?.();
+    this.stopWatch = null;
     if (this.device === device) {
+      this.version = null;
       this.device = null;
       this.ready = false;
     }

@@ -15,6 +15,7 @@ export const ACTIONS = {
   "msg.clear": ["Nachrichten löschen", "msg.clear"],
   "nav.goto": ["Navigieren zu … (Wegpunkt/Knoten)", "nav.goto"],
   "nav.wpsave": ["Wegpunkt hier speichern", "nav.wpsave"],
+  "nav.route": ["Route navigieren/beenden (Route aus der Karte, ab 0.7.7)", "Route navigieren"],
   "wp.manage": ["Wegpunkte verwalten", "wp.manage"],
   "nav.stop": ["Navigation beenden", "nav.stop"],
   "nav.track": ["Track starten/stoppen", "Track starten"],
@@ -64,6 +65,7 @@ Imsg.chats|Alle Chats
 Imsg.clear|Löschen
 P2
 Inav.goto|Navigieren zu …
+Inav.route|
 Inav.wpsave|Wegpunkt hier speichern
 Iwp.manage|Wegpunkte verwalten
 Inav.stop|Navigation beenden
@@ -83,6 +85,7 @@ Inodes.list|Knoten wählen …
 Iping|Reichweitentest (Ping)
 P6
 Inav.goto|Navigieren zu …
+Inav.route|
 Inav.wpsave|Wegpunkt hier speichern
 Inav.stop|Navigation beenden
 P5

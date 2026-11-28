@@ -27,6 +27,7 @@ struct Target {
 };
 
 constexpr int WP_MAX = 64;
+constexpr int ROUTE_MAX = 40;
 constexpr float MIN_SPEED_KMH = 1.5f;
 
 struct NavInfo {
@@ -63,6 +64,15 @@ class KiraNav : private concurrency::OSThread
     bool clearTrack();
     std::string trackChunk(size_t offset, size_t len); // Teil von /kira/track.txt (leer = Ende)
 
+    // Route (aus der Karte): Punkte nacheinander in Luftlinie ansteuern, am Punkt automatisch zum nächsten
+    const std::vector<Waypoint> &route();
+    void routeBegin();                                         // Hochladen beginnt: Puffer leeren
+    bool routeAdd(const char *name, int32_t lat, int32_t lon); // in den Puffer
+    bool routeCommit();                                        // Puffer wird die Route (speichert)
+    bool startRoute(size_t from);                              // ab Punkt from (0 = erster)
+    int routeIndex() const { return rteIdx; }                  // -1 = keine Route aktiv
+    bool legFlag = false;                                      // Zwischenpunkt erreicht → Oberfläche zeigt Hinweis
+
     uint16_t arrivalRadius = 20; // m (Einstellung „arrive“)
     uint8_t rev = 0;             // ändert sich bei neuen Daten → Oberfläche zeichnet neu
     bool arrivedFlag = false;    // Oberfläche zeigt „Ziel erreicht“ und setzt zurück
@@ -74,6 +84,9 @@ class KiraNav : private concurrency::OSThread
     void loadTarget();
     void saveTarget();
     void onArrived();
+    void loadRoute();
+    void aimRoute(); // Ziel = aktueller Routenpunkt
+    void saveRoutePos();
 
     NavInfo nav;
     Target tgt;
@@ -85,6 +98,9 @@ class KiraNav : private concurrency::OSThread
     uint32_t trackCount = 0;
     int32_t trackLat = 0, trackLon = 0;
     uint32_t trackMs = 0;
+    std::vector<Waypoint> rte, rteBuf;
+    bool rteLoaded = false;
+    int16_t rteIdx = -1;
 };
 
 // Empfängt Meshtastic-Wegpunkte (App oder Mesh) und legt sie als eigene Wegpunkte ab

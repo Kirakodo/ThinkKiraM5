@@ -63,6 +63,7 @@ class FakePort {
     });
   }
   send(bytes) {
+    if (globalThis.__silent) return; // Test: Gerät startet neu und antwortet nicht mehr
     setTimeout(() => this.ctrl.enqueue(bytes), 5);
   }
   handle(bytes) {
@@ -185,6 +186,15 @@ class FakePort {
       if (cmd === "mb") this.menuUp = "";
       if (cmd.startsWith("ml|")) this.menuUp += cmd.slice(3);
       if (cmd === "me") this.menu = this.menuUp;
+      if (cmd === "rtb") this.routeUp = [];
+      if (cmd.startsWith("rta|")) this.routeUp.push(cmd.slice(4));
+      if (cmd === "rte") this.route = this.routeUp;
+      if (cmd === "hb") return void this.send(kiraPacket("hb"));
+      if (cmd === "rte") return void this.send(kiraPacket("R|ok|" + this.route.length));
+      if (cmd === "rtl") {
+        for (const r of this.route ?? []) this.send(kiraPacket("R|" + r));
+        return void this.send(kiraPacket("R|end|" + (this.route ?? []).length + "|-1"));
+      }
       const replies = {
         mg: ["M|" + (this.menu ?? "P5\nIsys.info|Info\n"), "M|end"],
         me: ["M|ok"],
@@ -198,7 +208,7 @@ class FakePort {
         ui: [this.ui ?? "u|0126345|127|cbgsknm|OK;Ja;Nein;Bin unterwegs"],
         bl: ["b|Watchdog (Task)|1834|142|ThinkKira|1834120|Zeichnen Schoner|0.7.2", "b|Einschalten|-|-|-|-|-|0.7.1", "b|end"],
         wifiscan: ["w|-55|0|Heimnetz", "w|-78|1|Cafe Gast", "w|end|2"],
-        get: ["m|meshtastic|0.7.4", "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
+        get: ["m|meshtastic|0.7.7", "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
         info: ["i|0.2.1|v2|4096|4096|2244|2368|120|8|0|180|87|4012|1", "f|1024"],
         stats: ["s|12|1|5|2|1|1", "h|0a0b0c0d|-91|5.5|12", "r|1|0a0b0c0d|-95|4.0|-93|5.0|30", "s|end"],
         ping: ["r|2|0a0b0c0d|-96|3.5|-94|4.5|0"],

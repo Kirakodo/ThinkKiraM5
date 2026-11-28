@@ -61,6 +61,8 @@ void KiraModule::handleLocal(char *cmd)
         wifiScan();
     else if (!strcmp(cmd, "get"))
         sendMode();
+    else if (!strcmp(cmd, "hb")) // Lebenszeichen für die Webseite (erkennt so einen Neustart des Geräts)
+        replyNow("hb");
     else if (!strcmp(cmd, "info"))
         sendInfo();
     else if (!strcmp(cmd, "stats"))
@@ -80,6 +82,30 @@ void KiraModule::handleLocal(char *cmd)
         waypointCommand(cmd);
     else if (!strcmp(cmd, "trk"))
         sendTrack();
+    // Route aus der Karte: rtb, rta|name|lat_i|lon_i …, rte → R|ok|n; rtl → R|name|lat_i|lon_i … R|end|n|aktiv
+    else if (!strcmp(cmd, "rtb")) {
+        if (kiraNav)
+            kiraNav->routeBegin();
+    } else if (!strncmp(cmd, "rta|", 4)) {
+        char *name = cmd + 4, *la = strchr(name, '|'), *lo = la ? strchr(la + 1, '|') : nullptr;
+        if (kiraNav && la && lo) {
+            *la = 0;
+            kiraNav->routeAdd(name, strtol(la + 1, nullptr, 10), strtol(lo + 1, nullptr, 10));
+        }
+    } else if (!strcmp(cmd, "rte")) {
+        bool ok = kiraNav && kiraNav->routeCommit();
+        reply(ok ? ("R|ok|" + std::to_string(kiraNav->route().size())).c_str() : "err|Route nicht gespeichert");
+    } else if (!strcmp(cmd, "rtl")) {
+        if (kiraNav) {
+            char b[64];
+            for (const Waypoint &w : kiraNav->route()) {
+                snprintf(b, sizeof(b), "R|%s|%ld|%ld", w.name, (long)w.lat, (long)w.lon);
+                reply(b);
+            }
+            snprintf(b, sizeof(b), "R|end|%u|%d", (unsigned)kiraNav->route().size(), kiraNav->routeIndex());
+            reply(b);
+        }
+    }
     // bl: Neustart-Protokoll → b|zeile … b|end (neueste zuerst)
     else if (!strcmp(cmd, "bl")) {
         std::string t = diagLog();
