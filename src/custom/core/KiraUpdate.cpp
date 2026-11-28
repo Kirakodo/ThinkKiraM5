@@ -42,17 +42,27 @@ bool versionNewer(const std::string &a, const std::string &b)
 // Firmware selbst lädt der Updater mit Zertifikatsprüfung.
 static void checkTask(void *)
 {
-    WiFiClientSecure c;
-    c.setInsecure();
-    c.setTimeout(15);
     std::string tag, err;
-    if (!c.connect("github.com", 443)) {
-        err = "GitHub nicht erreichbar";
-    } else {
+    // bis zu 3 Versuche: GitHub schließt die Verbindung sofort nach der Antwort; manchmal geht dabei etwas verloren
+    for (int attempt = 0; attempt < 3 && tag.empty(); attempt++) {
+        if (attempt)
+            vTaskDelay(pdMS_TO_TICKS(2000));
+        WiFiClientSecure c;
+        c.setInsecure();
+        c.setTimeout(15);
+        if (!c.connect("github.com", 443)) {
+            err = "GitHub weg";
+            continue;
+        }
         c.printf("HEAD %s HTTP/1.1\r\nHost: github.com\r\nUser-Agent: ThinkKira/%s\r\nConnection: close\r\n\r\n", REPO_PATH,
                  THINKKIRA_VERSION);
         uint32_t t0 = millis();
-        while (c.connected() && millis() - t0 < 15000) {
+        // auch nach dem Schließen durch GitHub weiterlesen, solange noch Daten im Puffer sind
+        while ((c.connected() || c.available()) && millis() - t0 < 15000) {
+            if (!c.available()) {
+                vTaskDelay(pdMS_TO_TICKS(10));
+                continue;
+            }
             String line = c.readStringUntil('\n');
             if (line.length() <= 1)
                 break;
@@ -68,9 +78,10 @@ static void checkTask(void *)
             }
         }
         c.stop();
-        if (tag.empty())
-            err = "Keine Version gefunden";
+        err = tag.empty() ? "keine Version" : "";
     }
+    if (!tag.empty())
+        err.clear();
     if (err.empty()) {
         info.latest = tag;
         info.state = versionNewer(tag, THINKKIRA_VERSION) ? UpdState::AVAILABLE : UpdState::NONE;
