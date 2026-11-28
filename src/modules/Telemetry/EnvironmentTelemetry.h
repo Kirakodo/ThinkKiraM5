@@ -64,6 +64,9 @@ class EnvironmentTelemetryModule : private concurrency::OSThread,
         immediateSendRequestedAtMs = millis();
     }
 
+#ifdef THINKKIRA
+    bool readForDisplay(meshtastic_Telemetry *m) { return getEnvironmentTelemetry(m); } // ThinkKira: Startseiten-Baustein
+#endif
   protected:
     /** Called to handle a particular incoming message
     @return true if you've guaranteed you've handled this message and no other handlers should be considered for it

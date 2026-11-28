@@ -1380,7 +1380,7 @@ void Shell::drawStart()
             static bool envOk = false;
             if (environmentTelemetryModule && (!readAt || millis() - readAt > 60000)) {
                 readAt = millis();
-                envOk = environmentTelemetryModule->getEnvironmentTelemetry(&env);
+                envOk = environmentTelemetryModule->readForDisplay(&env);
             }
             const auto &m = env.variant.environment_metrics;
             if (!environmentTelemetryModule)
@@ -2021,7 +2021,7 @@ void Shell::showTimeMenu(int sel)
 void Shell::drawSaver()
 {
     using namespace ThinkKira;
-    const Settings &st = settings();
+    const ThinkKira::Settings &st = ThinkKira::settings();
     uint32_t t = getValidTime(RTCQualityDevice, true);
     char b[48];
     const int16_t cx = width() / 2, cy = height() / 2;
