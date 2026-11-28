@@ -19,6 +19,7 @@
 #include "custom/features.h"
 #include "custom/core/KiraUpdate.h"
 #include "custom/core/KiraTime.h"
+#include "custom/core/KiraPower.h"
 #include "gps/GeoCoord.h"
 #include "main.h"
 #if HAS_WIFI
@@ -749,6 +750,8 @@ bool Shell::runAction(const std::string &id)
         l.push_back(b);
         l.push_back(hexifyNodeNum(nodeDB->getNodeNum()));
         showInfo("Info", l);
+    } else if (id == "power.profile") {
+        showProfileMenu();
     } else if (id == "sys.time") {
         showTimeMenu(0);
     } else if (id == "sys.update") {
@@ -1661,6 +1664,36 @@ void Shell::showUpdateMenu()
     m.items.push_back({"Nochmal suchen", [this]() { ThinkKira::updateCheckNow(); showUpdateMenu(); }});
     if (!stack.empty() && stack.back().title == "Update")
         stack.pop_back(); // ersetzen statt stapeln
+    pushMenu(m);
+}
+
+// Energiesparprofile: Auswahl, danach (falls nötig) Neustart
+void Shell::showProfileMenu()
+{
+    using namespace ThinkKira;
+    uint8_t cur = currentProfile();
+    Menu m{"Energie", {}};
+    char b[40];
+    if (powerStatus && powerStatus->getHasBattery()) {
+        snprintf(b, sizeof(b), "Akku %d %%%s", powerStatus->getBatteryChargePercent(), powerStatus->getIsCharging() ? ", lädt" : "");
+        m.items.push_back({b, nullptr});
+    }
+    for (uint8_t p = 0; p < PROF_COUNT; p++) {
+        if (p == cur)
+            m.sel = m.items.size();
+        m.items.push_back({std::string(p == cur ? "> " : "  ") + profileName(p), [this, p]() {
+                               bool reboot = applyProfile(p);
+                               closeMenus();
+                               std::vector<std::string> l = {profileShort(p)};
+                               if (reboot) {
+                                   l.push_back("Neustart …");
+                                   rebootAtMsec = millis() + 2500;
+                               }
+                               showInfo(profileName(p), l);
+                           }});
+    }
+    if (cur == PROF_CUSTOM)
+        m.items.push_back({"Jetzt: eigene Einstellungen", nullptr});
     pushMenu(m);
 }
 

@@ -42,6 +42,8 @@ static void parseLine(char *s)
         setKeys(val);
     else if (!strcmp(key, "bar"))
         setBar(val);
+    else if (!strcmp(key, "profile"))
+        current.profile = (uint8_t)atoi(val);
 }
 
 bool setOrder(const char *o)
@@ -157,7 +159,7 @@ bool saveSettings()
     }
     f.printf("radio=%s\n", current.radioMode == RADIO_KIRA ? "kira" : "meshtastic");
     f.printf("light=%u\nleds=%u\npages=%u\n", (unsigned)current.light, current.leds ? 1u : 0u, (unsigned)current.pages);
-    f.printf("bar=%s\n", current.bar);
+    f.printf("bar=%s\nprofile=%u\n", current.bar, (unsigned)current.profile);
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);
     f.close();

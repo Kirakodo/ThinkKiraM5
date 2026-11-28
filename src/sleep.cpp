@@ -592,6 +592,11 @@ esp_sleep_wakeup_cause_t doLightSleep(uint64_t sleepMsec) // FIXME, use a more r
 #endif
     }
 #endif
+#if defined(THINKKIRA) && defined(BUTTON_PIN_ALT)
+    // ThinkKira: auch die Zweittaste weckt aus dem Schlafmodus
+    gpio_pullup_en((gpio_num_t)BUTTON_PIN_ALT);
+    gpio_wakeup_enable((gpio_num_t)BUTTON_PIN_ALT, GPIO_INTR_LOW_LEVEL);
+#endif
 #if defined(INPUTDRIVER_TWO_WAY_ROCKER_BTN) || defined(INPUTDRIVER_ENCODER_BTN)
 #if defined(INPUTDRIVER_TWO_WAY_ROCKER_BTN)
 #define INPUTDRIVER_WAKE_BTN_PIN INPUTDRIVER_TWO_WAY_ROCKER_BTN
@@ -685,6 +690,10 @@ esp_sleep_wakeup_cause_t doLightSleep(uint64_t sleepMsec) // FIXME, use a more r
         // The level type would outlive the sleep and storm once any pinMode() re-enables the pin's interrupt.
         gpio_set_intr_type((gpio_num_t)espBtnPin2, GPIO_INTR_DISABLE);
     }
+#endif
+#if defined(THINKKIRA) && defined(BUTTON_PIN_ALT)
+    gpio_wakeup_disable((gpio_num_t)BUTTON_PIN_ALT);
+    gpio_set_intr_type((gpio_num_t)BUTTON_PIN_ALT, GPIO_INTR_DISABLE);
 #endif
 #ifdef PMU_IRQ
     // Undo the arming above. PMU_IRQ was the only light-sleep wake pin left armed after the sleep, so

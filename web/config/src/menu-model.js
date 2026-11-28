@@ -35,6 +35,7 @@ export const ACTIONS = {
   "bt.toggle": ["Bluetooth an/aus", "Bluetooth aus (Neustart)"],
   wifi: ["WLAN & Web (Adresse anzeigen)", "wifi"],
   "sys.info": ["System-Info", "sys.info"],
+  "power.profile": ["Energiesparprofil wählen", "Energiesparen"],
   "sys.time": ["Uhrzeit, Zeitzone, Sommerzeit", "Uhrzeit & Zeitzone"],
   "sys.update": ["Update suchen und installieren", "Update"],
   "sys.reboot": ["Neustart", "sys.reboot"],
@@ -89,6 +90,7 @@ Ibt.toggle|
 Iwifi|WLAN & Web
 E
 SSystem
+Ipower.profile|Energiesparen
 Isys.info|Info
 Isys.time|Uhrzeit & Zeitzone
 Isys.update|Update

@@ -24,6 +24,7 @@ struct Settings {
     char order[7] = "012345";
     char start[12] = "cbtgsknm"; // c Uhr, b Akku, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus, p Position
     uint16_t arrive = 20; // Ankunftsradius in m
+    uint8_t profile = 0xFF; // Energiesparprofil (KiraPower.h), 0xFF = keins gewählt
     char keys[7] = "nmphos"; // Tastenbelegung, siehe KiraShell.cpp
     // Statuszeile oben: links|rechts. n Seitenname, f ThinkKira, c Uhrzeit, b Akku %, B Akku-Symbol, g GPS, w WLAN,
     // l Bluetooth, k Knoten online, m ungelesene Nachrichten, r Funkmodus

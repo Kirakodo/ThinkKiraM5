@@ -13,6 +13,7 @@
 #include "KiraSystem.h"
 #include "KiraTips.h"
 #include "KiraTime.h"
+#include "KiraPower.h"
 #include "PowerStatus.h"
 #include "MeshService.h"
 #include "NodeDB.h"
@@ -115,6 +116,13 @@ void KiraModule::handleLocal(char *cmd)
             reply(("T|ok|" + std::to_string(tips().size())).c_str());
         else
             reply(("err|Tipps: " + err).c_str());
+    }
+    // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen); startet bei Bedarf neu
+    else if (!strncmp(cmd, "prof|", 5)) {
+        bool reboot = applyProfile((uint8_t)atoi(cmd + 5));
+        sendMode();
+        if (reboot)
+            rebootAtMsec = millis() + 3000;
     }
     // time|epoch: Uhrzeit vom Konfigurator (PC-Uhr), GPS-Zeit hat Vorrang
     else if (!strncmp(cmd, "time|", 5)) {
@@ -480,6 +488,10 @@ void KiraModule::sendMode()
 #else
     snprintf(out, sizeof(out), "W|0|0|");
 #endif
+    reply(out);
+    // Energie: E|profil (255 = eigene)|akku %|lädt
+    snprintf(out, sizeof(out), "E|%u|%d|%d", (unsigned)currentProfile(), powerStatus ? powerStatus->getBatteryChargePercent() : -1,
+             powerStatus && powerStatus->getIsCharging() ? 1 : 0);
     reply(out);
     // Laufzeit und Grund des letzten Neustarts: B|grund|sekunden|freier Speicher (KB)
 #ifdef ARCH_ESP32

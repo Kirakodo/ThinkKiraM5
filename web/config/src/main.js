@@ -74,6 +74,7 @@ async function connect(kind) {
     state.channels = [];
     state.nodes.clear();
     state.kira = null;
+    state.energy = null;
     state.boot = null;
     state.kiraStats = null;
     state.kiraStatsAsked = false;
@@ -167,6 +168,7 @@ function resetConnection(status) {
   state.transport = null;
   state.dirty = false;
   state.kira = null;
+  state.energy = null;
   state.kiraStats = null;
   state.wifiNets = null;
   state.wifiScanning = false;
@@ -597,6 +599,11 @@ function onKiraPacket(p) {
     state.diag.lastKira = text.slice(0, 30);
   }
   const [kind, a, b, ...rest] = text.split("|");
+  if (kind === "E") {
+    state.energy = { profile: +a, battery: +b, charging: rest[0] === "1" };
+    renderSoon();
+    return;
+  }
   if (kind === "B") {
     // Laufzeit und Grund des letzten Neustarts (Fehlersuche)
     state.boot = { reason: a, up: +b, heap: +rest[0], at: Date.now() };
@@ -1174,8 +1181,6 @@ function pageThinkKira() {
   );
 
   const later = [
-    ["WLAN-Weboberfläche, Update aus GitHub-Release", 5],
-    ["Energieprofile (Wandern / Basis / Maximal sparen)", 6],
     ["SOS-Einstellungen", 7],
     ["Wecker & Erinnerungen", 7],
   ];
@@ -1295,7 +1300,40 @@ function pageThinkKira() {
         ),
     hint("Übertragung per USB dauert einige Minuten. Detailkarten zeigen auch Wege und Pfade, die groben Karten nur Hauptstraßen, Flüsse und Orte. Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
   );
-  return el("div", {}, grid(modeBox, statBox), grid(rangeBox, designBox), grid(mapBox, group("Kommt noch", ul)));
+  // Energiesparprofil (E|profil|akku|lädt)
+  const en = state.energy;
+  let energyBox;
+  if (k && en) {
+    const PROFILES = [
+      ["Wandern", "GPS alle 30 s, Position alle 15 min, Bluetooth an. Für unterwegs mit Navigation und Track."],
+      ["Basis", "GPS alle 5 min, Position alle 30 min, Bluetooth an. Guter Alltag."],
+      ["Maximal sparen", "GPS aus, Bluetooth und WLAN aus. Das Gerät schläft und wacht bei Nachrichten und Tastendruck auf. Danach geht keine Verbindung per Bluetooth oder WLAN mehr – zurück über USB oder am Gerät (System → Energiesparen)."],
+    ];
+    const psel = el("select", { id: "tk-prof", class: "form-select form-select-sm" });
+    if (en.profile === 255) psel.append(el("option", { value: "255" }, "Eigene Einstellungen"));
+    PROFILES.forEach(([n], i) => psel.append(el("option", { value: String(i) }, n)));
+    psel.value = String(en.profile);
+    const info = el("div", { class: "form-text mb-2" });
+    const showInfo = () => (info.textContent = PROFILES[+psel.value]?.[1] ?? "GPS, Bluetooth und Schlafmodus wurden von Hand oder per App eingestellt.");
+    psel.addEventListener("change", showInfo);
+    showInfo();
+    energyBox = group(
+      "Energiesparen",
+      en.battery >= 0 ? el("div", { class: "small mb-2" }, `Akku ${en.battery} %${en.charging ? " (lädt)" : ""}`) : null,
+      el("div", { class: "mb-1" }, el("label", { class: "form-label small mb-1", for: "tk-prof" }, "Profil"), psel),
+      info,
+      btn(
+        "Profil übernehmen",
+        async () => {
+          if (psel.value === String(en.profile)) return toast("Das Profil ist schon eingestellt.");
+          if (await kiraSend("prof|" + psel.value)) toast("Gespeichert. Falls nötig startet das Gerät neu – dann bitte neu verbinden.");
+        },
+        "primary",
+        "fa-leaf",
+      ),
+    );
+  } else energyBox = group("Energiesparen", hint(k ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
+  return el("div", {}, grid(modeBox, statBox), grid(rangeBox, designBox), grid(mapBox, energyBox), grid(group("Kommt noch", ul)));
 }
 
 function table(head, rows) {

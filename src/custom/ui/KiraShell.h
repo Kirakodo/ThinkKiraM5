@@ -67,6 +67,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     Menu menuNodeList();
     void showUpdateMenu();
     void showTimeMenu(int sel);
+    void showProfileMenu();
     Menu menuWaypoints(bool manage);
     Menu menuTargets();
     void targetWaypoint(size_t i);
