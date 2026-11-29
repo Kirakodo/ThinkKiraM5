@@ -33,7 +33,11 @@ jobs:
             w/highway w/railway=rail,light_rail,subway,tram w/waterway=river,canal,stream nwr/natural=water \
             n/place=city,town,village,suburb,hamlet n/amenity=hospital,pharmacy,police,fire_station n/railway=station \
             -o filtered.osm.pbf
-          rm germany.osm.pbf
+          # Bundesländer (Grenzen) für die Gruppierung im Konfigurator
+          osmium tags-filter germany.osm.pbf r/boundary=administrative -o adm.osm.pbf
+          osmium tags-filter adm.osm.pbf r/admin_level=4 -o adm4.osm.pbf
+          osmium export -f geojson --geometry-types=polygon adm4.osm.pbf -o laender.geojson
+          rm germany.osm.pbf adm.osm.pbf adm4.osm.pbf
           ls -lh filtered.osm.pbf
       - name: Karten bauen
         env:
@@ -51,8 +55,7 @@ jobs:
           EOF
           python3 tools/mapgen/batch.py --pbf filtered.osm.pbf --regions regions.json --out karten ${{ github.event.inputs.voll == 'true' && '--all' || '' }}
           ls karten/*.tkm | wc -l
-      - name: Verzeichnis zusammenführen (bei Teil-Neubau)
-        if: ${{ github.event.inputs.only != '' || github.event.inputs.voll == 'true' }}
+      - name: Verzeichnis zusammenführen und Bundesländer zuordnen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ONLY: ${{ github.event.inputs.only }}
@@ -70,6 +73,7 @@ jobs:
           new["maps"] = sorted([m for m in old["maps"] if not gone(m["name"])] + new["maps"], key=lambda x: ({"full": 0, "region": 1}.get(x["kind"], 2), x.get("group", ""), x["title"]))
           json.dump(new, open("karten/karten.json", "w"), ensure_ascii=False, indent=1)
           EOF
+          python3 tools/mapgen/bundesland.py --boundaries laender.geojson --index karten/karten.json
       - name: An Release „karten“ hängen
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

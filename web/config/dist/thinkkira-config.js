@@ -13146,15 +13146,21 @@ function ag() {
 		"nur Hauptstraßen",
 		"Straßen und Feldwege",
 		"alle Wege"
-	], a = [], o = /* @__PURE__ */ new Map();
+	], a = {
+		full: ["Alle Wege", 0],
+		region: ["Stadt/Gebiet", 1]
+	}, o = (e) => a[e.kind] ?? ["Übersicht", 2], s = /* @__PURE__ */ new Map();
 	for (let t of e) {
-		let e = t.kind === "full" ? "Alle Wege: " + (t.group ?? "weitere") : t.kind === "region" ? "Städte und Wandergebiete (größer, weniger Wege)" : "Ganz Deutschland, Übersicht (ca. 50 × 50 km)";
-		o.has(e) || a.push([e, o.set(e, []).get(e)]), o.get(e).push(t);
+		let e = t.land ?? "Weitere";
+		s.has(e) || s.set(e, []), s.get(e).push(t);
 	}
-	a.sort((e, t) => t[0].startsWith("Alle Wege") - e[0].startsWith("Alle Wege"));
-	for (let [e, o] of a) {
-		let a = U("optgroup", { label: e });
-		for (let e of o) a.append(U("option", { value: e.name }, (t && e.name === t.name ? "📍 " : "") + e.title + (e.kind !== "full" && i[e.level] ? " – " + i[e.level] : "") + r(e)));
+	let c = [...s.keys()].sort((e, t) => (e === "Weitere") - (t === "Weitere") || e.localeCompare(t, "de"));
+	for (let e of c) {
+		let a = U("optgroup", { label: e }), c = s.get(e).sort((e, t) => o(e)[1] - o(t)[1] || e.title.localeCompare(t.title, "de"));
+		for (let e of c) {
+			let n = e.kind !== "full" && i[e.level] ? " – " + i[e.level] : "";
+			a.append(U("option", { value: e.name }, (t && e.name === t.name ? "📍 " : "") + o(e)[0] + ": " + e.title + n + r(e)));
+		}
 		n.append(a);
 	}
 	return n.value = K.mapPick, U("div", {}, n, t ? U("div", { class: "small text-muted mb-2" }, "📍 = passt zur aktuellen Position des Geräts") : null);

@@ -396,20 +396,24 @@ function mapPicker() {
   if (!state.mapPick || !list.some((m) => m.name === state.mapPick)) state.mapPick = (here ?? list[0]).name;
   const sel = el("select", { class: "form-select form-select-sm mb-2", "aria-label": "Karte", onchange: (e) => (state.mapPick = e.target.value) });
   const kb = (m) => (m.bytes ? " (" + Math.round(m.bytes / 1024) + " KB)" : "");
-  // Gruppen: Karten mit allen Wegen (je Region), Detailkarten, grobe Übersicht; Detailstufe steht hinter dem Namen
+  // Je Bundesland eine Gruppe (Feld „land“ im Verzeichnis); darin zuerst „Alle Wege“, dann Städte/Gebiete, dann Übersicht
   const DETAIL = ["", "nur Hauptstraßen", "Straßen und Feldwege", "alle Wege"];
-  const groups = [];
-  const byGroup = new Map();
+  const KIND = { full: ["Alle Wege", 0], region: ["Stadt/Gebiet", 1] };
+  const kindOf = (m) => KIND[m.kind] ?? ["Übersicht", 2];
+  const byLand = new Map();
   for (const m of list) {
-    const label =
-      m.kind === "full" ? "Alle Wege: " + (m.group ?? "weitere") : m.kind === "region" ? "Städte und Wandergebiete (größer, weniger Wege)" : "Ganz Deutschland, Übersicht (ca. 50 × 50 km)";
-    if (!byGroup.has(label)) groups.push([label, byGroup.set(label, []).get(label)]);
-    byGroup.get(label).push(m);
+    const land = m.land ?? "Weitere";
+    if (!byLand.has(land)) byLand.set(land, []);
+    byLand.get(land).push(m);
   }
-  groups.sort((a, b) => b[0].startsWith("Alle Wege") - a[0].startsWith("Alle Wege")); // Karten mit allen Wegen zuerst
-  for (const [label, ms] of groups) {
-    const g = el("optgroup", { label });
-    for (const m of ms) g.append(el("option", { value: m.name }, (here && m.name === here.name ? "📍 " : "") + m.title + (m.kind !== "full" && DETAIL[m.level] ? " – " + DETAIL[m.level] : "") + kb(m)));
+  const lands = [...byLand.keys()].sort((x, y) => (x === "Weitere") - (y === "Weitere") || x.localeCompare(y, "de"));
+  for (const land of lands) {
+    const g = el("optgroup", { label: land });
+    const ms = byLand.get(land).sort((x, y) => kindOf(x)[1] - kindOf(y)[1] || x.title.localeCompare(y.title, "de"));
+    for (const m of ms) {
+      const detail = m.kind !== "full" && DETAIL[m.level] ? " – " + DETAIL[m.level] : "";
+      g.append(el("option", { value: m.name }, (here && m.name === here.name ? "📍 " : "") + kindOf(m)[0] + ": " + m.title + detail + kb(m)));
+    }
     sel.append(g);
   }
   sel.value = state.mapPick;
