@@ -12115,7 +12115,7 @@ function zd() {
 		style: "max-height:40vh;overflow:auto"
 	}, ...Z.map(Nd)) : f("div", { class: "form-text" }, "Schalter „Punkte auf der Karte setzen“ einschalten und nacheinander auf die Karte klicken."));
 }
-var Bd = "tk-map-fold", Vd = new Set(JSON.parse(localStorage.getItem(Bd) ?? "[]"));
+var Bd = "tk-map-fold-v2", Vd = new Set(JSON.parse(localStorage.getItem(Bd) ?? "[\"wps\",\"route\",\"track\"]"));
 function Hd(e, t, n, r, ...i) {
 	let a = Vd.has(e);
 	return f("div", { class: "card card-body mb-3 py-2" }, f("button", {

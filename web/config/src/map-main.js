@@ -1077,8 +1077,8 @@ function routeBox() {
 
 // ---------- Oberfläche ----------
 // Aufklappbare Bereiche; welche zugeklappt sind, merkt sich der Browser
-const FOLD_KEY = "tk-map-fold";
-const folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) ?? "[]"));
+const FOLD_KEY = "tk-map-fold-v2"; // v2: Wegpunkte, Route planen, Track standardmäßig zugeklappt
+const folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) ?? '["wps","route","track"]'));
 function card(id, ic, title, badge, ...body) {
   const closed = folded.has(id);
   const head = el(
