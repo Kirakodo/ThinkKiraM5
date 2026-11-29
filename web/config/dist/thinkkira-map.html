@@ -11926,8 +11926,8 @@ function Od() {
 		fd && (fd = !1, pd = [], Q("Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", !0), $());
 	}, 2e4);
 }
-function kd(e = !1) {
-	pd = (e ? X : [X[cd]]).filter((e) => e.pts.length), pd.length && (md = pd.length, fd = !0, $(), Ed(pd[0]), Od());
+function kd() {
+	pd = (Td() ? X : [X[cd]]).filter((e) => e.pts.length), pd.length && (md = pd.length, fd = !0, $(), Ed(pd[0]), Od());
 }
 function Ad(e) {
 	if (e[1] === "ok") {
@@ -12097,16 +12097,16 @@ function zd() {
 	}, "Punkte auf der Karte setzen")), f("i", {
 		class: "fas fa-info-circle text-muted",
 		title: "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Punkte deshalb an Abzweigungen setzen."
-	})), ld ? f("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null, f("div", { class: "d-flex flex-wrap align-items-start" }, Z.length ? Fd("Ansicht", Id("Zeigen", "fa-expand", "outline-secondary", jd)) : null, e ? Fd("Gerät", Id(fd ? "Lädt …" : "Aufs Gerät", "fa-upload", "primary", () => kd(!1), !t || fd || Z.length < 1, "Diese Route aufs Gerät laden"), Id("", "fa-download", "outline-primary", () => {
+	})), ld ? f("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null, f("div", { class: "d-flex flex-wrap align-items-start" }, Z.length ? Fd("Ansicht", Id("Zeigen", "fa-expand", "outline-secondary", jd)) : null, e ? Fd("Gerät", Id(fd ? "Lädt …" : "Aufs Gerät", "fa-upload", "primary", kd, !t || fd || !X.some((e) => e.pts.length), Td() ? "Alle Routen aufs Gerät laden" : "Diese Route aufs Gerät laden"), Id("Vom Gerät", "fa-download", "outline-primary", () => {
 		dd = [], Zl.send("rtl");
-	}, !t || fd, "Routen vom Gerät holen")) : null, Ld(Rd("Wegpunkte übernehmen", "fa-plus", () => {
+	}, !t || fd, "Alle Routen vom Gerät holen")) : null, Ld(Rd("Wegpunkte übernehmen", "fa-plus", () => {
 		for (let e of K) Z.length < od && Z.push({
 			name: e.name,
 			lat: e.lat,
 			lon: e.lon
 		});
 		vd(), Cd(), $();
-	}, !K.length), Rd("Als GPX speichern", "fa-save", Md, !Z.length), n && X.filter((e) => e.pts.length).length > 1 ? Rd("Alle Routen aufs Gerät", "fa-upload", () => kd(!0), fd) : null, n ? Rd("Auf dem Gerät löschen", "fa-trash", () => {
+	}, !K.length), Rd("Als GPX speichern", "fa-save", Md, !Z.length), n ? Rd("Auf dem Gerät löschen", "fa-trash", () => {
 		confirm(`Route „${X[cd].name}“ auf dem Gerät löschen? Hier im Browser bleibt sie erhalten.`) && Zl.send(`rtd|${hd(X[cd].name)}`);
 	}, fd, !0) : null, Rd("Punkte leeren", "fa-eraser", () => {
 		confirm(`Alle Punkte der Route „${X[cd].name}“ hier im Browser entfernen?`) && (Z.length = 0, vd(), Cd(), $());

@@ -798,9 +798,9 @@ function routeWait() {
     renderSide();
   }, 20000);
 }
-// all: alle Routen mit Punkten nacheinander (je eine Bestätigung R|ok abwarten)
-function routeUpload(all = false) {
-  routeQueue = (all ? routes : [routes[routeSel]]).filter((r) => r.pts.length);
+// Alle Routen mit Punkten nacheinander (je eine Bestätigung R|ok abwarten); Geräte vor 0.7.9 kennen nur eine Route
+function routeUpload() {
+  routeQueue = (multiRoutes() ? routes : [routes[routeSel]]).filter((r) => r.pts.length);
   if (!routeQueue.length) return;
   routeSent = routeQueue.length;
   routeBusy = true;
@@ -1038,11 +1038,11 @@ function routeBox() {
       connected
         ? btnGroup(
             "Gerät",
-            gBtn(routeBusy ? "Lädt …" : "Aufs Gerät", "fa-upload", "primary", () => routeUpload(false), !canDev || routeBusy || route.length < 1, "Diese Route aufs Gerät laden"),
-            gBtn("", "fa-download", "outline-primary", () => {
+            gBtn(routeBusy ? "Lädt …" : "Aufs Gerät", "fa-upload", "primary", routeUpload, !canDev || routeBusy || !routes.some((r) => r.pts.length), multiRoutes() ? "Alle Routen aufs Gerät laden" : "Diese Route aufs Gerät laden"),
+            gBtn("Vom Gerät", "fa-download", "outline-primary", () => {
               routeBuf = [];
               link.send("rtl");
-            }, !canDev || routeBusy, "Routen vom Gerät holen"),
+            }, !canDev || routeBusy, "Alle Routen vom Gerät holen"),
           )
         : null,
       moreMenu(
@@ -1053,7 +1053,6 @@ function routeBox() {
           renderSide();
         }, !wps.length),
         moreItem("Als GPX speichern", "fa-save", saveRouteGpx, !route.length),
-        multi && routes.filter((r) => r.pts.length).length > 1 ? moreItem("Alle Routen aufs Gerät", "fa-upload", () => routeUpload(true), routeBusy) : null,
         multi
           ? moreItem("Auf dem Gerät löschen", "fa-trash", () => {
               if (!confirm(`Route „${routes[routeSel].name}“ auf dem Gerät löschen? Hier im Browser bleibt sie erhalten.`)) return;
