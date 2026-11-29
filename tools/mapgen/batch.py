@@ -78,7 +78,16 @@ for i in range(0, len(regions), a.chunk):
         group = r.get("title") or ("Umgebung " + " / ".join(inf["places"][:2]) if inf["places"] else r["name"])
         for k, pt in enumerate(parts, 1):
             pl = pt["places"]
-            title = group if len(parts) == 1 else group + " – " + (pl[0] if pl else f"Teil {k}")
+            if len(parts) == 1:
+                title = group
+            else:
+                # Teilname: größter Ort im Teil; steckt der schon im Regionsnamen, die Himmelsrichtung
+                pb, (s, w, n, e) = pt["bbox"], r["bbox"]
+                dy, dx = ((pb[0] + pb[2]) / 2 - (s + n) / 2) / (n - s), ((pb[1] + pb[3]) / 2 - (w + e) / 2) / (e - w)
+                side = ("Nord" if dy > 0.15 else "Süd" if dy < -0.15 else "") + ("west" if dx < -0.15 else "ost" if dx > 0.15 else "")
+                side = (side[0].upper() + side[1:]) if side else "Mitte"
+                name = next((p for p in pl if p not in group), None)
+                title = group + " – " + (name or side)
             index.append({"name": pt["file"][:-4], "title": title, "kind": "full", "group": group, "bbox": pt["bbox"], "level": 3, "bytes": pt["bytes"]})
         print(f"✓ {r['name']}: {len(parts)} Karte(n) mit allen Wegen, {sum(p['bytes'] for p in parts) // 1024} KB", flush=True)
 
