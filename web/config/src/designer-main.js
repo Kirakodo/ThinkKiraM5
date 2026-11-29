@@ -173,7 +173,7 @@ function liveBar() {
     } catch (e) {
       msg(
         e.unreachable
-          ? e.message + " Gerät und Computer im selben WLAN? Einmal https://" + live.host + " öffnen und die Zertifikats-Warnung bestätigen, dann nochmal verbinden."
+          ? e.message + " Gerät und Computer im selben WLAN, WLAN am Gerät an? Fragt der Browser nach „Geräten im lokalen Netzwerk“: Zulassen. Wurde das abgelehnt: Schloss-Symbol links neben der Adresszeile → Lokales Netzwerk → Zulassen, dann nochmal verbinden."
           : "Verbindung fehlgeschlagen: " + (e.message ?? e),
         true,
       );

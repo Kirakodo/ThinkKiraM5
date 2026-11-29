@@ -248,12 +248,17 @@ const httpOut = [];
 httpPort.send = (bytes) => httpOut.push(bytes.slice(4)); // ohne Seriell-Rahmen
 const realFetch = window.fetch.bind(window);
 window.fetch = async (url, opt = {}) => {
-  const m = String(url).match(/^https:\/\/192\.168\.178\.40(\/.*)$/);
+  const m = String(url).match(/^https?:\/\/192\.168\.178\.40(\/.*)$/);
   if (!m) {
-    if (/^https:\/\/\d+\.\d+\.\d+\.\d+/.test(String(url))) throw new TypeError("Failed to fetch");
+    if (/^https?:\/\/\d+\.\d+\.\d+\.\d+/.test(String(url))) throw new TypeError("Failed to fetch");
     return realFetch(url, opt);
   }
   await new Promise((r) => setTimeout(r, 15));
+  // http im Heimnetz geht nur mit Local-Network-Access-Kennzeichnung (sonst blockiert Chrome als Mixed Content)
+  if (String(url).startsWith("http:")) {
+    if (globalThis.__noLna || opt.targetAddressSpace !== "local") throw new TypeError("Failed to fetch");
+    globalThis.__lnaUsed = true;
+  }
   if (m[1].startsWith("/api/v1/toradio")) {
     if (opt.method === "PUT") httpPort.handle(new Uint8Array(opt.body));
     return new Response(null, { status: opt.method === "OPTIONS" ? 204 : 200 });

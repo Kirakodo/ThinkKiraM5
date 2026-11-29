@@ -30,7 +30,7 @@ const state = {
   wifiNets: null, // Ergebnis der WLAN-Suche: [{ ssid, rssi, open }]
   wifi: null, // WLAN des Geräts: { on, up, ip } (Antwort „W|…“)
   wlanHost: localStorage.getItem("tk-wlan-host") ?? "", // Adresse für „Per WLAN verbinden“
-  wlanHelp: false, // Hinweis zum Zertifikat zeigen
+  wlanHelp: false, // Hinweis zur WLAN-Verbindung zeigen
   wifiScanning: false,
   kira: null, // { mode, version } vom Gerät
   kiraStats: null, // { counters, heard: [], range: [] }
@@ -1668,14 +1668,15 @@ function wlanHelpBox() {
       { class: "mb-0" },
       el("li", {}, "Gerät und Computer sind im selben WLAN. WLAN ist am Gerät eingeschaltet (Konfigurator → Einstellungen → WLAN). Bluetooth ist dann aus."),
       el("li", {}, "Die Adresse steht auf dem Gerät unter Menü → WLAN & Web."),
+      el("li", {}, "„Per WLAN verbinden“ drücken. Fragt der Browser nach Zugriff auf „Geräte im lokalen Netzwerk“: Zulassen. Das gilt dauerhaft für diese Seite."),
+      el("li", {}, "Wurde es abgelehnt: Schloss-Symbol links neben der Adresszeile → „Lokales Netzwerk“ → Zulassen, Seite neu laden."),
       el(
         "li",
         {},
-        "Einmalig ",
+        "Nur falls es so nicht klappt (älterer Browser): einmal ",
         el("a", { href: url, target: "_blank", rel: "noopener" }, url + " öffnen"),
-        " und die Zertifikats-Warnung bestätigen (Erweitert → Weiter zu …). Das Gerät hat ein eigenes Zertifikat.",
+        " und die Zertifikats-Warnung bestätigen (Erweitert → Weiter zu …).",
       ),
-      el("li", {}, "Zurück hierher und nochmal „Per WLAN verbinden“ drücken. Fragt der Browser nach Zugriff auf Geräte im lokalen Netzwerk: Zulassen."),
     ),
   );
 }
