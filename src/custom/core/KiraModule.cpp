@@ -77,6 +77,12 @@ void KiraModule::handleLocal(char *cmd)
         mapCommand(cmd);
     else if (!strcmp(cmd, "wpl"))
         sendWaypoints();
+    else if (!strcmp(cmd, "wpx")) { // alle Wegpunkte löschen (ab 0.7.15), Antwort: Liste
+        if (kiraNav && !kiraNav->clearWaypoints())
+            reply("err|Wegpunkte: Löschen fehlgeschlagen");
+        if (kiraNav)
+            sendWaypoints();
+    }
     else if (!strncmp(cmd, "wpa|", 4) || !strncmp(cmd, "wpr|", 4) || !strncmp(cmd, "wpd|", 4) || !strncmp(cmd, "wps|", 4) ||
              !strncmp(cmd, "wpg|", 4) || !strncmp(cmd, "wpq|", 4))
         waypointCommand(cmd);
@@ -309,7 +315,7 @@ void KiraModule::sendWaypoints()
     reply(b);
 }
 
-// wpa|name|lat|lon (anlegen) · wpq|name|lat|lon (anlegen ohne Antwort) · wpr|i|name (umbenennen) · wpd|i (löschen) · wps|i (ins Mesh senden) · wpg|i (als Ziel)
+// wpa|name|lat|lon (anlegen) · wpq|name|lat|lon (anlegen ohne Antwort) · wpr|i|name (umbenennen) · wpd|i (löschen) · wpx (alle löschen) · wps|i (ins Mesh senden) · wpg|i (als Ziel)
 void KiraModule::waypointCommand(char *cmd)
 {
     if (!kiraNav)

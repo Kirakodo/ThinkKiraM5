@@ -7,6 +7,7 @@ import L from "leaflet";
 import leafletCss from "leaflet/dist/leaflet.css?inline";
 import { el } from "./form.js";
 import { KiraLink, cleanHost } from "./live.js";
+import { deviceBar, barButton } from "./devicebar.js";
 import { MAX_SPAN, buildMap, fetchOsm } from "./mapgen.js";
 
 const KEY = "thinkkira-waypoints";
@@ -16,6 +17,8 @@ const NAME_MAX = 19;
 let root, map, layer, msgTimer;
 let wps = load(); // { id, name, lat, lon }
 let selected = null;
+let wpHidden = false; // „Alle verstecken“: Wegpunkte nicht auf der Karte zeigen
+let panelOpen = true; // Aufklapp-Bereich unter der Geräte-Leiste
 
 // ---------- Gerät ----------
 const live = { status: "nicht verbunden", host: localStorage.getItem("tk-wlan-host") ?? "", version: null, dev: null, buf: [], uploading: false };
@@ -26,6 +29,8 @@ const link = new KiraLink(onDeviceText, (text, ok) => {
   routeBusy = false;
   routeQueue = [];
   trackBuf = null; // Verbindung neu/weg: eine laufende Abfrage ist hinfällig
+  bulk = null;
+  live.wpImport = false;
   if (ok) ["get", "wpl"].forEach((c) => link.send(c));
   renderSide();
   if (text.startsWith("Verbindung verloren")) msg(text + " Bitte neu verbinden.", true);
@@ -38,6 +43,10 @@ function onDeviceText(text) {
   else if (f[0] === "p" && f[1] === "end") {
     live.dev = live.buf;
     live.buf = [];
+    if (live.wpImport) {
+      live.wpImport = false;
+      fromDevice();
+    }
   } else if (f[0] === "p") live.buf.push({ name: f[2], lat: +f[3] * 1e-7, lon: +f[4] * 1e-7 });
   else if (f[0] === "t") return onTrackChunk(text.slice(2));
   else if (f[0] === "R") return onRouteText(f);
@@ -57,14 +66,38 @@ const versionAtLeast = (v, min) => {
   return true;
 };
 
+// „Alles …“: Ergebnisse von Wegpunkten, Routen und Track sammeln und als eine Meldung zeigen
+let bulk = null; // { wait: Set, out: [], bad }
+function report(key, text, bad = false) {
+  if (!bulk?.wait.has(key)) return msg(text, bad);
+  bulk.wait.delete(key);
+  bulk.out.push(text);
+  bulk.bad ||= bad;
+  if (bulk.wait.size) return;
+  const b = bulk;
+  bulk = null;
+  msg(b.out.join(" "), b.bad);
+  renderSide();
+}
+function startBulk(keys) {
+  const b = (bulk = keys.length ? { wait: new Set(keys), out: [], bad: false } : null);
+  // fehlt eine Antwort, nach 30 s zeigen, was da ist, statt die Knöpfe gesperrt zu lassen
+  setTimeout(() => {
+    if (bulk !== b) return;
+    bulk = null;
+    msg([...b.out, "Das Gerät hat nicht auf alles geantwortet. Bitte nochmal versuchen."].join(" "), true);
+    renderSide();
+  }, 30000);
+}
+
 const same = (a, b) => a.name === b.name && Math.abs(a.lat - b.lat) < 2e-6 && Math.abs(a.lon - b.lon) < 2e-6;
 
 async function upload() {
-  if (!live.dev) return msg("Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", true);
+  if (!live.dev) return report("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", true);
   const todo = wps.filter((w) => !live.dev.some((d) => same(d, w)));
-  if (!todo.length) return msg("Alle Wegpunkte sind schon auf dem Gerät.");
+  if (!todo.length) return report("wp", wps.length ? "Alle Wegpunkte sind schon auf dem Gerät." : "Keine Wegpunkte zum Hochladen.");
   const free = MAX_DEVICE - live.dev.length;
-  if (todo.length > free) return msg(`Auf dem Gerät ist nur Platz für ${free} weitere Wegpunkte (höchstens ${MAX_DEVICE}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, true);
+  if (todo.length > free) return report("wp", `Auf dem Gerät ist nur Platz für ${free} weitere Wegpunkte (höchstens ${MAX_DEVICE}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, true);
   const quiet = versionAtLeast(live.version, "0.5.1");
   live.uploading = true;
   renderSide();
@@ -75,18 +108,18 @@ async function upload() {
   live.dev = null;
   link.send("wpl");
   live.uploading = false;
-  msg(`${todo.length} Wegpunkt${todo.length === 1 ? "" : "e"} aufs Gerät geladen.`);
+  report("wp", `${todo.length} Wegpunkt${todo.length === 1 ? "" : "e"} aufs Gerät geladen.`);
   renderSide();
 }
 
 function fromDevice() {
-  if (!live.dev) return msg("Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", true);
+  if (!live.dev) return report("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", true);
   const add = live.dev.filter((d) => !wps.some((w) => same(d, w)));
   add.forEach((d) => wps.push({ id: newId(), ...d }));
   save();
   drawMarkers();
   if (add.length) fitAll();
-  msg(add.length ? `${add.length} Wegpunkt${add.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät.");
+  report("wp", add.length ? `${add.length} Wegpunkt${add.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät.");
   renderSide();
 }
 
@@ -169,6 +202,7 @@ function icon(w) {
 
 function drawMarkers() {
   layer.clearLayers();
+  if (wpHidden) return;
   for (const w of wps) {
     const m = L.marker([w.lat, w.lon], { icon: icon(w), draggable: true, title: w.name });
     m.bindTooltip(w.name, { permanent: true, direction: "top", className: "small" });
@@ -465,7 +499,8 @@ function armTrackTimeout() {
     const got = trackBuf.length;
     trackBuf = null;
     const alive = Date.now() - lastDeviceText < 20000;
-    msg(
+    report(
+      "tr",
       got
         ? `Der Track kam nur teilweise an (${got} Zeichen). Bitte nochmal holen.`
         : alive
@@ -509,7 +544,7 @@ function setTrack(pts, name = "ThinkKira Track") {
 }
 
 function onTrackChunk(chunk) {
-  if (chunk === "cleared") return msg("Track im Gerät gelöscht.");
+  if (chunk === "cleared") return report("trc", "Track im Gerät gelöscht.");
   // nur auswerten, wenn hier angefragt (beim Verbinden können alte Antworten aus der Warteschlange des Geräts kommen)
   if (trackBuf === null) return;
   if (!chunk.startsWith("end|")) {
@@ -526,11 +561,11 @@ function onTrackChunk(chunk) {
     .map(([a, b, t]) => [a * 1e-7, b * 1e-7, t || 0]);
   trackBuf = null;
   if (pts.length < 2) {
-    msg(pts.length ? "Im Track ist erst ein Punkt. Etwas laufen und später nochmal holen." : "Der Track im Gerät ist leer.", true);
+    report("tr", pts.length ? "Im Track ist erst ein Punkt." : "Kein Track im Gerät.", !bulk);
     return renderSide();
   }
   setTrack(pts, "ThinkKira Track " + new Date((pts[0][2] || Date.now() / 1000) * 1000).toLocaleDateString("de-DE"));
-  msg(`${pts.length} Track-Punkte vom Gerät geholt.`);
+  report("tr", `${pts.length} Track-Punkte vom Gerät geholt.`);
 }
 
 const dist = (a, b) => {
@@ -632,27 +667,13 @@ function saveTrackGpx() {
 }
 
 function trackBox() {
-  const connected = link.connected;
-
-  const getBtn = connected
-    ? button(trackBuf !== null ? "Wird gelesen …" : "Track vom Gerät holen", "fa-download", "primary", () => {
-        trackBuf = "";
-        trackTry = 0;
-        link.send("get"); // zeigt, ob das Gerät überhaupt antwortet
-        link.send("trk");
-        armTrackTimeout();
-        renderSide();
-      }, trackBuf !== null)
-    : null;
   if (!track)
     return card(
       "track",
       "fa-route",
       "Track (aufgezeichneter Weg)",
       null,
-      getBtn,
-      clearBtn(),
-      el("div", { class: "form-text" }, connected ? "Holt den im Gerät aufgezeichneten Weg und zeigt ihn auf der Karte." : "Gerät oben verbinden und „Track vom Gerät holen“ – oder eine GPX-Datei mit Track über „GPX laden“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."),
+      el("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: oben „Alles herunterladen (vom Gerät)“. Oder eine GPX-Datei mit Track über „Wegpunkte importieren“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."),
     );
   const pts = track.pts, n = pts.length, cd = track.cum ?? cumDist(pts);
   const t0 = pts[0][2], t1 = pts[n - 1][2];
@@ -686,25 +707,14 @@ function trackBox() {
       {},
       button("Zeigen", "fa-expand", "outline-secondary", () => drawTrack(true)),
       button("Als GPX speichern", "fa-save", "outline-primary", saveTrackGpx),
-      getBtn,
       button("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
         track = null;
         localStorage.removeItem(TRACK_KEY);
         drawTrack();
         renderSide();
       }),
-      clearBtn(),
     ),
   );
-}
-
-// Track im Gerät löschen (Befehl trc → t|cleared)
-function clearBtn() {
-  if (!link.connected) return null;
-  return button("Track im Gerät löschen", "fa-trash", "outline-danger", () => {
-    if (!confirm("Den aufgezeichneten Track im Gerät löschen? Das lässt sich nicht rückgängig machen. Vorher evtl. „Als GPX speichern“.")) return;
-    link.send("trc");
-  });
 }
 
 // ---------- Route planen ----------
@@ -743,6 +753,7 @@ function selectRoute(i) {
   route = routes[routeSel].pts;
   saveRoute();
   drawRoute();
+  fitRoute();
   renderSide();
 }
 function uniqueRouteName(base) {
@@ -794,14 +805,14 @@ function routeWait() {
     if (!routeBusy) return;
     routeBusy = false;
     routeQueue = [];
-    msg("Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", true);
+    report("rt", "Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", true);
     renderSide();
   }, 20000);
 }
 // Alle Routen mit Punkten nacheinander (je eine Bestätigung R|ok abwarten); Geräte vor 0.7.9 kennen nur eine Route
 function routeUpload() {
   routeQueue = (multiRoutes() ? routes : [routes[routeSel]]).filter((r) => r.pts.length);
-  if (!routeQueue.length) return;
+  if (!routeQueue.length) return report("rt", "Keine Route zum Hochladen.");
   routeSent = routeQueue.length;
   routeBusy = true;
   renderSide();
@@ -822,8 +833,8 @@ function onRouteText(f) {
     if (done) {
       const what = routeSent > 1 ? `${routeSent} Routen` : `„${done.name}“`;
       const onDev = f[3] ? ` Auf dem Gerät: ${nRoutes(f[3])}.` : "";
-      msg(`${what} aufs Gerät geladen.${onDev} Am Gerät: Navigation → Menü → „Navigation zu …“ → „Route …“.`);
-    } else if (f[2] === "0") msg(`Route auf dem Gerät gelöscht. Noch ${nRoutes(f[3] ?? 0)}.`);
+      report("rt", `${what} aufs Gerät geladen.${onDev}` + (bulk ? "" : " Am Gerät: Navigation → Menü → „Navigation zu …“ → „Route …“."));
+    } else if (f[2] === "0") report("rtd", +f[3] ? `Route auf dem Gerät gelöscht. Noch ${nRoutes(f[3])}.` : "Routen auf dem Gerät gelöscht.");
   } else if (f[1] === "end") {
     if (routeBuf === null) return;
     const got = routeBuf.filter((r) => r.pts.length);
@@ -841,8 +852,8 @@ function onRouteText(f) {
       saveRoute();
       drawRoute();
       fitRoute();
-      msg(got.length === 1 ? `Route „${got[0].name}“ mit ${got[0].pts.length} Punkten vom Gerät geholt.` : `${got.length} Routen vom Gerät geholt.`);
-    } else msg("Auf dem Gerät ist keine Route gespeichert.", true);
+      report("rt", got.length === 1 ? `Route „${got[0].name}“ mit ${got[0].pts.length} Punkten vom Gerät geholt.` : `${got.length} Routen vom Gerät geholt.`);
+    } else report("rt", "Keine Route auf dem Gerät.", !bulk);
     routeBuf = null;
   } else if (routeBuf !== null) {
     if (f[1] === "#") routeBuf.push({ name: rName(f[2]) || "Route", pts: [] });
@@ -856,16 +867,52 @@ function onRouteText(f) {
 function fitRoute() {
   if (route.length) map.fitBounds(L.latLngBounds(route.map((p) => [p.lat, p.lon])).pad(0.2));
 }
-function saveRouteGpx() {
-  const pts = route.map((p) => `  <rtept lat="${p.lat.toFixed(7)}" lon="${p.lon.toFixed(7)}"><name>${p.name.replace(/[<&>"]/g, "")}</name></rtept>`).join("\n");
+const xmlEsc = (t) => String(t).replace(/[<&>"]/g, "");
+function saveRoutesGpx() {
+  const list = routes.filter((r) => r.pts.length);
+  if (!list.length) return msg("Es gibt noch keine Route mit Punkten.", true);
+  const body = list
+    .map((r) => `<rte><name>${xmlEsc(r.name)}</name>\n` + r.pts.map((p) => `  <rtept lat="${p.lat.toFixed(7)}" lon="${p.lon.toFixed(7)}"><name>${xmlEsc(p.name)}</name></rtept>`).join("\n") + "\n</rte>")
+    .join("\n");
   const a = el("a", {
-    href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<rte><name>${routes[routeSel].name.replace(/[<&>"]/g, "")}</name>\n${pts}\n</rte>\n</gpx>\n`], { type: "application/gpx+xml" })),
-    download: `thinkkira-${routes[routeSel].name.replace(/[^\w-]+/g, "_")}.gpx`,
+    href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n${body}\n</gpx>\n`], { type: "application/gpx+xml" })),
+    download: list.length === 1 ? `thinkkira-${list[0].name.replace(/[^\w-]+/g, "_")}.gpx` : "thinkkira-routen.gpx",
   });
   document.body.append(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+// GPX mit <rte> (Routen) einlesen; gleichnamige Routen werden ersetzt
+function loadRoutesGpx() {
+  const inp = el("input", { type: "file", accept: ".gpx,application/gpx+xml,application/xml" });
+  inp.addEventListener("change", async () => {
+    const f = inp.files[0];
+    if (!f) return;
+    const doc = new DOMParser().parseFromString(await f.text(), "application/xml");
+    if (doc.querySelector("parsererror")) return msg("Die Datei ist keine gültige GPX-Datei.", true);
+    const got = [...doc.querySelectorAll("rte")]
+      .map((r, i) => ({
+        name: rName(r.querySelector(":scope > name")?.textContent) || rName(f.name.replace(/\.gpx$/i, "")) || `Route ${i + 1}`,
+        pts: cleanPts(
+          [...r.querySelectorAll("rtept")].map((p, k) => ({ name: cleanName(p.querySelector("name")?.textContent || "Punkt " + (k + 1)), lat: parseFloat(p.getAttribute("lat")), lon: parseFloat(p.getAttribute("lon")) })),
+        ),
+      }))
+      .filter((r) => r.pts.length);
+    if (!got.length) return msg("In der Datei ist keine Route (GPX mit <rte>).", true);
+    let n = 0;
+    for (const r of got) {
+      const i = routes.findIndex((x) => x.name === r.name);
+      if (i >= 0) routes[i].pts = r.pts;
+      else if (routes.length === 1 && !routes[0].pts.length) routes[0] = r;
+      else if (routes.length < ROUTES_MAX) routes.push(r);
+      else continue;
+      n++;
+    }
+    selectRoute(Math.max(0, routes.findIndex((x) => x.name === got[0].name)));
+    msg(n === got.length ? `${n} Route${n === 1 ? "" : "n"} aus der Datei geladen.` : `${n} von ${got.length} Routen geladen (höchstens ${ROUTES_MAX}).`, n < got.length);
+  });
+  inp.click();
 }
 function routeRow(p, i) {
   const name = el("input", { type: "text", class: "form-control form-control-sm", value: p.name, maxlength: String(NAME_MAX), "aria-label": `Name von Punkt ${i + 1}` });
@@ -971,38 +1018,9 @@ function routePicker() {
     el("div", { class: "input-group input-group-sm mt-1" }, el("span", { class: "input-group-text" }, "Name"), name),
   );
 }
-// kleine Knopfleiste (zusammengehörige Aktionen nebeneinander)
-const btnGroup = (label, ...btns) => el("div", { class: "btn-group btn-group-sm mt-2 me-2 flex-wrap", role: "group", "aria-label": label }, ...btns.filter(Boolean));
-const gBtn = (text, ic, kind, onclick, disabled = false, title = "") =>
-  el("button", { type: "button", class: "btn btn-" + kind, onclick, disabled: disabled ? "" : null, title: title || text }, el("i", { class: "fas " + ic + (text ? " me-1" : "") }), text);
-// selten gebrauchte Aktionen hinter „Mehr“ (ohne Bootstrap-JS: <details>)
-const moreMenu = (...items) =>
-  el(
-    "details",
-    { class: "d-inline-block mt-2 tk-more" },
-    el("summary", { class: "btn btn-sm btn-outline-secondary" }, el("i", { class: "fas fa-ellipsis-h me-1" }), "Mehr"),
-    el("div", { class: "list-group position-absolute shadow z-3", style: "min-width:14rem" }, ...items.filter(Boolean)),
-  );
-const moreItem = (text, ic, onclick, disabled = false, danger = false) =>
-  el(
-    "button",
-    {
-      type: "button",
-      class: "list-group-item list-group-item-action py-1 small" + (danger ? " text-danger" : ""),
-      disabled: disabled ? "" : null,
-      onclick: (e) => {
-        e.target.closest("details")?.removeAttribute("open");
-        onclick();
-      },
-    },
-    el("i", { class: "fas " + ic + " me-2" }),
-    text,
-  );
-
 function routeBox() {
   const connected = link.connected;
   const canDev = connected && versionAtLeast(live.version, "0.7.7");
-  const multi = canDev && multiRoutes();
   return card(
     "route",
     "fa-map-signs",
@@ -1033,40 +1051,24 @@ function routeBox() {
     routePlan ? el("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null,
     el(
       "div",
-      { class: "d-flex flex-wrap align-items-start" },
-      route.length ? btnGroup("Ansicht", gBtn("Zeigen", "fa-expand", "outline-secondary", fitRoute)) : null,
-      connected
-        ? btnGroup(
-            "Gerät",
-            gBtn(routeBusy ? "Lädt …" : "Aufs Gerät", "fa-upload", "primary", routeUpload, !canDev || routeBusy || !routes.some((r) => r.pts.length), multiRoutes() ? "Alle Routen aufs Gerät laden" : "Diese Route aufs Gerät laden"),
-            gBtn("Vom Gerät", "fa-download", "outline-primary", () => {
-              routeBuf = [];
-              link.send("rtl");
-            }, !canDev || routeBusy, "Alle Routen vom Gerät holen"),
-          )
-        : null,
-      moreMenu(
-        moreItem("Wegpunkte übernehmen", "fa-plus", () => {
-          for (const w of wps) if (route.length < ROUTE_MAX) route.push({ name: w.name, lat: w.lat, lon: w.lon });
-          saveRoute();
-          drawRoute();
-          renderSide();
-        }, !wps.length),
-        moreItem("Als GPX speichern", "fa-save", saveRouteGpx, !route.length),
-        multi
-          ? moreItem("Auf dem Gerät löschen", "fa-trash", () => {
-              if (!confirm(`Route „${routes[routeSel].name}“ auf dem Gerät löschen? Hier im Browser bleibt sie erhalten.`)) return;
-              link.send(`rtd|${rName(routes[routeSel].name)}`);
-            }, routeBusy, true)
-          : null,
-        moreItem("Punkte leeren", "fa-eraser", () => {
-          if (!confirm(`Alle Punkte der Route „${routes[routeSel].name}“ hier im Browser entfernen?`)) return;
-          route.length = 0;
-          saveRoute();
-          drawRoute();
-          renderSide();
-        }, !route.length, true),
-      ),
+      {},
+      button("Routen exportieren", "fa-file-export", "primary", saveRoutesGpx, !routes.some((r) => r.pts.length)),
+      button("Routen importieren", "fa-file-import", "outline-secondary", loadRoutesGpx),
+      button("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
+        const n = Math.min(wps.length, ROUTE_MAX - route.length);
+        for (const w of wps.slice(0, n)) route.push({ name: w.name, lat: w.lat, lon: w.lon });
+        saveRoute();
+        drawRoute();
+        renderSide();
+        if (n < wps.length) msg(`Nur ${n} Wegpunkte übernommen: eine Route hat höchstens ${ROUTE_MAX} Punkte.`, true);
+      }, !wps.length || route.length >= ROUTE_MAX),
+      button("Punkte leeren", "fa-eraser", "outline-danger", () => {
+        if (!confirm(`Alle Punkte der Route „${routes[routeSel].name}“ hier im Browser entfernen?`)) return;
+        route.length = 0;
+        saveRoute();
+        drawRoute();
+        renderSide();
+      }, !route.length),
     ),
     connected && !canDev ? el("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.") : null,
     canDev && !multiRoutes() ? el("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null,
@@ -1075,9 +1077,8 @@ function routeBox() {
 }
 
 // ---------- Oberfläche ----------
-// Aufklappbare Bereiche; welche zugeklappt sind, merkt sich der Browser
-const FOLD_KEY = "tk-map-fold-v2"; // v2: Wegpunkte, Route planen, Track standardmäßig zugeklappt
-const folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) ?? '["wps","route","track"]'));
+// Aufklappbare Bereiche: beim Öffnen der Seite alle zugeklappt; was aufgeklappt wird, gilt bis zum Neuladen
+const folded = new Set(["wps", "route", "track", "offline"]);
 function card(id, ic, title, badge, ...body) {
   const closed = folded.has(id);
   const head = el(
@@ -1089,7 +1090,6 @@ function card(id, ic, title, badge, ...body) {
       "aria-expanded": closed ? "false" : "true",
       onclick: () => {
         closed ? folded.delete(id) : folded.add(id);
-        localStorage.setItem(FOLD_KEY, JSON.stringify([...folded]));
         renderSide();
       },
     },
@@ -1111,60 +1111,89 @@ function msg(text, bad = false) {
 const button = (text, ic, kind, onclick, disabled = false) =>
   el("button", { type: "button", class: "btn btn-sm btn-" + kind + " me-2 mt-2", onclick, disabled: disabled ? "" : null }, el("i", { class: "fas " + ic + " me-1" }), text);
 
-function deviceBox() {
-  const connected = link.connected;
-  const busy = !!link.device && !connected;
-  const hostInp = el("input", { type: "text", class: "form-control form-control-sm", placeholder: "Adresse im WLAN", value: live.host, "aria-label": "Adresse des Geräts im WLAN" });
-  hostInp.addEventListener("input", () => (live.host = hostInp.value));
-  const go = (kind) => async () => {
-    try {
-      if (kind === "wlan") localStorage.setItem("tk-wlan-host", (live.host = cleanHost(live.host)));
-      await link.connect(kind, live.host);
-    } catch (e) {
-      msg(
-        e.unreachable
-          ? e.message + " Gerät und Computer im selben WLAN, WLAN am Gerät an? Fragt der Browser nach „Geräten im lokalen Netzwerk“: Zulassen. Wurde das abgelehnt: Schloss-Symbol links neben der Adresszeile → Lokales Netzwerk → Zulassen, dann nochmal verbinden."
-          : "Verbindung fehlgeschlagen: " + (e.message ?? e),
-        true,
-      );
+// Alles vom Gerät holen: Wegpunkte, Routen (ab 0.7.7), Track
+function downloadAll() {
+  const rt = versionAtLeast(live.version, "0.7.7");
+  startBulk(["wp", "tr", ...(rt ? ["rt"] : [])]);
+  live.wpImport = true;
+  link.send("wpl");
+  if (rt) {
+    routeBuf = [];
+    link.send("rtl");
+  }
+  trackBuf = "";
+  trackTry = 0;
+  link.send("trk");
+  armTrackTimeout();
+  renderSide();
+}
+// Alles aufs Gerät: Wegpunkte, dann Routen
+async function uploadAll() {
+  const rt = versionAtLeast(live.version, "0.7.7");
+  startBulk(["wp", ...(rt ? ["rt"] : [])]);
+  await upload();
+  if (rt) routeUpload();
+}
+// Alles im Gerät löschen: Wegpunkte (wpx ab 0.7.15, sonst einzeln), Routen, Track
+async function deleteAll() {
+  if (!confirm("Alle Wegpunkte, Routen und den Track IM GERÄT löschen? Das lässt sich nicht rückgängig machen. Hier im Browser bleibt alles erhalten.")) return;
+  const rt = versionAtLeast(live.version, "0.7.7");
+  startBulk(["trc", ...(rt ? ["rtd"] : [])]);
+  live.uploading = true;
+  renderSide();
+  if (versionAtLeast(live.version, "0.7.15")) link.send("wpx");
+  else
+    for (let i = (live.dev?.length ?? 0) - 1; i >= 0; i--) {
+      link.send("wpd|" + i);
+      await new Promise((r) => setTimeout(r, 300));
     }
-  };
-  const onDev = live.dev ? `${live.dev.length} von ${MAX_DEVICE} Wegpunkten auf dem Gerät` : connected ? "Wegpunkte werden gelesen …" : "";
-  // Bluetooth und USB gibt es nur in Chrome/Edge; sonst beim Klick erklären statt den Knopf zu verstecken
-  const need = (api, kind) => ("serial" === api ? "serial" in navigator : "bluetooth" in navigator) ? go(kind) : () => msg((kind === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden.", true);
-  return card(
-    "device",
-    "fa-plug",
-    "Gerät",
-    el("span", { class: "badge " + (connected ? "text-bg-success" : "text-bg-secondary") }, connected ? "verbunden" : "nicht verbunden"),
-    connected || busy
-      ? el(
-          "div",
-          { class: "d-flex align-items-center gap-2 mt-2" },
-          el("span", { class: "small flex-grow-1" }, live.status + (connected && live.version ? " · ThinkKira " + live.version : "")),
-          el("button", { type: "button", class: "btn btn-sm btn-outline-secondary", onclick: () => link.disconnect() }, el("i", { class: "fas fa-times me-1" }), "Trennen"),
-        )
-      : el(
-          "div",
-          { class: "mt-2" },
-          el(
-            "div",
-            { class: "d-flex gap-2 mb-2" },
-            el("button", { type: "button", class: "btn btn-sm btn-primary flex-fill", onclick: need("serial", "serial") }, el("i", { class: "fas fa-plug me-1" }), "USB"),
-            el("button", { type: "button", class: "btn btn-sm btn-primary flex-fill", onclick: need("bluetooth", "ble") }, el("i", { class: "fas fa-broadcast-tower me-1" }), "Bluetooth"),
-          ),
-          el("div", { class: "input-group input-group-sm" }, hostInp, el("button", { type: "button", class: "btn btn-primary", onclick: go("wlan") }, el("i", { class: "fas fa-wifi me-1" }), "WLAN")),
-        ),
-    connected
-      ? el(
-          "div",
-          {},
-          button(live.uploading ? "Lädt …" : "Aufs Gerät laden", "fa-upload", "primary", upload, live.uploading || !wps.length),
-          button("Vom Gerät holen", "fa-download", "outline-secondary", fromDevice, live.uploading),
-          el("div", { class: "form-text" }, onDev + ". Schon vorhandene Wegpunkte werden nicht doppelt angelegt."),
-        )
-      : el("div", { class: "form-text" }, "Optional. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web."),
-  );
+  if (rt) link.send(multiRoutes() ? "rtd|" : "rtd");
+  link.send("trc");
+  live.uploading = false;
+  live.dev = null;
+  link.send("wpl");
+  renderSide();
+}
+
+function deviceBar_() {
+  const connected = link.connected;
+  const busy = live.uploading || routeBusy || trackBuf !== null || !!bulk;
+  const onDev = live.dev ? `Auf dem Gerät: ${live.dev.length} von ${MAX_DEVICE} Wegpunkten.` : "Wegpunkte werden gelesen …";
+  return deviceBar({
+    connected,
+    busy: !!link.device && !connected,
+    status: live.status,
+    version: live.version,
+    host: live.host,
+    onHost: (v) => (live.host = v),
+    connect: async (kind) => {
+      try {
+        if (kind === "wlan") localStorage.setItem("tk-wlan-host", (live.host = cleanHost(live.host)));
+        await link.connect(kind, live.host);
+      } catch (e) {
+        msg(
+          e.unreachable
+            ? e.message + " Gerät und Computer im selben WLAN, WLAN am Gerät an? Fragt der Browser nach „Geräten im lokalen Netzwerk“: Zulassen. Wurde das abgelehnt: Schloss-Symbol links neben der Adresszeile → Lokales Netzwerk → Zulassen, dann nochmal verbinden."
+            : "Verbindung fehlgeschlagen: " + (e.message ?? e),
+          true,
+        );
+      }
+    },
+    disconnect: () => link.disconnect(),
+    onError: (t) => msg(t, true),
+    hint: "Optional: Gerät verbinden, um Wegpunkte, Routen und Track auszutauschen. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web.",
+    panel: [
+      barButton(trackBuf !== null || live.wpImport ? "Wird gelesen …" : "Alles herunterladen (vom Gerät)", "fa-download", "outline-primary", downloadAll, busy, "Wegpunkte, Routen und Track vom Gerät holen"),
+      barButton(live.uploading || routeBusy ? "Lädt …" : "Alles hochladen (ins Gerät)", "fa-upload", "primary", uploadAll, busy || (!wps.length && !routes.some((r) => r.pts.length)), "Wegpunkte und Routen aufs Gerät laden"),
+      barButton("Alles löschen (im Gerät)", "fa-trash", "outline-danger", deleteAll, busy, "Wegpunkte, Routen und Track im Gerät löschen"),
+      el("div", { class: "form-text w-100 mt-1" }, onDev + " Schon vorhandene Wegpunkte werden nicht doppelt angelegt."),
+    ],
+    panelOpen,
+    onPanel: (v) => {
+      panelOpen = v;
+      renderSide();
+    },
+  });
 }
 
 function wpRow(w) {
@@ -1207,17 +1236,25 @@ function renderSide() {
   const side = root.querySelector(".tk-side");
   if (!side) return;
   const keep = side.querySelector(".list-group")?.scrollTop ?? 0;
+  root.querySelector(".tk-devbar-slot")?.replaceChildren(deviceBar_());
   side.replaceChildren(
-    deviceBox(),
     card(
       "wps",
       "fa-map-marker-alt",
       "Wegpunkte",
       el("span", { class: "badge text-bg-primary" }, String(wps.length)),
       el("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."),
-      button("Als GPX speichern", "fa-save", "primary", saveGpx, !wps.length),
-      button("GPX laden", "fa-folder-open", "outline-secondary", loadGpx),
-      button("Alle zeigen", "fa-expand", "outline-secondary", fitAll, !wps.length),
+      el(
+        "div",
+        {},
+        button("Wegpunkte exportieren", "fa-file-export", "primary", saveGpx, !wps.length),
+      button("Wegpunkte importieren", "fa-file-import", "outline-secondary", loadGpx),
+      button(wpHidden ? "Alle zeigen" : "Alle verstecken", wpHidden ? "fa-eye" : "fa-eye-slash", "outline-secondary", () => {
+        wpHidden = !wpHidden;
+        drawMarkers();
+        if (!wpHidden) fitAll();
+        renderSide();
+      }, !wps.length),
       wps.length
         ? button("Alle löschen", "fa-trash", "outline-danger", () => {
             if (root.querySelector(".tk-confirm")) {
@@ -1231,6 +1268,7 @@ function renderSide() {
             root.querySelector(".tk-msg").firstChild.classList.add("tk-confirm");
           })
         : null,
+      ),
       wps.length
         ? el("ul", { class: "list-group mt-2", style: "max-height:50vh;overflow:auto" }, ...wps.map(wpRow))
         : el("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben."),
@@ -1285,6 +1323,7 @@ function mount(r) {
   q.addEventListener("keydown", (e) => e.key === "Enter" && search(q.value));
   const mapDiv = el("div", { class: "border rounded", style: "height:70vh;min-height:380px" });
   root.replaceChildren(
+    el("div", { class: "tk-devbar-slot" }),
     el("div", { class: "tk-msg" }),
     el(
       "div",

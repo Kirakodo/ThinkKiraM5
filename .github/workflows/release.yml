@@ -59,11 +59,13 @@ jobs:
           cp updater/.pio/build/updater/firmware.bin dist/thinkkira-updater.bin
           cp $(ls $B/firmware-thinknode_m5_custom-*.bin | grep -v factory | head -1) dist/thinkkira-m5.bin
           VERSION="${TAG#v}"
+          ERASE=$(grep -q '^#define THINKKIRA_ERASE_REQUIRED 1' src/custom/features.h && echo true || echo false)
           cat > dist/manifest.json <<JSON
           {
             "name": "ThinkKira (ThinkNode M5)",
             "version": "${VERSION}",
             "new_install_prompt_erase": true,
+            "erase_required": ${ERASE},
             "builds": [
               {
                 "chipFamily": "ESP32-S3",

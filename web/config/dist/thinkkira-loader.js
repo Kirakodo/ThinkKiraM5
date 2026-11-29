@@ -11592,7 +11592,7 @@ function o1(e, t = !1) {
 function s1(e) {
 	r1 = e;
 	let t = "serial" in navigator, n = Q.src?.value || "tk:latest";
-	Q.btn.disabled = e || !t || n === "tk:latest" && !n1 || n === "file" && !Q.own.files?.[0], Q.backup.disabled = e || !t, Q.restore.disabled = e || !t, Q.read.disabled = e || !t, Q.logBtn && (Q.logBtn.disabled = e && !k1 || !t);
+	Q.btn.disabled = e || !t || n === "tk:latest" && !n1 || n === "file" && !Q.own.files?.[0], Q.backup.disabled = e || !t, Q.restore.disabled = e || !t, Q.read.disabled = e || !t, Q.logBtn && (Q.logBtn.disabled = e && !j1 || !t);
 }
 var c1 = [];
 function l1(e, t = !1) {
@@ -11614,7 +11614,7 @@ function d1() {
 		for (let [t, r] of n) e.push(t + ": " + r);
 		e.push("");
 	}
-	w1(new TextEncoder().encode(e.join("\n")), "thinkkira-geraeteinfo.txt");
+	E1(new TextEncoder().encode(e.join("\n")), "thinkkira-geraeteinfo.txt");
 }
 async function f1() {
 	try {
@@ -11699,50 +11699,55 @@ async function y1() {
 		let e = N("optgroup", { label: "Original Meshtastic (ohne ThinkKira-Funktionen)" }, N("option", { value: "mt:m5" }, "Meshtastic " + t.version));
 		t.inkhud && e.append(N("option", { value: "mt:m5-inkhud" }, "Meshtastic " + t.version + " mit InkHUD-Anzeige")), r.push(e);
 	}
-	r.push(N("option", { value: "file" }, "Eigene Firmware-Datei (.bin) vom PC …")), Q.src.replaceChildren(...r), Q.src.value = [...Q.src.querySelectorAll("option")].some((e) => e.value === n) ? n : "tk:latest", b1();
+	r.push(N("option", { value: "file" }, "Eigene Firmware-Datei (.bin) vom PC …")), Q.src.replaceChildren(...r), Q.src.value = [...Q.src.querySelectorAll("option")].some((e) => e.value === n) ? n : "tk:latest", S1();
 }
-function b1() {
+var b1 = 0;
+async function x1(e) {
+	let t = ++b1, n = !1;
+	e === "tk:latest" ? n = !!n1?.erase_required : e.startsWith("tk:") && (n = await fetch(t1 + "?tag=" + encodeURIComponent(e.slice(3)) + "&asset=manifest.json", { cache: "no-store" }).then((e) => e.ok ? e.json() : null).then((e) => !!e?.erase_required).catch(() => !1)), t === b1 && (Q.erase.checked = n, Q.eraseHint.textContent = n ? "Diese Version verlangt ein komplettes Löschen. Vorher „Backup erstellen“ empfohlen." : "", Q.eraseHint.classList.toggle("d-none", !n));
+}
+function S1() {
 	let e = Q.src.value;
-	Q.ownBox.classList.toggle("d-none", e !== "file"), Q.srcHint.textContent = e.startsWith("mt:") ? "Achtung: Mit der originalen Meshtastic-Firmware fehlen Kira-Funk, eigene Oberfläche, Navigation und Offline-Karte. Zurück zu ThinkKira geht jederzeit hier im Loader." : e === "file" ? "Erlaubt sind komplette Abbilder (*.factory.bin, an Adresse 0) und reine App-Dateien (*.bin, an Adresse 0x10000). Nur Dateien für den ESP32-S3 im ThinkNode M5 verwenden!" : e === "tk:latest" ? "" : "Ältere Version: nur nötig, wenn die neueste Probleme macht. Einstellungen können dabei verloren gehen.", s1(r1);
+	x1(e), Q.ownBox.classList.toggle("d-none", e !== "file"), Q.srcHint.textContent = e.startsWith("mt:") ? "Achtung: Mit der originalen Meshtastic-Firmware fehlen Kira-Funk, eigene Oberfläche, Navigation und Offline-Karte. Zurück zu ThinkKira geht jederzeit hier im Loader." : e === "file" ? "Erlaubt sind komplette Abbilder (*.factory.bin, an Adresse 0) und reine App-Dateien (*.bin, an Adresse 0x10000). Nur Dateien für den ESP32-S3 im ThinkNode M5 verwenden!" : e === "tk:latest" ? "" : "Ältere Version: nur nötig, wenn die neueste Probleme macht. Einstellungen können dabei verloren gehen.", s1(r1);
 }
-function x1(e) {
+function C1(e) {
 	if (e.length > 32770 && e[0] === 233 && e[32768] === 170 && e[32769] === 80) return 0;
 	if (e.length > 4096 && e[0] === 233) return 65536;
 	throw Dc("Die Datei ist keine ESP32-Firmware (.bin).");
 }
-async function S1(e) {
+async function w1(e) {
 	$("Firmware wird geladen …");
 	let t = await fetch(e, { cache: "no-store" });
 	if (!t.ok) throw Dc("Download fehlgeschlagen (" + t.status + ")");
 	return new Uint8Array(await t.arrayBuffer());
 }
-function C1() {
+function T1() {
 	let e = Q.src.value, t = Q.own.files?.[0];
 	g1(async (n) => {
 		let r, i = 0, a;
 		if (e === "tk:latest") {
 			let e = n1?.builds?.[0]?.parts?.[0];
 			if (!e) throw Dc("Das neueste Release ist nicht erreichbar.");
-			r = await S1(new URL(e.path, new URL(t1 + "?asset=manifest.json", location.href)).href), i = e.offset ?? 0, a = "ThinkKira " + n1.version;
-		} else if (e.startsWith("tk:")) r = await S1(t1 + "?tag=" + encodeURIComponent(e.slice(3)) + "&asset=thinkkira-m5.factory.bin"), a = "ThinkKira " + e.slice(4);
-		else if (e.startsWith("mt:")) r = await S1(t1 + "?mt=" + encodeURIComponent(e.slice(3))), a = "Meshtastic" + (e === "mt:m5-inkhud" ? " (InkHUD)" : "");
+			r = await w1(new URL(e.path, new URL(t1 + "?asset=manifest.json", location.href)).href), i = e.offset ?? 0, a = "ThinkKira " + n1.version;
+		} else if (e.startsWith("tk:")) r = await w1(t1 + "?tag=" + encodeURIComponent(e.slice(3)) + "&asset=thinkkira-m5.factory.bin"), a = "ThinkKira " + e.slice(4);
+		else if (e.startsWith("mt:")) r = await w1(t1 + "?mt=" + encodeURIComponent(e.slice(3))), a = "Meshtastic" + (e === "mt:m5-inkhud" ? " (InkHUD)" : "");
 		else {
 			if (!t) throw Dc("Bitte zuerst eine Firmware-Datei wählen.");
-			r = new Uint8Array(await t.arrayBuffer()), i = x1(r), a = "„" + t.name + "“";
+			r = new Uint8Array(await t.arrayBuffer()), i = C1(r), a = "„" + t.name + "“";
 		}
 		if (r.length < 4096 || r[0] !== 233) throw Dc("Die geladene Datei ist keine gültige Firmware.");
 		let o = n(await p1()), { loader: s } = o;
 		$("Lese Geräte-Infos vor dem Update …"), l1((await X_(s)).sections), await _1(s, r, i, Q.erase.checked && i === 0), await m1(o), n(null), u1(), $("Fertig! " + a + " ist installiert. Das Gerät startet neu, die Verbindung ist getrennt. Für aktuelle Geräte-Infos „Gerät auslesen“.", "ok");
 	});
 }
-function w1(e, t) {
+function E1(e, t) {
 	let n = URL.createObjectURL(new Blob([e], { type: "application/octet-stream" })), r = N("a", {
 		href: n,
 		download: t
 	});
 	document.body.append(r), r.click(), r.remove(), setTimeout(() => URL.revokeObjectURL(n), 1e4);
 }
-function T1() {
+function D1() {
 	g1(async (e) => {
 		let { loader: t } = e(await p1());
 		$("Lese Geräte-Infos …");
@@ -11754,10 +11759,10 @@ function T1() {
 			let n = Math.min(a1, i - e);
 			a.set(await t.readFlash(e, n), e), o1(Math.round((e + n) / i * 100));
 		}
-		await v1(t), o1(100, !0), w1(a, "thinkkira-backup-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".bin"), $("Backup gespeichert (" + r.replace("MB", " MB") + "). Die Datei enthält Firmware, Einstellungen, Knoten und Schlüssel – sicher aufbewahren!", "ok");
+		await v1(t), o1(100, !0), E1(a, "thinkkira-backup-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".bin"), $("Backup gespeichert (" + r.replace("MB", " MB") + "). Die Datei enthält Firmware, Einstellungen, Knoten und Schlüssel – sicher aufbewahren!", "ok");
 	});
 }
-function E1() {
+function O1() {
 	g1(async (e) => {
 		let t = e(await p1());
 		$("Lese Chip, Speicher und installierte Firmware …"), o1(30), l1((await X_(t.loader)).sections), o1(50), await v1(t.loader), await m1(t), e(null);
@@ -11765,10 +11770,10 @@ function E1() {
 		o1(100, !0), n ? (l1(n, !0), $("Gerät ausgelesen. Nichts wurde verändert.", "ok")) : (l1([["Laufende Firmware", [["Status", "hat beim Auslesen nicht geantwortet"]]]], !0), $("Chip und Speicher ausgelesen, nichts wurde verändert. Die laufende Firmware hat nach dem Neustart nicht rechtzeitig geantwortet. Das heißt nicht, dass keine Firmware drauf ist: Zeigt das Display die ThinkKira-Oberfläche, ist alles in Ordnung. Die genaue Version steht im Konfigurator unter ThinkKira.", "ok"));
 	});
 }
-function D1() {
+function k1() {
 	Q.file.value = "", Q.file.click();
 }
-function O1() {
+function A1() {
 	let e = Q.file.files?.[0];
 	e && g1(async (t) => {
 		let n = new Uint8Array(await e.arrayBuffer());
@@ -11777,44 +11782,44 @@ function O1() {
 		await _1(r.loader, n, 0, !1), await m1(r), t(null), u1(), $("Backup „" + e.name + "“ wurde zurückgespielt. Das Gerät startet neu, die Verbindung ist getrennt.", "ok");
 	});
 }
-var k1 = null, A1 = null, j1 = [];
-async function M1() {
-	if (k1) return N1();
+var j1 = null, M1 = null, N1 = [];
+async function P1() {
+	if (j1) return F1();
 	try {
-		k1 = await navigator.serial.requestPort(), k1.readable && await L_(k1), await k1.open({ baudRate: 115200 });
+		j1 = await navigator.serial.requestPort(), j1.readable && await L_(j1), await j1.open({ baudRate: 115200 });
 	} catch (e) {
-		return k1 = null, $("Log: " + h1(e), "error");
+		return j1 = null, $("Log: " + h1(e), "error");
 	}
 	s1(!0), Q.logBtn.disabled = !1, Q.logBtn.lastChild.textContent = "Log beenden", Q.logBox.classList.remove("d-none");
 	let e = new TextDecoder(), t = "";
-	A1 = k1.readable.getReader();
+	M1 = j1.readable.getReader();
 	try {
 		for (;;) {
-			let { value: n, done: r } = await A1.read();
+			let { value: n, done: r } = await M1.read();
 			if (r) break;
 			let i = (t + e.decode(n, { stream: !0 })).split(/\r?\n/);
 			t = i.pop();
-			for (let e of i) j1.push((/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE") + "  " + e.replace(/\x1b\[[0-9;]*m/g, ""));
-			j1.length > 2e3 && j1.splice(0, j1.length - 2e3), Q.logPre.textContent = j1.slice(-300).join("\n"), Q.logPre.scrollTop = Q.logPre.scrollHeight;
+			for (let e of i) N1.push((/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE") + "  " + e.replace(/\x1b\[[0-9;]*m/g, ""));
+			N1.length > 2e3 && N1.splice(0, N1.length - 2e3), Q.logPre.textContent = N1.slice(-300).join("\n"), Q.logPre.scrollTop = Q.logPre.scrollHeight;
 		}
 	} catch {}
-	await N1();
+	await F1();
 }
-async function N1() {
-	let e = k1;
-	k1 = null;
+async function F1() {
+	let e = j1;
+	j1 = null;
 	try {
-		await A1?.cancel();
+		await M1?.cancel();
 	} catch {}
 	try {
-		A1?.releaseLock();
+		M1?.releaseLock();
 	} catch {}
-	A1 = null, await L_(e), Q.logBtn.lastChild.textContent = "Log mitlesen", s1(!1);
+	M1 = null, await L_(e), Q.logBtn.lastChild.textContent = "Log mitlesen", s1(!1);
 }
-function P1() {
-	w1(new TextEncoder().encode(j1.join("\n") + "\n"), "thinkkira-log.txt");
+function I1() {
+	E1(new TextEncoder().encode(N1.join("\n") + "\n"), "thinkkira-log.txt");
 }
-function F1(e = "#tk-loader") {
+function L1(e = "#tk-loader") {
 	if (e1 = typeof e == "string" ? document.querySelector(e) : e, !e1) return;
 	t1 = e1.dataset.firmware || window.TK_FIRMWARE_PHP || "firmware.php", e1.classList.add("tk-loader");
 	let t = (e) => N("i", { class: "fas fa-" + e + " me-1" });
@@ -11826,14 +11831,14 @@ function F1(e = "#tk-loader") {
 		type: "checkbox",
 		id: "tk-erase",
 		class: "form-check-input"
-	}), Q.erase.checked = !0, Q.btn = N("button", {
+	}), Q.erase.checked = !1, Q.eraseHint = N("div", { class: "form-text mt-0 d-none" }), Q.btn = N("button", {
 		type: "button",
 		class: "btn btn-primary",
-		onclick: C1
+		onclick: T1
 	}, t("download"), "Installieren / Aktualisieren"), Q.src = N("select", {
 		id: "tk-src",
 		class: "form-select",
-		onchange: b1
+		onchange: S1
 	}, N("option", { value: "tk:latest" }, "ThinkKira (neueste, empfohlen)")), Q.own = N("input", {
 		type: "file",
 		accept: ".bin",
@@ -11843,31 +11848,31 @@ function F1(e = "#tk-loader") {
 	}), Q.ownBox = N("div", { class: "mb-2 d-none" }, Q.own), Q.srcHint = N("div", { class: "form-text mb-2" }), Q.backup = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: T1
+		onclick: D1
 	}, t("save"), "Backup erstellen"), Q.read = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: E1
+		onclick: O1
 	}, t("info-circle"), "Gerät auslesen"), Q.info = N("div"), Q.logBtn = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: M1
+		onclick: P1
 	}, t("terminal"), "Log mitlesen"), Q.logPre = N("pre", {
 		class: "border rounded p-2 small mb-1",
 		style: "max-height:40vh;overflow:auto;white-space:pre-wrap"
 	}), Q.logBox = N("div", { class: "mt-3 d-none" }, N("h6", { class: "fw-bold" }, "Geräte-Log"), Q.logPre, N("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
-		onclick: P1
+		onclick: I1
 	}, t("file-download"), "Log als Datei speichern")), Q.restore = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: D1
+		onclick: k1
 	}, t("upload"), "Backup zurückspielen"), Q.file = N("input", {
 		type: "file",
 		accept: ".bin",
 		class: "d-none",
-		onchange: O1
+		onchange: A1
 	}), Q.status = N("p", {
 		class: "mt-3 mb-0 text-muted",
 		role: "status"
@@ -11895,7 +11900,7 @@ function F1(e = "#tk-loader") {
 		N("div", { class: "form-check mb-3" }, Q.erase, N("label", {
 			class: "form-check-label",
 			for: "tk-erase"
-		}, "Gerät vorher komplett löschen (empfohlen beim ersten Mal, löscht alle Einstellungen)")),
+		}, "Gerät vorher komplett löschen (löscht alle Einstellungen)"), Q.eraseHint),
 		N("div", { class: "d-flex flex-wrap gap-2" }, Q.btn, Q.read, Q.backup, Q.restore, Q.logBtn),
 		N("p", { class: "form-text mb-0 mt-2" }, "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät)."),
 		Q.file,
@@ -11906,5 +11911,5 @@ function F1(e = "#tk-loader") {
 	];
 	e1.replaceChildren(...n.filter(Boolean)), s1(!1), f1();
 }
-typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => F1()) : F1());
-export { F1 as mount };
+typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => L1()) : L1());
+export { L1 as mount };

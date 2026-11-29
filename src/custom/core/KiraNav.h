@@ -63,6 +63,7 @@ class KiraNav : private concurrency::OSThread
     bool addWaypoint(const char *name, int32_t lat, int32_t lon, uint32_t time); // speichert
     bool addHere(std::string &nameOut);                                      // an eigener Position
     bool removeWaypoint(size_t i);
+    bool clearWaypoints();
     bool renameWaypoint(size_t i, const char *name);
     bool sendWaypointToMesh(size_t i);
     std::vector<size_t> waypointsByDistance();

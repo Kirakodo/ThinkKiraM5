@@ -24,6 +24,7 @@ import {
 } from "./designer.js";
 import { menuToText, parseMenu, menusForVersion } from "./menu-model.js";
 import { KiraLink, cleanHost } from "./live.js";
+import { deviceBar, barButton } from "./devicebar.js";
 
 const KEY = "thinkkira-design";
 let root,
@@ -161,12 +162,10 @@ function schedulePush() {
   live.timer = setTimeout(() => pushToDevice(), 800);
 }
 
-function liveBar() {
-  const connected = link.connected;
-  const busy = !!link.device && !connected;
-  const hostInp = el("input", { type: "text", class: "form-control form-control-sm", placeholder: "Adresse im WLAN", value: live.host, "aria-label": "Adresse des Geräts im WLAN" });
-  hostInp.addEventListener("input", () => (live.host = hostInp.value));
-  const go = (kind) => async () => {
+let panelOpen = true; // Aufklapp-Bereich unter der Geräte-Leiste
+
+function connectTo(kind) {
+  return (async () => {
     try {
       if (kind === "wlan") localStorage.setItem("tk-wlan-host", (live.host = cleanHost(live.host)));
       await link.connect(kind, live.host);
@@ -178,7 +177,11 @@ function liveBar() {
         true,
       );
     }
-  };
+  })();
+}
+
+function liveBar() {
+  const connected = link.connected;
   const sw = el("input", { type: "checkbox", class: "form-check-input", role: "switch", id: "tk-live" });
   sw.checked = live.on;
   sw.addEventListener("change", () => {
@@ -187,42 +190,74 @@ function liveBar() {
     if (live.on) pushToDevice();
     render();
   });
-  return el(
-    "div",
-    { class: "card card-body mb-3" },
-    el(
-      "div",
-      { class: "d-flex flex-wrap gap-2 align-items-center" },
-      el("span", { class: "fw-bold me-1" }, "Gerät:"),
-      ...(connected || busy
-        ? []
-        : [
-            "serial" in navigator ? button("USB", "fa-plug", "primary", go("serial")) : null,
-            "bluetooth" in navigator ? button("Bluetooth", "fa-plug", "primary", go("ble")) : null,
-            el("div", { class: "input-group input-group-sm w-auto mt-2" }, hostInp, el("button", { type: "button", class: "btn btn-primary", onclick: go("wlan") }, el("i", { class: "fas fa-wifi me-1" }), "WLAN")),
-          ]),
-      connected || busy ? button("Trennen", "fa-times", "outline-secondary", () => link.disconnect()) : null,
-      el("span", { class: "badge mt-2 " + (connected ? "text-bg-success" : "text-bg-secondary") }, live.status + (connected && live.version ? " · ThinkKira " + live.version : "")),
-    ),
+  const panel = [
     connected
-      ? el(
-          "div",
-          { class: "d-flex flex-wrap gap-2 align-items-center mt-1" },
-          el("div", { class: "form-check form-switch mt-2 me-2" }, sw, el("label", { class: "form-check-label", for: "tk-live" }, "Live: Änderungen sofort aufs Gerät")),
-          button("Design vom Gerät laden", "fa-download", "outline-secondary", () => {
-            const g = deviceDesign();
-            if (!g) return msg("Das Gerät hat sein Design noch nicht geschickt. Bitte kurz warten.", true);
-            d = copy(g);
-            preview = 0;
-            save();
-            render();
-            msg("Design vom Gerät geladen.");
-          }),
-          live.on ? null : button("Jetzt aufs Gerät übertragen", "fa-upload", "primary", () => pushToDevice(true)),
-          hasTips() || !live.version ? null : el("span", { class: "small text-muted mt-2" }, "Tipps brauchen ThinkKira 0.4.4 oder neuer."),
-        )
-      : el("div", { class: "form-text" }, "Optional: Gerät verbinden, um sein Design zu laden und Änderungen live zu sehen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web."),
-  );
+      ? barButton("Design herunterladen (vom Gerät)", "fa-download", "outline-primary", () => {
+          const g = deviceDesign();
+          if (!g) return msg("Das Gerät hat sein Design noch nicht geschickt. Bitte kurz warten.", true);
+          d = copy(g);
+          preview = 0;
+          save();
+          render();
+          msg("Design vom Gerät geladen.");
+        })
+      : null,
+    connected ? el("div", { class: "form-check form-switch mt-2 me-3 mb-0" }, sw, el("label", { class: "form-check-label", for: "tk-live" }, "Live-Modus")) : null,
+    connected && !live.on ? barButton("Design hochladen (ins Gerät)", "fa-upload", "primary", () => pushToDevice(true)) : null,
+    barButton("Design hochladen (in den Designer)", "fa-folder-open", "outline-secondary", async () => {
+      const f = await pickFile();
+      if (!f) return;
+      try {
+        const u = parseDesign(await f.text());
+        // ältere Dateien ohne Tipps/Bildschirmschoner: die bisherigen behalten
+        d = copy({ ...u, tips: u.tips ?? d.tips, saver: u.saver ?? d.saver });
+        preview = 0;
+        save();
+        render();
+        schedulePush();
+        msg("Design „" + f.name + "“ geladen.");
+      } catch (e) {
+        msg(e.message, true);
+      }
+    }),
+    barButton("Als Datei speichern", "fa-save", "outline-secondary", () => {
+      const err = checkDesign(d);
+      if (err) return msg(err, true);
+      save();
+      exportDesign(d);
+      msg("Design-Datei gespeichert.");
+    }),
+    barButton("Standard wiederherstellen", "fa-magic", "outline-danger", () => {
+      if (!confirm("Den Entwurf auf das Standard-Design zurücksetzen?" + (connected && live.on ? " Im Live-Modus geht das auch sofort aufs Gerät." : ""))) return;
+      d = copy(DEFAULT_UI);
+      preview = 0;
+      save();
+      render();
+      schedulePush();
+    }),
+    connected && live.on ? el("div", { class: "form-text w-100 mt-1" }, "Live-Modus an: jede Änderung geht sofort aufs Gerät. Aus: erst mit „Design hochladen (ins Gerät)“.") : null,
+    connected && !hasTips() && live.version ? el("div", { class: "form-text w-100 mt-1" }, "Tipps brauchen ThinkKira 0.4.4 oder neuer.") : null,
+  ];
+  return deviceBar({
+    connected,
+    busy: !!link.device && !connected,
+    status: live.status,
+    version: live.version,
+    host: live.host,
+    onHost: (v) => (live.host = v),
+    connect: connectTo,
+    disconnect: () => link.disconnect(),
+    onError: (t) => msg(t, true),
+    hint: "Optional: Gerät verbinden, um sein Design zu laden und Änderungen live zu sehen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web.",
+    panel,
+    panelTitle: "Design",
+    panelOffline: true,
+    panelOpen,
+    onPanel: (v) => {
+      panelOpen = v;
+      render();
+    },
+  });
 }
 
 function load() {
@@ -247,9 +282,6 @@ function msg(text, bad = false) {
   msgTimer = setTimeout(() => t.replaceChildren(), 5000);
 }
 
-const button = (text, ic, kind, onclick) =>
-  el("button", { type: "button", class: "btn btn-sm btn-" + kind + " me-2 mt-2", onclick }, el("i", { class: "fas " + ic + " me-1" }), text);
-
 function render() {
   const view = designerView({
     d,
@@ -273,36 +305,7 @@ function render() {
       previewMenu = b;
       render();
     },
-    actions: [
-      button("Design herunterladen", "fa-download", "primary", () => {
-        const err = checkDesign(d);
-        if (err) return msg(err, true);
-        save();
-        exportDesign(d);
-        msg("Design-Datei gespeichert. Übertragen: Konfigurator → ThinkKira → „Design-Datei ans Gerät übertragen“.");
-      }),
-      button("Design hochladen (weiter bearbeiten)", "fa-upload", "outline-secondary", async () => {
-        const f = await pickFile();
-        if (!f) return;
-        try {
-          const u = parseDesign(await f.text());
-          // ältere Dateien ohne Tipps/Bildschirmschoner: die bisherigen behalten
-          d = copy({ ...u, tips: u.tips ?? d.tips, saver: u.saver ?? d.saver });
-          preview = 0;
-          save();
-          render();
-          msg("Design „" + f.name + "“ geladen.");
-        } catch (e) {
-          msg(e.message, true);
-        }
-      }),
-      button("Standard", "fa-magic", "outline-secondary", () => {
-        d = copy(DEFAULT_UI);
-        preview = 0;
-        save();
-        render();
-      }),
-    ],
+    actions: [],
   });
   root.replaceChildren(
     el("p", { class: "text-muted" }, "Hier stellst du die Oberfläche des ThinkKira ein, mit oder ohne Gerät. Der Entwurf bleibt in diesem Browser gespeichert."),

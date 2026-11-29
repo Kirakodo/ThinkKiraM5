@@ -228,6 +228,13 @@ bool KiraNav::removeWaypoint(size_t i)
     return saveWaypoints();
 }
 
+bool KiraNav::clearWaypoints()
+{
+    waypoints();
+    wps.clear();
+    return saveWaypoints();
+}
+
 bool KiraNav::renameWaypoint(size_t i, const char *name)
 {
     waypoints();

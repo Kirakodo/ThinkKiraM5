@@ -11,6 +11,7 @@ import { openWlan, cleanHost, watchDevice, within } from "./live.js";
 import { create, toJson, fromJson, clone, toBinary } from "@bufbuild/protobuf";
 import { renderMessage, el, group, fehlerText, deFehler } from "./form.js";
 import { SECTION_LABELS } from "./labels.js";
+import { deviceBar } from "./devicebar.js";
 import { parseUi, uiCommand, menuCommands, tipsCommands, parseTipsText, parseDesign, exportDesign, pickFile } from "./designer.js";
 import { parseMenu, menusForVersion } from "./menu-model.js";
 
@@ -1644,19 +1645,6 @@ function toast(text, bad = false) {
   toastTimer = setTimeout(() => t.replaceChildren(), 5000);
 }
 
-// Eingabe der Geräteadresse + „Per WLAN verbinden“
-function wlanConnectGroup() {
-  const inp = el("input", { type: "text", class: "form-control", placeholder: "Adresse, z. B. 192.168.178.40", value: state.wlanHost, "aria-label": "Adresse des Geräts im WLAN", inputmode: "url" });
-  inp.addEventListener("input", () => (state.wlanHost = inp.value));
-  inp.addEventListener("keydown", (e) => e.key === "Enter" && connect("wlan"));
-  return el(
-    "div",
-    { class: "input-group w-auto" },
-    inp,
-    el("button", { type: "button", class: "btn btn-primary", onclick: () => connect("wlan") }, icon("fa-wifi"), "Per WLAN verbinden"),
-  );
-}
-
 function wlanHelpBox() {
   const url = "https://" + state.wlanHost;
   return el(
@@ -1688,15 +1676,17 @@ function render() {
   const hasBle = "bluetooth" in navigator;
   const ok = state.status === "verbunden";
 
-  const bar = el(
-    "div",
-    { class: "d-flex flex-wrap gap-2 align-items-center mb-3" },
-    connected ? null : el("button", { type: "button", class: "btn btn-primary", disabled: hasSerial ? null : "", onclick: () => connect("serial") }, icon("fa-plug"), "Per USB verbinden"),
-    connected ? null : el("button", { type: "button", class: "btn btn-primary", disabled: hasBle ? null : "", onclick: () => connect("ble") }, icon("fa-plug"), "Per Bluetooth verbinden"),
-    connected ? null : wlanConnectGroup(),
-    connected ? el("button", { type: "button", class: "btn btn-outline-secondary", onclick: disconnect }, icon("fa-times"), "Trennen") : null,
-    el("span", { class: "badge " + (ok ? "text-bg-success" : "text-bg-secondary") }, connected ? state.status : state.status === "getrennt" ? "nicht verbunden" : state.status),
-  );
+  const bar = deviceBar({
+    connected,
+    busy: false,
+    status: ok ? "verbunden" + (state.transportKind ? " per " + state.transportKind : "") : state.status,
+    version: state.kira?.version,
+    host: state.wlanHost,
+    onHost: (v) => (state.wlanHost = v),
+    connect: (kind) => connect(kind),
+    disconnect,
+    onError: (t) => toast(t, true),
+  });
 
   const kids = [bar, root.querySelector(".tk-msg") ?? el("div", { class: "tk-msg position-fixed bottom-0 end-0 p-3 z-3", role: "status", "aria-live": "polite" })];
 

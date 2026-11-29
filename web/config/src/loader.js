@@ -204,8 +204,26 @@ async function loadSources() {
   sourceChanged();
 }
 
+// „Gerät vorher komplett löschen“: nur anhaken, wenn das Release es verlangt (manifest.json: erase_required)
+let eraseSeq = 0;
+async function eraseCheck(v) {
+  const seq = ++eraseSeq;
+  let need = false;
+  if (v === "tk:latest") need = !!manifest?.erase_required;
+  else if (v.startsWith("tk:"))
+    need = await fetch(fw + "?tag=" + encodeURIComponent(v.slice(3)) + "&asset=manifest.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => !!m?.erase_required)
+      .catch(() => false);
+  if (seq !== eraseSeq) return; // inzwischen andere Auswahl
+  ui.erase.checked = need;
+  ui.eraseHint.textContent = need ? "Diese Version verlangt ein komplettes Löschen. Vorher „Backup erstellen“ empfohlen." : "";
+  ui.eraseHint.classList.toggle("d-none", !need);
+}
+
 function sourceChanged() {
   const v = ui.src.value;
+  eraseCheck(v);
   ui.ownBox.classList.toggle("d-none", v !== "file");
   ui.srcHint.textContent = v.startsWith("mt:")
     ? "Achtung: Mit der originalen Meshtastic-Firmware fehlen Kira-Funk, eigene Oberfläche, Navigation und Offline-Karte. Zurück zu ThinkKira geht jederzeit hier im Loader."
@@ -407,7 +425,8 @@ export function mount(target = "#tk-loader") {
   ui.version = el("strong", {}, "wird geladen …");
   ui.gh = el("a", { href: "https://github.com/Kirakodo/ThinkKiraM5/releases/latest", target: "_blank", rel: "noopener" }, "GitHub");
   ui.erase = el("input", { type: "checkbox", id: "tk-erase", class: "form-check-input" });
-  ui.erase.checked = true;
+  ui.erase.checked = false; // nur angehakt, wenn die gewählte Version es verlangt (siehe eraseCheck)
+  ui.eraseHint = el("div", { class: "form-text mt-0 d-none" });
   ui.btn = el("button", { type: "button", class: "btn btn-primary", onclick: install }, icon("download"), "Installieren / Aktualisieren");
   ui.src = el("select", { id: "tk-src", class: "form-select", onchange: sourceChanged }, el("option", { value: "tk:latest" }, "ThinkKira (neueste, empfohlen)"));
   ui.own = el("input", { type: "file", accept: ".bin", class: "form-control", "aria-label": "Firmware-Datei", onchange: () => setBusy(busy) });
@@ -452,7 +471,8 @@ export function mount(target = "#tk-loader") {
       "div",
       { class: "form-check mb-3" },
       ui.erase,
-      el("label", { class: "form-check-label", for: "tk-erase" }, "Gerät vorher komplett löschen (empfohlen beim ersten Mal, löscht alle Einstellungen)"),
+      el("label", { class: "form-check-label", for: "tk-erase" }, "Gerät vorher komplett löschen (löscht alle Einstellungen)"),
+      ui.eraseHint,
     ),
     el("div", { class: "d-flex flex-wrap gap-2" }, ui.btn, ui.read, ui.backup, ui.restore, ui.logBtn),
     el(
