@@ -13138,9 +13138,12 @@ function ag() {
 		class: "form-select form-select-sm mb-2",
 		"aria-label": "Karte",
 		onchange: (e) => K.mapPick = e.target.value
-	}), r = (e) => e.bytes ? " (" + Math.round(e.bytes / 1024) + " KB)" : "", i = [["Detailkarten (Städte und Wandergebiete)", e.filter((e) => e.kind === "region")], ["Ganz Deutschland, grob (ca. 50 × 50 km)", e.filter((e) => e.kind !== "region")]];
+	}), r = (e) => e.bytes ? " (" + Math.round(e.bytes / 1024) + " KB)" : "", i = [], a = /* @__PURE__ */ new Map();
+	for (let t of e) {
+		let e = t.kind === "region" ? t.group ?? "Detailkarten (Städte und Wandergebiete)" : "Ganz Deutschland";
+		a.has(e) || i.push([e, a.set(e, []).get(e)]), a.get(e).push(t);
+	}
 	for (let [e, a] of i) {
-		if (!a.length) continue;
 		let i = U("optgroup", { label: e });
 		for (let e of a) i.append(U("option", { value: e.name }, (t && e.name === t.name ? "📍 " : "") + e.title + r(e)));
 		n.append(i);
@@ -13802,7 +13805,7 @@ function Pg() {
 	}, "primary", "fa-map"), Y("Kartendatei wählen …", async () => {
 		let e = await zh(".tkm");
 		e && await lg(new Uint8Array(await e.arrayBuffer()), e.name);
-	}, "outline-secondary", "fa-folder-open"), l ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, K.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(K.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Detailkarten zeigen auch Wege und Pfade, die groben Karten nur Hauptstraßen, Flüsse und Orte. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), f = K.energy, ee;
+	}, "outline-secondary", "fa-folder-open"), l ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, K.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(K.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Alle Karten enthalten alle Straßen und Wege (Feld-, Wander- und Radwege). Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), f = K.energy, ee;
 	if (e && f) {
 		let e = [
 			[

@@ -23,6 +23,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 import argparse
 import json
+import os
 import math
 import struct
 import sys
@@ -235,6 +236,26 @@ class MapBuilder:
         return head + index + body
 
 
+def clip_runs(pts, bbox, margin=0.003):
+    """Teile einer Linie innerhalb des Gebiets (+ Rand), je mit einem Punkt davor/danach"""
+    s, w, n, e = bbox[0] - margin, bbox[1] - margin * 1.5, bbox[2] + margin, bbox[3] + margin * 1.5
+    ins = [s <= a <= n and w <= b <= e for a, b in pts]
+    runs, i = [], 0
+    while i < len(pts):
+        if not ins[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(pts) and ins[j + 1]:
+            j += 1
+        runs.append(pts[max(0, i - 1) : min(len(pts), j + 2)])
+        i = j + 1
+    return [r for r in runs if len(r) >= 2]
+
+
+_simple = {}  # (id(Element), Vereinfachung) → Punkte; gleich für alle Teilgebiete
+
+
 def make(data, bbox, level, tol):
     b = MapBuilder(bbox)
     lat0 = (bbox[0] + bbox[2]) / 2
@@ -248,10 +269,59 @@ def make(data, bbox, level, tol):
         if el["type"] == "node":
             b.add_point(typ, el["lat"], el["lon"], name)
         elif "geometry" in el:
-            pts = [(g["lat"], g["lon"]) for g in el["geometry"] if g]
-            if len(pts) >= 2:
-                b.add_line(typ, simplify(pts, tol, lat0))
+            key = (id(el), tol)
+            pts = _simple.get(key)
+            if pts is None:
+                pts = [(g["lat"], g["lon"]) for g in el["geometry"] if g]
+                pts = simplify(pts, tol, lat0) if len(pts) >= 2 else []
+                _simple[key] = pts
+            for run in clip_runs(pts, bbox):
+                b.add_line(typ, run)
     return b.build(level)
+
+
+def ext(el):
+    """Ausdehnung eines Elements (s, w, n, e)"""
+    if el["type"] == "node":
+        return el["lat"], el["lon"], el["lat"], el["lon"]
+    g = [x for x in el.get("geometry", []) if x]
+    if not g:
+        return None
+    la, lo = [x["lat"] for x in g], [x["lon"] for x in g]
+    return min(la), min(lo), max(la), max(lo)
+
+
+def build_split(data, bbox, budget_kb, tols=(6, 10, 15), depth=0, onlog=print):
+    """Alle Straßen und Wege (Stufe 3); passt es nicht, stärker vereinfachen, dann Gebiet halbieren.
+    → Liste von (bbox, bytes, tol, elemente)"""
+    for tol in tols:
+        out = make(data, bbox, 3, tol)
+        onlog(f"{'  ' * depth}{bbox}: Vereinfachung {tol} m: {len(out) / 1024:.0f} KB")
+        if len(out) / 1024 <= budget_kb:
+            return [(bbox, out, tol, data)]
+    if depth >= 6:
+        raise SystemExit("Gebiet lässt sich nicht klein genug teilen")
+    s, w, n, e = bbox
+    lat0 = (s + n) / 2
+    if (n - s) * 110.5 >= (e - w) * 111.3 * math.cos(math.radians(lat0)):
+        m = round((s + n) / 2, 4)
+        halves = [(s, w, m, e), (m, w, n, e)]
+    else:
+        m = round((w + e) / 2, 4)
+        halves = [(s, w, n, m), (s, m, n, e)]
+    res = []
+    for hb in halves:
+        sub = [el for el in data["elements"] if (x := el.get("_ext")) and x[0] <= hb[2] + 0.01 and x[2] >= hb[0] - 0.01 and x[1] <= hb[3] + 0.015 and x[3] >= hb[1] - 0.015]
+        res += build_split({"elements": sub}, hb, budget_kb, tols, depth + 1, onlog)
+    return res
+
+
+def top_places(data, bbox):
+    rank = {"city": 0, "town": 1, "village": 2, "suburb": 3}
+    s, w, n, e = bbox
+    places = [el["tags"] for el in data["elements"] if el["type"] == "node" and el.get("tags", {}).get("place") in rank and el["tags"].get("name") and s <= el["lat"] <= n and w <= el["lon"] <= e]
+    places.sort(key=lambda t: (rank[t["place"]], -int("".join(ch for ch in t.get("population", "0") if ch.isdigit()) or 0)))
+    return [t["name"] for t in places[:3]]
 
 
 def main():
@@ -265,6 +335,7 @@ def main():
     ap.add_argument("--info", help="Kurzinfo als JSON schreiben (Stufe, Größe, größter Ort)")
     ap.add_argument("--save-osm", help="Overpass-Antwort zusätzlich speichern")
     ap.add_argument("--out", default="thinkkira-map.tkm")
+    ap.add_argument("--all", action="store_true", help="immer alle Straßen und Wege; bei Bedarf in Teilkarten <out>-1.tkm … teilen")
     a = ap.parse_args()
     bbox = tuple(float(x) for x in a.bbox.split(","))
     if a.geojson:
@@ -279,6 +350,22 @@ def main():
             with open(a.save_osm, "w", encoding="utf-8") as f:
                 json.dump(data, f)
     print(f"{len(data['elements'])} OSM-Objekte", flush=True)
+    if a.all:
+        for el in data["elements"]:
+            el["_ext"] = ext(el)
+        parts = build_split(data, bbox, a.budget, onlog=lambda t: print(t, flush=True))
+        base = a.out[:-4] if a.out.endswith(".tkm") else a.out
+        info = []
+        for k, (pb, out, tol, sub) in enumerate(parts, 1):
+            fn = a.out if len(parts) == 1 else f"{base}-{k}.tkm"
+            with open(fn, "wb") as f:
+                f.write(out)
+            info.append({"file": os.path.basename(fn), "bbox": [round(x, 4) for x in pb], "level": 3, "tol": tol, "bytes": len(out), "places": top_places(sub, pb)})
+        if a.info:
+            with open(a.info, "w", encoding="utf-8") as f:
+                json.dump({"parts": info, "objects": len(data["elements"])}, f, ensure_ascii=False)
+        print(f"Fertig: {len(parts)} Karte(n). Daten © OpenStreetMap-Mitwirkende (ODbL).")
+        return
     best = None
     for level in range(a.min_level, 4):
         if best is None and level > a.min_level:

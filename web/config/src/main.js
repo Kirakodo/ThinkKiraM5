@@ -395,12 +395,15 @@ function mapPicker() {
   if (!state.mapPick || !list.some((m) => m.name === state.mapPick)) state.mapPick = (here ?? list[0]).name;
   const sel = el("select", { class: "form-select form-select-sm mb-2", "aria-label": "Karte", onchange: (e) => (state.mapPick = e.target.value) });
   const kb = (m) => (m.bytes ? " (" + Math.round(m.bytes / 1024) + " KB)" : "");
-  const groups = [
-    ["Detailkarten (Städte und Wandergebiete)", list.filter((m) => m.kind === "region")],
-    ["Ganz Deutschland, grob (ca. 50 × 50 km)", list.filter((m) => m.kind !== "region")],
-  ];
+  // ab Karten-Verzeichnis 2: Teilkarten einer Region mit „group“ – je Detailregion eine Gruppe, das Raster in einer
+  const groups = [];
+  const byGroup = new Map();
+  for (const m of list) {
+    const label = m.kind === "region" ? (m.group ?? "Detailkarten (Städte und Wandergebiete)") : "Ganz Deutschland";
+    if (!byGroup.has(label)) groups.push([label, byGroup.set(label, []).get(label)]);
+    byGroup.get(label).push(m);
+  }
   for (const [label, ms] of groups) {
-    if (!ms.length) continue;
     const g = el("optgroup", { label });
     for (const m of ms) g.append(el("option", { value: m.name }, (here && m.name === here.name ? "📍 " : "") + m.title + kb(m)));
     sel.append(g);
@@ -1193,7 +1196,7 @@ function kiraBoxes() {
               )
             : null,
         ),
-    hint("Übertragung per USB dauert einige Minuten. Detailkarten zeigen auch Wege und Pfade, die groben Karten nur Hauptstraßen, Flüsse und Orte. Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
+    hint("Übertragung per USB dauert einige Minuten. Alle Karten enthalten alle Straßen und Wege (Feld-, Wander- und Radwege). Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
   );
   // Energiesparprofil (E|profil|akku|lädt)
   const en = state.energy;

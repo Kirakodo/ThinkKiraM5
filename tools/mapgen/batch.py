@@ -11,6 +11,7 @@ import argparse
 import json
 import os
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -38,31 +39,46 @@ for i in range(0, len(regions), a.chunk):
     cfg_path = os.path.join(work, "extracts.json")
     json.dump(cfg, open(cfg_path, "w"))
     subprocess.run(["osmium", "extract", "-c", cfg_path, "--overwrite", "-s", "complete_ways", a.pbf], check=True)
-    for r in part:
+    def one(r):
+        """Region bauen (alle Straßen und Wege, bei Bedarf in Teilkarten geteilt) → (Region, Ergebnis oder Fehlertext)"""
         pbf = os.path.join(work, r["name"] + ".osm.pbf")
         gj = os.path.join(work, r["name"] + ".geojsonseq")
         subprocess.run(["osmium", "export", "-f", "geojsonseq", "--overwrite", "-o", gj, pbf], check=True, stderr=subprocess.DEVNULL)
         info = os.path.join(work, r["name"] + ".info.json")
         tkm = os.path.join(a.out, r["name"] + ".tkm")
         cmd = [sys.executable, os.path.join(HERE, "mapgen.py"), "--geojson", gj, "--bbox", ",".join(str(x) for x in r["bbox"]),
-               "--budget", str(r.get("budget", 700)), "--min-level", str(r.get("minLevel", 1)), "--out", tkm, "--info", info]
+               "--budget", str(r.get("budget", 700)), "--all", "--out", tkm, "--info", info]
         res = subprocess.run(cmd, capture_output=True, text=True)
         os.remove(pbf)
         os.remove(gj)
         if res.returncode != 0:
-            print(f"✗ {r['name']}: {res.stdout.strip().splitlines()[-1:] or res.stderr.strip()}", flush=True)
+            return r, (res.stdout.strip().splitlines()[-1:] or [res.stderr.strip()[-300:]])
+        return r, json.load(open(info, encoding="utf-8"))
+
+    with ThreadPoolExecutor(max_workers=len(part)) as pool:
+        results = list(pool.map(one, part))
+    for r, inf in results:
+        if isinstance(inf, list):
+            print(f"✗ {r['name']}: {inf}", flush=True)
             failed.append(r["name"])
             continue
-        inf = json.load(open(info, encoding="utf-8"))
         if inf["objects"] < a.min_objects:
-            os.remove(tkm)
+            for pt in inf["parts"]:
+                os.remove(os.path.join(a.out, pt["file"]))
             print(f"– {r['name']}: leer, ausgelassen", flush=True)
             continue
-        title = r.get("title") or ("Umgebung " + " / ".join(inf["places"][:2]) if inf["places"] else r["name"])
-        index.append({"name": r["name"], "title": title, "kind": r.get("kind", "region"), "bbox": r["bbox"], "level": inf["level"], "bytes": inf["bytes"]})
-        print(f"✓ {r['name']}: {title}, Stufe {inf['level']}, {inf['bytes'] // 1024} KB", flush=True)
+        parts = inf["parts"]
+        for pt in parts:
+            pl = pt["places"]
+            if r.get("title"):
+                title = r["title"] + (" – " + pl[0] if len(parts) > 1 and pl else (f" (Teil {parts.index(pt) + 1})" if len(parts) > 1 else ""))
+            else:
+                title = "Umgebung " + " / ".join(pl[:2]) if pl else pt["file"][:-4]
+            index.append({"name": pt["file"][:-4], "title": title, "kind": r.get("kind", "region"), "group": r.get("title") or r["name"],
+                          "bbox": pt["bbox"], "level": 3, "bytes": pt["bytes"]})
+        print(f"✓ {r['name']}: {len(parts)} Karte(n), {sum(p['bytes'] for p in parts) // 1024} KB", flush=True)
 
-index.sort(key=lambda x: (x["kind"] != "region", x["title"]))
-json.dump({"version": 1, "license": "Kartendaten © OpenStreetMap-Mitwirkende, ODbL", "maps": index},
+index.sort(key=lambda x: (x["kind"] != "region", x["group"], x["title"]))
+json.dump({"version": 2, "license": "Kartendaten © OpenStreetMap-Mitwirkende, ODbL", "maps": index},
           open(os.path.join(a.out, "karten.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"{len(index)} Karten, {len(failed)} fehlgeschlagen: {', '.join(failed)}")
