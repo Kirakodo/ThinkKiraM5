@@ -315,8 +315,15 @@ int32_t Shell::runOnce()
         std::string r = ThinkKira::updateLastResult();
         if (r == "ok")
             showInfo("Update", {"Installiert:", "ThinkKira " THINKKIRA_VERSION});
-        else if (!r.empty())
-            showInfo("Update fehlgeschlagen", {r.substr(r.find(':') + 1), "Die bisherige Firmware läuft weiter."});
+        else if (!r.empty()) {
+            std::string why = r.substr(r.find(':') + 1), detail;
+            size_t c = why.find(": ");
+            if (c != std::string::npos) { // „Download: S2 HTTP 302 …“ → zwei Zeilen
+                detail = why.substr(c + 2);
+                why = why.substr(0, c);
+            }
+            showInfo("Update fehlgeschlagen", {why, detail, "Die bisherige Firmware läuft weiter."});
+        }
     }
     ThinkKira::updateAutoCheck();
     static ThinkKira::UpdState lastUpd = ThinkKira::UpdState::IDLE;

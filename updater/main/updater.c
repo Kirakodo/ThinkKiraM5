@@ -122,6 +122,62 @@ static void backToApp(const esp_partition_t *app, const char *why)
     }
 }
 
+// Fehlerbild für die Anzeige am Gerät (kommt per NVS zurück zu ThinkKira), z. B. "S2 HTTP 302 E7002 T-0x2700/8"
+static char diag[48] = "";
+static void setDiag(int step, int status, esp_err_t err, esp_http_client_handle_t c)
+{
+    int tls = 0, flags = 0;
+    if (c)
+        esp_http_client_get_and_clear_last_tls_error(c, &tls, &flags);
+    snprintf(diag, sizeof(diag), "S%d HTTP %d E%x T%x/%x", step, status, (unsigned)err, (unsigned)-tls, (unsigned)flags);
+    ESP_LOGE(TAG, "Schritt %d: HTTP %d, Fehler 0x%x, TLS -0x%x Flags 0x%x", step, status, (unsigned)err, (unsigned)-tls, (unsigned)flags);
+}
+
+// GitHub leitet zweimal weiter (github.com → Release → release-assets…). Die Weiterleitungen selbst auflösen,
+// damit der eigentliche Download nur noch eine einzige Verbindung zum Datei-Server braucht.
+static char finalUrl[1200];
+static esp_err_t resolve(const char *url)
+{
+    strncpy(finalUrl, url, sizeof(finalUrl) - 1);
+    for (int step = 1; step <= 5; step++) {
+        esp_http_client_config_t cfg = {
+            .url = finalUrl,
+            .crt_bundle_attach = esp_crt_bundle_attach,
+            .timeout_ms = 20000,
+            .buffer_size = 4096,
+            .buffer_size_tx = 2048,
+            .disable_auto_redirect = true,
+            .method = HTTP_METHOD_HEAD,
+        };
+        esp_http_client_handle_t c = esp_http_client_init(&cfg);
+        if (!c)
+            return ESP_ERR_NO_MEM;
+        esp_err_t err = esp_http_client_open(c, 0);
+        int status = 0;
+        if (err == ESP_OK) {
+            if (esp_http_client_fetch_headers(c) < 0)
+                err = ESP_FAIL;
+            status = esp_http_client_get_status_code(c);
+        }
+        ESP_LOGW(TAG, "Schritt %d: HTTP %d (%.60s)", step, status, finalUrl);
+        if (err == ESP_OK && status >= 300 && status < 400 && esp_http_client_set_redirection(c) == ESP_OK &&
+            esp_http_client_get_url(c, finalUrl, sizeof(finalUrl)) == ESP_OK) {
+            esp_http_client_close(c);
+            esp_http_client_cleanup(c);
+            continue;
+        }
+        // 200 (oder 403/405, weil der Datei-Server HEAD nicht mag): diese Adresse direkt laden
+        bool ok = err == ESP_OK && status > 0 && status < 500 && status != 404;
+        if (!ok)
+            setDiag(step, status, err, c);
+        esp_http_client_close(c);
+        esp_http_client_cleanup(c);
+        return ok ? ESP_OK : (err != ESP_OK ? err : ESP_FAIL);
+    }
+    snprintf(diag, sizeof(diag), "zu viele Weiterleitungen");
+    return ESP_FAIL;
+}
+
 static esp_err_t download(const char *url)
 {
     esp_http_client_config_t http = {
@@ -137,7 +193,8 @@ static esp_err_t download(const char *url)
     esp_https_ota_handle_t h = NULL;
     esp_err_t err = esp_https_ota_begin(&cfg, &h);
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Verbindung fehlgeschlagen: %s", esp_err_to_name(err));
+        snprintf(diag, sizeof(diag), "Laden E%x", (unsigned)err);
+        ESP_LOGE(TAG, "Verbindung zum Datei-Server fehlgeschlagen: 0x%x", (unsigned)err);
         return err;
     }
     blinkMs = 120;
@@ -156,14 +213,17 @@ static esp_err_t download(const char *url)
         err = ESP_FAIL;
     }
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Download abgebrochen bei %d Bytes: %s", esp_https_ota_get_image_len_read(h), esp_err_to_name(err));
+        snprintf(diag, sizeof(diag), "Abbruch %dK E%x", esp_https_ota_get_image_len_read(h) / 1024, (unsigned)err);
+        ESP_LOGE(TAG, "Download abgebrochen bei %d Bytes: 0x%x", esp_https_ota_get_image_len_read(h), (unsigned)err);
         esp_https_ota_abort(h);
         blinkMs = 500;
         return err;
     }
     err = esp_https_ota_finish(h);
-    if (err != ESP_OK)
-        ESP_LOGE(TAG, "Prüfen/Abschließen fehlgeschlagen: %s", esp_err_to_name(err));
+    if (err != ESP_OK) {
+        snprintf(diag, sizeof(diag), "Pruefen E%x", (unsigned)err);
+        ESP_LOGE(TAG, "Prüfen/Abschließen fehlgeschlagen: 0x%x", (unsigned)err);
+    }
     blinkMs = 500;
     return err;
 }
@@ -239,7 +299,10 @@ static void work(void *arg)
             continue;
         }
         ESP_LOGW(TAG, "Lade %s (Versuch %d)", url, attempt);
-        err = download(url);
+        diag[0] = 0;
+        err = resolve(url);
+        if (err == ESP_OK)
+            err = download(finalUrl);
         if (err == ESP_OK) {
             blinkMs = 0;
             saveResult("ok");
@@ -247,8 +310,11 @@ static void work(void *arg)
             esp_restart();
         }
         ESP_LOGE(TAG, "Download fehlgeschlagen: %d", err);
-        if (attempt >= 3)
-            backToApp(app, "Download fehlgeschlagen");
+        if (attempt >= 3) {
+            char why[64];
+            snprintf(why, sizeof(why), "Download: %s", diag[0] ? diag : "?");
+            backToApp(app, why);
+        }
         vTaskDelay(pdMS_TO_TICKS(attempt < 3 ? 5000 : 20000));
     }
 }
