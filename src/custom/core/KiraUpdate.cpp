@@ -163,6 +163,7 @@ bool updateInstall(std::string &error)
     nvs_set_str(h, "psk", config.network.wifi_psk);
     nvs_set_str(h, "url", BIN_URL);
     nvs_erase_key(h, "result");
+    nvs_erase_key(h, "tries");
     nvs_commit(h);
     nvs_close(h);
     if (esp_ota_set_boot_partition(upd) != ESP_OK) {

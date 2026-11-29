@@ -47,6 +47,8 @@ static void saveResult(const char *text)
     nvs_handle_t h;
     if (nvs_open("tkupd", NVS_READWRITE, &h) == ESP_OK) {
         nvs_set_str(h, "result", text);
+        if (strncmp(text, "fail:Updater", 12) != 0)
+            nvs_erase_key(h, "tries"); // fertig (gut oder schlecht): Startzähler zurücksetzen
         nvs_commit(h);
         nvs_close(h);
     }
@@ -85,7 +87,18 @@ static esp_err_t download(const char *url)
     return esp_https_ota(&cfg);
 }
 
+// Der Bootloader (aus der Meshtastic-/Arduino-Firmware) hat App-Rollback aktiv: ein Absturz des Updaters führte
+// bisher still zurück zur alten Firmware, ohne Ergebnis. Darum: Updater als gültig markieren, Starts zählen und
+// nach 3 Starts ohne Ergebnis aufgeben. Die Arbeit läuft in einer eigenen Task mit großem Stack
+// (TLS-Handshake + Zertifikatsprüfung sprengen den 3,5-KB-Stack der Haupt-Task).
+static void work(void *arg);
+
 void app_main(void)
+{
+    xTaskCreate(work, "tkupd", 12288, NULL, 5, NULL);
+}
+
+static void work(void *arg)
 {
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
@@ -107,6 +120,17 @@ void app_main(void)
             strcpy(url, DEFAULT_URL);
         nvs_close(h);
     }
+    esp_ota_mark_app_valid_cancel_rollback();
+    uint8_t tries = 0;
+    if (nvs_open("tkupd", NVS_READWRITE, &h) == ESP_OK) {
+        nvs_get_u8(h, "tries", &tries);
+        nvs_set_u8(h, "tries", tries + 1);
+        nvs_set_str(h, "result", "fail:Updater abgestürzt");
+        nvs_commit(h);
+        nvs_close(h);
+    }
+    if (tries >= 3)
+        backToApp(app, "Updater abgestürzt");
     if (!ssid[0])
         backToApp(app, "kein WLAN");
 
