@@ -7481,23 +7481,27 @@ function uu(e) {
 		inputmode: "url"
 	});
 	i.addEventListener("input", () => e.onHost?.(i.value)), i.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
-	let a = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), o = n ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, s = (n || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, c = e.panelOpen !== !1;
+	let a = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), o = n ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, s = (n || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, c = e.panelOpen !== !1, l = e.kinds ?? [
+		"serial",
+		"ble",
+		"wlan"
+	];
 	return t("div", { class: "card card-body mb-3 tk-devbar" }, t("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, t("span", { class: "fw-bold me-1" }, cu("fa-microchip"), "Gerät:"), ...n || r ? [] : [
-		t("button", {
+		l.includes("serial") ? t("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
 			onclick: a("serial", "serial")
-		}, cu("fa-plug"), "USB"),
-		t("button", {
+		}, cu("fa-plug"), "USB") : null,
+		l.includes("ble") ? t("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
 			onclick: a("bluetooth", "ble")
-		}, cu("fa-broadcast-tower"), "Bluetooth"),
-		t("div", { class: "input-group input-group-sm w-auto" }, i, t("button", {
+		}, cu("fa-broadcast-tower"), "Bluetooth") : null,
+		l.includes("wlan") ? t("div", { class: "input-group input-group-sm w-auto" }, i, t("button", {
 			type: "button",
 			class: "btn btn-primary",
 			onclick: () => e.connect("wlan")
-		}, cu("fa-wifi"), "WLAN"))
+		}, cu("fa-wifi"), "WLAN")) : null
 	], n || r ? t("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",

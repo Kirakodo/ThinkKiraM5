@@ -11,7 +11,7 @@ export const barButton = (text, ic, kind, onclick, disabled = false, title = "")
 
 // o: { connected, busy, status, version, host, onHost(text), connect(kind), disconnect(), onError(text),
 //      hint (Text ohne Verbindung), panel (Elemente nach dem Verbinden), panelOpen, onPanel(open),
-//      panelTitle, panelOffline (Bereich auch ohne Gerät zeigen, z. B. Designer: Datei öffnen geht immer) }
+//      kinds (Standard ["serial","ble","wlan"]), panelTitle, panelOffline (Bereich auch ohne Gerät zeigen, z. B. Designer: Datei öffnen geht immer) }
 export function deviceBar(o) {
   const { connected, busy } = o;
   const hostInp = el("input", { type: "text", class: "form-control form-control-sm", placeholder: "Adresse im WLAN", value: o.host ?? "", "aria-label": "Adresse des Geräts im WLAN", inputmode: "url" });
@@ -23,6 +23,7 @@ export function deviceBar(o) {
   const text = connected ? o.status + (o.version ? " · ThinkKira " + o.version : "") : o.status === "getrennt" ? "nicht verbunden" : o.status;
   const panel = (connected || o.panelOffline) && o.panel?.filter(Boolean).length ? o.panel.filter(Boolean) : null;
   const open = o.panelOpen !== false;
+  const kinds = o.kinds ?? ["serial", "ble", "wlan"];
   return el(
     "div",
     { class: "card card-body mb-3 tk-devbar" },
@@ -33,9 +34,11 @@ export function deviceBar(o) {
       ...(connected || busy
         ? []
         : [
-            el("button", { type: "button", class: "btn btn-sm btn-primary", onclick: need("serial", "serial") }, icon("fa-plug"), "USB"),
-            el("button", { type: "button", class: "btn btn-sm btn-primary", onclick: need("bluetooth", "ble") }, icon("fa-broadcast-tower"), "Bluetooth"),
-            el("div", { class: "input-group input-group-sm w-auto" }, hostInp, el("button", { type: "button", class: "btn btn-primary", onclick: () => o.connect("wlan") }, icon("fa-wifi"), "WLAN")),
+            kinds.includes("serial") ? el("button", { type: "button", class: "btn btn-sm btn-primary", onclick: need("serial", "serial") }, icon("fa-plug"), "USB") : null,
+            kinds.includes("ble") ? el("button", { type: "button", class: "btn btn-sm btn-primary", onclick: need("bluetooth", "ble") }, icon("fa-broadcast-tower"), "Bluetooth") : null,
+            kinds.includes("wlan")
+              ? el("div", { class: "input-group input-group-sm w-auto" }, hostInp, el("button", { type: "button", class: "btn btn-primary", onclick: () => o.connect("wlan") }, icon("fa-wifi"), "WLAN"))
+              : null,
           ]),
       connected || busy ? el("button", { type: "button", class: "btn btn-sm btn-outline-secondary", onclick: () => o.disconnect() }, icon("fa-times"), "Trennen") : null,
       el("span", { class: "badge " + (connected ? "text-bg-success" : "text-bg-secondary") }, text),

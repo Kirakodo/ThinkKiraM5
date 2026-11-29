@@ -12586,23 +12586,27 @@ function xh(e) {
 		inputmode: "url"
 	});
 	r.addEventListener("input", () => e.onHost?.(r.value)), r.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
-	let i = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), a = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, o = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, s = e.panelOpen !== !1;
+	let i = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), a = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, o = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, s = e.panelOpen !== !1, c = e.kinds ?? [
+		"serial",
+		"ble",
+		"wlan"
+	];
 	return H("div", { class: "card card-body mb-3 tk-devbar" }, H("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, H("span", { class: "fw-bold me-1" }, bh("fa-microchip"), "Gerät:"), ...t || n ? [] : [
-		H("button", {
+		c.includes("serial") ? H("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
 			onclick: i("serial", "serial")
-		}, bh("fa-plug"), "USB"),
-		H("button", {
+		}, bh("fa-plug"), "USB") : null,
+		c.includes("ble") ? H("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
 			onclick: i("bluetooth", "ble")
-		}, bh("fa-broadcast-tower"), "Bluetooth"),
-		H("div", { class: "input-group input-group-sm w-auto" }, r, H("button", {
+		}, bh("fa-broadcast-tower"), "Bluetooth") : null,
+		c.includes("wlan") ? H("div", { class: "input-group input-group-sm w-auto" }, r, H("button", {
 			type: "button",
 			class: "btn btn-primary",
 			onclick: () => e.connect("wlan")
-		}, bh("fa-wifi"), "WLAN"))
+		}, bh("fa-wifi"), "WLAN")) : null
 	], t || n ? H("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",

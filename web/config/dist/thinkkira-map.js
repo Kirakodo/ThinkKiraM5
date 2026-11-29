@@ -9581,20 +9581,20 @@ var yc = class {
 	getSubLogger(e, t) {
 		return super.getSubLogger(e, t);
 	}
-}, H = se({
-	ChannelNumber: () => Cc,
-	DeviceStatusEnum: () => xc,
-	Emitter: () => U,
-	EmitterScope: () => Sc
-}), xc = /* @__PURE__ */ function(e) {
+}, xc = se({
+	ChannelNumber: () => wc,
+	DeviceStatusEnum: () => Sc,
+	Emitter: () => H,
+	EmitterScope: () => Cc
+}), Sc = /* @__PURE__ */ function(e) {
 	return e[e.DeviceRestarting = 1] = "DeviceRestarting", e[e.DeviceDisconnected = 2] = "DeviceDisconnected", e[e.DeviceConnecting = 3] = "DeviceConnecting", e[e.DeviceReconnecting = 4] = "DeviceReconnecting", e[e.DeviceConnected = 5] = "DeviceConnected", e[e.DeviceConfiguring = 6] = "DeviceConfiguring", e[e.DeviceConfigured = 7] = "DeviceConfigured", e;
-}({}), Sc = /* @__PURE__ */ function(e) {
-	return e[e.MeshDevice = 1] = "MeshDevice", e[e.SerialConnection = 2] = "SerialConnection", e[e.NodeSerialConnection = 3] = "NodeSerialConnection", e[e.BleConnection = 4] = "BleConnection", e[e.HttpConnection = 5] = "HttpConnection", e;
-}({}), U = /* @__PURE__ */ function(e) {
-	return e[e.Constructor = 0] = "Constructor", e[e.SendText = 1] = "SendText", e[e.SendWaypoint = 2] = "SendWaypoint", e[e.SendPacket = 3] = "SendPacket", e[e.SendRaw = 4] = "SendRaw", e[e.SetConfig = 5] = "SetConfig", e[e.SetModuleConfig = 6] = "SetModuleConfig", e[e.ConfirmSetConfig = 7] = "ConfirmSetConfig", e[e.SetOwner = 8] = "SetOwner", e[e.SetChannel = 9] = "SetChannel", e[e.ConfirmSetChannel = 10] = "ConfirmSetChannel", e[e.ClearChannel = 11] = "ClearChannel", e[e.GetChannel = 12] = "GetChannel", e[e.GetAllChannels = 13] = "GetAllChannels", e[e.GetConfig = 14] = "GetConfig", e[e.GetModuleConfig = 15] = "GetModuleConfig", e[e.GetOwner = 16] = "GetOwner", e[e.Configure = 17] = "Configure", e[e.HandleFromRadio = 18] = "HandleFromRadio", e[e.HandleMeshPacket = 19] = "HandleMeshPacket", e[e.Connect = 20] = "Connect", e[e.Ping = 21] = "Ping", e[e.ReadFromRadio = 22] = "ReadFromRadio", e[e.WriteToRadio = 23] = "WriteToRadio", e[e.SetDebugMode = 24] = "SetDebugMode", e[e.GetMetadata = 25] = "GetMetadata", e[e.ResetNodes = 26] = "ResetNodes", e[e.Shutdown = 27] = "Shutdown", e[e.Reboot = 28] = "Reboot", e[e.RebootOta = 29] = "RebootOta", e[e.FactoryReset = 30] = "FactoryReset", e[e.EnterDfuMode = 31] = "EnterDfuMode", e[e.RemoveNodeByNum = 32] = "RemoveNodeByNum", e[e.SetCannedMessages = 33] = "SetCannedMessages", e[e.Disconnect = 34] = "Disconnect", e[e.ConnectionStatus = 35] = "ConnectionStatus", e;
 }({}), Cc = /* @__PURE__ */ function(e) {
+	return e[e.MeshDevice = 1] = "MeshDevice", e[e.SerialConnection = 2] = "SerialConnection", e[e.NodeSerialConnection = 3] = "NodeSerialConnection", e[e.BleConnection = 4] = "BleConnection", e[e.HttpConnection = 5] = "HttpConnection", e;
+}({}), H = /* @__PURE__ */ function(e) {
+	return e[e.Constructor = 0] = "Constructor", e[e.SendText = 1] = "SendText", e[e.SendWaypoint = 2] = "SendWaypoint", e[e.SendPacket = 3] = "SendPacket", e[e.SendRaw = 4] = "SendRaw", e[e.SetConfig = 5] = "SetConfig", e[e.SetModuleConfig = 6] = "SetModuleConfig", e[e.ConfirmSetConfig = 7] = "ConfirmSetConfig", e[e.SetOwner = 8] = "SetOwner", e[e.SetChannel = 9] = "SetChannel", e[e.ConfirmSetChannel = 10] = "ConfirmSetChannel", e[e.ClearChannel = 11] = "ClearChannel", e[e.GetChannel = 12] = "GetChannel", e[e.GetAllChannels = 13] = "GetAllChannels", e[e.GetConfig = 14] = "GetConfig", e[e.GetModuleConfig = 15] = "GetModuleConfig", e[e.GetOwner = 16] = "GetOwner", e[e.Configure = 17] = "Configure", e[e.HandleFromRadio = 18] = "HandleFromRadio", e[e.HandleMeshPacket = 19] = "HandleMeshPacket", e[e.Connect = 20] = "Connect", e[e.Ping = 21] = "Ping", e[e.ReadFromRadio = 22] = "ReadFromRadio", e[e.WriteToRadio = 23] = "WriteToRadio", e[e.SetDebugMode = 24] = "SetDebugMode", e[e.GetMetadata = 25] = "GetMetadata", e[e.ResetNodes = 26] = "ResetNodes", e[e.Shutdown = 27] = "Shutdown", e[e.Reboot = 28] = "Reboot", e[e.RebootOta = 29] = "RebootOta", e[e.FactoryReset = 30] = "FactoryReset", e[e.EnterDfuMode = 31] = "EnterDfuMode", e[e.RemoveNodeByNum = 32] = "RemoveNodeByNum", e[e.SetCannedMessages = 33] = "SetCannedMessages", e[e.Disconnect = 34] = "Disconnect", e[e.ConnectionStatus = 35] = "ConnectionStatus", e;
+}({}), wc = /* @__PURE__ */ function(e) {
 	return e[e.Primary = 0] = "Primary", e[e.Channel1 = 1] = "Channel1", e[e.Channel2 = 2] = "Channel2", e[e.Channel3 = 3] = "Channel3", e[e.Channel4 = 4] = "Channel4", e[e.Channel5 = 5] = "Channel5", e[e.Channel6 = 6] = "Channel6", e[e.Admin = 7] = "Admin", e;
-}({}), wc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherWrapper.js": ((e) => {
+}({}), Tc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherWrapper.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DispatcherWrapper = class {
 		constructor(e) {
 			this._subscribe = (t) => e.subscribe(t), this._unsubscribe = (t) => e.unsubscribe(t), this._one = (t) => e.one(t), this._has = (t) => e.has(t), this._clear = () => e.clear(), this._count = () => e.count, this._onSubscriptionChange = () => e.onSubscriptionChange;
@@ -9627,7 +9627,7 @@ var yc = class {
 			this._clear();
 		}
 	};
-}) }), Tc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/Subscription.js": ((e) => {
+}) }), Ec = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/Subscription.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.Subscription = class {
 		constructor(e, t) {
 			this.handler = e, this.isOnce = t, this.isExecuted = !1;
@@ -9642,7 +9642,7 @@ var yc = class {
 			}
 		}
 	};
-}) }), Ec = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/management/EventManagement.js": ((e) => {
+}) }), Dc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/management/EventManagement.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.EventManagement = class {
 		constructor(e) {
 			this.unsub = e, this.propagationStopped = !1;
@@ -9651,9 +9651,9 @@ var yc = class {
 			this.propagationStopped = !0;
 		}
 	};
-}) }), Dc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherBase.js": ((e) => {
+}) }), Oc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = wc(), n = Tc(), r = Ec();
+	let t = Tc(), n = Ec(), r = Dc();
 	var i = class {
 		constructor() {
 			this._subscriptions = [];
@@ -9727,13 +9727,13 @@ var yc = class {
 		}
 	};
 	e.SubscriptionChangeEventDispatcher = a;
-}) }), Oc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatchError.js": ((e) => {
+}) }), kc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatchError.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DispatchError = class extends Error {
 		constructor(e) {
 			super(e);
 		}
 	};
-}) }), kc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/EventListBase.js": ((e) => {
+}) }), Ac = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/EventListBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.EventListBase = class {
 		constructor() {
 			this._events = {};
@@ -9746,7 +9746,7 @@ var yc = class {
 			delete this._events[e];
 		}
 	};
-}) }), Ac = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/handling/HandlingBase.js": ((e) => {
+}) }), jc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/handling/HandlingBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.HandlingBase = class {
 		constructor(e) {
 			this.events = e;
@@ -9770,7 +9770,7 @@ var yc = class {
 			this.unsubscribe(e, t);
 		}
 	};
-}) }), jc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/PromiseSubscription.js": ((e) => {
+}) }), Mc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/PromiseSubscription.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.PromiseSubscription = class {
 		constructor(e, t) {
 			this.handler = e, this.isOnce = t, this.isExecuted = !1;
@@ -9789,9 +9789,9 @@ var yc = class {
 			}
 		}
 	};
-}) }), Mc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/PromiseDispatcherBase.js": ((e) => {
+}) }), Nc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/PromiseDispatcherBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = jc(), n = Ec(), r = Dc(), i = Oc();
+	let t = Mc(), n = Dc(), r = Oc(), i = kc();
 	e.PromiseDispatcherBase = class extends r.DispatcherBase {
 		_dispatch(e, t, n) {
 			throw new i.DispatchError("_dispatch not supported. Use _dispatchAsPromise.");
@@ -9807,9 +9807,9 @@ var yc = class {
 			return e ? null : { propagationStopped: !1 };
 		}
 	};
-}) }), Nc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/index.js": ((e) => {
+}) }), Pc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/index.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.SubscriptionChangeEventDispatcher = e.HandlingBase = e.PromiseDispatcherBase = e.PromiseSubscription = e.DispatchError = e.EventManagement = e.EventListBase = e.DispatcherWrapper = e.DispatcherBase = e.Subscription = void 0;
-	let t = Dc();
+	let t = Oc();
 	Object.defineProperty(e, "DispatcherBase", {
 		enumerable: !0,
 		get: function() {
@@ -9821,65 +9821,65 @@ var yc = class {
 			return t.SubscriptionChangeEventDispatcher;
 		}
 	});
-	let n = Oc();
+	let n = kc();
 	Object.defineProperty(e, "DispatchError", {
 		enumerable: !0,
 		get: function() {
 			return n.DispatchError;
 		}
 	});
-	let r = wc();
+	let r = Tc();
 	Object.defineProperty(e, "DispatcherWrapper", {
 		enumerable: !0,
 		get: function() {
 			return r.DispatcherWrapper;
 		}
 	});
-	let i = kc();
+	let i = Ac();
 	Object.defineProperty(e, "EventListBase", {
 		enumerable: !0,
 		get: function() {
 			return i.EventListBase;
 		}
 	});
-	let a = Ec();
+	let a = Dc();
 	Object.defineProperty(e, "EventManagement", {
 		enumerable: !0,
 		get: function() {
 			return a.EventManagement;
 		}
 	});
-	let o = Ac();
+	let o = jc();
 	Object.defineProperty(e, "HandlingBase", {
 		enumerable: !0,
 		get: function() {
 			return o.HandlingBase;
 		}
 	});
-	let s = Mc();
+	let s = Nc();
 	Object.defineProperty(e, "PromiseDispatcherBase", {
 		enumerable: !0,
 		get: function() {
 			return s.PromiseDispatcherBase;
 		}
 	});
-	let c = jc();
+	let c = Mc();
 	Object.defineProperty(e, "PromiseSubscription", {
 		enumerable: !0,
 		get: function() {
 			return c.PromiseSubscription;
 		}
 	});
-	let l = Tc();
+	let l = Ec();
 	Object.defineProperty(e, "Subscription", {
 		enumerable: !0,
 		get: function() {
 			return l.Subscription;
 		}
 	});
-}) }), Pc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventDispatcher.js": ((e) => {
+}) }), Fc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventDispatcher.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = Nc();
+	let t = Pc();
 	e.SimpleEventDispatcher = class extends t.DispatcherBase {
 		constructor() {
 			super();
@@ -9896,9 +9896,9 @@ var yc = class {
 			return super.asEvent();
 		}
 	};
-}) }), Fc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventList.js": ((e) => {
+}) }), Ic = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventList.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = Nc(), n = Pc();
+	let t = Pc(), n = Fc();
 	e.SimpleEventList = class extends t.EventListBase {
 		constructor() {
 			super();
@@ -9907,17 +9907,17 @@ var yc = class {
 			return new n.SimpleEventDispatcher();
 		}
 	};
-}) }), Ic = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventHandlingBase.js": ((e) => {
+}) }), Lc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventHandlingBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = Nc(), n = Fc();
+	let t = Pc(), n = Ic();
 	e.SimpleEventHandlingBase = class extends t.HandlingBase {
 		constructor() {
 			super(new n.SimpleEventList());
 		}
 	};
-}) }), Lc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/NonUniformSimpleEventList.js": ((e) => {
+}) }), Rc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/NonUniformSimpleEventList.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
-	let t = Pc();
+	let t = Fc();
 	e.NonUniformSimpleEventList = class {
 		constructor() {
 			this._events = {};
@@ -9934,43 +9934,43 @@ var yc = class {
 			return new t.SimpleEventDispatcher();
 		}
 	};
-}) }), Rc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/index.js": ((e) => {
+}) }), zc = /* @__PURE__ */ oe({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/index.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.NonUniformSimpleEventList = e.SimpleEventList = e.SimpleEventHandlingBase = e.SimpleEventDispatcher = void 0;
-	let t = Pc();
+	let t = Fc();
 	Object.defineProperty(e, "SimpleEventDispatcher", {
 		enumerable: !0,
 		get: function() {
 			return t.SimpleEventDispatcher;
 		}
 	});
-	let n = Ic();
+	let n = Lc();
 	Object.defineProperty(e, "SimpleEventHandlingBase", {
 		enumerable: !0,
 		get: function() {
 			return n.SimpleEventHandlingBase;
 		}
 	});
-	let r = Lc();
+	let r = Rc();
 	Object.defineProperty(e, "NonUniformSimpleEventList", {
 		enumerable: !0,
 		get: function() {
 			return r.NonUniformSimpleEventList;
 		}
 	});
-	let i = Fc();
+	let i = Ic();
 	Object.defineProperty(e, "SimpleEventList", {
 		enumerable: !0,
 		get: function() {
 			return i.SimpleEventList;
 		}
 	});
-}) }), W = /* @__PURE__ */ le(Rc(), 1), zc = class {
+}) }), U = /* @__PURE__ */ le(zc(), 1), Bc = class {
 	constructor() {
-		this.onLogEvent = new W.SimpleEventDispatcher(), this.onFromRadio = new W.SimpleEventDispatcher(), this.onMeshPacket = new W.SimpleEventDispatcher(), this.onMyNodeInfo = new W.SimpleEventDispatcher(), this.onNodeInfoPacket = new W.SimpleEventDispatcher(), this.onChannelPacket = new W.SimpleEventDispatcher(), this.onConfigPacket = new W.SimpleEventDispatcher(), this.onModuleConfigPacket = new W.SimpleEventDispatcher(), this.onAtakPacket = new W.SimpleEventDispatcher(), this.onMessagePacket = new W.SimpleEventDispatcher(), this.onRemoteHardwarePacket = new W.SimpleEventDispatcher(), this.onPositionPacket = new W.SimpleEventDispatcher(), this.onUserPacket = new W.SimpleEventDispatcher(), this.onRoutingPacket = new W.SimpleEventDispatcher(), this.onDeviceMetadataPacket = new W.SimpleEventDispatcher(), this.onCannedMessageModulePacket = new W.SimpleEventDispatcher(), this.onWaypointPacket = new W.SimpleEventDispatcher(), this.onAudioPacket = new W.SimpleEventDispatcher(), this.onDetectionSensorPacket = new W.SimpleEventDispatcher(), this.onPingPacket = new W.SimpleEventDispatcher(), this.onIpTunnelPacket = new W.SimpleEventDispatcher(), this.onPaxcounterPacket = new W.SimpleEventDispatcher(), this.onSerialPacket = new W.SimpleEventDispatcher(), this.onStoreForwardPacket = new W.SimpleEventDispatcher(), this.onRangeTestPacket = new W.SimpleEventDispatcher(), this.onTelemetryPacket = new W.SimpleEventDispatcher(), this.onZpsPacket = new W.SimpleEventDispatcher(), this.onSimulatorPacket = new W.SimpleEventDispatcher(), this.onTraceRoutePacket = new W.SimpleEventDispatcher(), this.onNeighborInfoPacket = new W.SimpleEventDispatcher(), this.onAtakPluginPacket = new W.SimpleEventDispatcher(), this.onMapReportPacket = new W.SimpleEventDispatcher(), this.onPrivatePacket = new W.SimpleEventDispatcher(), this.onAtakForwarderPacket = new W.SimpleEventDispatcher(), this.onClientNotificationPacket = new W.SimpleEventDispatcher(), this.onDeviceStatus = new W.SimpleEventDispatcher(), this.onLogRecord = new W.SimpleEventDispatcher(), this.onMeshHeartbeat = new W.SimpleEventDispatcher(), this.onDeviceDebugLog = new W.SimpleEventDispatcher(), this.onPendingSettingsChange = new W.SimpleEventDispatcher(), this.onQueueStatus = new W.SimpleEventDispatcher();
+		this.onLogEvent = new U.SimpleEventDispatcher(), this.onFromRadio = new U.SimpleEventDispatcher(), this.onMeshPacket = new U.SimpleEventDispatcher(), this.onMyNodeInfo = new U.SimpleEventDispatcher(), this.onNodeInfoPacket = new U.SimpleEventDispatcher(), this.onChannelPacket = new U.SimpleEventDispatcher(), this.onConfigPacket = new U.SimpleEventDispatcher(), this.onModuleConfigPacket = new U.SimpleEventDispatcher(), this.onAtakPacket = new U.SimpleEventDispatcher(), this.onMessagePacket = new U.SimpleEventDispatcher(), this.onRemoteHardwarePacket = new U.SimpleEventDispatcher(), this.onPositionPacket = new U.SimpleEventDispatcher(), this.onUserPacket = new U.SimpleEventDispatcher(), this.onRoutingPacket = new U.SimpleEventDispatcher(), this.onDeviceMetadataPacket = new U.SimpleEventDispatcher(), this.onCannedMessageModulePacket = new U.SimpleEventDispatcher(), this.onWaypointPacket = new U.SimpleEventDispatcher(), this.onAudioPacket = new U.SimpleEventDispatcher(), this.onDetectionSensorPacket = new U.SimpleEventDispatcher(), this.onPingPacket = new U.SimpleEventDispatcher(), this.onIpTunnelPacket = new U.SimpleEventDispatcher(), this.onPaxcounterPacket = new U.SimpleEventDispatcher(), this.onSerialPacket = new U.SimpleEventDispatcher(), this.onStoreForwardPacket = new U.SimpleEventDispatcher(), this.onRangeTestPacket = new U.SimpleEventDispatcher(), this.onTelemetryPacket = new U.SimpleEventDispatcher(), this.onZpsPacket = new U.SimpleEventDispatcher(), this.onSimulatorPacket = new U.SimpleEventDispatcher(), this.onTraceRoutePacket = new U.SimpleEventDispatcher(), this.onNeighborInfoPacket = new U.SimpleEventDispatcher(), this.onAtakPluginPacket = new U.SimpleEventDispatcher(), this.onMapReportPacket = new U.SimpleEventDispatcher(), this.onPrivatePacket = new U.SimpleEventDispatcher(), this.onAtakForwarderPacket = new U.SimpleEventDispatcher(), this.onClientNotificationPacket = new U.SimpleEventDispatcher(), this.onDeviceStatus = new U.SimpleEventDispatcher(), this.onLogRecord = new U.SimpleEventDispatcher(), this.onMeshHeartbeat = new U.SimpleEventDispatcher(), this.onDeviceDebugLog = new U.SimpleEventDispatcher(), this.onPendingSettingsChange = new U.SimpleEventDispatcher(), this.onQueueStatus = new U.SimpleEventDispatcher();
 	}
-}, Bc = /* @__PURE__ */ le(Rc(), 1), Vc = class {
+}, Vc = /* @__PURE__ */ le(zc(), 1), Hc = class {
 	constructor() {
-		this.queue = [], this.lock = !1, this.ackNotifier = new Bc.SimpleEventDispatcher(), this.errorNotifier = new Bc.SimpleEventDispatcher(), this.timeout = 6e4;
+		this.queue = [], this.lock = !1, this.ackNotifier = new Vc.SimpleEventDispatcher(), this.errorNotifier = new Vc.SimpleEventDispatcher(), this.timeout = 6e4;
 	}
 	getState() {
 		return this.queue;
@@ -10041,7 +10041,7 @@ var yc = class {
 			t.releaseLock(), this.lock = !1;
 		}
 	}
-}, Hc = () => {
+}, Uc = () => {
 	let e = new Uint8Array([]), t = new TextDecoder();
 	return new TransformStream({ transform(n, r) {
 		e = new Uint8Array([...e, ...n]);
@@ -10064,7 +10064,7 @@ var yc = class {
 			} else i = !0;
 		}
 	} });
-}, Uc = () => new TransformStream({ transform(e, t) {
+}, Wc = () => new TransformStream({ transform(e, t) {
 	let n = e.length, r = new Uint8Array([
 		148,
 		195,
@@ -10072,7 +10072,7 @@ var yc = class {
 		n & 255
 	]);
 	t.enqueue(new Uint8Array([...r, ...e]));
-} }), Wc = class {
+} }), Gc = class {
 	constructor(e) {
 		this.sendRaw = e, this.rxBuffer = [], this.txBuffer = [], this.textEncoder = new TextEncoder(), this.counter = 0;
 	}
@@ -10120,17 +10120,17 @@ var yc = class {
 	clear() {
 		this.counter = 0, this.rxBuffer = [], this.txBuffer = [];
 	}
-}, Gc = se({
-	EventSystem: () => zc,
-	Queue: () => Vc,
-	Xmodem: () => Wc,
-	fromDeviceStream: () => Hc,
-	toDeviceStream: () => Uc
-}), Kc = (e) => new WritableStream({ write(t) {
+}, Kc = se({
+	EventSystem: () => Bc,
+	Queue: () => Hc,
+	Xmodem: () => Gc,
+	fromDeviceStream: () => Uc,
+	toDeviceStream: () => Wc
+}), qc = (e) => new WritableStream({ write(t) {
 	switch (t.type) {
 		case "status": {
 			let { status: n, reason: r } = t.data;
-			e.updateDeviceStatus(n), e.log.info(U[U.ConnectionStatus], `🔗 ${xc[n]} ${r ? `(${r})` : ""}`);
+			e.updateDeviceStatus(n), e.log.info(H[H.ConnectionStatus], `🔗 ${Sc[n]} ${r ? `(${r})` : ""}`);
 			break;
 		}
 		case "debug": break;
@@ -10139,7 +10139,7 @@ var yc = class {
 			try {
 				n = Nr(z.FromRadioSchema, t.data);
 			} catch (t) {
-				e.log.error(U[U.HandleFromRadio], "⚠️  Received undecodable packet", t);
+				e.log.error(H[H.HandleFromRadio], "⚠️  Received undecodable packet", t);
 				break;
 			}
 			switch (e.events.onFromRadio.dispatch(n), n.payloadVariant.case) {
@@ -10147,20 +10147,20 @@ var yc = class {
 					try {
 						e.handleMeshPacket(n.payloadVariant.value);
 					} catch (t) {
-						e.log.error(U[U.HandleFromRadio], "⚠️  Unable to handle mesh packet", t);
+						e.log.error(H[H.HandleFromRadio], "⚠️  Unable to handle mesh packet", t);
 					}
 					break;
 				case "myInfo":
-					e.events.onMyNodeInfo.dispatch(n.payloadVariant.value), e.log.info(U[U.HandleFromRadio], "📱 Received Node info for this device");
+					e.events.onMyNodeInfo.dispatch(n.payloadVariant.value), e.log.info(H[H.HandleFromRadio], "📱 Received Node info for this device");
 					break;
 				case "nodeInfo":
-					e.log.info(U[U.HandleFromRadio], `📱 Received Node Info packet for node: ${n.payloadVariant.value.num}`), e.events.onNodeInfoPacket.dispatch(n.payloadVariant.value), n.payloadVariant.value.position && e.events.onPositionPacket.dispatch({
+					e.log.info(H[H.HandleFromRadio], `📱 Received Node Info packet for node: ${n.payloadVariant.value.num}`), e.events.onNodeInfoPacket.dispatch(n.payloadVariant.value), n.payloadVariant.value.position && e.events.onPositionPacket.dispatch({
 						id: n.id,
 						rxTime: /* @__PURE__ */ new Date(),
 						from: n.payloadVariant.value.num,
 						to: n.payloadVariant.value.num,
 						type: "direct",
-						channel: Cc.Primary,
+						channel: wc.Primary,
 						data: n.payloadVariant.value.position
 					}), n.payloadVariant.value.user && e.events.onUserPacket.dispatch({
 						id: n.id,
@@ -10168,76 +10168,76 @@ var yc = class {
 						from: n.payloadVariant.value.num,
 						to: n.payloadVariant.value.num,
 						type: "direct",
-						channel: Cc.Primary,
+						channel: wc.Primary,
 						data: n.payloadVariant.value.user
 					});
 					break;
 				case "config":
-					n.payloadVariant.value.payloadVariant.case ? e.log.trace(U[U.HandleFromRadio], `💾 Received Config packet of variant: ${n.payloadVariant.value.payloadVariant.case}`) : e.log.warn(U[U.HandleFromRadio], "⚠️ Received Config packet of variant: UNK"), e.events.onConfigPacket.dispatch(n.payloadVariant.value);
+					n.payloadVariant.value.payloadVariant.case ? e.log.trace(H[H.HandleFromRadio], `💾 Received Config packet of variant: ${n.payloadVariant.value.payloadVariant.case}`) : e.log.warn(H[H.HandleFromRadio], "⚠️ Received Config packet of variant: UNK"), e.events.onConfigPacket.dispatch(n.payloadVariant.value);
 					break;
 				case "logRecord":
-					e.log.trace(U[U.HandleFromRadio], "Received onLogRecord"), e.events.onLogRecord.dispatch(n.payloadVariant.value);
+					e.log.trace(H[H.HandleFromRadio], "Received onLogRecord"), e.events.onLogRecord.dispatch(n.payloadVariant.value);
 					break;
 				case "configCompleteId":
-					n.payloadVariant.value !== e.configId && e.log.error(U[U.HandleFromRadio], `❌ Invalid config id received from device, expected ${e.configId} but received ${n.payloadVariant.value}`), e.log.info(U[U.HandleFromRadio], `⚙️ Valid config id received from device: ${e.configId}`), e.updateDeviceStatus(xc.DeviceConfigured);
+					n.payloadVariant.value !== e.configId && e.log.error(H[H.HandleFromRadio], `❌ Invalid config id received from device, expected ${e.configId} but received ${n.payloadVariant.value}`), e.log.info(H[H.HandleFromRadio], `⚙️ Valid config id received from device: ${e.configId}`), e.updateDeviceStatus(Sc.DeviceConfigured);
 					break;
 				case "rebooted":
 					e.configure().catch(() => {});
 					break;
 				case "moduleConfig":
-					n.payloadVariant.value.payloadVariant.case ? e.log.trace(U[U.HandleFromRadio], `💾 Received Module Config packet of variant: ${n.payloadVariant.value.payloadVariant.case}`) : e.log.warn(U[U.HandleFromRadio], "⚠️ Received Module Config packet of variant: UNK"), e.events.onModuleConfigPacket.dispatch(n.payloadVariant.value);
+					n.payloadVariant.value.payloadVariant.case ? e.log.trace(H[H.HandleFromRadio], `💾 Received Module Config packet of variant: ${n.payloadVariant.value.payloadVariant.case}`) : e.log.warn(H[H.HandleFromRadio], "⚠️ Received Module Config packet of variant: UNK"), e.events.onModuleConfigPacket.dispatch(n.payloadVariant.value);
 					break;
 				case "channel":
-					e.log.trace(U[U.HandleFromRadio], `🔐 Received Channel: ${n.payloadVariant.value.index}`), e.events.onChannelPacket.dispatch(n.payloadVariant.value);
+					e.log.trace(H[H.HandleFromRadio], `🔐 Received Channel: ${n.payloadVariant.value.index}`), e.events.onChannelPacket.dispatch(n.payloadVariant.value);
 					break;
 				case "queueStatus":
-					e.log.trace(U[U.HandleFromRadio], `🚧 Received Queue Status: ${n.payloadVariant.value}`), e.events.onQueueStatus.dispatch(n.payloadVariant.value);
+					e.log.trace(H[H.HandleFromRadio], `🚧 Received Queue Status: ${n.payloadVariant.value}`), e.events.onQueueStatus.dispatch(n.payloadVariant.value);
 					break;
 				case "xmodemPacket":
 					e.xModem.handlePacket(n.payloadVariant.value);
 					break;
 				case "metadata":
-					Number.parseFloat(n.payloadVariant.value.firmwareVersion) < nc.minFwVer && e.log.fatal(U[U.HandleFromRadio], `Device firmware outdated. Min supported: ${nc.minFwVer} got : ${n.payloadVariant.value.firmwareVersion}`), e.log.debug(U[U.GetMetadata], "🏷️ Received metadata packet"), e.events.onDeviceMetadataPacket.dispatch({
+					Number.parseFloat(n.payloadVariant.value.firmwareVersion) < nc.minFwVer && e.log.fatal(H[H.HandleFromRadio], `Device firmware outdated. Min supported: ${nc.minFwVer} got : ${n.payloadVariant.value.firmwareVersion}`), e.log.debug(H[H.GetMetadata], "🏷️ Received metadata packet"), e.events.onDeviceMetadataPacket.dispatch({
 						id: n.id,
 						rxTime: /* @__PURE__ */ new Date(),
 						from: 0,
 						to: 0,
 						type: "direct",
-						channel: Cc.Primary,
+						channel: wc.Primary,
 						data: n.payloadVariant.value
 					});
 					break;
 				case "mqttClientProxyMessage": break;
 				case "clientNotification":
-					e.log.trace(U[U.HandleFromRadio], `📣 Received ClientNotification: ${n.payloadVariant.value.message}`), e.events.onClientNotificationPacket.dispatch(n.payloadVariant.value);
+					e.log.trace(H[H.HandleFromRadio], `📣 Received ClientNotification: ${n.payloadVariant.value.message}`), e.events.onClientNotificationPacket.dispatch(n.payloadVariant.value);
 					break;
-				default: e.log.warn(U[U.HandleFromRadio], `⚠️ Unhandled payload variant: ${n.payloadVariant.case}`);
+				default: e.log.warn(H[H.HandleFromRadio], `⚠️ Unhandled payload variant: ${n.payloadVariant.case}`);
 			}
 		}
 	}
-} }), qc = class {
+} }), Jc = class {
 	constructor(e, t) {
 		this.log = new bc({
 			name: "iMeshDevice",
 			prettyLogTemplate: "{{hh}}:{{MM}}:{{ss}}:{{ms}}	{{logLevelName}}	[{{name}}]	"
-		}), this.transport = e, this.deviceStatus = xc.DeviceDisconnected, this.isConfigured = !1, this.pendingSettingsChanges = !1, this.myNodeInfo = A(z.MyNodeInfoSchema), this.configId = t ?? this.generateRandId(), this.queue = new Vc(), this.events = new zc(), this.xModem = new Wc(this.sendRaw.bind(this)), this.events.onDeviceStatus.subscribe((e) => {
-			this.deviceStatus = e, e === xc.DeviceConfigured ? this.isConfigured = !0 : e === xc.DeviceConfiguring ? this.isConfigured = !1 : e === xc.DeviceDisconnected && (this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this.complete());
+		}), this.transport = e, this.deviceStatus = Sc.DeviceDisconnected, this.isConfigured = !1, this.pendingSettingsChanges = !1, this.myNodeInfo = A(z.MyNodeInfoSchema), this.configId = t ?? this.generateRandId(), this.queue = new Hc(), this.events = new Bc(), this.xModem = new Gc(this.sendRaw.bind(this)), this.events.onDeviceStatus.subscribe((e) => {
+			this.deviceStatus = e, e === Sc.DeviceConfigured ? this.isConfigured = !0 : e === Sc.DeviceConfiguring ? this.isConfigured = !1 : e === Sc.DeviceDisconnected && (this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this.complete());
 		}), this.events.onMyNodeInfo.subscribe((e) => {
 			this.myNodeInfo = e;
 		}), this.events.onPendingSettingsChange.subscribe((e) => {
 			this.pendingSettingsChanges = e;
-		}), this.transport.fromDevice.pipeTo(Kc(this));
+		}), this.transport.fromDevice.pipeTo(qc(this));
 	}
 	async sendText(e, t, n, r, i, a) {
-		this.log.debug(U[U.SendText], `📤 Sending message to ${t ?? "broadcast"} on channel ${r?.toString() ?? 0}`);
+		this.log.debug(H[H.SendText], `📤 Sending message to ${t ?? "broadcast"} on channel ${r?.toString() ?? 0}`);
 		let o = new TextEncoder();
 		return await this.sendPacket(o.encode(e), R.PortNum.TEXT_MESSAGE_APP, t ?? "broadcast", r, n, !1, !0, i, a);
 	}
 	sendWaypoint(e, t, n) {
-		return this.log.debug(U[U.SendWaypoint], `📤 Sending waypoint to ${t} on channel ${n?.toString() ?? 0}`), e.id = this.generateRandId(), this.sendPacket(M(z.WaypointSchema, e), R.PortNum.WAYPOINT_APP, t, n, !0, !1);
+		return this.log.debug(H[H.SendWaypoint], `📤 Sending waypoint to ${t} on channel ${n?.toString() ?? 0}`), e.id = this.generateRandId(), this.sendPacket(M(z.WaypointSchema, e), R.PortNum.WAYPOINT_APP, t, n, !0, !1);
 	}
-	async sendPacket(e, t, n, r = Cc.Primary, i = !0, a = !0, o = !1, s, c) {
-		this.log.trace(U[U.SendPacket], `📤 Sending ${R.PortNum[t]} to ${n}`);
+	async sendPacket(e, t, n, r = wc.Primary, i = !0, a = !0, o = !1, s, c) {
+		this.log.trace(H[H.SendPacket], `📤 Sending ${R.PortNum[t]} to ${n}`);
 		let l = A(z.MeshPacketSchema, {
 			payloadVariant: {
 				case: "decoded",
@@ -10271,7 +10271,7 @@ var yc = class {
 		}), await this.queue.processQueue(this.transport.toDevice), this.queue.wait(t);
 	}
 	async setConfig(e) {
-		this.log.debug(U[U.SetConfig], `⚙️ Setting config, Variant: ${e.payloadVariant.case ?? "Unknown"}`), this.pendingSettingsChanges || await this.beginEditSettings();
+		this.log.debug(H[H.SetConfig], `⚙️ Setting config, Variant: ${e.payloadVariant.case ?? "Unknown"}`), this.pendingSettingsChanges || await this.beginEditSettings();
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setConfig",
 			value: e
@@ -10279,7 +10279,7 @@ var yc = class {
 		return this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async setModuleConfig(e) {
-		this.log.debug(U[U.SetModuleConfig], "⚙️ Setting module config");
+		this.log.debug(H[H.SetModuleConfig], "⚙️ Setting module config");
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setModuleConfig",
 			value: e
@@ -10287,7 +10287,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async setCannedMessages(e) {
-		this.log.debug(U[U.SetCannedMessages], "⚙️ Setting CannedMessages");
+		this.log.debug(H[H.SetCannedMessages], "⚙️ Setting CannedMessages");
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setCannedMessageModuleMessages",
 			value: e.messages
@@ -10295,7 +10295,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async setOwner(e) {
-		this.log.debug(U[U.SetOwner], "👤 Setting owner");
+		this.log.debug(H[H.SetOwner], "👤 Setting owner");
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setOwner",
 			value: e
@@ -10303,7 +10303,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async setChannel(e) {
-		this.log.debug(U[U.SetChannel], `📻 Setting Channel: ${e.index}`);
+		this.log.debug(H[H.SetChannel], `📻 Setting Channel: ${e.index}`);
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "setChannel",
 			value: e
@@ -10311,7 +10311,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async enterDfuMode() {
-		this.log.debug(U[U.EnterDfuMode], "🔌 Entering DFU mode");
+		this.log.debug(H[H.EnterDfuMode], "🔌 Entering DFU mode");
 		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "enterDfuModeRequest",
 			value: !0
@@ -10339,7 +10339,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self", 0, !0, !1);
 	}
 	async getChannel(e) {
-		this.log.debug(U[U.GetChannel], `📻 Requesting Channel: ${e}`);
+		this.log.debug(H[H.GetChannel], `📻 Requesting Channel: ${e}`);
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getChannelRequest",
 			value: e + 1
@@ -10347,7 +10347,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async getConfig(e) {
-		this.log.debug(U[U.GetConfig], "⚙️ Requesting config");
+		this.log.debug(H[H.GetConfig], "⚙️ Requesting config");
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getConfigRequest",
 			value: e
@@ -10355,7 +10355,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async getModuleConfig(e) {
-		this.log.debug(U[U.GetModuleConfig], "⚙️ Requesting module config");
+		this.log.debug(H[H.GetModuleConfig], "⚙️ Requesting module config");
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getModuleConfigRequest",
 			value: e
@@ -10363,7 +10363,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async getOwner() {
-		this.log.debug(U[U.GetOwner], "👤 Requesting owner");
+		this.log.debug(H[H.GetOwner], "👤 Requesting owner");
 		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getOwnerRequest",
 			value: !0
@@ -10371,15 +10371,15 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async getMetadata(e) {
-		this.log.debug(U[U.GetMetadata], `🏷️ Requesting metadata from ${e}`);
+		this.log.debug(H[H.GetMetadata], `🏷️ Requesting metadata from ${e}`);
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "getDeviceMetadataRequest",
 			value: !0
 		} });
-		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, e, Cc.Admin);
+		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, e, wc.Admin);
 	}
 	async clearChannel(e) {
-		this.log.debug(U[U.ClearChannel], `📻 Clearing Channel ${e}`);
+		this.log.debug(H[H.ClearChannel], `📻 Clearing Channel ${e}`);
 		let t = A(Vr.ChannelSchema, {
 			index: e,
 			role: Vr.Channel_Role.DISABLED
@@ -10406,7 +10406,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async resetNodes() {
-		this.log.debug(U[U.ResetNodes], "📻 Resetting NodeDB");
+		this.log.debug(H[H.ResetNodes], "📻 Resetting NodeDB");
 		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "nodedbReset",
 			value: 1
@@ -10414,7 +10414,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async removeNodeByNum(e) {
-		this.log.debug(U[U.RemoveNodeByNum], `📻 Removing Node ${e} from NodeDB`);
+		this.log.debug(H[H.RemoveNodeByNum], `📻 Removing Node ${e} from NodeDB`);
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "removeByNodenum",
 			value: e
@@ -10422,7 +10422,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async shutdown(e) {
-		this.log.debug(U[U.Shutdown], `🔌 Shutting down ${e > 2 ? "now" : `in ${e} seconds`}`);
+		this.log.debug(H[H.Shutdown], `🔌 Shutting down ${e > 2 ? "now" : `in ${e} seconds`}`);
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "shutdownSeconds",
 			value: e
@@ -10430,7 +10430,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async reboot(e) {
-		this.log.debug(U[U.Reboot], `🔌 Rebooting node ${e === 0 ? "now" : `in ${e} seconds`}`);
+		this.log.debug(H[H.Reboot], `🔌 Rebooting node ${e === 0 ? "now" : `in ${e} seconds`}`);
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "rebootSeconds",
 			value: e
@@ -10438,7 +10438,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async rebootOta(e) {
-		this.log.debug(U[U.RebootOta], `🔌 Rebooting into OTA mode ${e === 0 ? "now" : `in ${e} seconds`}`);
+		this.log.debug(H[H.RebootOta], `🔌 Rebooting into OTA mode ${e === 0 ? "now" : `in ${e} seconds`}`);
 		let t = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "rebootOtaSeconds",
 			value: e
@@ -10446,7 +10446,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, t), R.PortNum.ADMIN_APP, "self");
 	}
 	async factoryResetDevice() {
-		this.log.debug(U[U.FactoryReset], "♻️ Factory resetting device");
+		this.log.debug(H[H.FactoryReset], "♻️ Factory resetting device");
 		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "factoryResetDevice",
 			value: 1
@@ -10454,7 +10454,7 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	async factoryResetConfig() {
-		this.log.debug(U[U.FactoryReset], "♻️ Factory resetting config");
+		this.log.debug(H[H.FactoryReset], "♻️ Factory resetting config");
 		let e = A(V.AdminMessageSchema, { payloadVariant: {
 			case: "factoryResetConfig",
 			value: 1
@@ -10462,17 +10462,17 @@ var yc = class {
 		return await this.sendPacket(M(V.AdminMessageSchema, e), R.PortNum.ADMIN_APP, "self");
 	}
 	configure() {
-		this.log.debug(U[U.Configure], "⚙️ Requesting device configuration"), this.updateDeviceStatus(xc.DeviceConfiguring);
+		this.log.debug(H[H.Configure], "⚙️ Requesting device configuration"), this.updateDeviceStatus(Sc.DeviceConfiguring);
 		let e = A(z.ToRadioSchema, { payloadVariant: {
 			case: "wantConfigId",
 			value: this.configId
 		} });
 		return this.sendRaw(M(z.ToRadioSchema, e)).catch((e) => {
-			throw this.deviceStatus === xc.DeviceDisconnected ? Error("Device connection lost") : e;
+			throw this.deviceStatus === Sc.DeviceDisconnected ? Error("Device connection lost") : e;
 		});
 	}
 	heartbeat() {
-		this.log.debug(U[U.Ping], "❤️ Send heartbeat ping to radio");
+		this.log.debug(H[H.Ping], "❤️ Send heartbeat ping to radio");
 		let e = A(z.ToRadioSchema, { payloadVariant: {
 			case: "heartbeat",
 			value: {}
@@ -10482,7 +10482,7 @@ var yc = class {
 	setHeartbeatInterval(e) {
 		this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this._heartbeatIntervalId = setInterval(() => {
 			this.heartbeat().catch((e) => {
-				this.log.error(U[U.Ping], `⚠️ Unable to send heartbeat: ${e.message}`);
+				this.log.error(H[H.Ping], `⚠️ Unable to send heartbeat: ${e.message}`);
 			});
 		}, e);
 	}
@@ -10505,7 +10505,7 @@ var yc = class {
 		this.queue.clear();
 	}
 	async disconnect() {
-		this.log.debug(U[U.Disconnect], "🔌 Disconnecting from device"), this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this.complete(), await this.transport.toDevice.close(), await this.transport.disconnect();
+		this.log.debug(H[H.Disconnect], "🔌 Disconnecting from device"), this._heartbeatIntervalId !== void 0 && clearInterval(this._heartbeatIntervalId), this.complete(), await this.transport.toDevice.close(), await this.transport.disconnect();
 	}
 	handleMeshPacket(e) {
 		switch (this.events.onMeshPacket.dispatch(e), e.from !== this.myNodeInfo.myNodeNum && this.events.onMeshHeartbeat.dispatch(/* @__PURE__ */ new Date()), e.payloadVariant.case) {
@@ -10513,7 +10513,7 @@ var yc = class {
 				this.handleDecodedPacket(e.payloadVariant.value, e);
 				break;
 			case "encrypted":
-				this.log.debug(U[U.HandleMeshPacket], "🔐 Device received encrypted data packet, ignoring.");
+				this.log.debug(H[H.HandleMeshPacket], "🔐 Device received encrypted data packet, ignoring.");
 				break;
 			default: throw Error(`Unhandled case ${e.payloadVariant.case}`);
 		}
@@ -10527,7 +10527,7 @@ var yc = class {
 			to: t.to,
 			channel: t.channel
 		};
-		switch (this.log.trace(U[U.HandleMeshPacket], `📦 Received ${R.PortNum[e.portnum]} packet`), e.portnum) {
+		switch (this.log.trace(H[H.HandleMeshPacket], `📦 Received ${R.PortNum[e.portnum]} packet`), e.portnum) {
 			case R.PortNum.TEXT_MESSAGE_APP:
 				this.events.onMessagePacket.dispatch({
 					...i,
@@ -10586,18 +10586,18 @@ var yc = class {
 						this.events.onModuleConfigPacket.dispatch(n.payloadVariant.value);
 						break;
 					case "getDeviceMetadataResponse":
-						this.log.debug(U[U.GetMetadata], `🏷️ Received metadata packet from ${e.source}`), this.events.onDeviceMetadataPacket.dispatch({
+						this.log.debug(H[H.GetMetadata], `🏷️ Received metadata packet from ${e.source}`), this.events.onDeviceMetadataPacket.dispatch({
 							...i,
 							data: n.payloadVariant.value
 						});
 						break;
 					case "getCannedMessageModuleMessagesResponse":
-						this.log.debug(U[U.GetMetadata], "🥫 Received CannedMessage Module Messages response packet"), this.events.onCannedMessageModulePacket.dispatch({
+						this.log.debug(H[H.GetMetadata], "🥫 Received CannedMessage Module Messages response packet"), this.events.onCannedMessageModulePacket.dispatch({
 							...i,
 							data: n.payloadVariant.value
 						});
 						break;
-					default: this.log.error(U[U.HandleMeshPacket], `⚠️ Received unhandled AdminMessage, type ${n.payloadVariant.case ?? "undefined"}`, e.payload);
+					default: this.log.error(H[H.HandleMeshPacket], `⚠️ Received unhandled AdminMessage, type ${n.payloadVariant.case ?? "undefined"}`, e.payload);
 				}
 				break;
 			case R.PortNum.WAYPOINT_APP:
@@ -10711,32 +10711,32 @@ var yc = class {
 			default: throw Error(`Unhandled case ${e.portnum}`);
 		}
 	}
-}, Jc = /* @__PURE__ */ new Map();
-async function Yc(e, t) {
-	(e.readable || e.writable) && (await Jc.get(e)?.disconnect(), await Xc(e)), await e.open({ baudRate: t });
+}, Yc = /* @__PURE__ */ new Map();
+async function Xc(e, t) {
+	(e.readable || e.writable) && (await Yc.get(e)?.disconnect(), await Zc(e)), await e.open({ baudRate: t });
 }
-async function Xc(e) {
+async function Zc(e) {
 	if (e) try {
 		e.readable && !e.readable.locked && await e.readable.cancel().catch(() => {}), e.writable && !e.writable.locked && await e.writable.abort().catch(() => {}), (e.readable || e.writable) && await e.close();
 	} catch {}
 }
-var Zc = class e {
+var Qc = class e {
 	static async create(t = 115200) {
 		let n = await navigator.serial.requestPort();
-		return await Yc(n, t), new e(n);
+		return await Xc(n, t), new e(n);
 	}
 	static async createFromPort(t, n = 115200) {
-		return await Yc(t, n), new e(t);
+		return await Xc(t, n), new e(t);
 	}
 	constructor(e) {
 		if (!e.readable || !e.writable) throw Error("Stream not accessible");
-		this.connection = e, this.lastStatus = H.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.abort = new AbortController(), Jc.set(e, this);
-		let t = Gc.toDeviceStream();
+		this.connection = e, this.lastStatus = xc.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.abort = new AbortController(), Yc.set(e, this);
+		let t = Kc.toDeviceStream();
 		this.pipe = t.readable.pipeTo(e.writable, { signal: this.abort.signal }).catch(() => {
-			this.abort.signal.aborted || this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "write-error");
+			this.abort.signal.aborted || this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "write-error");
 		}), this._toDevice = t.writable, this._fromDevice = new ReadableStream({
 			start: async (t) => {
-				this.ctrl = t, this.emitStatus(H.DeviceStatusEnum.DeviceConnecting), this.reader = e.readable.pipeThrough(Gc.fromDeviceStream()).getReader(), this.onOsDisconnect = (t) => t.port === e && this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "serial-disconnected"), navigator.serial.addEventListener("disconnect", this.onOsDisconnect), this.emitStatus(H.DeviceStatusEnum.DeviceConnected);
+				this.ctrl = t, this.emitStatus(xc.DeviceStatusEnum.DeviceConnecting), this.reader = e.readable.pipeThrough(Kc.fromDeviceStream()).getReader(), this.onOsDisconnect = (t) => t.port === e && this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "serial-disconnected"), navigator.serial.addEventListener("disconnect", this.onOsDisconnect), this.emitStatus(xc.DeviceStatusEnum.DeviceConnected);
 				try {
 					for (;;) {
 						let { value: e, done: n } = await this.reader.read();
@@ -10746,7 +10746,7 @@ var Zc = class e {
 					t.close();
 				} catch (e) {
 					if (!this.closingByUser) {
-						this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "read-error");
+						this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "read-error");
 						try {
 							t.error(e instanceof Error ? e : Error(String(e)));
 						} catch {}
@@ -10787,15 +10787,15 @@ var Zc = class e {
 		let e = this.connection;
 		return this.closed = (async () => {
 			let t = (e) => Promise.race([Promise.resolve(e).catch(() => {}), new Promise((e) => setTimeout(e, 1500))]);
-			this.abort.abort(), await t(this.reader?.cancel()), await t(this.pipe), await t(Xc(e)), Jc.delete(e), this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "user");
+			this.abort.abort(), await t(this.reader?.cancel()), await t(this.pipe), await t(Zc(e)), Yc.delete(e), this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "user");
 		})(), this.closed;
 	}
 };
 // node_modules/@meshtastic/transport-web-bluetooth/dist/mod.js
-function Qc(e) {
+function $c(e) {
 	return e.buffer instanceof ArrayBuffer && e.byteOffset === 0 && e.byteLength === e.buffer.byteLength ? e.buffer : e.slice().buffer;
 }
-var $c = class e {
+var el = class e {
 	static {
 		this.ToRadioUuid = "f75c76d2-129e-4dad-a1dd-7866124401e7";
 	}
@@ -10823,23 +10823,23 @@ var $c = class e {
 		return new e(i, a, o, n);
 	}
 	constructor(e, t, n, r) {
-		this.lastStatus = H.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.reading = !1, this.onGattDisconnected = () => {
-			this.closingByUser || this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "gatt-disconnected");
+		this.lastStatus = xc.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.reading = !1, this.onGattDisconnected = () => {
+			this.closingByUser || this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "gatt-disconnected");
 		}, this.onFromNumChanged = () => {
 			this.readFromRadio();
 		}, this.toRadioCharacteristic = e, this.fromRadioCharacteristic = t, this.fromNumCharacteristic = n, this.gattServer = r, this._fromDevice = new ReadableStream({ start: async (e) => {
-			this.fromDeviceController = e, this.emitStatus(H.DeviceStatusEnum.DeviceConnecting), this.gattServer.device.addEventListener("gattserverdisconnected", this.onGattDisconnected);
+			this.fromDeviceController = e, this.emitStatus(xc.DeviceStatusEnum.DeviceConnecting), this.gattServer.device.addEventListener("gattserverdisconnected", this.onGattDisconnected);
 			try {
-				await this.fromNumCharacteristic.startNotifications(), this.fromNumCharacteristic.addEventListener("characteristicvaluechanged", this.onFromNumChanged), this.emitStatus(H.DeviceStatusEnum.DeviceConnected), this.readFromRadio();
+				await this.fromNumCharacteristic.startNotifications(), this.fromNumCharacteristic.addEventListener("characteristicvaluechanged", this.onFromNumChanged), this.emitStatus(xc.DeviceStatusEnum.DeviceConnected), this.readFromRadio();
 			} catch {
-				this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "notify-failed"), this.gattServer.device.removeEventListener("gattserverdisconnected", this.onGattDisconnected);
+				this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "notify-failed"), this.gattServer.device.removeEventListener("gattserverdisconnected", this.onGattDisconnected);
 			}
 		} }), this._toDevice = new WritableStream({ write: async (e) => {
 			try {
-				let t = Qc(e);
+				let t = $c(e);
 				await this.toRadioCharacteristic.writeValue(t), this.readFromRadio();
 			} catch (e) {
-				throw this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "write-error"), e;
+				throw this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "write-error"), e;
 			}
 		} });
 	}
@@ -10851,7 +10851,7 @@ var $c = class e {
 	}
 	disconnect() {
 		try {
-			this.closingByUser = !0, this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "user");
+			this.closingByUser = !0, this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "user");
 			try {
 				this.fromNumCharacteristic.stopNotifications?.();
 			} catch {}
@@ -10874,7 +10874,7 @@ var $c = class e {
 					});
 				}
 			} catch (e) {
-				throw this.closingByUser || this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "read-error"), e;
+				throw this.closingByUser || this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "read-error"), e;
 			} finally {
 				this.reading = !1;
 			}
@@ -10892,29 +10892,29 @@ var $c = class e {
 	enqueue(e) {
 		this.fromDeviceController?.enqueue(e);
 	}
-}, el = 3e3, tl = 7e3, nl = 4e3;
-function rl(e) {
+}, tl = 3e3, nl = 7e3, rl = 4e3;
+function il(e) {
 	return e.buffer instanceof ArrayBuffer && e.byteOffset === 0 && e.byteLength === e.buffer.byteLength ? e.buffer : e.slice().buffer;
 }
-var il = class e {
+var al = class e {
 	static async create(t, n) {
 		let r = `${n ? "https" : "http"}://${t}`;
 		return await fetch(`${r}/api/v1/toradio`, { method: "OPTIONS" }), new e(r);
 	}
 	constructor(e) {
-		this.lastStatus = H.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.url = e, this.receiveBatchRequests = !1, this.fetchInterval = el, this.fetching = !1, this._toDevice = new WritableStream({ write: async (e) => {
+		this.lastStatus = xc.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.url = e, this.receiveBatchRequests = !1, this.fetchInterval = tl, this.fetching = !1, this._toDevice = new WritableStream({ write: async (e) => {
 			try {
 				await this.writeToRadio(e);
 			} catch (e) {
 				if (!this.closingByUser) {
-					this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "write-timeout" : "write-error");
+					this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "write-timeout" : "write-error");
 					return;
 				}
 				throw e;
 			}
 		} }), this._fromDevice = new ReadableStream({
 			start: (e) => {
-				this.fromDeviceController = e, this.emitStatus(H.DeviceStatusEnum.DeviceConnecting), this.safePoll(), this.interval = setInterval(() => void this.safePoll(), this.fetchInterval);
+				this.fromDeviceController = e, this.emitStatus(xc.DeviceStatusEnum.DeviceConnecting), this.safePoll(), this.interval = setInterval(() => void this.safePoll(), this.fetchInterval);
 			},
 			cancel: () => {
 				this.interval && clearInterval(this.interval), this.interval = void 0;
@@ -10926,7 +10926,7 @@ var il = class e {
 		for (; e.byteLength > 0;) {
 			let t = new AbortController();
 			this.inflightReadController = t;
-			let n = AbortSignal.any([t.signal, AbortSignal.timeout(tl)]);
+			let n = AbortSignal.any([t.signal, AbortSignal.timeout(nl)]);
 			try {
 				let t = await fetch(`${this.url}/api/v1/fromradio?all=${this.receiveBatchRequests ? "true" : "false"}`, {
 					method: "GET",
@@ -10934,7 +10934,7 @@ var il = class e {
 					signal: n
 				});
 				if (!t.ok) throw Error(`fromradio ${t.status} ${t.statusText}`);
-				this.emitStatus(H.DeviceStatusEnum.DeviceConnected), e = await t.arrayBuffer(), e.byteLength > 0 && this.fromDeviceController?.enqueue({
+				this.emitStatus(xc.DeviceStatusEnum.DeviceConnected), e = await t.arrayBuffer(), e.byteLength > 0 && this.fromDeviceController?.enqueue({
 					type: "packet",
 					data: new Uint8Array(e)
 				});
@@ -10948,13 +10948,13 @@ var il = class e {
 			let t = await fetch(`${this.url}/api/v1/toradio`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/x-protobuf" },
-				body: rl(e),
-				signal: AbortSignal.timeout(nl)
+				body: il(e),
+				signal: AbortSignal.timeout(rl)
 			});
 			if (!t.ok) throw Error(`toradio ${t.status} ${t.statusText}`);
 		} catch (e) {
 			if (!this.closingByUser) {
-				this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "write-timeout" : "write-error");
+				this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "write-timeout" : "write-error");
 				return;
 			}
 			throw e;
@@ -10971,7 +10971,7 @@ var il = class e {
 		try {
 			this.inflightReadController?.abort();
 		} catch {}
-		return this.inflightReadController = void 0, this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, "user"), Promise.resolve();
+		return this.inflightReadController = void 0, this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, "user"), Promise.resolve();
 	}
 	emitStatus(e, t) {
 		e !== this.lastStatus && (this.lastStatus = e, this.fromDeviceController?.enqueue({
@@ -10991,29 +10991,29 @@ var il = class e {
 			try {
 				await this.readFromRadio();
 			} catch (e) {
-				this.closingByUser || this.emitStatus(H.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "read-timeout" : "read-error");
+				this.closingByUser || this.emitStatus(xc.DeviceStatusEnum.DeviceDisconnected, this.isTimeoutOrAbort(e) ? "read-timeout" : "read-error");
 			} finally {
 				this.fetching = !1;
 			}
 		}
 	}
-}, al = 7, ol = 2, sl = (e) => String(e ?? "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""), cl = "local";
-async function ll(e, t = {}) {
+}, ol = 7, sl = 2, cl = (e) => String(e ?? "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""), ll = "local";
+async function ul(e, t = {}) {
 	if (!e.startsWith("http:")) return fetch(e, t);
 	try {
 		return await fetch(e, {
 			...t,
-			targetAddressSpace: cl
+			targetAddressSpace: ll
 		});
 	} catch (n) {
-		if (n instanceof TypeError && cl === "local" && /targetAddressSpace|enum/i.test(n.message)) return cl = "private", fetch(e, {
+		if (n instanceof TypeError && ll === "local" && /targetAddressSpace|enum/i.test(n.message)) return ll = "private", fetch(e, {
 			...t,
-			targetAddressSpace: cl
+			targetAddressSpace: ll
 		});
 		throw n;
 	}
 }
-var ul = class extends il {
+var dl = class extends al {
 	async readFromRadio() {
 		let e = /* @__PURE__ */ new ArrayBuffer(1);
 		for (; e.byteLength > 0;) {
@@ -11021,7 +11021,7 @@ var ul = class extends il {
 			this.inflightReadController = t;
 			let n = AbortSignal.any([t.signal, AbortSignal.timeout(7e3)]);
 			try {
-				let t = await ll(`${this.url}/api/v1/fromradio?all=${this.receiveBatchRequests ? "true" : "false"}`, {
+				let t = await ul(`${this.url}/api/v1/fromradio?all=${this.receiveBatchRequests ? "true" : "false"}`, {
 					method: "GET",
 					headers: { Accept: "application/x-protobuf" },
 					signal: n
@@ -11038,7 +11038,7 @@ var ul = class extends il {
 	}
 	async writeToRadio(e) {
 		try {
-			let t = await ll(`${this.url}/api/v1/toradio`, {
+			let t = await ul(`${this.url}/api/v1/toradio`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/x-protobuf" },
 				body: e.slice().buffer,
@@ -11051,19 +11051,19 @@ var ul = class extends il {
 		}
 	}
 };
-async function dl(e) {
-	if (e = sl(e), !e) throw p("Bitte die Adresse des Geräts eingeben (steht auf dem Gerät unter Menü → WLAN & Web).");
+async function fl(e) {
+	if (e = cl(e), !e) throw p("Bitte die Adresse des Geräts eingeben (steht auf dem Gerät unter Menü → WLAN & Web).");
 	let t;
 	try {
-		let n = await ll(`http://${e}/api/v1/toradio`, {
+		let n = await ul(`http://${e}/api/v1/toradio`, {
 			method: "OPTIONS",
 			signal: AbortSignal.timeout(3e4)
 		});
 		if (!n.ok) throw Error("toradio " + n.status);
-		t = new ul(`http://${e}`);
+		t = new dl(`http://${e}`);
 	} catch {
 		try {
-			t = await il.create(e, !0);
+			t = await al.create(e, !0);
 		} catch {
 			throw Object.assign(p(`Das Gerät unter ${e} ist nicht erreichbar.`), { unreachable: !0 });
 		}
@@ -11074,8 +11074,8 @@ async function dl(e) {
 		await n(e), setTimeout(() => void t.safePoll(), 30);
 	}, t;
 }
-var fl = (e, t = 3e3) => Promise.race([Promise.resolve(e), new Promise((e) => setTimeout(e, t))]);
-function pl(e, t, n, r) {
+var pl = (e, t = 3e3) => Promise.race([Promise.resolve(e), new Promise((e) => setTimeout(e, t))]);
+function ml(e, t, n, r) {
 	let i = Date.now();
 	e.events.onFromRadio.subscribe(() => i = Date.now());
 	let a = setInterval(() => {
@@ -11085,11 +11085,11 @@ function pl(e, t, n, r) {
 	}, 3e3);
 	return () => clearInterval(a);
 }
-var ml = (e, t) => {
+var hl = (e, t) => {
 	let n = (e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
-}, hl = class {
+}, gl = class {
 	constructor(e, t) {
 		this.onText = e, this.onStatus = t, this.device = null, this.kind = null;
 	}
@@ -11099,7 +11099,7 @@ var ml = (e, t) => {
 	async connect(e, t) {
 		this.device && await this.disconnect(), this.onStatus("verbinde …", !1);
 		try {
-			let n = e === "serial" ? await Zc.create(115200) : e === "wlan" ? await dl(t) : await $c.create(), r = new qc(n);
+			let n = e === "serial" ? await Qc.create(115200) : e === "wlan" ? await fl(t) : await el.create(), r = new Jc(n);
 			this.device = r, this.transport = n, this.kind = e, this.ready = !1, r.events.onMeshPacket.subscribe((e) => {
 				let t = e?.payloadVariant?.case === "decoded" ? e.payloadVariant.value : null;
 				if (t && t.portnum === 287) {
@@ -11107,9 +11107,9 @@ var ml = (e, t) => {
 					e.startsWith("m|") && (this.version = e.split("|")[2]), e !== "hb" && this.onText(e);
 				}
 			}), r.events.onDeviceStatus.subscribe((e) => {
-				e === al && !this.ready ? (this.ready = !0, this.stopWatch?.(), this.stopWatch = pl(r, (e) => this.send(e), () => ml(this.version, "0.7.7"), () => {
+				e === ol && !this.ready ? (this.ready = !0, this.stopWatch?.(), this.stopWatch = ml(r, (e) => this.send(e), () => hl(this.version, "0.7.7"), () => {
 					this.device === r && (this.cleanup(r, n), this.onStatus("Verbindung verloren (Gerät neu gestartet?)", !1));
-				}), this.onStatus("verbunden", !0)) : e === ol && this.device === r && !this.closing && (this.cleanup(r, n), this.onStatus("Verbindung verloren", !1));
+				}), this.onStatus("verbunden", !0)) : e === sl && this.device === r && !this.closing && (this.cleanup(r, n), this.onStatus("Verbindung verloren", !1));
 			}), r.configure().catch(() => {});
 		} catch (e) {
 			throw this.device = null, this.onStatus("nicht verbunden", !1), e;
@@ -11124,23 +11124,23 @@ var ml = (e, t) => {
 			e?.complete?.();
 		} catch {}
 		try {
-			await fl(e?.transport?.toDevice?.close());
+			await pl(e?.transport?.toDevice?.close());
 		} catch {}
 		try {
-			await fl(t?.disconnect());
+			await pl(t?.disconnect());
 		} catch {}
 	}
 	async disconnect() {
 		this.closing = !0, await this.cleanup(this.device, this.transport), this.closing = !1, this.onStatus("nicht verbunden", !1);
 	}
-}, gl = (e) => f("i", { class: "fas " + e + " me-1" }), _l = (e, t, n, r, i = !1, a = "") => f("button", {
+}, _l = (e) => f("i", { class: "fas " + e + " me-1" }), vl = (e, t, n, r, i = !1, a = "") => f("button", {
 	type: "button",
 	class: "btn btn-sm btn-" + n + " me-2 mt-2",
 	onclick: r,
 	disabled: i ? "" : null,
 	title: a || null
-}, gl(t), e);
-function vl(e) {
+}, _l(t), e);
+function yl(e) {
 	let { connected: t, busy: n } = e, r = f("input", {
 		type: "text",
 		class: "form-control form-control-sm",
@@ -11150,76 +11150,80 @@ function vl(e) {
 		inputmode: "url"
 	});
 	r.addEventListener("input", () => e.onHost?.(r.value)), r.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
-	let i = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), a = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, o = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, s = e.panelOpen !== !1;
-	return f("div", { class: "card card-body mb-3 tk-devbar" }, f("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, f("span", { class: "fw-bold me-1" }, gl("fa-microchip"), "Gerät:"), ...t || n ? [] : [
-		f("button", {
+	let i = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), a = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, o = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, s = e.panelOpen !== !1, c = e.kinds ?? [
+		"serial",
+		"ble",
+		"wlan"
+	];
+	return f("div", { class: "card card-body mb-3 tk-devbar" }, f("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, f("span", { class: "fw-bold me-1" }, _l("fa-microchip"), "Gerät:"), ...t || n ? [] : [
+		c.includes("serial") ? f("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
 			onclick: i("serial", "serial")
-		}, gl("fa-plug"), "USB"),
-		f("button", {
+		}, _l("fa-plug"), "USB") : null,
+		c.includes("ble") ? f("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
 			onclick: i("bluetooth", "ble")
-		}, gl("fa-broadcast-tower"), "Bluetooth"),
-		f("div", { class: "input-group input-group-sm w-auto" }, r, f("button", {
+		}, _l("fa-broadcast-tower"), "Bluetooth") : null,
+		c.includes("wlan") ? f("div", { class: "input-group input-group-sm w-auto" }, r, f("button", {
 			type: "button",
 			class: "btn btn-primary",
 			onclick: () => e.connect("wlan")
-		}, gl("fa-wifi"), "WLAN"))
+		}, _l("fa-wifi"), "WLAN")) : null
 	], t || n ? f("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
 		onclick: () => e.disconnect()
-	}, gl("fa-times"), "Trennen") : null, f("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, a)), o ? f("div", { class: "border-top mt-2 pt-1" }, f("button", {
+	}, _l("fa-times"), "Trennen") : null, f("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, a)), o ? f("div", { class: "border-top mt-2 pt-1" }, f("button", {
 		type: "button",
 		class: "btn btn-link btn-sm p-0 text-decoration-none fw-bold d-flex align-items-center gap-1",
 		style: "color:inherit",
 		"aria-expanded": s ? "true" : "false",
 		onclick: () => e.onPanel?.(!s)
-	}, gl("fa-exchange-alt"), e.panelTitle ?? "Mit dem Gerät", f("i", { class: "fas " + (s ? "fa-chevron-up" : "fa-chevron-down") + " small text-muted ms-1" })), s ? f("div", { class: "d-flex flex-wrap align-items-center" }, ...o) : null) : null, !t && e.hint ? f("div", { class: "form-text" }, e.hint) : null);
+	}, _l("fa-exchange-alt"), e.panelTitle ?? "Mit dem Gerät", f("i", { class: "fas " + (s ? "fa-chevron-up" : "fa-chevron-down") + " small text-muted ms-1" })), s ? f("div", { class: "d-flex flex-wrap align-items-center" }, ...o) : null) : null, !t && e.hint ? f("div", { class: "form-text" }, e.hint) : null);
 }
 // src/mapgen.js
-var yl = .01, bl = .015, xl = 1e-5, Sl = 1, Cl = 2, wl = 3, Tl = 4, El = 5, Dl = 6, Ol = 7, kl = 8, Al = 20, jl = 21, Ml = 22, Nl = 23, Pl = 24, Fl = {
-	motorway: [Sl, 1],
-	trunk: [Sl, 1],
-	primary: [Sl, 1],
-	secondary: [Sl, 1],
-	motorway_link: [Sl, 1],
-	trunk_link: [Sl, 1],
-	primary_link: [Sl, 1],
-	tertiary: [Cl, 1],
-	secondary_link: [Cl, 1],
-	tertiary_link: [Cl, 1],
-	unclassified: [wl, 2],
-	residential: [wl, 2],
-	living_street: [wl, 2],
-	service: [wl, 3],
-	track: [Tl, 2],
-	pedestrian: [El, 3],
-	footway: [El, 3],
-	path: [El, 3],
-	cycleway: [El, 3],
-	bridleway: [El, 3],
-	steps: [El, 3]
-}, Il = {
-	city: [Al, 1],
-	town: [jl, 1],
-	village: [Ml, 1],
-	suburb: [Nl, 1],
-	hamlet: [Ml, 2]
-}, Ll = /* @__PURE__ */ new Set([
-	Sl,
-	Dl,
+var bl = .01, xl = .015, Sl = 1e-5, Cl = 1, wl = 2, Tl = 3, El = 4, Dl = 5, Ol = 6, kl = 7, Al = 8, jl = 20, Ml = 21, Nl = 22, Pl = 23, Fl = 24, Il = {
+	motorway: [Cl, 1],
+	trunk: [Cl, 1],
+	primary: [Cl, 1],
+	secondary: [Cl, 1],
+	motorway_link: [Cl, 1],
+	trunk_link: [Cl, 1],
+	primary_link: [Cl, 1],
+	tertiary: [wl, 1],
+	secondary_link: [wl, 1],
+	tertiary_link: [wl, 1],
+	unclassified: [Tl, 2],
+	residential: [Tl, 2],
+	living_street: [Tl, 2],
+	service: [Tl, 3],
+	track: [El, 2],
+	pedestrian: [Dl, 3],
+	footway: [Dl, 3],
+	path: [Dl, 3],
+	cycleway: [Dl, 3],
+	bridleway: [Dl, 3],
+	steps: [Dl, 3]
+}, Ll = {
+	city: [jl, 1],
+	town: [Ml, 1],
+	village: [Nl, 1],
+	suburb: [Pl, 1],
+	hamlet: [Nl, 2]
+}, Rl = /* @__PURE__ */ new Set([
+	Cl,
 	Ol,
 	kl,
 	Al,
-	jl
-]), Rl = {
+	jl,
+	Ml
+]), zl = {
 	lat: .8,
 	lon: 1.2
-}, zl = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
-async function Bl([e, t, n, r], i = () => {}, a = !1) {
+}, Bl = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+async function Vl([e, t, n, r], i = () => {}, a = !1) {
 	let o = `[out:json][timeout:180];
 (
   way${a ? "[\"highway\"~\"^(motorway|trunk|primary|secondary|tertiary)(_link)?$\"]" : "[\"highway\"]"}(${e},${t},${n},${r});
@@ -11231,7 +11235,7 @@ async function Bl([e, t, n, r], i = () => {}, a = !1) {
 );
 out geom;`, s;
 	for (let e = 0; e < 4; e++) {
-		let t = zl[e % zl.length];
+		let t = Bl[e % Bl.length];
 		try {
 			i(e ? `OpenStreetMap-Server ausgelastet, neuer Versuch (${e + 1}/4) …` : "Lade OpenStreetMap-Daten …");
 			let n = await fetch(t, {
@@ -11246,31 +11250,31 @@ out geom;`, s;
 	}
 	throw Error("OpenStreetMap-Daten nicht erreichbar (" + (s?.message ?? s) + "). Bitte später nochmal versuchen.");
 }
-function Vl(e) {
+function Hl(e) {
 	let t = e.tags ?? {};
-	return e.type === "node" ? Il[t.place] && t.name ? [...Il[t.place], t.name] : t.name && (t.amenity || t.railway === "station") ? [
-		Pl,
+	return e.type === "node" ? Ll[t.place] && t.name ? [...Ll[t.place], t.name] : t.name && (t.amenity || t.railway === "station") ? [
+		Fl,
 		3,
 		t.name
-	] : null : Fl[t.highway] ? t.area === "yes" ? null : [...Fl[t.highway], null] : t.railway ? [
-		Dl,
+	] : null : Il[t.highway] ? t.area === "yes" ? null : [...Il[t.highway], null] : t.railway ? [
+		Ol,
 		1,
 		null
 	] : t.waterway === "river" || t.waterway === "canal" ? [
-		Ol,
+		kl,
 		1,
 		null
 	] : t.waterway === "stream" ? [
-		Ol,
+		kl,
 		3,
 		null
 	] : t.natural === "water" ? [
-		kl,
+		Al,
 		1,
 		null
 	] : null;
 }
-function Hl(e, t, n) {
+function Ul(e, t, n) {
 	if (e.length < 3) return e;
 	let r = Math.cos(n * Math.PI / 180), i = e.map(([e, t]) => [t * 111320 * r, e * 110540]), a = Array(e.length).fill(!1);
 	a[0] = a[e.length - 1] = !0;
@@ -11285,7 +11289,7 @@ function Hl(e, t, n) {
 	}
 	return e.filter((e, t) => a[t]);
 }
-function Ul(e, t, n) {
+function Wl(e, t, n) {
 	let r = [e[0]];
 	for (let i = 1; i < e.length; i++) {
 		let [a, o] = e[i - 1], [s, c] = e[i], l = Math.floor(Math.max(Math.abs(s - a) / t, Math.abs(c - o) / n));
@@ -11294,20 +11298,20 @@ function Ul(e, t, n) {
 	}
 	return r;
 }
-var Wl = class {
+var Gl = class {
 	constructor([e, t, n, r]) {
 		Object.assign(this, {
 			s: e,
 			w: t,
 			n,
 			e: r
-		}), this.nx = Math.max(1, Math.ceil((r - t) / bl)), this.ny = Math.max(1, Math.ceil((n - e) / yl)), this.tiles = Array.from({ length: this.nx * this.ny }, () => []);
+		}), this.nx = Math.max(1, Math.ceil((r - t) / xl)), this.ny = Math.max(1, Math.ceil((n - e) / bl)), this.tiles = Array.from({ length: this.nx * this.ny }, () => []);
 	}
 	tileOf(e, t) {
-		return [Math.min(this.nx - 1, Math.max(0, Math.floor((t - this.w) / bl))), Math.min(this.ny - 1, Math.max(0, Math.floor((e - this.s) / yl)))];
+		return [Math.min(this.nx - 1, Math.max(0, Math.floor((t - this.w) / xl))), Math.min(this.ny - 1, Math.max(0, Math.floor((e - this.s) / bl)))];
 	}
 	put(e, t, n, r, i = null) {
-		let a = this.s + t * yl, o = this.w + e * bl, s = r.map(([e, t]) => [Math.round((e - a) / xl), Math.round((t - o) / xl)]), c = s.map((e, t) => t ? [e[0] - s[t - 1][0], e[1] - s[t - 1][1]] : e);
+		let a = this.s + t * bl, o = this.w + e * xl, s = r.map(([e, t]) => [Math.round((e - a) / Sl), Math.round((t - o) / Sl)]), c = s.map((e, t) => t ? [e[0] - s[t - 1][0], e[1] - s[t - 1][1]] : e);
 		if (c.some((e) => e.some((e) => e < -32768 || e > 32767))) return;
 		let l = [c[0], ...c.slice(1).filter((e) => e[0] || e[1])];
 		if (i === null && l.length < 2) return;
@@ -11321,7 +11325,7 @@ var Wl = class {
 	}
 	addLine(e, t) {
 		if (t.filter(([e, t]) => e >= this.s - .02 && e <= this.n + .02 && t >= this.w - .03 && t <= this.e + .03).length < 2) return;
-		t = Ul(t, yl / 2, bl / 2);
+		t = Wl(t, bl / 2, xl / 2);
 		let n = [], r = null;
 		for (let i = 0; i < t.length; i++) {
 			let a = this.tileOf(...t[i]);
@@ -11351,29 +11355,29 @@ var Wl = class {
 		}), r;
 	}
 };
-function Gl(e, t, n, r) {
-	let i = new Wl(t), a = (t[0] + t[2]) / 2;
+function Kl(e, t, n, r) {
+	let i = new Gl(t), a = (t[0] + t[2]) / 2;
 	for (let t of e.elements) {
-		let e = Vl(t);
+		let e = Hl(t);
 		if (!e || e[1] > Math.max(n, 1)) continue;
 		let [o, , s] = e;
-		if (n !== 0 || Ll.has(o)) {
+		if (n !== 0 || Rl.has(o)) {
 			if (t.type === "node") i.addPoint(o, t.lat, t.lon, s);
 			else if (t.geometry) {
 				let e = t.geometry.filter(Boolean).map((e) => [e.lat, e.lon]);
-				e.length >= 2 && i.addLine(o, Hl(e, r, a));
+				e.length >= 2 && i.addLine(o, Ul(e, r, a));
 			}
 		}
 	}
 	return i.build(n);
 }
-async function Kl(e, t, n = 700, r = 1, i = () => {}) {
+async function ql(e, t, n = 700, r = 1, i = () => {}) {
 	let a = null;
 	for (let o = r; o < 4 && !(!a && o > r); o++) {
 		let r = !1;
 		for (let s of [6, 10]) {
 			i(`Baue Detailstufe ${o} …`), await new Promise((e) => setTimeout(e, 0));
-			let c = Gl(e, t, o, s);
+			let c = Kl(e, t, o, s);
 			if (c.length / 1024 <= n) {
 				a = {
 					bytes: c,
@@ -11388,27 +11392,28 @@ async function Kl(e, t, n = 700, r = 1, i = () => {}) {
 	return a;
 }
 // src/map-main.js
-var ql = "thinkkira-waypoints", Jl = 64, Yl = 19, Xl, G, Zl, Ql, K = du(), $l = null, eu = !1, tu = !0, q = {
+var Jl = "thinkkira-waypoints", Yl = 64, Xl = 19, Zl, W, Ql, $l, G = du(), eu = null, tu = !1, nu = !0, K = {
 	status: "nicht verbunden",
 	host: localStorage.getItem("tk-wlan-host") ?? "",
 	version: null,
 	dev: null,
 	buf: [],
 	uploading: !1
-}, nu = new hl(ru, (e, t) => {
-	q.status = e, q.dev = null, vd = null, yd = !1, bd = [], Hu = null, au = null, q.wpImport = !1, t && ["get", "wpl"].forEach((e) => nu.send(e)), $(), e.startsWith("Verbindung verloren") && Q(e + " Bitte neu verbinden.", !0);
+}, q = new gl(ru, (e, t) => {
+	K.status = e, K.dev = null, vd = null, yd = !1, bd = [], Hu = null, au = null, K.wpImport = !1, t || cf(), t && ["get", "wpl"].forEach((e) => q.send(e)), $(), e.startsWith("Verbindung verloren") && Q(e + " Bitte neu verbinden.", !0);
 });
 function ru(e) {
 	Ku = Date.now();
 	let t = e.split("|");
-	if (t[0] === "m") q.version = t[2];
-	else if (t[0] === "p" && t[1] === "end") q.dev = q.buf, q.buf = [], q.wpImport && (q.wpImport = !1, uu());
-	else if (t[0] === "p") q.buf.push({
+	if (t[0] === "m") K.version = t[2];
+	else if (t[0] === "p" && t[1] === "end") K.dev = K.buf, K.buf = [], K.wpImport && (K.wpImport = !1, uu());
+	else if (t[0] === "p") K.buf.push({
 		name: t[2],
 		lat: t[3] * 1e-7,
 		lon: t[4] * 1e-7
 	});
 	else if (t[0] === "t") return Zu(e.slice(2));
+	else if (t[0] === "P") return of(t);
 	else if (t[0] === "R") return Ld(t);
 	else if (t[0] === "err") yd = !1, bd = [], Q("Gerät meldet: " + t[1], !0);
 	else return;
@@ -11437,38 +11442,38 @@ function su(e) {
 }
 var cu = (e, t) => e.name === t.name && Math.abs(e.lat - t.lat) < 2e-6 && Math.abs(e.lon - t.lon) < 2e-6;
 async function lu() {
-	if (!q.dev) return ou("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
-	let e = K.filter((e) => !q.dev.some((t) => cu(t, e)));
-	if (!e.length) return ou("wp", K.length ? "Alle Wegpunkte sind schon auf dem Gerät." : "Keine Wegpunkte zum Hochladen.");
-	let t = Jl - q.dev.length;
-	if (e.length > t) return ou("wp", `Auf dem Gerät ist nur Platz für ${t} weitere Wegpunkte (höchstens ${Jl}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, !0);
-	let n = iu(q.version, "0.5.1");
-	q.uploading = !0, $();
-	for (let t of e) nu.send(`${n ? "wpq" : "wpa"}|${mu(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`), await new Promise((e) => setTimeout(e, n ? 150 : 600));
-	q.dev = null, nu.send("wpl"), q.uploading = !1, ou("wp", `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} aufs Gerät geladen.`), $();
+	if (!K.dev) return ou("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
+	let e = G.filter((e) => !K.dev.some((t) => cu(t, e)));
+	if (!e.length) return ou("wp", G.length ? "Alle Wegpunkte sind schon auf dem Gerät." : "Keine Wegpunkte zum Hochladen.");
+	let t = Yl - K.dev.length;
+	if (e.length > t) return ou("wp", `Auf dem Gerät ist nur Platz für ${t} weitere Wegpunkte (höchstens ${Yl}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, !0);
+	let n = iu(K.version, "0.5.1");
+	K.uploading = !0, $();
+	for (let t of e) q.send(`${n ? "wpq" : "wpa"}|${mu(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`), await new Promise((e) => setTimeout(e, n ? 150 : 600));
+	K.dev = null, q.send("wpl"), K.uploading = !1, ou("wp", `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} aufs Gerät geladen.`), $();
 }
 function uu() {
-	if (!q.dev) return ou("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
-	let e = q.dev.filter((e) => !K.some((t) => cu(e, t)));
-	e.forEach((e) => K.push({
+	if (!K.dev) return ou("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
+	let e = K.dev.filter((e) => !G.some((t) => cu(e, t)));
+	e.forEach((e) => G.push({
 		id: pu(),
 		...e
 	})), fu(), xu(), e.length && Cu(), ou("wp", e.length ? `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät."), $();
 }
 function du() {
 	try {
-		let e = JSON.parse(localStorage.getItem(ql) ?? "[]");
+		let e = JSON.parse(localStorage.getItem(Jl) ?? "[]");
 		return Array.isArray(e) ? e.filter((e) => isFinite(e.lat) && isFinite(e.lon)) : [];
 	} catch {
 		return [];
 	}
 }
 function fu() {
-	localStorage.setItem(ql, JSON.stringify(K));
+	localStorage.setItem(Jl, JSON.stringify(G));
 }
-var pu = () => Math.random().toString(36).slice(2, 10), mu = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").trim().slice(0, Yl) || "WP";
+var pu = () => Math.random().toString(36).slice(2, 10), mu = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").trim().slice(0, Xl) || "WP";
 function hu() {
-	for (let e = 1;; e++) if (!K.some((t) => t.name === "WP " + e)) return "WP " + e;
+	for (let e = 1;; e++) if (!G.some((t) => t.name === "WP " + e)) return "WP " + e;
 }
 function gu(e) {
 	let t = (e) => String(e).replace(/[<>&"]/g, (e) => ({
@@ -11490,9 +11495,9 @@ function _u(e) {
 	})).filter((e) => isFinite(e.lat) && isFinite(e.lon) && Math.abs(e.lat) <= 90 && Math.abs(e.lon) <= 180);
 }
 function vu() {
-	if (!K.length) return Q("Es sind noch keine Wegpunkte gesetzt.", !0);
+	if (!G.length) return Q("Es sind noch keine Wegpunkte gesetzt.", !0);
 	let e = f("a", {
-		href: URL.createObjectURL(new Blob([gu(K)], { type: "application/gpx+xml" })),
+		href: URL.createObjectURL(new Blob([gu(G)], { type: "application/gpx+xml" })),
 		download: "thinkkira-wegpunkte.gpx"
 	});
 	document.body.append(e), e.click(), e.remove(), setTimeout(() => URL.revokeObjectURL(e.href), 5e3);
@@ -11507,15 +11512,15 @@ function yu() {
 		if (t) try {
 			let e = await t.text(), n = _u(e), r = Yu(e);
 			if (r.length >= 2 && Xu(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Q(`Track mit ${r.length} Punkten geladen.`) : Q("In der Datei sind keine Wegpunkte und kein Track.", !0);
-			let i = n.filter((e) => !K.some((t) => cu(t, e)));
-			K.push(...i), fu(), xu(), Cu(), $(), Q(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
+			let i = n.filter((e) => !G.some((t) => cu(t, e)));
+			G.push(...i), fu(), xu(), Cu(), $(), Q(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
 		} catch (e) {
 			Q(e.message, !0);
 		}
 	}), e.click();
 }
 function bu(e) {
-	let t = e.id === $l ? "#dc3545" : "#0d6efd";
+	let t = e.id === eu ? "#dc3545" : "#0d6efd";
 	return l.default.divIcon({
 		className: "",
 		html: `<i class="fas fa-map-marker-alt" style="font-size:28px;color:${t};text-shadow:0 0 2px #fff"></i>`,
@@ -11525,7 +11530,7 @@ function bu(e) {
 	});
 }
 function xu() {
-	if (Zl.clearLayers(), !eu) for (let e of K) {
+	if (Ql.clearLayers(), !tu) for (let e of G) {
 		let t = l.default.marker([e.lat, e.lon], {
 			icon: bu(e),
 			draggable: !0,
@@ -11538,16 +11543,16 @@ function xu() {
 		}), t.on("click", () => Su(e.id)), t.on("dragend", () => {
 			let n = t.getLatLng();
 			e.lat = +n.lat.toFixed(7), e.lon = +n.lng.toFixed(7), fu(), $();
-		}), Zl.addLayer(t);
+		}), Ql.addLayer(t);
 	}
 }
 function Su(e, t = !1) {
-	$l = e, xu(), $();
-	let n = K.find((t) => t.id === e);
-	t && n && G.setView([n.lat, n.lon], Math.max(G.getZoom(), 14)), Xl.querySelector(`[data-wp="${e}"]`)?.scrollIntoView({ block: "nearest" });
+	eu = e, xu(), $();
+	let n = G.find((t) => t.id === e);
+	t && n && W.setView([n.lat, n.lon], Math.max(W.getZoom(), 14)), Zl.querySelector(`[data-wp="${e}"]`)?.scrollIntoView({ block: "nearest" });
 }
 function Cu() {
-	K.length === 1 ? G.setView([K[0].lat, K[0].lon], 14) : K.length && G.fitBounds(l.default.latLngBounds(K.map((e) => [e.lat, e.lon])), {
+	G.length === 1 ? W.setView([G[0].lat, G[0].lon], 14) : G.length && W.fitBounds(l.default.latLngBounds(G.map((e) => [e.lat, e.lon])), {
 		padding: [30, 30],
 		maxZoom: 15
 	});
@@ -11556,7 +11561,7 @@ async function wu(e) {
 	if (e = e.trim(), e) try {
 		let [t] = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q=" + encodeURIComponent(e))).json();
 		if (!t) return Q("Ort nicht gefunden.", !0);
-		G.setView([+t.lat, +t.lon], 14);
+		W.setView([+t.lat, +t.lon], 14);
 	} catch {
 		Q("Die Ortssuche ist gerade nicht erreichbar.", !0);
 	}
@@ -11571,7 +11576,7 @@ var J = {
 	busy: !1,
 	status: "",
 	result: null
-}, Tu = (e) => [(e[2] - e[0]) * 111.1, (e[3] - e[1]) * 111.3 * Math.cos((e[0] + e[2]) / 2 * Math.PI / 180)], Eu = (e) => e[2] - e[0] > Rl.lat + .001 || e[3] - e[1] > Rl.lon + .001, Du = (e) => l.default.divIcon({
+}, Tu = (e) => [(e[2] - e[0]) * 111.1, (e[3] - e[1]) * 111.3 * Math.cos((e[0] + e[2]) / 2 * Math.PI / 180)], Eu = (e) => e[2] - e[0] > zl.lat + .001 || e[3] - e[1] > zl.lon + .001, Du = (e) => l.default.divIcon({
 	className: "",
 	html: `<div style="width:26px;height:26px;border-radius:50%;background:#198754;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 3px #000;cursor:move">${e}</div>`,
 	iconSize: [26, 26],
@@ -11583,19 +11588,19 @@ function Ou() {
 		icon: Du(1),
 		draggable: !0,
 		title: "Ecke 1 – ziehen zum Verschieben"
-	}).addTo(G), J.m1.on("drag", () => ju(0)), J.m1.on("dragend", () => Nu())), J.m1.setLatLng(e), !t)) return;
+	}).addTo(W), J.m1.on("drag", () => ju(0)), J.m1.on("dragend", () => Nu())), J.m1.setLatLng(e), !t)) return;
 	J.m2 || (J.m2 = l.default.marker(t, {
 		icon: Du(2),
 		draggable: !0,
 		title: "Ecke 2 – ziehen zum Verschieben"
-	}).addTo(G), J.m2.on("drag", () => ju(1)), J.m2.on("dragend", () => Nu())), J.m2.setLatLng(t);
+	}).addTo(W), J.m2.on("drag", () => ju(1)), J.m2.on("dragend", () => Nu())), J.m2.setLatLng(t);
 	let n = Au(), r = {
 		color: Eu(n) ? "#dc3545" : "#198754",
 		weight: 3,
 		fillOpacity: .08,
 		interactive: !1
 	};
-	J.rect ? J.rect.setBounds([[n[0], n[1]], [n[2], n[3]]]).setStyle(r) : J.rect = l.default.rectangle([[n[0], n[1]], [n[2], n[3]]], r).addTo(G);
+	J.rect ? J.rect.setBounds([[n[0], n[1]], [n[2], n[3]]]).setStyle(r) : J.rect = l.default.rectangle([[n[0], n[1]], [n[2], n[3]]], r).addTo(W);
 	let i = {
 		n: [n[2], (n[1] + n[3]) / 2],
 		s: [n[0], (n[1] + n[3]) / 2],
@@ -11615,7 +11620,7 @@ function Ou() {
 				}),
 				draggable: !0,
 				title: "Grenze verschieben"
-			}).addTo(G);
+			}).addTo(W);
 			n.on("drag", () => ku(e)), n.on("dragend", () => Nu()), J.edges[e] = n;
 		}
 	}
@@ -11624,8 +11629,8 @@ function ku(e) {
 	let t = J.edges[e].getLatLng(), [n, r, i, a] = Au(), o = .005, s = (e, t, n) => {
 		for (let r of J.corners) e && r.lat === t && (r.lat = n), !e && r.lng === t && (r.lng = n);
 	};
-	e === "n" && s(!0, i, Math.min(n + Rl.lat, Math.max(n + o, t.lat))), e === "s" && s(!0, n, Math.max(i - Rl.lat, Math.min(i - o, t.lat))), e === "e" && s(!1, a, Math.min(r + Rl.lon, Math.max(r + o, t.lng))), e === "w" && s(!1, r, Math.max(a - Rl.lon, Math.min(a - o, t.lng))), J.corners = J.corners.map((e) => l.default.latLng(e.lat, e.lng)), J.result = null, Ou();
-	let c = Xl.querySelector(".tk-area-info");
+	e === "n" && s(!0, i, Math.min(n + zl.lat, Math.max(n + o, t.lat))), e === "s" && s(!0, n, Math.max(i - zl.lat, Math.min(i - o, t.lat))), e === "e" && s(!1, a, Math.min(r + zl.lon, Math.max(r + o, t.lng))), e === "w" && s(!1, r, Math.max(a - zl.lon, Math.min(a - o, t.lng))), J.corners = J.corners.map((e) => l.default.latLng(e.lat, e.lng)), J.result = null, Ou();
+	let c = Zl.querySelector(".tk-area-info");
 	c && (c.textContent = Fu(Au()));
 }
 var Au = () => {
@@ -11640,11 +11645,11 @@ var Au = () => {
 function ju(e) {
 	let t = e ? J.m2 : J.m1, n = t.getLatLng(), r = J.corners[1 - e];
 	if (r) {
-		let e = Math.max(r.lat - Rl.lat, Math.min(r.lat + Rl.lat, n.lat)), i = Math.max(r.lng - Rl.lon, Math.min(r.lng + Rl.lon, n.lng));
+		let e = Math.max(r.lat - zl.lat, Math.min(r.lat + zl.lat, n.lat)), i = Math.max(r.lng - zl.lon, Math.min(r.lng + zl.lon, n.lng));
 		(e !== n.lat || i !== n.lng) && (n = l.default.latLng(e, i), t.setLatLng(n));
 	}
 	J.corners[e] = n, J.result = null, Ou();
-	let i = Xl.querySelector(".tk-area-info");
+	let i = Zl.querySelector(".tk-area-info");
 	i && J.corners[1] && (i.textContent = Fu(Au()));
 }
 function Mu() {
@@ -11657,7 +11662,7 @@ function Pu(e) {
 	if (!J.area?.pick) return !1;
 	if (!J.corners.length) return J.corners = [e], Ou(), Q("Ecke 1 ist gesetzt. Jetzt die gegenüberliegende Ecke 2 anklicken."), !0;
 	let t = e, n = J.corners[0];
-	return t = l.default.latLng(Math.max(n.lat - Rl.lat, Math.min(n.lat + Rl.lat, t.lat)), Math.max(n.lng - Rl.lon, Math.min(n.lng + Rl.lon, t.lng))), J.corners[1] = t, t.lat !== e.lat || t.lng !== e.lng ? Q("Das Gebiet wurde auf die erlaubte Größe begrenzt.") : Q("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben."), Nu(), !0;
+	return t = l.default.latLng(Math.max(n.lat - zl.lat, Math.min(n.lat + zl.lat, t.lat)), Math.max(n.lng - zl.lon, Math.min(n.lng + zl.lon, t.lng))), J.corners[1] = t, t.lat !== e.lat || t.lng !== e.lng ? Q("Das Gebiet wurde auf die erlaubte Größe begrenzt.") : Q("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben."), Nu(), !0;
 }
 var Fu = (e) => {
 	let [t, n] = Tu(e);
@@ -11672,7 +11677,7 @@ async function Iu() {
 		J.status = e, $();
 	};
 	try {
-		let n = await Bl(e, t, (e[2] - e[0]) * (e[3] - e[1]) > .08), r = await Kl(n, e, 700, 0, t), i = {
+		let n = await Vl(e, t, (e[2] - e[0]) * (e[3] - e[1]) > .08), r = await ql(n, e, 700, 0, t), i = {
 			city: 0,
 			town: 1,
 			village: 2
@@ -11704,20 +11709,20 @@ function Ru() {
 	return Kd("offline", "fa-map", "Eigene Offline-Karte erstellen", null, f("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), als Datei speichern. Aufs Gerät kommt sie im Konfigurator unter Offline-Karte → „Datei wählen“."), f("div", {}, qd(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
 		Mu(), t || (J.area = { pick: [] }, Q("Erste Ecke des Gebiets auf der Karte anklicken.")), $();
 	}, J.busy), qd("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
-		let e = G.getBounds(), t = e.getCenter(), n = Math.min(Rl.lat, e.getNorth() - e.getSouth()) / 2, r = Math.min(Rl.lon, e.getEast() - e.getWest()) / 2;
+		let e = W.getBounds(), t = e.getCenter(), n = Math.min(zl.lat, e.getNorth() - e.getSouth()) / 2, r = Math.min(zl.lon, e.getEast() - e.getWest()) / 2;
 		Nu([
 			t.lat - n,
 			t.lng - r,
 			t.lat + n,
 			t.lng + r
-		]), (n * 2 >= Rl.lat || r * 2 >= Rl.lon) && Q("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
+		]), (n * 2 >= zl.lat || r * 2 >= zl.lon) && Q("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
 	}, J.busy)), r, e ? qd("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (Mu(), $()), J.busy) : null, e ? qd(J.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", Iu, J.busy || Eu(e)) : null, J.status ? f("div", { class: "small mt-2" }, f("i", { class: "fas fa-spinner fa-spin me-1" }), J.status) : null, J.result ? f("div", { class: "mt-2" }, f("div", { class: "small" }, `Fertig: ${J.result.place ? J.result.place + ", " : ""}${Math.round(J.result.bytes.length / 1024)} KB, Detail: ${n[J.result.level]}.`), qd("Karte speichern (.tkm)", "fa-save", "success", Lu)) : null, f("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
 }
 var zu = "thinkkira-track", Y = Ju(), Bu, Vu, Hu = null, Uu = 0, Wu, Gu = 0, Ku = 0;
 function qu() {
 	clearTimeout(Wu), Wu = setTimeout(() => {
 		if (Hu === null) return;
-		if (Hu === "" && Gu++ < 1) return nu.send("trk"), qu();
+		if (Hu === "" && Gu++ < 1) return q.send("trk"), qu();
 		let e = Hu.length;
 		Hu = null;
 		let t = Date.now() - Ku < 2e4;
@@ -11808,10 +11813,10 @@ function sd(e) {
 	return `Punkt ${e + 1} von ${Y.pts.length}<br>${nd(t[2])}${t[2] && r ? " · nach " + td(t[2] - r) : ""}<br>${ed(n[e])} ab Start${i === null ? "" : `<br>Tempo hier ca. ${ad(i)} (geschätzt)`}${o}`;
 }
 function cd(e = !1) {
-	if (Bu?.remove(), Bu = null, Vu = null, !Y || !G) return;
+	if (Bu?.remove(), Bu = null, Vu = null, !Y || !W) return;
 	Y.cum = $u(Y.pts);
 	let t = Y.pts.map((e) => [e[0], e[1]]);
-	Bu = l.default.layerGroup().addTo(G), l.default.polyline(t, {
+	Bu = l.default.layerGroup().addTo(W), l.default.polyline(t, {
 		color: "#fff",
 		weight: 8,
 		opacity: .8,
@@ -11848,17 +11853,17 @@ function cd(e = !1) {
 		fillColor: "#fff",
 		fillOpacity: 1,
 		interactive: !1
-	}), Uu && Vu.addTo(Bu), e && G.fitBounds(n.getBounds(), {
+	}), Uu && Vu.addTo(Bu), e && W.fitBounds(n.getBounds(), {
 		padding: [30, 30],
 		maxZoom: 17
 	});
 }
 function ld(e, t = !1) {
 	if (Uu = e, !Vu) return;
-	Vu.setLatLng([Y.pts[e][0], Y.pts[e][1]]), Bu.hasLayer(Vu) || Vu.addTo(Bu), t && G.panTo(Vu.getLatLng(), { animate: !1 });
-	let n = Xl.querySelector(".tk-trk-pos");
+	Vu.setLatLng([Y.pts[e][0], Y.pts[e][1]]), Bu.hasLayer(Vu) || Vu.addTo(Bu), t && W.panTo(Vu.getLatLng(), { animate: !1 });
+	let n = Zl.querySelector(".tk-trk-pos");
 	n && (n.innerHTML = sd(e));
-	let r = Xl.querySelector(".tk-trk-slider");
+	let r = Zl.querySelector(".tk-trk-slider");
 	r && +r.value !== e && (r.value = String(e));
 }
 function ud() {
@@ -11888,7 +11893,7 @@ function dd() {
 		Y = null, localStorage.removeItem(zu), cd(), $();
 	})));
 }
-var fd = "thinkkira-routes", pd = 40, md = 12, X = wd(), hd = Math.min(+(localStorage.getItem(fd + "-sel") ?? 0) || 0, X.length - 1), Z = X[hd].pts, gd = !1, _d, vd = null, yd = !1, bd = [], xd = 0, Sd = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").replace(/^#+/, "").trim().slice(0, Yl);
+var fd = "thinkkira-routes", pd = 40, md = 12, X = wd(), hd = Math.min(+(localStorage.getItem(fd + "-sel") ?? 0) || 0, X.length - 1), Z = X[hd].pts, gd = !1, _d, vd = null, yd = !1, bd = [], xd = 0, Sd = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").replace(/^#+/, "").trim().slice(0, Xl);
 function Cd(e) {
 	return Array.isArray(e) ? e.filter((e) => isFinite(e?.lat) && isFinite(e?.lon)).slice(0, pd) : [];
 }
@@ -11931,7 +11936,7 @@ var Od = () => Z.reduce((e, t, n) => e + (n ? Qu([Z[n - 1].lat, Z[n - 1].lon], [
 	iconAnchor: [12, 12]
 });
 function Ad() {
-	_d?.remove(), Z.length && (_d = l.default.layerGroup().addTo(G), Z.length > 1 && l.default.polyline(Z.map((e) => [e.lat, e.lon]), {
+	_d?.remove(), Z.length && (_d = l.default.layerGroup().addTo(W), Z.length > 1 && l.default.polyline(Z.map((e) => [e.lat, e.lon]), {
 		color: "#6f42c1",
 		weight: 4,
 		dashArray: "8 6"
@@ -11954,11 +11959,11 @@ function jd(e) {
 		lon: +e.lng.toFixed(7)
 	}), Td(), Ad(), $(), !0) : !1;
 }
-var Md = () => iu(q.version, "0.7.9");
+var Md = () => iu(K.version, "0.7.9");
 function Nd(e) {
-	nu.send(Md() ? `rtb|${Sd(e.name)}` : "rtb");
-	for (let t of e.pts) nu.send(`rta|${mu(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`);
-	nu.send("rte");
+	q.send(Md() ? `rtb|${Sd(e.name)}` : "rtb");
+	for (let t of e.pts) q.send(`rta|${mu(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`);
+	q.send("rte");
 }
 var Pd;
 function Fd() {
@@ -12005,7 +12010,7 @@ function Ld(e) {
 	$();
 }
 function Rd() {
-	Z.length && G.fitBounds(l.default.latLngBounds(Z.map((e) => [e.lat, e.lon])).pad(.2));
+	Z.length && W.fitBounds(l.default.latLngBounds(Z.map((e) => [e.lat, e.lon])).pad(.2));
 }
 var zd = (e) => String(e).replace(/[<&>"]/g, "");
 function Bd() {
@@ -12053,7 +12058,7 @@ function Hd(e, t) {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: e.name,
-		maxlength: String(Yl),
+		maxlength: String(Xl),
 		"aria-label": `Name von Punkt ${t + 1}`
 	});
 	n.addEventListener("input", () => {
@@ -12101,7 +12106,7 @@ function Ud() {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: X[hd].name,
-		maxlength: String(Yl),
+		maxlength: String(Xl),
 		"aria-label": "Name der Route",
 		placeholder: "Name der Route"
 	});
@@ -12133,7 +12138,7 @@ function Ud() {
 	}, f("i", { class: "fas fa-trash" }))), f("div", { class: "input-group input-group-sm mt-1" }, f("span", { class: "input-group-text" }, "Name"), t));
 }
 function Wd() {
-	let e = nu.connected, t = e && iu(q.version, "0.7.7");
+	let e = q.connected, t = e && iu(K.version, "0.7.7");
 	return Kd("route", "fa-map-signs", "Route planen", Z.length ? f("span", {
 		class: "badge",
 		style: "background:#6f42c1"
@@ -12152,14 +12157,14 @@ function Wd() {
 		class: "fas fa-info-circle text-muted",
 		title: "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Punkte deshalb an Abzweigungen setzen."
 	})), gd ? f("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null, f("div", {}, qd("Routen exportieren", "fa-file-export", "primary", Bd, !X.some((e) => e.pts.length)), qd("Routen importieren", "fa-file-import", "outline-secondary", Vd), qd("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
-		let e = Math.min(K.length, pd - Z.length);
-		for (let t of K.slice(0, e)) Z.push({
+		let e = Math.min(G.length, pd - Z.length);
+		for (let t of G.slice(0, e)) Z.push({
 			name: t.name,
 			lat: t.lat,
 			lon: t.lon
 		});
-		Td(), Ad(), $(), e < K.length && Q(`Nur ${e} Wegpunkte übernommen: eine Route hat höchstens ${pd} Punkte.`, !0);
-	}, !K.length || Z.length >= pd), qd("Punkte leeren", "fa-eraser", "outline-danger", () => {
+		Td(), Ad(), $(), e < G.length && Q(`Nur ${e} Wegpunkte übernommen: eine Route hat höchstens ${pd} Punkte.`, !0);
+	}, !G.length || Z.length >= pd), qd("Punkte leeren", "fa-eraser", "outline-danger", () => {
 		confirm(`Alle Punkte der Route „${X[hd].name}“ hier im Browser entfernen?`) && (Z.length = 0, Td(), Ad(), $());
 	}, !Z.length)), e && !t ? f("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.") : null, t && !Md() ? f("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null, Z.length ? f("ul", {
 		class: "list-group mt-2",
@@ -12185,8 +12190,8 @@ function Kd(e, t, n, r, ...i) {
 	}, f("i", { class: "fas " + t + " me-1" }), f("span", { class: "flex-grow-1" }, n), r ?? null, f("i", { class: "fas " + (a ? "fa-chevron-down" : "fa-chevron-up") + " small text-muted" })), ...a ? [] : i.filter(Boolean));
 }
 function Q(e, t = !1) {
-	let n = Xl.querySelector(".tk-msg");
-	n.replaceChildren(f("div", { class: "alert py-2 mb-2 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(Ql), Ql = setTimeout(() => n.replaceChildren(), t ? 2e4 : 6e3);
+	let n = Zl.querySelector(".tk-msg");
+	n.replaceChildren(f("div", { class: "alert py-2 mb-2 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout($l), $l = setTimeout(() => n.replaceChildren(), t ? 2e4 : 6e3);
 }
 var qd = (e, t, n, r, i = !1) => f("button", {
 	type: "button",
@@ -12195,52 +12200,52 @@ var qd = (e, t, n, r, i = !1) => f("button", {
 	disabled: i ? "" : null
 }, f("i", { class: "fas " + t + " me-1" }), e);
 function Jd() {
-	let e = iu(q.version, "0.7.7");
+	let e = iu(K.version, "0.7.7");
 	su([
 		"wp",
 		"tr",
 		...e ? ["rt"] : []
-	]), q.wpImport = !0, nu.send("wpl"), e && (vd = [], nu.send("rtl")), Hu = "", Gu = 0, nu.send("trk"), qu(), $();
+	]), K.wpImport = !0, q.send("wpl"), e && (vd = [], q.send("rtl")), Hu = "", Gu = 0, q.send("trk"), qu(), $();
 }
 async function Yd() {
-	let e = iu(q.version, "0.7.7");
+	let e = iu(K.version, "0.7.7");
 	su(["wp", ...e ? ["rt"] : []]), await lu(), e && Id();
 }
 async function Xd() {
 	if (!confirm("Alle Wegpunkte, Routen und den Track IM GERÄT löschen? Das lässt sich nicht rückgängig machen. Hier im Browser bleibt alles erhalten.")) return;
-	let e = iu(q.version, "0.7.7");
-	if (su(["trc", ...e ? ["rtd"] : []]), q.uploading = !0, $(), iu(q.version, "0.7.15")) nu.send("wpx");
-	else for (let e = (q.dev?.length ?? 0) - 1; e >= 0; e--) nu.send("wpd|" + e), await new Promise((e) => setTimeout(e, 300));
-	e && nu.send(Md() ? "rtd|" : "rtd"), nu.send("trc"), q.uploading = !1, q.dev = null, nu.send("wpl"), $();
+	let e = iu(K.version, "0.7.7");
+	if (su(["trc", ...e ? ["rtd"] : []]), K.uploading = !0, $(), iu(K.version, "0.7.15")) q.send("wpx");
+	else for (let e = (K.dev?.length ?? 0) - 1; e >= 0; e--) q.send("wpd|" + e), await new Promise((e) => setTimeout(e, 300));
+	e && q.send(Md() ? "rtd|" : "rtd"), q.send("trc"), K.uploading = !1, K.dev = null, q.send("wpl"), $();
 }
 function Zd() {
-	let e = nu.connected, t = q.uploading || yd || Hu !== null || !!au, n = q.dev ? `Auf dem Gerät: ${q.dev.length} von ${Jl} Wegpunkten.` : "Wegpunkte werden gelesen …";
-	return vl({
+	let e = q.connected, t = K.uploading || yd || Hu !== null || !!au, n = K.dev ? `Auf dem Gerät: ${K.dev.length} von ${Yl} Wegpunkten.` : "Wegpunkte werden gelesen …";
+	return yl({
 		connected: e,
-		busy: !!nu.device && !e,
-		status: q.status,
-		version: q.version,
-		host: q.host,
-		onHost: (e) => q.host = e,
+		busy: !!q.device && !e,
+		status: K.status,
+		version: K.version,
+		host: K.host,
+		onHost: (e) => K.host = e,
 		connect: async (e) => {
 			try {
-				e === "wlan" && localStorage.setItem("tk-wlan-host", q.host = sl(q.host)), await nu.connect(e, q.host);
+				e === "wlan" && localStorage.setItem("tk-wlan-host", K.host = cl(K.host)), await q.connect(e, K.host);
 			} catch (e) {
 				Q(e.unreachable ? e.message + " Gerät und Computer im selben WLAN, WLAN am Gerät an? Fragt der Browser nach „Geräten im lokalen Netzwerk“: Zulassen. Wurde das abgelehnt: Schloss-Symbol links neben der Adresszeile → Lokales Netzwerk → Zulassen, dann nochmal verbinden." : "Verbindung fehlgeschlagen: " + (e.message ?? e), !0);
 			}
 		},
-		disconnect: () => nu.disconnect(),
+		disconnect: () => q.disconnect(),
 		onError: (e) => Q(e, !0),
 		hint: "Optional: Gerät verbinden, um Wegpunkte, Routen und Track auszutauschen. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web.",
 		panel: [
-			_l(Hu !== null || q.wpImport ? "Wird gelesen …" : "Alles herunterladen (vom Gerät)", "fa-download", "outline-primary", Jd, t, "Wegpunkte, Routen und Track vom Gerät holen"),
-			_l(q.uploading || yd ? "Lädt …" : "Alles hochladen (ins Gerät)", "fa-upload", "primary", Yd, t || !K.length && !X.some((e) => e.pts.length), "Wegpunkte und Routen aufs Gerät laden"),
-			_l("Alles löschen (im Gerät)", "fa-trash", "outline-danger", Xd, t, "Wegpunkte, Routen und Track im Gerät löschen"),
+			vl(Hu !== null || K.wpImport ? "Wird gelesen …" : "Alles herunterladen (vom Gerät)", "fa-download", "outline-primary", Jd, t, "Wegpunkte, Routen und Track vom Gerät holen"),
+			vl(K.uploading || yd ? "Lädt …" : "Alles hochladen (ins Gerät)", "fa-upload", "primary", Yd, t || !G.length && !X.some((e) => e.pts.length), "Wegpunkte und Routen aufs Gerät laden"),
+			vl("Alles löschen (im Gerät)", "fa-trash", "outline-danger", Xd, t, "Wegpunkte, Routen und Track im Gerät löschen"),
 			f("div", { class: "form-text w-100 mt-1" }, n + " Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")
 		],
-		panelOpen: tu,
+		panelOpen: nu,
 		onPanel: (e) => {
-			tu = e, $();
+			nu = e, $();
 		}
 	});
 }
@@ -12249,13 +12254,13 @@ function Qd(e) {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: e.name,
-		maxlength: String(Yl),
+		maxlength: String(Xl),
 		"aria-label": "Name des Wegpunkts"
 	});
 	return t.addEventListener("input", () => {
 		e.name = mu(t.value), fu();
 	}), t.addEventListener("change", () => xu()), f("li", {
-		class: "list-group-item px-2 py-1" + (e.id === $l ? " active" : ""),
+		class: "list-group-item px-2 py-1" + (e.id === eu ? " active" : ""),
 		"data-wp": e.id
 	}, f("div", { class: "d-flex gap-1 align-items-center" }, t, f("button", {
 		type: "button",
@@ -12269,24 +12274,24 @@ function Qd(e) {
 		title: "Löschen",
 		"aria-label": "Löschen",
 		onclick: () => {
-			K = K.filter((t) => t !== e), fu(), xu(), $();
+			G = G.filter((t) => t !== e), fu(), xu(), $();
 		}
-	}, f("i", { class: "fas fa-trash" }))), f("div", { class: "small " + (e.id === $l ? "" : "text-muted") }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`));
+	}, f("i", { class: "fas fa-trash" }))), f("div", { class: "small " + (e.id === eu ? "" : "text-muted") }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`));
 }
 function $() {
-	let e = Xl.querySelector(".tk-side");
+	let e = Zl.querySelector(".tk-side");
 	if (!e) return;
 	let t = e.querySelector(".list-group")?.scrollTop ?? 0;
-	Xl.querySelector(".tk-devbar-slot")?.replaceChildren(Zd()), e.replaceChildren(Kd("wps", "fa-map-marker-alt", "Wegpunkte", f("span", { class: "badge text-bg-primary" }, String(K.length)), f("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), f("div", {}, qd("Wegpunkte exportieren", "fa-file-export", "primary", vu, !K.length), qd("Wegpunkte importieren", "fa-file-import", "outline-secondary", yu), qd(eu ? "Alle zeigen" : "Alle verstecken", eu ? "fa-eye" : "fa-eye-slash", "outline-secondary", () => {
-		eu = !eu, xu(), eu || Cu(), $();
-	}, !K.length), K.length ? qd("Alle löschen", "fa-trash", "outline-danger", () => {
-		Xl.querySelector(".tk-confirm") ? (K = [], fu(), xu(), $()) : (Q("Nochmal auf „Alle löschen“ klicken, um alle Wegpunkte in diesem Browser zu entfernen. Das Gerät bleibt unverändert.", !0), Xl.querySelector(".tk-msg").firstChild.classList.add("tk-confirm"));
-	}) : null), K.length ? f("ul", {
+	Zl.querySelector(".tk-devbar-slot")?.replaceChildren(Zd()), e.replaceChildren(Kd("wps", "fa-map-marker-alt", "Wegpunkte", f("span", { class: "badge text-bg-primary" }, String(G.length)), f("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), f("div", {}, qd("Wegpunkte exportieren", "fa-file-export", "primary", vu, !G.length), qd("Wegpunkte importieren", "fa-file-import", "outline-secondary", yu), qd(tu ? "Alle zeigen" : "Alle verstecken", tu ? "fa-eye" : "fa-eye-slash", "outline-secondary", () => {
+		tu = !tu, xu(), tu || Cu(), $();
+	}, !G.length), G.length ? qd("Alle löschen", "fa-trash", "outline-danger", () => {
+		Zl.querySelector(".tk-confirm") ? (G = [], fu(), xu(), $()) : (Q("Nochmal auf „Alle löschen“ klicken, um alle Wegpunkte in diesem Browser zu entfernen. Das Gerät bleibt unverändert.", !0), Zl.querySelector(".tk-msg").firstChild.classList.add("tk-confirm"));
+	}) : null), G.length ? f("ul", {
 		class: "list-group mt-2",
 		style: "max-height:50vh;overflow:auto"
-	}, ...K.map(Qd)) : f("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben.")), Wd(), dd(), Ru());
+	}, ...G.map(Qd)) : f("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben.")), Wd(), dd(), Ru());
 	let n = e.querySelector(".list-group");
-	n && (n.scrollTop = t), rf();
+	n && (n.scrollTop = t), df();
 }
 function $d(e) {
 	if (Pu(e) || jd(e)) return;
@@ -12296,31 +12301,58 @@ function $d(e) {
 		lat: +e.lat.toFixed(7),
 		lon: +e.lng.toFixed(7)
 	};
-	K.push(t), fu(), Su(t.id);
+	G.push(t), fu(), Su(t.id);
 }
 function ef() {
 	return J.area?.pick ? J.corners.length ? "Ecke 2 hier setzen" : "Ecke 1 hier setzen" : gd ? "Routenpunkt hier setzen" : null;
 }
-var tf = -1;
-function nf() {
-	let e = Xl?.querySelector(".tk-jump");
+var tf = () => q.connected && iu(K.version, "0.7.15"), nf = null, rf = null, af = !1;
+function of(e) {
+	let t = e[1] * 1e-7, n = e[2] * 1e-7;
+	if (!t && !n) {
+		af && Q("Das Gerät hat noch keine GPS-Position" + (+e[4] ? ` (${e[4]} Satelliten)` : "") + ". Bitte draußen kurz warten.", !0), af = !1;
+		return;
+	}
+	let r = [t, n];
+	nf ? nf.setLatLng(r) : nf = l.default.circleMarker(r, {
+		radius: 9,
+		color: "#fff",
+		weight: 3,
+		fillColor: "#0d6efd",
+		fillOpacity: 1
+	}).bindTooltip("Gerät (live)").addTo(W), nf.setStyle({ fillColor: e[3] === "1" ? "#0d6efd" : "#6c757d" }), af && W.setView(r, Math.max(W.getZoom(), 16)), af = !1;
+}
+function sf() {
+	if (tf()) {
+		af = !0, q.send("pos"), clearInterval(rf), rf = setInterval(() => q.connected ? q.send("pos") : cf(), 5e3);
+		return;
+	}
+	let e = Y?.pts?.at(-1);
+	e && W.setView([e[0], e[1]], Math.max(W.getZoom(), 16));
+}
+function cf() {
+	clearInterval(rf), rf = null, nf?.remove(), nf = null;
+}
+var lf = -1;
+function uf() {
+	let e = Zl?.querySelector(".tk-jump");
 	if (!e) return;
-	let t = Y?.pts?.at(-1);
-	e.replaceChildren(t ? qd("Spring zum Standort", "fa-location-arrow", "outline-primary", () => G.setView([t[0], t[1]], Math.max(G.getZoom(), 16))) : null, K.length ? qd(tf >= 0 && K.length > 1 ? `Spring zu Wegpunkten (${tf % K.length + 1}/${K.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
-		tf = (tf + 1) % K.length, Su(K[tf].id, !0);
+	let t = tf() || Y?.pts?.length;
+	e.replaceChildren(t ? qd("Spring zum Standort", "fa-location-arrow", "outline-primary", sf) : null, G.length ? qd(lf >= 0 && G.length > 1 ? `Spring zu Wegpunkten (${lf % G.length + 1}/${G.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
+		lf = (lf + 1) % G.length, Su(G[lf].id, !0);
 	}) : null);
 }
-function rf() {
-	let e = Xl?.querySelector(".tk-mapbox");
+function df() {
+	let e = Zl?.querySelector(".tk-mapbox");
 	if (!e) return;
 	let t = ef();
 	e.classList.toggle("tk-aim", !!t);
 	let n = e.querySelector(".tk-aim-btn");
-	n && (n.lastChild.textContent = t ?? "", n.style.display = t ? "" : "none"), nf();
+	n && (n.lastChild.textContent = t ?? "", n.style.display = t ? "" : "none"), uf();
 }
-var af = "\n.tk-mapbox{position:relative}\n.tk-mapbox .leaflet-container,.tk-mapbox .leaflet-grab{cursor:crosshair}\n.tk-mapbox .leaflet-dragging .leaflet-grab{cursor:grabbing}\n.tk-mapbox .tk-cross,.tk-mapbox .tk-aim-btn{display:none}\n.tk-mapbox.tk-aim .tk-cross{display:block;position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;z-index:500;pointer-events:none;\n background:linear-gradient(#dc3545,#dc3545) center/2px 100% no-repeat,linear-gradient(#dc3545,#dc3545) center/100% 2px no-repeat;\n border:2px solid #dc3545;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8)}\n.tk-mapbox.tk-aim .tk-aim-btn{display:inline-block;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500}\n.tk-more{position:relative}.tk-more>summary{list-style:none}.tk-more>summary::-webkit-details-marker{display:none}\n";
-function of(e) {
-	Xl = e, document.getElementById("tk-leaflet-css") || document.head.append(f("style", { id: "tk-leaflet-css" }, u + af));
+var ff = "\n.tk-mapbox{position:relative}\n.tk-mapbox .leaflet-container,.tk-mapbox .leaflet-grab{cursor:crosshair}\n.tk-mapbox .leaflet-dragging .leaflet-grab{cursor:grabbing}\n.tk-mapbox .tk-cross,.tk-mapbox .tk-aim-btn{display:none}\n.tk-mapbox.tk-aim .tk-cross{display:block;position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;z-index:500;pointer-events:none;\n background:linear-gradient(#dc3545,#dc3545) center/2px 100% no-repeat,linear-gradient(#dc3545,#dc3545) center/100% 2px no-repeat;\n border:2px solid #dc3545;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8)}\n.tk-mapbox.tk-aim .tk-aim-btn{display:inline-block;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500}\n.tk-more{position:relative}.tk-more>summary{list-style:none}.tk-more>summary::-webkit-details-marker{display:none}\n";
+function pf(e) {
+	Zl = e, document.getElementById("tk-leaflet-css") || document.head.append(f("style", { id: "tk-leaflet-css" }, u + ff));
 	let t = f("input", {
 		type: "search",
 		class: "form-control form-control-sm",
@@ -12332,7 +12364,7 @@ function of(e) {
 		class: "border rounded",
 		style: "height:70vh;min-height:380px"
 	});
-	Xl.replaceChildren(f("div", { class: "tk-devbar-slot" }), f("div", { class: "tk-msg" }), f("div", { class: "row g-3" }, f("div", { class: "col-lg-8" }, f("div", { class: "input-group input-group-sm mb-2" }, t, f("button", {
+	Zl.replaceChildren(f("div", { class: "tk-devbar-slot" }), f("div", { class: "tk-msg" }), f("div", { class: "row g-3" }, f("div", { class: "col-lg-8" }, f("div", { class: "input-group input-group-sm mb-2" }, t, f("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
 		onclick: () => wu(t.value)
@@ -12342,13 +12374,13 @@ function of(e) {
 	}), f("button", {
 		type: "button",
 		class: "btn btn-danger btn-sm shadow tk-aim-btn",
-		onclick: () => G && $d(G.getCenter())
-	}, f("i", { class: "fas fa-crosshairs me-1" }), "")), f("div", { class: "tk-jump" }), f("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), f("div", { class: "col-lg-4 tk-side" }))), G = l.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), l.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+		onclick: () => W && $d(W.getCenter())
+	}, f("i", { class: "fas fa-crosshairs me-1" }), "")), f("div", { class: "tk-jump" }), f("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), f("div", { class: "col-lg-4 tk-side" }))), W = l.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), l.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 		maxZoom: 19,
 		attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
-	}).addTo(G), Zl = l.default.layerGroup().addTo(G), G.on("click", (e) => $d(e.latlng)), xu(), Ad(), Y ? cd(!0) : K.length && Cu(), $(), Y && Uu && ld(Uu), window.addEventListener("storage", (e) => {
+	}).addTo(W), Ql = l.default.layerGroup().addTo(W), W.on("click", (e) => $d(e.latlng)), xu(), Ad(), Y ? cd(!0) : G.length && Cu(), $(), Y && Uu && ld(Uu), window.addEventListener("storage", (e) => {
 		e.key === zu && (Y = Ju(), Uu = 0, cd(!0), $());
 	});
 }
-var sf = document.getElementById("tk-map");
-sf && of(sf);
+var mf = document.getElementById("tk-map");
+mf && pf(mf);

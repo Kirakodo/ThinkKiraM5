@@ -8,6 +8,7 @@ import { ESPLoader, Transport } from "esptool-js";
 import { el, fehlerText, deFehler } from "./form.js";
 import { readBootInfo, readRuntimeInfo } from "./deviceinfo.js";
 import { closePort } from "./serial.js";
+import { deviceBar } from "./devicebar.js";
 
 let root, fw, manifest;
 let busy = false;
@@ -95,9 +96,69 @@ async function loadManifest() {
 }
 
 // Port wählen, mit dem ESP32-S3 im Bootmodus verbinden. Gibt { loader, transport } zurück.
-async function connect() {
-  setStatus("Port auswählen …");
+// Gewählter USB-Port (Geräte-Leiste „USB“); null = nicht verbunden
+let dev = null, panelOpen = true;
+async function pickPort() {
   const port = await navigator.serial.requestPort();
+  const i = port.getInfo?.() ?? {};
+  dev = { port, vid: i.usbVendorId, pid: i.usbProductId };
+  renderBar();
+  return port;
+}
+// Nach einem Neustart meldet sich das Gerät per USB neu an: dann den Port mit gleicher Kennung wieder nehmen
+async function devicePort() {
+  if (!dev) return pickPort();
+  const ports = await navigator.serial.getPorts();
+  if (ports.includes(dev.port)) return dev.port;
+  const same = ports.find((p) => {
+    const i = p.getInfo?.() ?? {};
+    return i.usbVendorId === dev.vid && i.usbProductId === dev.pid;
+  });
+  if (same) return (dev.port = same);
+  return pickPort();
+}
+function disconnectBar() {
+  if (busy) return;
+  dev = null;
+  lastInfo = [];
+  ui.info.replaceChildren();
+  setStatus("");
+  renderBar();
+}
+function renderBar() {
+  if (!ui.bar0) return;
+  ui.bar0.replaceChildren(
+    deviceBar({
+      connected: !!dev,
+      busy: false,
+      status: dev ? "verbunden (USB)" : "nicht verbunden",
+      kinds: ["serial"],
+      connect: async () => {
+        try {
+          await pickPort();
+          setStatus("Gerät gewählt. Jetzt oben eine Aktion wählen.");
+        } catch (e) {
+          if (e?.name !== "NotFoundError") setStatus(errorText(e), "bad");
+        }
+      },
+      disconnect: disconnectBar,
+      onError: (t) => setStatus(t, "bad"),
+      hint: "ThinkNode M5 per USB-C anschließen und „USB“ klicken. Danach erscheinen die Aktionen.",
+      panelTitle: "Mit dem Gerät",
+      panel: [ui.btn, ui.read, ui.backup, ui.restore, ui.logBtn].map((b) => (b.classList.add("btn-sm", "me-2", "mt-2"), b)),
+      panelOpen,
+      onPanel: (v) => {
+        panelOpen = v;
+        renderBar();
+      },
+    }),
+  );
+  setBusy(busy);
+}
+
+async function connect() {
+  setStatus("Verbinde …");
+  const port = await devicePort();
   if (port.readable || port.writable) await closePort(port); // von einem früheren Versuch noch offen
   setStatus("Verbinde mit dem Gerät …");
   const transport = new Transport(port, false);
@@ -369,7 +430,7 @@ const logLines = [];
 async function logToggle() {
   if (logPort) return logStop();
   try {
-    logPort = await navigator.serial.requestPort();
+    logPort = await devicePort();
     if (logPort.readable) await closePort(logPort);
     await logPort.open({ baudRate: 115200 });
   } catch (e) {
@@ -450,7 +511,9 @@ export function mount(target = "#tk-loader") {
   ui.bar = el("div", { class: "progress-bar", style: "width:0%" });
   ui.progress = el("div", { class: "progress mt-3 d-none", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0" }, ui.bar);
 
+  ui.bar0 = el("div");
   const kids = [
+    ui.bar0,
     !("serial" in navigator)
       ? el("div", { class: "alert alert-warning" }, icon("exclamation-triangle"), "Dieser Browser kann keine USB-Geräte ansprechen. Bitte Chrome oder Edge am PC nutzen.")
       : null,
@@ -459,9 +522,9 @@ export function mount(target = "#tk-loader") {
       "ol",
       {},
       el("li", {}, "Chrome oder Edge am PC verwenden."),
-      el("li", {}, "ThinkNode M5 per USB-C anschließen."),
+      el("li", {}, "ThinkNode M5 per USB-C anschließen, oben „USB“ klicken und den Port wählen."),
       el("li", {}, "Vor dem ersten Aufspielen am besten „Backup erstellen“."),
-      el("li", {}, "Firmware wählen (normalerweise die neueste ThinkKira), dann „Installieren / Aktualisieren“ klicken und den Port wählen."),
+      el("li", {}, "Firmware wählen (normalerweise die neueste ThinkKira), dann oben „Installieren / Aktualisieren“ klicken."),
     ),
     el("label", { class: "form-label", for: "tk-src" }, "Firmware"),
     ui.src,
@@ -474,7 +537,7 @@ export function mount(target = "#tk-loader") {
       el("label", { class: "form-check-label", for: "tk-erase" }, "Gerät vorher komplett löschen (löscht alle Einstellungen)"),
       ui.eraseHint,
     ),
-    el("div", { class: "d-flex flex-wrap gap-2" }, ui.btn, ui.read, ui.backup, ui.restore, ui.logBtn),
+
     el(
       "p",
       { class: "form-text mb-0 mt-2" },
@@ -487,6 +550,7 @@ export function mount(target = "#tk-loader") {
     ui.info,
   ];
   root.replaceChildren(...kids.filter(Boolean));
+  renderBar();
   setBusy(false);
   loadManifest();
 }

@@ -217,6 +217,7 @@ class FakePort {
         mg: ["M|" + (this.menu ?? "P5\nIsys.info|Info\n"), "M|end"],
         me: ["M|ok"],
         trc: ["t|cleared"],
+        pos: ["P|523906000|130645000|1|9|1764300000"],
         trk: (() => {
           // kleiner Rundweg in Potsdam, 40 Punkte im 30-s-Abstand, in Stücken wie das Gerät
           const rows = Array.from({ length: 40 }, (_, i) => `${Math.round(523906000 + 40000 * Math.sin(i / 6.4))},${Math.round(130645000 + 60000 * (1 - Math.cos(i / 6.4)))},${1764300000 + 30 * i}\n`).join("");

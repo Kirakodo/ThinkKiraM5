@@ -31,6 +31,7 @@ const link = new KiraLink(onDeviceText, (text, ok) => {
   trackBuf = null; // Verbindung neu/weg: eine laufende Abfrage ist hinfällig
   bulk = null;
   live.wpImport = false;
+  if (!ok) stopPos();
   if (ok) ["get", "wpl"].forEach((c) => link.send(c));
   renderSide();
   if (text.startsWith("Verbindung verloren")) msg(text + " Bitte neu verbinden.", true);
@@ -49,6 +50,7 @@ function onDeviceText(text) {
     }
   } else if (f[0] === "p") live.buf.push({ name: f[2], lat: +f[3] * 1e-7, lon: +f[4] * 1e-7 });
   else if (f[0] === "t") return onTrackChunk(text.slice(2));
+  else if (f[0] === "P") return onPos(f);
   else if (f[0] === "R") return onRouteText(f);
   else if (f[0] === "err") {
     routeBusy = false;
@@ -1297,16 +1299,50 @@ function aimText() {
   if (routePlan) return "Routenpunkt hier setzen";
   return null;
 }
-// Knöpfe unter der Karte: zum aktuellen Standort (letzter Track-Punkt) und reihum zu den Wegpunkten
+// Live-Position vom Gerät (Befehl pos → P|lat_i|lon_i|fix|sats|zeit, ab 0.7.15). Nach „Spring zum Standort“
+// alle 5 s neu, solange verbunden; der Punkt auf der Karte folgt.
+const hasPos = () => link.connected && versionAtLeast(live.version, "0.7.15");
+let posMarker = null, posTimer = null, posJump = false;
+function onPos(f) {
+  const lat = +f[1] * 1e-7, lon = +f[2] * 1e-7;
+  if (!lat && !lon) {
+    if (posJump) msg("Das Gerät hat noch keine GPS-Position" + (+f[4] ? ` (${f[4]} Satelliten)` : "") + ". Bitte draußen kurz warten.", true);
+    posJump = false;
+    return;
+  }
+  const ll = [lat, lon];
+  if (!posMarker) posMarker = L.circleMarker(ll, { radius: 9, color: "#fff", weight: 3, fillColor: "#0d6efd", fillOpacity: 1 }).bindTooltip("Gerät (live)").addTo(map);
+  else posMarker.setLatLng(ll);
+  posMarker.setStyle({ fillColor: f[3] === "1" ? "#0d6efd" : "#6c757d" }); // grau = keine aktuelle Fix
+  if (posJump) map.setView(ll, Math.max(map.getZoom(), 16));
+  posJump = false;
+}
+function jumpToPos() {
+  if (hasPos()) {
+    posJump = true;
+    link.send("pos");
+    clearInterval(posTimer);
+    posTimer = setInterval(() => (link.connected ? link.send("pos") : stopPos()), 5000);
+    return;
+  }
+  const p = track?.pts?.at(-1);
+  if (p) map.setView([p[0], p[1]], Math.max(map.getZoom(), 16));
+}
+function stopPos() {
+  clearInterval(posTimer);
+  posTimer = null;
+  posMarker?.remove();
+  posMarker = null;
+}
+
+// Knöpfe unter der Karte: Standort (live vom Gerät, sonst letzter Track-Punkt) und reihum zu den Wegpunkten
 let jumpIdx = -1;
 function updateJump() {
   const bar = root?.querySelector(".tk-jump");
   if (!bar) return;
-  const pos = track?.pts?.at(-1);
+  const can = hasPos() || track?.pts?.length;
   bar.replaceChildren(
-    pos
-      ? button("Spring zum Standort", "fa-location-arrow", "outline-primary", () => map.setView([pos[0], pos[1]], Math.max(map.getZoom(), 16)))
-      : null,
+    can ? button("Spring zum Standort", "fa-location-arrow", "outline-primary", jumpToPos) : null,
     wps.length
       ? button(jumpIdx >= 0 && wps.length > 1 ? `Spring zu Wegpunkten (${(jumpIdx % wps.length) + 1}/${wps.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
           jumpIdx = (jumpIdx + 1) % wps.length;

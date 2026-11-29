@@ -2,6 +2,9 @@
 #ifdef THINKKIRA
 #include "KiraDiag.h"
 #include "KiraModule.h"
+#include "KiraGps.h"
+#include "GPSStatus.h"
+#include "main.h"
 #include "RTC.h"
 #include <algorithm>
 #include <deque>
@@ -86,6 +89,14 @@ void KiraModule::handleLocal(char *cmd)
     else if (!strncmp(cmd, "wpa|", 4) || !strncmp(cmd, "wpr|", 4) || !strncmp(cmd, "wpd|", 4) || !strncmp(cmd, "wps|", 4) ||
              !strncmp(cmd, "wpg|", 4) || !strncmp(cmd, "wpq|", 4))
         waypointCommand(cmd);
+    else if (!strcmp(cmd, "pos")) { // Live-Position für die Karte (ab 0.7.15): P|lat_i|lon_i|fix|sats|zeit
+        ThinkKira::gpsFastFor(30000);
+        char b[80];
+        snprintf(b, sizeof(b), "P|%ld|%ld|%d|%u|%lu", (long)localPosition.latitude_i, (long)localPosition.longitude_i,
+                 gpsStatus && gpsStatus->getHasLock() ? 1 : 0, gpsStatus ? (unsigned)gpsStatus->getNumSatellites() : 0u,
+                 (unsigned long)localPosition.time);
+        reply(b);
+    }
     else if (!strcmp(cmd, "trk"))
         sendTrack();
     // Routen mit Namen: rtb|Name, rta|punkt|lat_i|lon_i …, rte → R|ok|punkte|routen;
