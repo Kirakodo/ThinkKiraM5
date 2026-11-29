@@ -1297,13 +1297,35 @@ function aimText() {
   if (routePlan) return "Routenpunkt hier setzen";
   return null;
 }
+// Knöpfe unter der Karte: zum aktuellen Standort (letzter Track-Punkt) und reihum zu den Wegpunkten
+let jumpIdx = -1;
+function updateJump() {
+  const bar = root?.querySelector(".tk-jump");
+  if (!bar) return;
+  const pos = track?.pts?.at(-1);
+  bar.replaceChildren(
+    pos
+      ? button("Spring zum Standort", "fa-location-arrow", "outline-primary", () => map.setView([pos[0], pos[1]], Math.max(map.getZoom(), 16)))
+      : null,
+    wps.length
+      ? button(jumpIdx >= 0 && wps.length > 1 ? `Spring zu Wegpunkten (${(jumpIdx % wps.length) + 1}/${wps.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
+          jumpIdx = (jumpIdx + 1) % wps.length;
+          select(wps[jumpIdx].id, true);
+        })
+      : null,
+  );
+}
 function updateAim() {
   const box = root?.querySelector(".tk-mapbox");
   if (!box) return;
   const t = aimText();
   box.classList.toggle("tk-aim", !!t);
   const b = box.querySelector(".tk-aim-btn");
-  if (b) b.lastChild.textContent = t ?? "";
+  if (b) {
+    b.lastChild.textContent = t ?? "";
+    b.style.display = t ? "" : "none"; // auch wenn die Seite die Regel oben überschreibt: leer nie zeigen
+  }
+  updateJump();
 }
 const MAP_CSS = `
 .tk-mapbox{position:relative}
@@ -1339,6 +1361,7 @@ function mount(r) {
           el("div", { class: "tk-cross", "aria-hidden": "true" }),
           el("button", { type: "button", class: "btn btn-danger btn-sm shadow tk-aim-btn", onclick: () => map && mapAction(map.getCenter()) }, el("i", { class: "fas fa-crosshairs me-1" }), ""),
         ),
+        el("div", { class: "tk-jump" }),
         el("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert."),
       ),
       el("div", { class: "col-lg-4 tk-side" }),
