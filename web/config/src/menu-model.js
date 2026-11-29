@@ -95,16 +95,9 @@ P4
 Inodes.list|Knoten wählen …
 Iping|Reichweitentest (Ping)
 P6
-SNavigation zu …
-Inav.towp|
-Inav.tonode|
-Inav.route|
-E
-Inav.pause|
-Inav.stop|
-Ipage.nav|
-Ipage.map|
 Inav.wpsave|Wegpunkt hier speichern
+Iwp.manage|Wegpunkte verwalten
+Inav.track|
 P5
 Isys.update|
 SFunk

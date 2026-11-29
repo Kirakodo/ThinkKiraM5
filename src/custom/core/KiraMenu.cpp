@@ -54,16 +54,9 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Inodes.list|Knoten wählen …\n"
                                  "Iping|Reichweitentest (Ping)\n"
                                  "P6\n"
-                                 "SNavigation zu …\n"
-                                 "Inav.towp|\n"
-                                 "Inav.tonode|\n"
-                                 "Inav.route|\n"
-                                 "E\n"
-                                 "Inav.pause|\n"
-                                 "Inav.stop|\n"
-                                 "Ipage.nav|\n"
-                                 "Ipage.map|\n"
                                  "Inav.wpsave|Wegpunkt hier speichern\n"
+                                 "Iwp.manage|Wegpunkte verwalten\n"
+                                 "Inav.track|\n"
                                  "P5\n"
                                  "Isys.update|\n"
                                  "SFunk\n"
@@ -121,6 +114,7 @@ static const char *const OLD_DEFAULTS[] = {
     "update,sys.reboot,sys.off,E",
     "6:nav.goto,nav.wpsave,nav.stop",
     "6:nav.goto,nav.route,nav.wpsave,nav.stop",
+    "6:S,nav.towp,nav.tonode,nav.route,E,nav.pause,nav.stop,page.nav,page.map,nav.wpsave",
 };
 
 static std::string signature(const std::vector<MenuEntry> &list)

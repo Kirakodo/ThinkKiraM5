@@ -107,7 +107,7 @@ Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen S
 4. **Karte**: Zoom, Verschieben, Wegpunkt setzen, Ausrichtung, Karte folgt
 5. **Knoten**: Nachricht senden, als Ziel wählen, Favorit, Trace Route, Signal-Info
 6. **Einstellungen**: Update (ganz oben), Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Neustart, Ausschalten)
-7. **Kompass**: großer Kompass mit Ziel; Menü: Navigation zu …, pausieren, stoppen, zur Navigation, zur Karte, Wegpunkt speichern
+7. **Kompass**: großer Kompass mit Ziel; Menü: Wegpunkt hier speichern, Wegpunkte verwalten, Track starten/stoppen
 
 ## Webseite: Loader, Konfigurator, Designer, Karte
 
