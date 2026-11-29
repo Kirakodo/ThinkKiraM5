@@ -11637,7 +11637,7 @@ function c1(e, t = !1) {
 function l1(e) {
 	a1 = e;
 	let t = "serial" in navigator, n = Q.src?.value || "tk:latest";
-	Q.btn.disabled = e || !t || n === "tk:latest" && !i1 || n === "file" && !Q.own.files?.[0], Q.backup.disabled = e || !t, Q.restore.disabled = e || !t, Q.read.disabled = e || !t, Q.logBtn && (Q.logBtn.disabled = e && !z1 || !t);
+	Q.btn.disabled = e || !t || n === "tk:latest" && !i1 || n === "file" && !Q.own.files?.[0], Q.backup.disabled = e || !t, Q.restore.disabled = e || !t, Q.read.disabled = e || !t, Q.logBtn && (Q.logBtn.disabled = e && !V1 || !t);
 }
 var u1 = [];
 function d1(e, t = !1) {
@@ -11879,30 +11879,56 @@ function R1() {
 		await T1(r.loader, n, 0, !1), await S1(r), t(null), f1(), $("Backup „" + e.name + "“ wurde zurückgespielt. Das Gerät startet neu, die Verbindung ist getrennt.", "ok");
 	});
 }
-var z1 = null, B1 = null, V1 = [];
-async function H1() {
-	if (z1) return U1();
+var z1 = null, B1 = null, V1 = !1, H1 = null, U1 = [];
+function W1(e) {
+	U1.push((/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE") + "  " + e.replace(/\x1b\[[0-9;]*m/g, "")), U1.length > 2e3 && U1.splice(0, U1.length - 2e3), Q.logPre.textContent = U1.slice(-300).join("\n"), Q.logPre.scrollTop = Q.logPre.scrollHeight;
+}
+async function G1() {
+	for (let e = 0; e < 240 && V1; e++) {
+		let e = (await navigator.serial.getPorts()).find((e) => {
+			let t = e.getInfo?.() ?? {};
+			return e === z1 || H1 && t.usbVendorId === H1.vid && t.usbProductId === H1.pid;
+		});
+		if (e) try {
+			return e.readable && await L_(e), await e.open({ baudRate: 115200 }), e;
+		} catch {}
+		await new Promise((e) => setTimeout(e, 500));
+	}
+	return null;
+}
+async function K1() {
+	if (V1) return q1();
 	try {
-		z1 = await v1(), z1.readable && await L_(z1), await z1.open({ baudRate: 115200 });
+		z1 = await v1();
+		let e = z1.getInfo?.() ?? {};
+		H1 = e.usbVendorId ? {
+			vid: e.usbVendorId,
+			pid: e.usbProductId
+		} : null, z1.readable && await L_(z1), await z1.open({ baudRate: 115200 });
 	} catch (e) {
 		return z1 = null, $("Log: " + C1(e), "error");
 	}
-	l1(!0), Q.logBtn.disabled = !1, Q.logBtn.lastChild.textContent = "Log beenden", Q.logBox.classList.remove("d-none");
-	let e = new TextDecoder(), t = "";
-	B1 = z1.readable.getReader();
-	try {
-		for (;;) {
-			let { value: n, done: r } = await B1.read();
-			if (r) break;
-			let i = (t + e.decode(n, { stream: !0 })).split(/\r?\n/);
-			t = i.pop();
-			for (let e of i) V1.push((/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE") + "  " + e.replace(/\x1b\[[0-9;]*m/g, ""));
-			V1.length > 2e3 && V1.splice(0, V1.length - 2e3), Q.logPre.textContent = V1.slice(-300).join("\n"), Q.logPre.scrollTop = Q.logPre.scrollHeight;
-		}
-	} catch {}
-	await U1();
+	for (V1 = !0, l1(!0), Q.logBtn.disabled = !1, Q.logBtn.lastChild.textContent = "Log beenden", Q.logBox.classList.remove("d-none"); V1 && z1;) {
+		let e = new TextDecoder(), t = "";
+		B1 = z1.readable.getReader();
+		try {
+			for (;;) {
+				let { value: n, done: r } = await B1.read();
+				if (r) break;
+				let i = (t + e.decode(n, { stream: !0 })).split(/\r?\n/);
+				t = i.pop(), i.forEach(W1);
+			}
+		} catch {}
+		try {
+			B1.releaseLock();
+		} catch {}
+		if (B1 = null, !V1) break;
+		W1("--- Verbindung weg (Neustart?), Log wartet auf das Gerät ---"), await L_(z1), z1 = await G1(), z1 && W1("--- wieder verbunden ---");
+	}
+	V1 && await q1();
 }
-async function U1() {
+async function q1() {
+	V1 = !1;
 	let e = z1;
 	z1 = null;
 	try {
@@ -11913,10 +11939,10 @@ async function U1() {
 	} catch {}
 	B1 = null, await L_(e), Q.logBtn.lastChild.textContent = "Log mitlesen", l1(!1);
 }
-function W1() {
-	P1(new TextEncoder().encode(V1.join("\n") + "\n"), "thinkkira-log.txt");
+function J1() {
+	P1(new TextEncoder().encode(U1.join("\n") + "\n"), "thinkkira-log.txt");
 }
-function G1(e = "#tk-loader") {
+function Y1(e = "#tk-loader") {
 	if (n1 = typeof e == "string" ? document.querySelector(e) : e, !n1) return;
 	r1 = n1.dataset.firmware || window.TK_FIRMWARE_PHP || "firmware.php", n1.classList.add("tk-loader");
 	let t = (e) => N("i", { class: "fas fa-" + e + " me-1" });
@@ -11953,14 +11979,14 @@ function G1(e = "#tk-loader") {
 	}, t("info-circle"), "Gerät auslesen"), Q.info = N("div"), Q.logBtn = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: H1
+		onclick: K1
 	}, t("terminal"), "Log mitlesen"), Q.logPre = N("pre", {
 		class: "border rounded p-2 small mb-1",
 		style: "max-height:40vh;overflow:auto;white-space:pre-wrap"
 	}), Q.logBox = N("div", { class: "mt-3 d-none" }, N("h6", { class: "fw-bold" }, "Geräte-Log"), Q.logPre, N("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
-		onclick: W1
+		onclick: J1
 	}, t("file-download"), "Log als Datei speichern")), Q.restore = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
@@ -12008,5 +12034,5 @@ function G1(e = "#tk-loader") {
 	];
 	n1.replaceChildren(...n.filter(Boolean)), b1(), l1(!1), m1();
 }
-typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => G1()) : G1());
-export { G1 as mount };
+typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => Y1()) : Y1());
+export { Y1 as mount };

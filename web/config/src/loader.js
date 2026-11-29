@@ -37,7 +37,7 @@ function setBusy(b) {
   ui.backup.disabled = b || !usb;
   ui.restore.disabled = b || !usb;
   ui.read.disabled = b || !usb;
-  if (ui.logBtn) ui.logBtn.disabled = (b && !logPort) || !usb;
+  if (ui.logBtn) ui.logBtn.disabled = (b && !logOn) || !usb;
 }
 
 // ---------- Geräte-Infos anzeigen ----------
@@ -425,40 +425,76 @@ function restoreFile() {
 
 
 // ---------- Geräte-Log mitlesen (z. B. Updater: der zeigt auf dem Display nichts) ----------
-let logPort = null, logReader = null;
+// Startet das Gerät neu, meldet sich der USB-Anschluss kurz ab: dann wartet das Log und liest danach weiter.
+let logPort = null, logReader = null, logOn = false, logId = null;
 const logLines = [];
+function logAdd(l) {
+  logLines.push(new Date().toLocaleTimeString("de-DE") + "  " + l.replace(/\x1b\[[0-9;]*m/g, ""));
+  if (logLines.length > 2000) logLines.splice(0, logLines.length - 2000);
+  ui.logPre.textContent = logLines.slice(-300).join("\n");
+  ui.logPre.scrollTop = ui.logPre.scrollHeight;
+}
+async function logFindPort() {
+  for (let i = 0; i < 240 && logOn; i++) {
+    const p = (await navigator.serial.getPorts()).find((x) => {
+      const n = x.getInfo?.() ?? {};
+      return x === logPort || (logId && n.usbVendorId === logId.vid && n.usbProductId === logId.pid);
+    });
+    if (p) {
+      try {
+        if (p.readable) await closePort(p);
+        await p.open({ baudRate: 115200 });
+        return p;
+      } catch {}
+    }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  return null;
+}
 async function logToggle() {
-  if (logPort) return logStop();
+  if (logOn) return logStop();
   try {
     logPort = await devicePort();
+    const n = logPort.getInfo?.() ?? {};
+    logId = n.usbVendorId ? { vid: n.usbVendorId, pid: n.usbProductId } : null;
     if (logPort.readable) await closePort(logPort);
     await logPort.open({ baudRate: 115200 });
   } catch (e) {
     logPort = null;
     return setStatus("Log: " + errorText(e), "error");
   }
+  logOn = true;
   setBusy(true);
   ui.logBtn.disabled = false;
   ui.logBtn.lastChild.textContent = "Log beenden";
   ui.logBox.classList.remove("d-none");
-  const dec = new TextDecoder();
-  let rest = "";
-  logReader = logPort.readable.getReader();
-  try {
-    for (;;) {
-      const { value, done } = await logReader.read();
-      if (done) break;
-      const parts = (rest + dec.decode(value, { stream: true })).split(/\r?\n/);
-      rest = parts.pop();
-      for (const l of parts) logLines.push(new Date().toLocaleTimeString("de-DE") + "  " + l.replace(/\x1b\[[0-9;]*m/g, ""));
-      if (logLines.length > 2000) logLines.splice(0, logLines.length - 2000);
-      ui.logPre.textContent = logLines.slice(-300).join("\n");
-      ui.logPre.scrollTop = ui.logPre.scrollHeight;
-    }
-  } catch {}
-  await logStop();
+  while (logOn && logPort) {
+    const dec = new TextDecoder();
+    let rest = "";
+    logReader = logPort.readable.getReader();
+    try {
+      for (;;) {
+        const { value, done } = await logReader.read();
+        if (done) break;
+        const parts = (rest + dec.decode(value, { stream: true })).split(/\r?\n/);
+        rest = parts.pop();
+        parts.forEach(logAdd);
+      }
+    } catch {}
+    try {
+      logReader.releaseLock();
+    } catch {}
+    logReader = null;
+    if (!logOn) break;
+    logAdd("--- Verbindung weg (Neustart?), Log wartet auf das Gerät ---");
+    await closePort(logPort);
+    logPort = await logFindPort();
+    if (logPort) logAdd("--- wieder verbunden ---");
+  }
+  if (logOn) await logStop();
 }
 async function logStop() {
+  logOn = false;
   const port = logPort;
   logPort = null;
   try {
