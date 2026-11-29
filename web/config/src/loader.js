@@ -60,6 +60,13 @@ function showInfo(sections, append = false) {
   const save = el("button", { type: "button", class: "btn btn-sm btn-outline-secondary mt-3", onclick: saveInfo }, el("i", { class: "fas fa-file-download me-1" }), "Infos als Datei speichern");
   ui.info.replaceChildren(el("h6", { class: "fw-bold mt-4" }, "Geräte-Infos"), el("div", { class: "row g-3" }, ...cards), save);
 }
+// Nach Update/Neustart: alte Geräte-Infos und Fortschritt weg, damit nichts mehr nach „verbunden“ aussieht
+function resetView() {
+  lastInfo = [];
+  ui.info.replaceChildren();
+  setProgress(100, true);
+  setTimeout(() => !busy && setProgress(0), 4000);
+}
 function saveInfo() {
   const lines = ["ThinkKira – Geräte-Infos (" + new Date().toLocaleString("de-DE") + ")", ""];
   for (const [title, rows] of lastInfo) {
@@ -245,11 +252,15 @@ function install() {
       name = "„" + own.name + "“";
     }
     if (data.length < 0x1000 || data[0] !== 0xe9) throw deFehler("Die geladene Datei ist keine gültige Firmware.");
-    const { loader } = keep(await connect());
+    const conn = keep(await connect());
+    const { loader } = conn;
     setStatus("Lese Geräte-Infos vor dem Update …");
     showInfo((await readBootInfo(loader)).sections);
     await writeImage(loader, data, address, ui.erase.checked && address === 0);
-    setStatus("Fertig! " + name + " ist installiert. Das Gerät startet neu.", "ok");
+    await release(conn); // Gerät startet neu: Anschluss sofort freigeben
+    keep(null);
+    resetView();
+    setStatus("Fertig! " + name + " ist installiert. Das Gerät startet neu, die Verbindung ist getrennt. Für aktuelle Geräte-Infos „Gerät auslesen“.", "ok");
   });
 }
 
@@ -321,9 +332,12 @@ function restoreFile() {
   run(async (keep) => {
     const data = new Uint8Array(await f.arrayBuffer());
     if (data.length < 0x10000 || data.length % 0x1000) throw deFehler("Die Datei ist kein vollständiges Backup.");
-    const { loader } = keep(await connect());
-    await writeImage(loader, data, 0, false);
-    setStatus("Backup „" + f.name + "“ wurde zurückgespielt. Das Gerät startet neu.", "ok");
+    const conn = keep(await connect());
+    await writeImage(conn.loader, data, 0, false);
+    await release(conn);
+    keep(null);
+    resetView();
+    setStatus("Backup „" + f.name + "“ wurde zurückgespielt. Das Gerät startet neu, die Verbindung ist getrennt.", "ok");
   });
 }
 

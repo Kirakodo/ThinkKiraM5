@@ -96,6 +96,50 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Isys.off|Ausschalten\n"
                                  "E\n";
 
+// Frühere Standard-Menüs je Seite (nur die Aktionen, S/E = Untermenü). Steht eine Seite noch genau so im Gerät,
+// hat der Nutzer sie nicht geändert → sie bekommt automatisch den neuen Standard. Bei jedem neuen Standard ergänzen.
+static const char *const OLD_DEFAULTS[] = {
+    "2:pos.send,nav.goto,nav.wpsave,nav.track",
+    "2:nav.goto,nav.wpsave,wp.manage,nav.stop,nav.track,pos.send",
+    "2:nav.goto,nav.route,nav.wpsave,wp.manage,nav.stop,nav.track,pos.send",
+    "3:map.offline",
+    "3:map.move,map.zoomin,map.zoomout,map.center,map.rotate,map.wphere,map.gohere,map.offline",
+    "5:S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,E,S,bt.toggle,wifi,E,S,sys.info,sys.reboot,sys.off,E",
+    "5:S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,E,S,bt.toggle,wifi,E,S,sys.info,sys.update,sys."
+    "reboot,sys.off,E",
+    "5:S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,E,S,bt.toggle,wifi,E,S,sys.info,sys.time,sys."
+    "update,sys.reboot,sys.off,E",
+    "5:S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,E,S,bt.toggle,wifi,E,S,power.profile,sys.info,"
+    "sys.time,sys.update,sys.reboot,sys.off,E",
+    "5:S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,E,S,bt.toggle,wifi,E,S,power.profile,alarm."
+    "list,sensor.toggle,sys.info,sys.time,sys.update,sys.reboot,sys.off,E",
+    "5:S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,display.saver,display.saverstyle,display."
+    "refresh,display.clean,E,S,bt.toggle,wifi,E,S,power.profile,alarm.list,sensor.toggle,sys.info,sys.time,sys.update,sys.reboot,"
+    "sys.off,E",
+    "5:S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,display.saver,display.saverstyle,display."
+    "saverlogo,display.refresh,display.clean,E,S,bt.toggle,wifi,E,S,power.profile,alarm.list,sensor.toggle,sys.info,sys.time,sys."
+    "update,sys.reboot,sys.off,E",
+    "6:nav.goto,nav.wpsave,nav.stop",
+    "6:nav.goto,nav.route,nav.wpsave,nav.stop",
+};
+
+static std::string signature(const std::vector<MenuEntry> &list)
+{
+    std::string t;
+    for (const MenuEntry &e : list) {
+        if (e.action.empty()) {
+            t += "S,";
+            for (const MenuEntry &x : e.sub)
+                t += x.action + ",";
+            t += "E,";
+        } else
+            t += e.action + ",";
+    }
+    if (!t.empty())
+        t.pop_back();
+    return t;
+}
+
 static const char *PATH = "/kira/menu.txt";
 static std::vector<MenuEntry> menus[MENU_PAGES];
 static bool loaded = false;
@@ -196,10 +240,27 @@ static void load()
     }
 #endif
     std::string err;
-    if (text.empty() || !parseMenu(text, menus, err)) {
+    bool custom = !text.empty() && parseMenu(text, menus, err);
+    if (!custom) {
         if (!text.empty())
             LOG_WARN("[Kira] Menüdatei fehlerhaft (%s), nutze Standard", err.c_str());
         loadDefault();
+    }
+    // Seiten, die noch einem früheren Standard entsprechen, auf den neuen Standard heben (selbst geänderte bleiben)
+    bool migrated = false;
+    if (custom) {
+        std::vector<MenuEntry> def[MENU_PAGES];
+        parseMenu(DEFAULT_MENU, def, err);
+        for (int p = 0; p < MENU_PAGES; p++) {
+            std::string sig = std::to_string(p) + ":" + signature(menus[p]);
+            for (const char *old : OLD_DEFAULTS)
+                if (sig == old) {
+                    menus[p] = def[p];
+                    migrated = true;
+                    LOG_INFO("[Kira] Menü Seite %d auf neuen Standard gehoben", p);
+                    break;
+                }
+        }
     }
     // Update gehört in die Einstellungen (Hauptebene): fehlt es in einem eigenen Menü, oben einfügen
     bool hasUpdate = false;
@@ -212,12 +273,17 @@ static void load()
         MenuEntry u;
         u.action = "sys.update";
         menus[5].insert(menus[5].begin(), u);
+        migrated |= custom;
     }
     // ältere Menüdateien (vor dem Kompass) haben kein Menü für Seite 6: Standard nehmen
     if (menus[6].empty()) {
         std::vector<MenuEntry> def[MENU_PAGES];
         parseMenu(DEFAULT_MENU, def, err);
         menus[6] = def[6];
+    }
+    if (migrated) { // geändertes Menü speichern, damit Designer und Gerät dasselbe zeigen
+        std::string e;
+        setMenuText(menuText(), e);
     }
 }
 
