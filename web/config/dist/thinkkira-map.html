@@ -12352,10 +12352,10 @@ var lf = -1;
 function uf() {
 	let e = Zl?.querySelector(".tk-jump");
 	if (!e) return;
-	let t = tf() || Y?.pts?.length;
-	e.replaceChildren(t ? qd("Spring zum Standort", "fa-location-arrow", "outline-primary", sf) : null, G.length ? qd(lf >= 0 && G.length > 1 ? `Spring zu Wegpunkten (${lf % G.length + 1}/${G.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
+	let t = [tf() || Y?.pts?.length ? qd("Spring zum Standort", "fa-location-arrow", "outline-primary", sf) : null, G.length ? qd(lf >= 0 && G.length > 1 ? `Spring zu Wegpunkten (${lf % G.length + 1}/${G.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
 		lf = (lf + 1) % G.length, Su(G[lf].id, !0);
-	}) : null);
+	}) : null];
+	e.replaceChildren(...t.filter(Boolean));
 }
 function df() {
 	let e = Zl?.querySelector(".tk-mapbox");

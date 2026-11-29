@@ -1341,7 +1341,8 @@ function updateJump() {
   const bar = root?.querySelector(".tk-jump");
   if (!bar) return;
   const can = hasPos() || track?.pts?.length;
-  bar.replaceChildren(
+  // replaceChildren schreibt null als Text „null“: leere Einträge vorher entfernen
+  const btns = [
     can ? button("Spring zum Standort", "fa-location-arrow", "outline-primary", jumpToPos) : null,
     wps.length
       ? button(jumpIdx >= 0 && wps.length > 1 ? `Spring zu Wegpunkten (${(jumpIdx % wps.length) + 1}/${wps.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
@@ -1349,7 +1350,8 @@ function updateJump() {
           select(wps[jumpIdx].id, true);
         })
       : null,
-  );
+  ];
+  bar.replaceChildren(...btns.filter(Boolean));
 }
 function updateAim() {
   const box = root?.querySelector(".tk-mapbox");
