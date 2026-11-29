@@ -173,6 +173,7 @@ void Shell::auxLong()
 
 void Shell::gesture(char role)
 {
+    ThinkKira::noteActivity();
     if (holdHandled || consumeSpecial())
         return;
     if (role == 'h') {
@@ -2224,7 +2225,7 @@ void Shell::showProfileMenu()
         snprintf(b, sizeof(b), "Akku %d %%%s", powerStatus->getBatteryChargePercent(), powerStatus->getIsCharging() ? ", lädt" : "");
         m.items.push_back({b, nullptr});
     }
-    for (uint8_t p = 0; p < PROF_COUNT; p++) {
+    for (uint8_t p : PROFILE_ORDER) {
         if (p == cur)
             m.sel = m.items.size();
         m.items.push_back({std::string(p == cur ? "> " : "  ") + profileName(p), [this, p]() {
@@ -2240,6 +2241,8 @@ void Shell::showProfileMenu()
     }
     if (cur == PROF_CUSTOM)
         m.items.push_back({"Jetzt: eigene Einstellungen", nullptr});
+    if (cur == PROF_AUTO)
+        m.items.push_back({autoState(), nullptr});
     pushMenu(m);
 }
 

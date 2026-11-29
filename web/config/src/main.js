@@ -1199,17 +1199,20 @@ function kiraBoxes() {
   const en = state.energy;
   let energyBox;
   if (k && en) {
+    // [Nummer am Gerät, Name, Erklärung]; Automatik und Nur Nachrichten ab 0.8.0
     const PROFILES = [
-      ["Wandern", "GPS alle 30 s, Position alle 15 min, Bluetooth an. Für unterwegs mit Navigation und Track."],
-      ["Basis", "GPS alle 5 min, Position alle 30 min, Bluetooth an. Guter Alltag."],
-      ["Maximal sparen", "GPS aus, Bluetooth und WLAN aus. Das Gerät schläft und wacht bei Nachrichten und Tastendruck auf. Danach geht keine Verbindung per Bluetooth oder WLAN mehr – zurück über USB oder am Gerät (System → Energiesparen)."],
-    ];
+      [3, "Automatik (empfohlen)", "Passt den GPS-Takt selbst an: Navigation, Kompass, Karte oder Track alle 2 s, beim Bedienen alle 2 min, in Ruhe alle 15 min, beim Laden alle 30 s, bei fast leerem Akku alle 30 min. Bluetooth bleibt an, kein Neustart."],
+      [0, "Wandern", "GPS alle 30 s, Position alle 15 min, Bluetooth an. Für unterwegs mit Navigation und Track."],
+      [1, "Basis", "GPS alle 5 min, Position alle 30 min, Bluetooth an. Guter Alltag."],
+      [4, "Nur Nachrichten", "GPS aus, Bluetooth an, Position nur stündlich. Für drinnen oder wenn kein Standort nötig ist."],
+      [2, "Maximal sparen", "GPS aus, Bluetooth und WLAN aus. Das Gerät schläft und wacht bei Nachrichten und Tastendruck auf. Danach geht keine Verbindung per Bluetooth oder WLAN mehr – zurück über USB oder am Gerät (System → Energiesparen)."],
+    ].filter(([n]) => n < 3 || versionAtLeastK("0.8.0"));
     const psel = el("select", { id: "tk-prof", class: "form-select form-select-sm" });
     if (en.profile === 255) psel.append(el("option", { value: "255" }, "Eigene Einstellungen"));
-    PROFILES.forEach(([n], i) => psel.append(el("option", { value: String(i) }, n)));
+    PROFILES.forEach(([n, name]) => psel.append(el("option", { value: String(n) }, name)));
     psel.value = String(en.profile);
     const info = el("div", { class: "form-text mb-2" });
-    const showInfo = () => (info.textContent = PROFILES[+psel.value]?.[1] ?? "GPS, Bluetooth und Schlafmodus wurden von Hand oder per App eingestellt.");
+    const showInfo = () => (info.textContent = PROFILES.find(([n]) => n === +psel.value)?.[2] ?? "GPS, Bluetooth und Schlafmodus wurden von Hand oder per App eingestellt.");
     psel.addEventListener("change", showInfo);
     showInfo();
     energyBox = group(

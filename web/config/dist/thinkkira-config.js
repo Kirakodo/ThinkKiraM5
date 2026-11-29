@@ -13805,15 +13805,37 @@ function Pg() {
 	}, "outline-secondary", "fa-folder-open"), l ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, K.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(K.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Detailkarten zeigen auch Wege und Pfade, die groben Karten nur Hauptstraßen, Flüsse und Orte. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), f = K.energy, ee;
 	if (e && f) {
 		let e = [
-			["Wandern", "GPS alle 30 s, Position alle 15 min, Bluetooth an. Für unterwegs mit Navigation und Track."],
-			["Basis", "GPS alle 5 min, Position alle 30 min, Bluetooth an. Guter Alltag."],
-			["Maximal sparen", "GPS aus, Bluetooth und WLAN aus. Das Gerät schläft und wacht bei Nachrichten und Tastendruck auf. Danach geht keine Verbindung per Bluetooth oder WLAN mehr – zurück über USB oder am Gerät (System → Energiesparen)."]
-		], t = U("select", {
+			[
+				3,
+				"Automatik (empfohlen)",
+				"Passt den GPS-Takt selbst an: Navigation, Kompass, Karte oder Track alle 2 s, beim Bedienen alle 2 min, in Ruhe alle 15 min, beim Laden alle 30 s, bei fast leerem Akku alle 30 min. Bluetooth bleibt an, kein Neustart."
+			],
+			[
+				0,
+				"Wandern",
+				"GPS alle 30 s, Position alle 15 min, Bluetooth an. Für unterwegs mit Navigation und Track."
+			],
+			[
+				1,
+				"Basis",
+				"GPS alle 5 min, Position alle 30 min, Bluetooth an. Guter Alltag."
+			],
+			[
+				4,
+				"Nur Nachrichten",
+				"GPS aus, Bluetooth an, Position nur stündlich. Für drinnen oder wenn kein Standort nötig ist."
+			],
+			[
+				2,
+				"Maximal sparen",
+				"GPS aus, Bluetooth und WLAN aus. Das Gerät schläft und wacht bei Nachrichten und Tastendruck auf. Danach geht keine Verbindung per Bluetooth oder WLAN mehr – zurück über USB oder am Gerät (System → Energiesparen)."
+			]
+		].filter(([e]) => e < 3 || Eg("0.8.0")), t = U("select", {
 			id: "tk-prof",
 			class: "form-select form-select-sm"
 		});
-		f.profile === 255 && t.append(U("option", { value: "255" }, "Eigene Einstellungen")), e.forEach(([e], n) => t.append(U("option", { value: String(n) }, e))), t.value = String(f.profile);
-		let n = U("div", { class: "form-text mb-2" }), r = () => n.textContent = e[+t.value]?.[1] ?? "GPS, Bluetooth und Schlafmodus wurden von Hand oder per App eingestellt.";
+		f.profile === 255 && t.append(U("option", { value: "255" }, "Eigene Einstellungen")), e.forEach(([e, n]) => t.append(U("option", { value: String(e) }, n))), t.value = String(f.profile);
+		let n = U("div", { class: "form-text mb-2" }), r = () => n.textContent = e.find(([e]) => e === +t.value)?.[2] ?? "GPS, Bluetooth und Schlafmodus wurden von Hand oder per App eingestellt.";
 		t.addEventListener("change", r), r(), ee = W("Energiesparen", f.battery >= 0 ? U("div", { class: "small mb-2" }, `Akku ${f.battery} %${f.charging ? " (lädt)" : ""}`) : null, U("div", { class: "mb-1" }, U("label", {
 			class: "form-label small mb-1",
 			for: "tk-prof"

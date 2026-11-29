@@ -2,6 +2,8 @@
 #ifdef THINKKIRA
 #include "KiraPower.h"
 #include "KiraSettings.h"
+#include "KiraGps.h"
+#include "PowerStatus.h"
 #include "NodeDB.h"
 #include "configuration.h"
 
@@ -23,7 +25,13 @@ static const ProfileDef PROFILES[PROF_COUNT] = {
      false},
     {"Maximal sparen", "GPS aus, Bluetooth und WLAN aus, Schlafmodus (Funk und Tasten wecken)",
      meshtastic_Config_PositionConfig_GpsMode_DISABLED, 0, 3600, false, true},
+    {"Automatik", "Passt GPS an: Navigation/Kompass/Karte 2 s, Bedienen 2 min, Ruhe 15 min, Akku leer 30 min",
+     meshtastic_Config_PositionConfig_GpsMode_ENABLED, 900, 1800, true, false},
+    {"Nur Nachrichten", "GPS aus, Bluetooth an, Position nur stündlich. Nachrichten wie gewohnt",
+     meshtastic_Config_PositionConfig_GpsMode_DISABLED, 0, 3600, true, false},
 };
+
+const uint8_t PROFILE_ORDER[PROF_COUNT] = {PROF_AUTO, PROF_HIKE, PROF_BASIC, PROF_MSG, PROF_SAVE};
 
 const char *profileName(uint8_t p)
 {
@@ -68,6 +76,60 @@ bool applyProfile(uint8_t p)
     settings().profile = p;
     saveSettings();
     return reboot;
+}
+
+void autoProfileDefault()
+{
+    Settings &s = settings();
+    if (s.autoMig)
+        return;
+    s.autoMig = 1;
+    uint8_t cur = currentProfile();
+    // Maximal sparen, Nur Nachrichten und eigene Einstellungen bleiben; ohne Neustart (Bluetooth an, kein Schlafmodus)
+    bool fresh = s.profile == 0xFF && config.bluetooth.enabled && !config.power.is_power_saving;
+    if (fresh || cur == PROF_HIKE || cur == PROF_BASIC) {
+        applyProfile(PROF_AUTO);
+        LOG_INFO("[Kira] Energiesparen: Automatik als Standard");
+    } else
+        saveSettings();
+}
+
+// Automatik: GPS-Takt je nach Tätigkeit (ohne Neustart, nur zur Laufzeit)
+static uint32_t lastActive = 0;
+static const char *state = "Ruhe: GPS alle 15 min";
+
+void noteActivity()
+{
+    lastActive = millis() | 1;
+}
+
+uint32_t gpsIntervalMs(uint32_t configuredMs)
+{
+    if (gpsFast()) {
+        state = "Navigation/Kompass/Karte: GPS alle 2 s";
+        return GPS_FAST_MS;
+    }
+    if (settings().profile != PROF_AUTO || config.position.gps_update_interval != PROFILES[PROF_AUTO].gpsEvery)
+        return configuredMs;
+    if (powerStatus && powerStatus->getIsCharging()) {
+        state = "Lädt: GPS alle 30 s";
+        return 30 * 1000;
+    }
+    if (powerStatus && powerStatus->getHasBattery() && powerStatus->getBatteryChargePercent() <= 15) {
+        state = "Akku fast leer: GPS alle 30 min";
+        return 30 * 60 * 1000;
+    }
+    if (lastActive && millis() - lastActive < 5 * 60 * 1000) {
+        state = "Bedienen: GPS alle 2 min";
+        return 2 * 60 * 1000;
+    }
+    state = "Ruhe: GPS alle 15 min";
+    return configuredMs;
+}
+
+const char *autoState()
+{
+    return state;
 }
 } // namespace ThinkKira
 #endif

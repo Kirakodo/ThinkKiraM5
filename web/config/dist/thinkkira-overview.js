@@ -278,7 +278,7 @@ var y = (e) => t("i", { class: "fas " + e + " me-2 text-primary" }), b = [
 	[
 		"fa-battery-three-quarters",
 		"Strom sparen",
-		"Profile Wandern, Basis und Maximal sparen. Akku-Anzeige in der Statuszeile."
+		"Automatik passt GPS an Navigation, Kompass und Ruhe an. Dazu Wandern, Basis, Nur Nachrichten und Maximal sparen. Akku-Anzeige in der Statuszeile."
 	],
 	[
 		"fa-wifi",

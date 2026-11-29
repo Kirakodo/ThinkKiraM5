@@ -12,7 +12,7 @@ const FEATURES = [
   ["fa-location-arrow", "Navigation", "Zu Wegpunkten und Knoten navigieren, Routen mit mehreren Punkten, Kompass, aufgezeichneter Track."],
   ["fa-map", "Offline-Karten", "Karten für ganz Deutschland, ohne Internet auf dem Gerät. Eigene Gebiete baust du dir auf der Seite „Karte“."],
   ["fa-life-ring", "SOS & Wecker", "SOS mit Position an alle (Taste lange drücken), Wecker und Erinnerungen."],
-  ["fa-battery-three-quarters", "Strom sparen", "Profile Wandern, Basis und Maximal sparen. Akku-Anzeige in der Statuszeile."],
+  ["fa-battery-three-quarters", "Strom sparen", "Automatik passt GPS an Navigation, Kompass und Ruhe an. Dazu Wandern, Basis, Nur Nachrichten und Maximal sparen. Akku-Anzeige in der Statuszeile."],
   ["fa-wifi", "Verbindungen", "USB, Bluetooth und WLAN. Konfigurator, Designer und Karte verbinden sich direkt im Browser."],
   ["fa-sync", "Updates am Gerät", "Neue Versionen lädt das Gerät selbst über WLAN: Menü → System → Update."],
 ];

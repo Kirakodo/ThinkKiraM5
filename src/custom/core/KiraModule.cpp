@@ -256,7 +256,7 @@ void KiraModule::handleLocal(char *cmd)
         saverImageRemove();
         sendSaver();
     }
-    // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen); startet bei Bedarf neu
+    // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen, ab 0.8.0: 3 Automatik, 4 Nur Nachrichten); startet bei Bedarf neu
     else if (!strncmp(cmd, "prof|", 5)) {
         bool reboot = applyProfile((uint8_t)atoi(cmd + 5));
         sendMode();
@@ -766,6 +766,7 @@ void renameDefaultOwner()
 void setupModule()
 {
     settings(); // früh laden (Funkmodus)
+    autoProfileDefault();
     kiraModule = new KiraModule();
 #if CUSTOM_FEATURE_RADIO_STATS
     new KiraStatsModule();

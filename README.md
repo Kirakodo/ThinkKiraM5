@@ -77,10 +77,13 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 
 ### Energie
 - Energiesparprofile:
+  - **Automatik** (Standard ab 0.8.0): GPS-Takt passt sich an. Navigation, Kompass, Karte oder Track alle 2 s, beim Bedienen alle 2 min, in Ruhe alle 15 min, beim Laden alle 30 s, Akku unter 15 % alle 30 min. Bluetooth an, kein Neustart beim Wechsel
   - **Wandern:** GPS alle 30 s, Position alle 15 min, Bluetooth an
   - **Basis:** GPS alle 5 min, Position alle 30 min, Bluetooth an
+  - **Nur Nachrichten** (ab 0.8.0): GPS aus, Bluetooth an, Position nur stündlich
   - **Maximal sparen:** GPS, Bluetooth und WLAN aus, Schlafmodus (Funk und Tasten wecken)
-- Profil am Gerät oder im Konfigurator wählen, danach startet das Gerät neu
+- Profil am Gerät oder im Konfigurator wählen; nur wenn sich Bluetooth oder Schlafmodus ändern, startet das Gerät neu
+- Beim Update auf 0.8.0 wechseln Geräte mit Wandern, Basis oder ohne Profil einmalig auf Automatik
 
 ### SOS, Wecker, Sensor
 - **SOS** (Zweittaste 3 s): sendet Text mit Position und OSM-Link, wiederholt bis zum Abbruch. Countdown, Wiederholung, Kanal und Text im Konfigurator einstellbar (Vorgabe: 5 s, alle 60 s, „SOS! Notfall“)

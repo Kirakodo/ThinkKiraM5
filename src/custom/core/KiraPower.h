@@ -7,11 +7,15 @@
 
 namespace ThinkKira
 {
-enum PowerProfile : uint8_t { PROF_HIKE = 0, PROF_BASIC = 1, PROF_SAVE = 2, PROF_COUNT = 3, PROF_CUSTOM = 0xFF };
+// Nummern bleiben fest (gespeichert, Konfigurator); Anzeige-Reihenfolge siehe PROFILE_ORDER
+enum PowerProfile : uint8_t { PROF_HIKE = 0, PROF_BASIC = 1, PROF_SAVE = 2, PROF_AUTO = 3, PROF_MSG = 4, PROF_COUNT = 5, PROF_CUSTOM = 0xFF };
+extern const uint8_t PROFILE_ORDER[PROF_COUNT];
 
 const char *profileName(uint8_t p);  // "Wandern", "Basis", "Maximal sparen", "Eigene Einstellungen"
 const char *profileShort(uint8_t p); // eine Zeile: was das Profil macht
 uint8_t currentProfile();            // gespeichertes Profil, PROF_CUSTOM wenn die Einstellungen seitdem geändert wurden
 bool applyProfile(uint8_t p);        // speichert; true = Neustart nötig
+void autoProfileDefault();           // einmalig: Automatik als Standard (nicht bei Maximal sparen / eigenen Einstellungen)
+const char *autoState();             // Automatik: was gerade gilt, z. B. "Kompass/Navigation: GPS alle 2 s"
 } // namespace ThinkKira
 #endif
