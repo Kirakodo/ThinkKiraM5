@@ -1881,9 +1881,9 @@ void Shell::drawMap()
                     p += 3;
                     if (p + 4u * n > t.size())
                         break;
-                    // je Zoomstufe nur passende Objekte zeigen
+                    // je Zoomstufe nur passende Objekte zeigen (Wohnstraßen ab 0.8.2 in jeder Stufe)
                     bool show = !((mapZoom >= 1 && (type == MT_PATH || type == MT_POI)) ||
-                                  (mapZoom >= 2 && (type == MT_TRACK || type == MT_RESIDENTIAL || type == MT_SUBURB || type == MT_VILLAGE)));
+                                  (mapZoom >= 2 && (type == MT_TRACK || type == MT_SUBURB || type == MT_VILLAGE)));
                     int32_t qa = 0, qo = 0;
                     int16_t px = 0, py = 0;
                     for (uint16_t i = 0; i < n; i++, p += 4) {

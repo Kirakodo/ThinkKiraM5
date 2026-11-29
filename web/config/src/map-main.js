@@ -8,7 +8,7 @@ import leafletCss from "leaflet/dist/leaflet.css?inline";
 import { el } from "./form.js";
 import { KiraLink, cleanHost } from "./live.js";
 import { deviceBar, barButton, showMsg } from "./devicebar.js";
-import { MAX_SPAN, buildMap, fetchOsm } from "./mapgen.js";
+import { ALL_CATEGORIES, CATEGORIES, MAX_SPAN, buildMap, fetchOsm } from "./mapgen.js";
 import { MapUpload } from "./mapupload.js";
 
 const KEY = "thinkkira-waypoints";
@@ -256,7 +256,29 @@ async function search(q) {
 
 // ---------- Eigene Offline-Karte ----------
 // area: null | { pick: [erste Ecke] } | { box: [s, w, n, e] }; result: { bytes, level, name }
-const off = { area: null, rect: null, m1: null, m2: null, edges: null, corners: [], busy: false, status: "", result: null };
+const off = { area: null, rect: null, m1: null, m2: null, edges: null, corners: [], busy: false, status: "", result: null, data: null, dataBox: null, dataCats: [], cats: loadCats() };
+// Gewählte Inhalte der eigenen Karte (Standard: alles)
+function loadCats() {
+  try {
+    const c = JSON.parse(localStorage.getItem("tk-map-cats") || "null");
+    if (Array.isArray(c) && c.length) return c.filter((k) => ALL_CATEGORIES.includes(k));
+  } catch {}
+  return [...ALL_CATEGORIES];
+}
+const sameBox = (a, b) => !!a && !!b && a.every((v, i) => v === b[i]);
+// Haken geändert: liegen die Daten schon vor (gleiches Gebiet, keine neue Art), sofort neu bauen und die Größe zeigen
+async function setCat(key, on) {
+  off.cats = on ? [...new Set([...off.cats, key])] : off.cats.filter((k) => k !== key);
+  localStorage.setItem("tk-map-cats", JSON.stringify(off.cats));
+  const box = off.area?.box;
+  if (off.data && sameBox(box, off.dataBox) && off.cats.every((k) => off.dataCats.includes(k)) && off.cats.length) {
+    off.busy = true;
+    renderSide();
+    off.result = { ...off.result, ...(await buildMap(off.data, box, 700, off.cats, () => {})) };
+    off.busy = false;
+  } else if (off.result) off.result = { ...off.result, stale: true };
+  renderSide();
+}
 const KM = (box) => [(box[2] - box[0]) * 111.1, (box[3] - box[1]) * 111.3 * Math.cos((((box[0] + box[2]) / 2) * Math.PI) / 180)];
 const tooBig = (box) => box[2] - box[0] > MAX_SPAN.lat + 1e-3 || box[3] - box[1] > MAX_SPAN.lon + 1e-3;
 
@@ -406,6 +428,9 @@ async function makeOffline() {
   const box = off.area?.box;
   if (!box) return;
   if (tooBig(box)) return msg("Das Gebiet ist zu groß. Bitte höchstens etwa 80 × 90 km wählen.", true);
+  const [hk, wk] = KM(box);
+  if (hk * wk > 40 * 40 && off.cats.some((k) => k === "res" || k === "track" || k === "path"))
+    return msg(`Mit Wohnstraßen, Feld- oder Wanderwegen passt höchstens etwa 15 × 15 km (gewählt: ${wk.toFixed(0)} × ${hk.toFixed(0)} km). Gebiet verkleinern oder diese Haken entfernen.`, true);
   off.busy = true;
   off.result = null;
   const status = (t) => {
@@ -413,9 +438,11 @@ async function makeOffline() {
     renderSide();
   };
   try {
-    const big = (box[2] - box[0]) * (box[3] - box[1]) > 0.08;
-    const data = await fetchOsm(box, status, big);
-    const r = await buildMap(data, box, 700, 0, status);
+    const data = await fetchOsm(box, status, off.cats);
+    off.data = data;
+    off.dataBox = [...box];
+    off.dataCats = [...off.cats];
+    const r = await buildMap(data, box, 700, off.cats, status);
     const rank = { city: 0, town: 1, village: 2 };
     const place = data.elements
       .filter((x) => x.type === "node" && rank[x.tags?.place] !== undefined && x.tags.name && x.lat >= box[0] && x.lat <= box[2] && x.lon >= box[1] && x.lon <= box[3])
@@ -435,7 +462,7 @@ async function makeOffline() {
 const mapper = new MapUpload(() => link.device, () => link.myNode);
 async function offlineToDevice() {
   const r = off.result;
-  if (!r || !link.connected) return;
+  if (!r || !r.fits || r.stale || !link.connected) return;
   if (!versionAtLeast(live.version, "0.4.1")) return msg("Für Karten bitte zuerst im Loader die neueste ThinkKira installieren.", true);
   if (!confirm(`Karte „${r.place ?? r.name}“ (${Math.round(r.bytes.length / 1024)} KB) aufs Gerät laden? Eine vorhandene Offline-Karte wird ersetzt. Dauert per USB einige Minuten.`)) return;
   off.up = { sent: 0, total: r.bytes.length, cancel: false };
@@ -470,7 +497,21 @@ function saveOffline() {
 function offlineBox() {
   const box = off.area?.box;
   const picking = !!off.area?.pick;
-  const LEVEL = ["nur Hauptstraßen", "Straßen", "Straßen und Wege", "alle Wege und Pfade"];
+  const kb = (r) => Math.round(r.bytes.length / 1024);
+  const cats = el(
+    "div",
+    { class: "mt-2" },
+    el("div", { class: "small fw-semibold mb-1" }, "Inhalt der Karte"),
+    ...CATEGORIES.map((c) =>
+      el(
+        "div",
+        { class: "form-check form-check-sm small mb-0" },
+        el("input", { class: "form-check-input", type: "checkbox", id: "tk-cat-" + c.key, checked: off.cats.includes(c.key) ? "" : null, disabled: off.busy ? "" : null, onchange: (e) => setCat(c.key, e.target.checked) }),
+        el("label", { class: "form-check-label", for: "tk-cat-" + c.key }, c.label),
+      ),
+    ),
+    el("div", { class: "form-text" }, "Mit allen Wegen passen etwa 15 × 15 km auf das Gerät, in Städten weniger. Weniger Haken = größeres Gebiet möglich."),
+  );
   const info = box
     ? el("div", { class: "small tk-area-info " + (tooBig(box) ? "text-danger" : "text-muted") }, areaText(box))
     : picking
@@ -502,6 +543,7 @@ function offlineBox() {
       }, off.busy),
     ),
     info,
+    cats,
     box ? button("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (clearArea(), renderSide()), off.busy) : null,
     box ? button(off.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", makeOffline, off.busy || tooBig(box)) : null,
     off.status ? el("div", { class: "small mt-2" }, el("i", { class: "fas fa-spinner fa-spin me-1" }), off.status) : null,
@@ -509,7 +551,18 @@ function offlineBox() {
       ? el(
           "div",
           { class: "mt-2" },
-          el("div", { class: "small" }, `Fertig: ${off.result.place ? off.result.place + ", " : ""}${Math.round(off.result.bytes.length / 1024)} KB, Detail: ${LEVEL[off.result.level]}.`),
+          el(
+            "div",
+            { class: "small " + (off.result.fits && !off.result.stale ? "" : "text-danger") },
+            off.result.stale
+              ? "Inhalt geändert – bitte „Karte bauen“ drücken."
+              : off.result.fits
+                ? `Fertig: ${off.result.place ? off.result.place + ", " : ""}${kb(off.result)} KB von höchstens 700 KB` + (off.result.tol > 6 ? ` (Linien um ${off.result.tol} m vereinfacht)` : "") + "."
+                : `Zu groß: ${kb(off.result)} KB, höchstens 700 KB passen. Gebiet verkleinern oder Haken entfernen.`,
+          ),
+          !off.result.fits || off.result.stale
+            ? null
+            :
           off.up
             ? el(
                 "div",
@@ -521,7 +574,7 @@ function offlineBox() {
             : link.connected
               ? button("Aufs Gerät laden", "fa-upload", "primary", offlineToDevice)
               : el("div", { class: "form-text" }, "Zum Aufs-Gerät-Laden oben das Gerät verbinden."),
-          off.up ? null : button("Als Datei speichern (.tkm)", "fa-save", "outline-secondary", saveOffline),
+          off.up || !off.result.fits || off.result.stale ? null : button("Als Datei speichern (.tkm)", "fa-save", "outline-secondary", saveOffline),
         )
       : null,
     el("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),

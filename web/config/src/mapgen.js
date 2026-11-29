@@ -23,21 +23,40 @@ const LEVEL0 = new Set([T_MAJOR, T_RAIL, T_WATERWAY, T_WATERSHORE, T_CITY, T_TOW
 
 export const MAX_SPAN = { lat: 0.8, lon: 1.2 }; // größer passt selbst in Stufe 0 kaum in 700 KB
 
+// Wählbare Inhalte der eigenen Karte (Standard: alles an). types = Typ-Nummern oben, hw = OSM-highway-Werte
+export const CATEGORIES = [
+  { key: "major", label: "Haupt- und Landstraßen", types: [T_MAJOR, T_MINOR] },
+  { key: "res", label: "Wohn- und Seitenstraßen", types: [T_RESIDENTIAL] },
+  { key: "track", label: "Feld- und Waldwege", types: [T_TRACK] },
+  { key: "path", label: "Wander-, Fuß- und Radwege", types: [T_PATH] },
+  { key: "rail", label: "Bahnstrecken", types: [T_RAIL] },
+  { key: "water", label: "Flüsse, Bäche und Seen", types: [T_WATERWAY, T_WATERSHORE] },
+  { key: "place", label: "Ortsnamen", types: [T_CITY, T_TOWN, T_VILLAGE, T_SUBURB] },
+  { key: "poi", label: "Bahnhöfe, Apotheken, Kliniken", types: [T_POI] },
+];
+export const ALL_CATEGORIES = CATEGORIES.map((c) => c.key);
+const HW_OF = {
+  major: "motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link",
+  res: "unclassified|residential|living_street|service",
+  track: "track",
+  path: "pedestrian|footway|path|cycleway|bridleway|steps",
+};
+
 const SERVERS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
 
-// OSM-Daten für das Gebiet holen; bei großen Gebieten nur Hauptsachen (spart Download)
-export async function fetchOsm([s, w, n, e], onStatus = () => {}, big = false) {
-  const hw = big ? '["highway"~"^(motorway|trunk|primary|secondary|tertiary)(_link)?$"]' : '["highway"]';
-  const q = `[out:json][timeout:180];
-(
-  way${hw}(${s},${w},${n},${e});
-  way["railway"~"^(rail|light_rail|subway|tram)$"](${s},${w},${n},${e});
-  way["waterway"~"^(river|canal${big ? "" : "|stream"})$"](${s},${w},${n},${e});
-  way["natural"="water"](${s},${w},${n},${e});
-  node["place"~"^(city|town|village|suburb|hamlet)$"](${s},${w},${n},${e});
-  ${big ? "" : `node["amenity"~"^(hospital|pharmacy|police|fire_station)$"](${s},${w},${n},${e});\n  node["railway"="station"](${s},${w},${n},${e});`}
-);
-out geom;`;
+// OSM-Daten für das Gebiet holen, nur für die gewählten Inhalte (spart Download)
+export async function fetchOsm([s, w, n, e], onStatus = () => {}, cats = ALL_CATEGORIES) {
+  const on = new Set(cats);
+  const bb = `(${s},${w},${n},${e})`;
+  const hw = Object.keys(HW_OF).filter((k) => on.has(k)).map((k) => HW_OF[k]).join("|");
+  const parts = [];
+  if (hw) parts.push(`way["highway"~"^(${hw})$"]${bb};`);
+  if (on.has("rail")) parts.push(`way["railway"~"^(rail|light_rail|subway|tram)$"]${bb};`);
+  if (on.has("water")) parts.push(`way["waterway"~"^(river|canal|stream)$"]${bb};`, `way["natural"="water"]${bb};`);
+  if (on.has("place")) parts.push(`node["place"~"^(city|town|village|suburb|hamlet)$"]${bb};`);
+  if (on.has("poi")) parts.push(`node["amenity"~"^(hospital|pharmacy|police|fire_station)$"]${bb};`, `node["railway"="station"]${bb};`);
+  if (!parts.length) throw new Error("Bitte mindestens einen Inhalt auswählen.");
+  const q = `[out:json][timeout:180];\n(\n  ${parts.join("\n  ")}\n);\nout geom;`;
   let last;
   for (let attempt = 0; attempt < 4; attempt++) {
     const url = SERVERS[attempt % SERVERS.length];
@@ -176,7 +195,7 @@ class Builder {
   }
 }
 
-function make(data, bbox, level, tol) {
+function make(data, bbox, level, tol, types = null) {
   const b = new Builder(bbox);
   const lat0 = (bbox[0] + bbox[2]) / 2;
   for (const el of data.elements) {
@@ -184,6 +203,7 @@ function make(data, bbox, level, tol) {
     if (!c || c[1] > Math.max(level, 1)) continue;
     const [typ, , name] = c;
     if (level === 0 && !LEVEL0.has(typ)) continue;
+    if (types && !types.has(typ)) continue;
     if (el.type === "node") b.addPoint(typ, el.lat, el.lon, name);
     else if (el.geometry) {
       const pts = el.geometry.filter(Boolean).map((g) => [g.lat, g.lon]);
@@ -193,24 +213,17 @@ function make(data, bbox, level, tol) {
   return b.build(level);
 }
 
-// Höchste Detailstufe, die ins Budget passt → { bytes, level } oder Fehler
-export async function buildMap(data, bbox, budgetKB = 700, minLevel = 1, onStatus = () => {}) {
-  let best = null;
-  for (let level = minLevel; level < 4; level++) {
-    if (!best && level > minLevel) break;
-    let fit = false;
-    for (const tol of [6, 10]) {
-      onStatus(`Baue Detailstufe ${level} …`);
-      await new Promise((r) => setTimeout(r, 0)); // Oberfläche aktualisieren lassen
-      const out = make(data, bbox, level, tol);
-      if (out.length / 1024 <= budgetKB) {
-        best = { bytes: out, level };
-        fit = true;
-        break;
-      }
-    }
-    if (!fit) break;
+// Karte mit den gewählten Inhalten bauen; ist sie zu groß, stärker vereinfachen (6 → 20 m).
+// → { bytes, level: 3, tol, fits } – fits = passt ins Budget (sonst die kleinste Fassung zum Anzeigen der Größe)
+export async function buildMap(data, bbox, budgetKB = 700, cats = ALL_CATEGORIES, onStatus = () => {}) {
+  const on = new Set(cats);
+  const types = new Set(CATEGORIES.filter((c) => on.has(c.key)).flatMap((c) => c.types));
+  let out = null;
+  for (const tol of [6, 10, 15, 20]) {
+    onStatus(`Baue Karte (Vereinfachung ${tol} m) …`);
+    await new Promise((r) => setTimeout(r, 0)); // Oberfläche aktualisieren lassen
+    out = { bytes: make(data, bbox, 3, tol, types), level: 3, tol };
+    if (out.bytes.length / 1024 <= budgetKB) return { ...out, fits: true };
   }
-  if (!best) throw new Error(`Das Gebiet ist zu groß für ${budgetKB} KB. Bitte ein kleineres Gebiet wählen.`);
-  return best;
+  return { ...out, fits: false };
 }

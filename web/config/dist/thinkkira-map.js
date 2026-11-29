@@ -745,23 +745,23 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 		function Pt(e, t) {
 			e.removeEventListener("dblclick", t.dblclick), e.removeEventListener("click", t.simDblclick);
 		}
-		var Ft = qt([
+		var x = qt([
 			"transform",
 			"webkitTransform",
 			"OTransform",
 			"MozTransform",
 			"msTransform"
-		]), It = qt([
+		]), Ft = qt([
 			"webkitTransition",
 			"transition",
 			"OTransition",
 			"MozTransition",
 			"msTransition"
-		]), Lt = It === "webkitTransition" || It === "OTransition" ? It + "End" : "transitionend";
-		function Rt(e) {
+		]), It = Ft === "webkitTransition" || Ft === "OTransition" ? Ft + "End" : "transitionend";
+		function Lt(e) {
 			return typeof e == "string" ? document.getElementById(e) : e;
 		}
-		function zt(e, t) {
+		function Rt(e, t) {
 			var n = e.style[t] || e.currentStyle && e.currentStyle[t];
 			if ((!n || n === "auto") && document.defaultView) {
 				var r = document.defaultView.getComputedStyle(e, null);
@@ -769,38 +769,38 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			}
 			return n === "auto" ? null : n;
 		}
-		function x(e, t, n) {
+		function S(e, t, n) {
 			var r = document.createElement(e);
 			return r.className = t || "", n && n.appendChild(r), r;
 		}
-		function S(e) {
+		function C(e) {
 			var t = e.parentNode;
 			t && t.removeChild(e);
 		}
-		function Bt(e) {
+		function zt(e) {
 			for (; e.firstChild;) e.removeChild(e.firstChild);
 		}
-		function Vt(e) {
+		function Bt(e) {
 			var t = e.parentNode;
 			t && t.lastChild !== e && t.appendChild(e);
 		}
-		function Ht(e) {
+		function Vt(e) {
 			var t = e.parentNode;
 			t && t.firstChild !== e && t.insertBefore(e, t.firstChild);
 		}
-		function Ut(e, t) {
+		function Ht(e, t) {
 			if (e.classList !== void 0) return e.classList.contains(t);
 			var n = Gt(e);
 			return n.length > 0 && RegExp("(^|\\s)" + t + "(\\s|$)").test(n);
 		}
-		function C(e, t) {
+		function w(e, t) {
 			if (e.classList !== void 0) for (var n = f(t), r = 0, i = n.length; r < i; r++) e.classList.add(n[r]);
-			else if (!Ut(e, t)) {
+			else if (!Ht(e, t)) {
 				var a = Gt(e);
 				Wt(e, (a ? a + " " : "") + t);
 			}
 		}
-		function w(e, t) {
+		function Ut(e, t) {
 			e.classList === void 0 ? Wt(e, d((" " + Gt(e) + " ").replace(" " + t + " ", " "))) : e.classList.remove(t);
 		}
 		function Wt(e, t) {
@@ -827,7 +827,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 		}
 		function Jt(e, t, n) {
 			var r = t || new m(0, 0);
-			e.style[Ft] = (y.ie3d ? "translate(" + r.x + "px," + r.y + "px)" : "translate3d(" + r.x + "px," + r.y + "px,0)") + (n ? " scale(" + n + ")" : "");
+			e.style[x] = (y.ie3d ? "translate(" + r.x + "px," + r.y + "px)" : "translate3d(" + r.x + "px," + r.y + "px,0)") + (n ? " scale(" + n + ")" : "");
 		}
 		function Yt(e, t) {
 			e._leaflet_pos = t, y.any3d ? Jt(e, t) : (e.style.left = t.x + "px", e.style.top = t.y + "px");
@@ -888,19 +888,19 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 		}
 		var ln = {
 			__proto__: null,
-			TRANSFORM: Ft,
-			TRANSITION: It,
-			TRANSITION_END: Lt,
-			get: Rt,
-			getStyle: zt,
-			create: x,
-			remove: S,
-			empty: Bt,
-			toFront: Vt,
-			toBack: Ht,
-			hasClass: Ut,
-			addClass: C,
-			removeClass: w,
+			TRANSFORM: x,
+			TRANSITION: Ft,
+			TRANSITION_END: It,
+			get: Lt,
+			getStyle: Rt,
+			create: S,
+			remove: C,
+			empty: zt,
+			toFront: Bt,
+			toBack: Vt,
+			hasClass: Ht,
+			addClass: w,
+			removeClass: Ut,
 			setClass: Wt,
 			getClass: Gt,
 			setOpacity: Kt,
@@ -1064,7 +1064,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				trackResize: !0
 			},
 			initialize: function(e, t) {
-				t = p(this, t), this._handlers = [], this._layers = {}, this._zoomBoundLayers = {}, this._sizeChanged = !0, this._initContainer(e), this._initLayout(), this._onResize = i(this._onResize, this), this._initEvents(), t.maxBounds && this.setMaxBounds(t.maxBounds), t.zoom !== void 0 && (this._zoom = this._limitZoom(t.zoom)), t.center && t.zoom !== void 0 && this.setView(v(t.center), t.zoom, { reset: !0 }), this.callInitHooks(), this._zoomAnimated = It && y.any3d && !y.mobileOpera && this.options.zoomAnimation, this._zoomAnimated && (this._createAnimProxy(), D(this._proxy, Lt, this._catchTransitionEnd, this)), this._addLayers(this.options.layers);
+				t = p(this, t), this._handlers = [], this._layers = {}, this._zoomBoundLayers = {}, this._sizeChanged = !0, this._initContainer(e), this._initLayout(), this._onResize = i(this._onResize, this), this._initEvents(), t.maxBounds && this.setMaxBounds(t.maxBounds), t.zoom !== void 0 && (this._zoom = this._limitZoom(t.zoom)), t.center && t.zoom !== void 0 && this.setView(v(t.center), t.zoom, { reset: !0 }), this.callInitHooks(), this._zoomAnimated = Ft && y.any3d && !y.mobileOpera && this.options.zoomAnimation, this._zoomAnimated && (this._createAnimProxy(), D(this._proxy, It, this._catchTransitionEnd, this)), this._addLayers(this.options.layers);
 			},
 			setView: function(e, t, r) {
 				return t = t === void 0 ? this._zoom : this._limitZoom(t), e = this._limitCenter(v(e), t, this.options.maxBounds), r ||= {}, this._stop(), this._loaded && !r.reset && r !== !0 && (r.animate !== void 0 && (r.zoom = n({ animate: r.animate }, r.zoom), r.pan = n({
@@ -1116,7 +1116,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					step: this._onPanTransitionStep,
 					end: this._onPanTransitionEnd
 				}, this)), t.noMoveStart || this.fire("movestart"), t.animate !== !1) {
-					C(this._mapPane, "leaflet-pan-anim");
+					w(this._mapPane, "leaflet-pan-anim");
 					var n = this._getMapPanePos().subtract(e).round();
 					this._panAnim.run(this._mapPane, n, t.duration || .25, t.easeLinearity);
 				} else this._rawPanBy(e), this.fire("move").fire("moveend");
@@ -1256,12 +1256,12 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				} catch {
 					this._container._leaflet_id = void 0, this._containerId = void 0;
 				}
-				for (var e in this._locationWatchId !== void 0 && this.stopLocate(), this._stop(), S(this._mapPane), this._clearControlPos && this._clearControlPos(), this._resizeRequest &&= (fe(this._resizeRequest), null), this._clearHandlers(), this._loaded && this.fire("unload"), this._layers) this._layers[e].remove();
-				for (e in this._panes) S(this._panes[e]);
+				for (var e in this._locationWatchId !== void 0 && this.stopLocate(), this._stop(), C(this._mapPane), this._clearControlPos && this._clearControlPos(), this._resizeRequest &&= (fe(this._resizeRequest), null), this._clearHandlers(), this._loaded && this.fire("unload"), this._layers) this._layers[e].remove();
+				for (e in this._panes) C(this._panes[e]);
 				return this._layers = [], this._panes = [], delete this._mapPane, delete this._renderer, this;
 			},
 			createPane: function(e, t) {
-				var n = x("div", "leaflet-pane" + (e ? " leaflet-" + e.replace("Pane", "") + "-pane" : ""), t || this._mapPane);
+				var n = S("div", "leaflet-pane" + (e ? " leaflet-" + e.replace("Pane", "") + "-pane" : ""), t || this._mapPane);
 				return e && (this._panes[e] = n), n;
 			},
 			getCenter: function() {
@@ -1362,20 +1362,20 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return this.layerPointToLatLng(this.mouseEventToLayerPoint(e));
 			},
 			_initContainer: function(e) {
-				var t = this._container = Rt(e);
+				var t = this._container = Lt(e);
 				if (!t) throw Error("Map container not found.");
 				if (t._leaflet_id) throw Error("Map container is already initialized.");
 				D(t, "scroll", this._onScroll, this), this._containerId = o(t);
 			},
 			_initLayout: function() {
 				var e = this._container;
-				this._fadeAnimated = this.options.fadeAnimation && y.any3d, C(e, "leaflet-container" + (y.touch ? " leaflet-touch" : "") + (y.retina ? " leaflet-retina" : "") + (y.ielt9 ? " leaflet-oldie" : "") + (y.safari ? " leaflet-safari" : "") + (this._fadeAnimated ? " leaflet-fade-anim" : ""));
-				var t = zt(e, "position");
+				this._fadeAnimated = this.options.fadeAnimation && y.any3d, w(e, "leaflet-container" + (y.touch ? " leaflet-touch" : "") + (y.retina ? " leaflet-retina" : "") + (y.ielt9 ? " leaflet-oldie" : "") + (y.safari ? " leaflet-safari" : "") + (this._fadeAnimated ? " leaflet-fade-anim" : ""));
+				var t = Rt(e, "position");
 				t !== "absolute" && t !== "relative" && t !== "fixed" && t !== "sticky" && (e.style.position = "relative"), this._initPanes(), this._initControlPos && this._initControlPos();
 			},
 			_initPanes: function() {
 				var e = this._panes = {};
-				this._paneRenderers = {}, this._mapPane = this.createPane("mapPane", this._container), Yt(this._mapPane, new m(0, 0)), this.createPane("tilePane"), this.createPane("overlayPane"), this.createPane("shadowPane"), this.createPane("markerPane"), this.createPane("tooltipPane"), this.createPane("popupPane"), this.options.markerZoomAnimation || (C(e.markerPane, "leaflet-zoom-hide"), C(e.shadowPane, "leaflet-zoom-hide"));
+				this._paneRenderers = {}, this._mapPane = this.createPane("mapPane", this._container), Yt(this._mapPane, new m(0, 0)), this.createPane("tilePane"), this.createPane("overlayPane"), this.createPane("shadowPane"), this.createPane("markerPane"), this.createPane("tooltipPane"), this.createPane("popupPane"), this.options.markerZoomAnimation || (w(e.markerPane, "leaflet-zoom-hide"), w(e.shadowPane, "leaflet-zoom-hide"));
 			},
 			_resetView: function(e, t, n) {
 				Yt(this._mapPane, new m(0, 0));
@@ -1545,21 +1545,21 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this.fire("move");
 			},
 			_onPanTransitionEnd: function() {
-				w(this._mapPane, "leaflet-pan-anim"), this.fire("moveend");
+				Ut(this._mapPane, "leaflet-pan-anim"), this.fire("moveend");
 			},
 			_tryAnimatedPan: function(e, t) {
 				var n = this._getCenterOffset(e)._trunc();
 				return (t && t.animate) !== !0 && !this.getSize().contains(n) ? !1 : (this.panBy(n, t), !0);
 			},
 			_createAnimProxy: function() {
-				var e = this._proxy = x("div", "leaflet-proxy leaflet-zoom-animated");
+				var e = this._proxy = S("div", "leaflet-proxy leaflet-zoom-animated");
 				this._panes.mapPane.appendChild(e), this.on("zoomanim", function(e) {
-					var t = Ft, n = this._proxy.style[t];
+					var t = x, n = this._proxy.style[t];
 					Jt(this._proxy, this.project(e.center, e.zoom), this.getZoomScale(e.zoom, 1)), n === this._proxy.style[t] && this._animatingZoom && this._onZoomTransitionEnd();
 				}, this), this.on("load moveend", this._animMoveEnd, this), this._on("unload", this._destroyAnimProxy, this);
 			},
 			_destroyAnimProxy: function() {
-				S(this._proxy), this.off("load moveend", this._animMoveEnd, this), delete this._proxy;
+				C(this._proxy), this.off("load moveend", this._animMoveEnd, this), delete this._proxy;
 			},
 			_animMoveEnd: function() {
 				var e = this.getCenter(), t = this.getZoom();
@@ -1580,14 +1580,14 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}, this), !0);
 			},
 			_animateZoom: function(e, t, n, r) {
-				this._mapPane && (n && (this._animatingZoom = !0, this._animateToCenter = e, this._animateToZoom = t, C(this._mapPane, "leaflet-zoom-anim")), this.fire("zoomanim", {
+				this._mapPane && (n && (this._animatingZoom = !0, this._animateToCenter = e, this._animateToZoom = t, w(this._mapPane, "leaflet-zoom-anim")), this.fire("zoomanim", {
 					center: e,
 					zoom: t,
 					noUpdate: r
 				}), this._tempFireZoomEvent ||= this._zoom !== this._animateToZoom, this._move(this._animateToCenter, this._animateToZoom, void 0, !0), setTimeout(i(this._onZoomTransitionEnd, this), 250));
 			},
 			_onZoomTransitionEnd: function() {
-				this._animatingZoom && (this._mapPane && w(this._mapPane, "leaflet-zoom-anim"), this._animatingZoom = !1, this._move(this._animateToCenter, this._animateToZoom, void 0, !0), this._tempFireZoomEvent && this.fire("zoom"), delete this._tempFireZoomEvent, this.fire("move"), this._moveEnd(!0));
+				this._animatingZoom && (this._mapPane && Ut(this._mapPane, "leaflet-zoom-anim"), this._animatingZoom = !1, this._move(this._animateToCenter, this._animateToZoom, void 0, !0), this._tempFireZoomEvent && this.fire("zoom"), delete this._tempFireZoomEvent, this.fire("move"), this._moveEnd(!0));
 			}
 		}), Dn = me.extend({
 			options: { position: "topright" },
@@ -1607,10 +1607,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			addTo: function(e) {
 				this.remove(), this._map = e;
 				var t = this._container = this.onAdd(e), n = this.getPosition(), r = e._controlCorners[n];
-				return C(t, "leaflet-control"), n.indexOf("bottom") === -1 ? r.appendChild(t) : r.insertBefore(t, r.firstChild), this._map.on("unload", this.remove, this), this;
+				return w(t, "leaflet-control"), n.indexOf("bottom") === -1 ? r.appendChild(t) : r.insertBefore(t, r.firstChild), this._map.on("unload", this.remove, this), this;
 			},
 			remove: function() {
-				return this._map &&= (S(this._container), this.onRemove && this.onRemove(this._map), this._map.off("unload", this.remove, this), null), this;
+				return this._map &&= (C(this._container), this.onRemove && this.onRemove(this._map), this._map.off("unload", this.remove, this), null), this;
 			},
 			_refocusOnMap: function(e) {
 				this._map && e && e.screenX > 0 && e.screenY > 0 && this._map.getContainer().focus();
@@ -1626,16 +1626,16 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return e.remove(), this;
 			},
 			_initControlPos: function() {
-				var e = this._controlCorners = {}, t = "leaflet-", n = this._controlContainer = x("div", t + "control-container", this._container);
+				var e = this._controlCorners = {}, t = "leaflet-", n = this._controlContainer = S("div", t + "control-container", this._container);
 				function r(r, i) {
 					var a = t + r + " " + t + i;
-					e[r + i] = x("div", a, n);
+					e[r + i] = S("div", a, n);
 				}
 				r("top", "left"), r("top", "right"), r("bottom", "left"), r("bottom", "right");
 			},
 			_clearControlPos: function() {
-				for (var e in this._controlCorners) S(this._controlCorners[e]);
-				S(this._controlContainer), delete this._controlCorners, delete this._controlContainer;
+				for (var e in this._controlCorners) C(this._controlCorners[e]);
+				C(this._controlContainer), delete this._controlCorners, delete this._controlContainer;
 			}
 		});
 		var kn = Dn.extend({
@@ -1677,22 +1677,22 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return t && this._layers.splice(this._layers.indexOf(t), 1), this._map ? this._update() : this;
 			},
 			expand: function() {
-				C(this._container, "leaflet-control-layers-expanded"), this._section.style.height = null;
+				w(this._container, "leaflet-control-layers-expanded"), this._section.style.height = null;
 				var e = this._map.getSize().y - (this._container.offsetTop + 50);
-				return e < this._section.clientHeight ? (C(this._section, "leaflet-control-layers-scrollbar"), this._section.style.height = e + "px") : w(this._section, "leaflet-control-layers-scrollbar"), this._checkDisabledLayers(), this;
+				return e < this._section.clientHeight ? (w(this._section, "leaflet-control-layers-scrollbar"), this._section.style.height = e + "px") : Ut(this._section, "leaflet-control-layers-scrollbar"), this._checkDisabledLayers(), this;
 			},
 			collapse: function() {
-				return w(this._container, "leaflet-control-layers-expanded"), this;
+				return Ut(this._container, "leaflet-control-layers-expanded"), this;
 			},
 			_initLayout: function() {
-				var e = "leaflet-control-layers", t = this._container = x("div", e), n = this.options.collapsed;
+				var e = "leaflet-control-layers", t = this._container = S("div", e), n = this.options.collapsed;
 				t.setAttribute("aria-haspopup", !0), _n(t), gn(t);
-				var r = this._section = x("section", e + "-list");
+				var r = this._section = S("section", e + "-list");
 				n && (this._map.on("click", this.collapse, this), D(t, {
 					mouseenter: this._expandSafely,
 					mouseleave: this.collapse
 				}, this));
-				var i = this._layersLink = x("a", e + "-toggle", t);
+				var i = this._layersLink = S("a", e + "-toggle", t);
 				i.href = "#", i.title = "Layers", i.setAttribute("role", "button"), D(i, {
 					keydown: function(e) {
 						e.keyCode === 13 && this._expandSafely();
@@ -1700,7 +1700,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					click: function(e) {
 						vn(e), this._expandSafely();
 					}
-				}, this), n || this.expand(), this._baseLayersList = x("div", e + "-base", r), this._separator = x("div", e + "-separator", r), this._overlaysList = x("div", e + "-overlays", r), t.appendChild(r);
+				}, this), n || this.expand(), this._baseLayersList = S("div", e + "-base", r), this._separator = S("div", e + "-separator", r), this._overlaysList = S("div", e + "-overlays", r), t.appendChild(r);
 			},
 			_getLayer: function(e) {
 				for (var t = 0; t < this._layers.length; t++) if (this._layers[t] && o(this._layers[t].layer) === e) return this._layers[t];
@@ -1716,7 +1716,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_update: function() {
 				if (!this._container) return this;
-				Bt(this._baseLayersList), Bt(this._overlaysList), this._layerControlInputs = [];
+				zt(this._baseLayersList), zt(this._overlaysList), this._layerControlInputs = [];
 				var e, t, n, r, i = 0;
 				for (n = 0; n < this._layers.length; n++) r = this._layers[n], this._addItem(r), t ||= r.overlay, e ||= !r.overlay, i += +!r.overlay;
 				return this.options.hideSingleBase && (e &&= i > 1, this._baseLayersList.style.display = e ? "" : "none"), this._separator.style.display = t && e ? "" : "none", this;
@@ -1773,7 +1773,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				zoomOutTitle: "Zoom out"
 			},
 			onAdd: function(e) {
-				var t = "leaflet-control-zoom", n = x("div", t + " leaflet-bar"), r = this.options;
+				var t = "leaflet-control-zoom", n = S("div", t + " leaflet-bar"), r = this.options;
 				return this._zoomInButton = this._createButton(r.zoomInText, r.zoomInTitle, t + "-in", n, this._zoomIn), this._zoomOutButton = this._createButton(r.zoomOutText, r.zoomOutTitle, t + "-out", n, this._zoomOut), this._updateDisabled(), e.on("zoomend zoomlevelschange", this._updateDisabled, this), n;
 			},
 			onRemove: function(e) {
@@ -1792,12 +1792,12 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				!this._disabled && this._map._zoom > this._map.getMinZoom() && this._map.zoomOut(this._map.options.zoomDelta * (e.shiftKey ? 3 : 1));
 			},
 			_createButton: function(e, t, n, r, i) {
-				var a = x("a", n, r);
+				var a = S("a", n, r);
 				return a.innerHTML = e, a.href = "#", a.title = t, a.setAttribute("role", "button"), a.setAttribute("aria-label", t), _n(a), D(a, "click", yn), D(a, "click", i, this), D(a, "click", this._refocusOnMap, this), a;
 			},
 			_updateDisabled: function() {
 				var e = this._map, t = "leaflet-disabled";
-				w(this._zoomInButton, t), w(this._zoomOutButton, t), this._zoomInButton.setAttribute("aria-disabled", "false"), this._zoomOutButton.setAttribute("aria-disabled", "false"), (this._disabled || e._zoom === e.getMinZoom()) && (C(this._zoomOutButton, t), this._zoomOutButton.setAttribute("aria-disabled", "true")), (this._disabled || e._zoom === e.getMaxZoom()) && (C(this._zoomInButton, t), this._zoomInButton.setAttribute("aria-disabled", "true"));
+				Ut(this._zoomInButton, t), Ut(this._zoomOutButton, t), this._zoomInButton.setAttribute("aria-disabled", "false"), this._zoomOutButton.setAttribute("aria-disabled", "false"), (this._disabled || e._zoom === e.getMinZoom()) && (w(this._zoomOutButton, t), this._zoomOutButton.setAttribute("aria-disabled", "true")), (this._disabled || e._zoom === e.getMaxZoom()) && (w(this._zoomInButton, t), this._zoomInButton.setAttribute("aria-disabled", "true"));
 			}
 		});
 		k.mergeOptions({ zoomControl: !0 }), k.addInitHook(function() {
@@ -1813,14 +1813,14 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				imperial: !0
 			},
 			onAdd: function(e) {
-				var t = "leaflet-control-scale", n = x("div", t), r = this.options;
+				var t = "leaflet-control-scale", n = S("div", t), r = this.options;
 				return this._addScales(r, t + "-line", n), e.on(r.updateWhenIdle ? "moveend" : "move", this._update, this), e.whenReady(this._update, this), n;
 			},
 			onRemove: function(e) {
 				e.off(this.options.updateWhenIdle ? "moveend" : "move", this._update, this);
 			},
 			_addScales: function(e, t, n) {
-				e.metric && (this._mScale = x("div", t, n)), e.imperial && (this._iScale = x("div", t, n));
+				e.metric && (this._mScale = S("div", t, n)), e.imperial && (this._iScale = S("div", t, n));
 			},
 			_update: function() {
 				var e = this._map, t = e.getSize().y / 2, n = e.distance(e.containerPointToLatLng([0, t]), e.containerPointToLatLng([this.options.maxWidth, t]));
@@ -1855,7 +1855,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				p(this, e), this._attributions = {};
 			},
 			onAdd: function(e) {
-				for (var t in e.attributionControl = this, this._container = x("div", "leaflet-control-attribution"), _n(this._container), e._layers) e._layers[t].getAttribution && this.addAttribution(e._layers[t].getAttribution());
+				for (var t in e.attributionControl = this, this._container = S("div", "leaflet-control-attribution"), _n(this._container), e._layers) e._layers[t].getAttribution && this.addAttribution(e._layers[t].getAttribution());
 				return this._update(), e.on("layeradd", this._addAttribution, this), this._container;
 			},
 			onRemove: function(e) {
@@ -1918,7 +1918,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._enabled && (zn._dragging === this && this.finishDrag(!0), O(this._dragStartTarget, Rn, this._onDown, this), this._enabled = !1, this._moved = !1);
 			},
 			_onDown: function(e) {
-				if (this._enabled && (this._moved = !1, !Ut(this._element, "leaflet-zoom-anim"))) {
+				if (this._enabled && (this._moved = !1, !Ht(this._element, "leaflet-zoom-anim"))) {
 					if (e.touches && e.touches.length !== 1) zn._dragging === this && this.finishDrag();
 					else if (!(zn._dragging || e.shiftKey || e.which !== 1 && e.button !== 1 && !e.touches) && (zn._dragging = this, this._preventOutline && an(this._element), en(), Xt(), !this._moving)) {
 						this.fire("down");
@@ -1934,7 +1934,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					if (e.touches && e.touches.length > 1) this._moved = !0;
 					else {
 						var t = e.touches && e.touches.length === 1 ? e.touches[0] : e, n = new m(t.clientX, t.clientY)._subtract(this._startPoint);
-						(n.x || n.y) && (Math.abs(n.x) + Math.abs(n.y) < this.options.clickTolerance || (n.x /= this._parentScale.x, n.y /= this._parentScale.y, vn(e), this._moved || (this.fire("dragstart"), this._moved = !0, C(document.body, "leaflet-dragging"), this._lastTarget = e.target || e.srcElement, window.SVGElementInstance && this._lastTarget instanceof window.SVGElementInstance && (this._lastTarget = this._lastTarget.correspondingUseElement), C(this._lastTarget, "leaflet-drag-target")), this._newPos = this._startPos.add(n), this._moving = !0, this._lastEvent = e, this._updatePosition()));
+						(n.x || n.y) && (Math.abs(n.x) + Math.abs(n.y) < this.options.clickTolerance || (n.x /= this._parentScale.x, n.y /= this._parentScale.y, vn(e), this._moved || (this.fire("dragstart"), this._moved = !0, w(document.body, "leaflet-dragging"), this._lastTarget = e.target || e.srcElement, window.SVGElementInstance && this._lastTarget instanceof window.SVGElementInstance && (this._lastTarget = this._lastTarget.correspondingUseElement), w(this._lastTarget, "leaflet-drag-target")), this._newPos = this._startPos.add(n), this._moving = !0, this._lastEvent = e, this._updatePosition()));
 					}
 				}
 			},
@@ -1946,7 +1946,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._enabled && this.finishDrag();
 			},
 			finishDrag: function(e) {
-				w(document.body, "leaflet-dragging"), this._lastTarget &&= (w(this._lastTarget, "leaflet-drag-target"), null), O(document, "mousemove touchmove", this._onMove, this), O(document, "mouseup touchend touchcancel", this._onUp, this), tn(), Zt();
+				Ut(document.body, "leaflet-dragging"), this._lastTarget &&= (Ut(this._lastTarget, "leaflet-drag-target"), null), O(document, "mousemove touchmove", this._onMove, this), O(document, "mouseup touchend touchcancel", this._onUp, this), tn(), Zt();
 				var t = this._moved && this._moving;
 				this._moving = !1, zn._dragging = !1, t && this.fire("dragend", {
 					noInertia: e,
@@ -2348,7 +2348,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return e = t(e, /^url\((['"])?(.+)\1\)$/, 2), e && t(e, /^(.*)marker-icon\.png$/, 1);
 			},
 			_detectIconPath: function() {
-				var e = x("div", "leaflet-default-icon-path", document.body), t = zt(e, "background-image") || zt(e, "backgroundImage");
+				var e = S("div", "leaflet-default-icon-path", document.body), t = Rt(e, "background-image") || Rt(e, "backgroundImage");
 				if (document.body.removeChild(e), t = this._stripUrl(t), t) return t;
 				var n = document.querySelector("link[href$=\"leaflet.css\"]");
 				return n ? n.href.substring(0, n.href.length - 11 - 1) : "";
@@ -2364,7 +2364,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					predrag: this._onPreDrag,
 					drag: this._onDrag,
 					dragend: this._onDragEnd
-				}, this).enable(), C(e, "leaflet-marker-draggable");
+				}, this).enable(), w(e, "leaflet-marker-draggable");
 			},
 			removeHooks: function() {
 				this._draggable.off({
@@ -2372,7 +2372,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					predrag: this._onPreDrag,
 					drag: this._onDrag,
 					dragend: this._onDragEnd
-				}, this).disable(), this._marker._icon && w(this._marker._icon, "leaflet-marker-draggable");
+				}, this).disable(), this._marker._icon && Ut(this._marker._icon, "leaflet-marker-draggable");
 			},
 			moved: function() {
 				return this._draggable && this._draggable._moved;
@@ -2463,21 +2463,21 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_initIcon: function() {
 				var e = this.options, t = "leaflet-zoom-" + (this._zoomAnimated ? "animated" : "hide"), n = e.icon.createIcon(this._icon), r = !1;
-				n !== this._icon && (this._icon && this._removeIcon(), r = !0, e.title && (n.title = e.title), n.tagName === "IMG" && (n.alt = e.alt || "")), C(n, t), e.keyboard && (n.tabIndex = "0", n.setAttribute("role", "button")), this._icon = n, e.riseOnHover && this.on({
+				n !== this._icon && (this._icon && this._removeIcon(), r = !0, e.title && (n.title = e.title), n.tagName === "IMG" && (n.alt = e.alt || "")), w(n, t), e.keyboard && (n.tabIndex = "0", n.setAttribute("role", "button")), this._icon = n, e.riseOnHover && this.on({
 					mouseover: this._bringToFront,
 					mouseout: this._resetZIndex
 				}), this.options.autoPanOnFocus && D(n, "focus", this._panOnFocus, this);
 				var i = e.icon.createShadow(this._shadow), a = !1;
-				i !== this._shadow && (this._removeShadow(), a = !0), i && (C(i, t), i.alt = ""), this._shadow = i, e.opacity < 1 && this._updateOpacity(), r && this.getPane().appendChild(this._icon), this._initInteraction(), i && a && this.getPane(e.shadowPane).appendChild(this._shadow);
+				i !== this._shadow && (this._removeShadow(), a = !0), i && (w(i, t), i.alt = ""), this._shadow = i, e.opacity < 1 && this._updateOpacity(), r && this.getPane().appendChild(this._icon), this._initInteraction(), i && a && this.getPane(e.shadowPane).appendChild(this._shadow);
 			},
 			_removeIcon: function() {
 				this.options.riseOnHover && this.off({
 					mouseover: this._bringToFront,
 					mouseout: this._resetZIndex
-				}), this.options.autoPanOnFocus && O(this._icon, "focus", this._panOnFocus, this), S(this._icon), this.removeInteractiveTarget(this._icon), this._icon = null;
+				}), this.options.autoPanOnFocus && O(this._icon, "focus", this._panOnFocus, this), C(this._icon), this.removeInteractiveTarget(this._icon), this._icon = null;
 			},
 			_removeShadow: function() {
-				this._shadow && S(this._shadow), this._shadow = null;
+				this._shadow && C(this._shadow), this._shadow = null;
 			},
 			_setPos: function(e) {
 				this._icon && Yt(this._icon, e), this._shadow && Yt(this._shadow, e), this._zIndex = e.y + this.options.zIndexOffset, this._resetZIndex();
@@ -2490,7 +2490,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._setPos(t);
 			},
 			_initInteraction: function() {
-				if (this.options.interactive && (C(this._icon, "leaflet-interactive"), this.addInteractiveTarget(this._icon), vr)) {
+				if (this.options.interactive && (w(this._icon, "leaflet-interactive"), this.addInteractiveTarget(this._icon), vr)) {
 					var e = this.options.draggable;
 					this.dragging && (e = this.dragging.enabled(), this.dragging.disable()), this.dragging = new vr(this), e && this.dragging.enable();
 				}
@@ -2920,10 +2920,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				this._url = e, this._bounds = xe(t), p(this, n);
 			},
 			onAdd: function() {
-				this._image || (this._initImage(), this.options.opacity < 1 && this._updateOpacity()), this.options.interactive && (C(this._image, "leaflet-interactive"), this.addInteractiveTarget(this._image)), this.getPane().appendChild(this._image), this._reset();
+				this._image || (this._initImage(), this.options.opacity < 1 && this._updateOpacity()), this.options.interactive && (w(this._image, "leaflet-interactive"), this.addInteractiveTarget(this._image)), this.getPane().appendChild(this._image), this._reset();
 			},
 			onRemove: function() {
-				S(this._image), this.options.interactive && this.removeInteractiveTarget(this._image);
+				C(this._image), this.options.interactive && this.removeInteractiveTarget(this._image);
 			},
 			setOpacity: function(e) {
 				return this.options.opacity = e, this._image && this._updateOpacity(), this;
@@ -2932,10 +2932,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return e.opacity && this.setOpacity(e.opacity), this;
 			},
 			bringToFront: function() {
-				return this._map && Vt(this._image), this;
+				return this._map && Bt(this._image), this;
 			},
 			bringToBack: function() {
-				return this._map && Ht(this._image), this;
+				return this._map && Vt(this._image), this;
 			},
 			setUrl: function(e) {
 				return this._url = e, this._image && (this._image.src = e), this;
@@ -2960,8 +2960,8 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return this._image;
 			},
 			_initImage: function() {
-				var e = this._url.tagName === "IMG", t = this._image = e ? this._url : x("img");
-				C(t, "leaflet-image-layer"), this._zoomAnimated && C(t, "leaflet-zoom-animated"), this.options.className && C(t, this.options.className), t.onselectstart = l, t.onmousemove = l, t.onload = i(this.fire, this, "load"), t.onerror = i(this._overlayOnError, this, "error"), (this.options.crossOrigin || this.options.crossOrigin === "") && (t.crossOrigin = this.options.crossOrigin === !0 ? "" : this.options.crossOrigin), this.options.zIndex && this._updateZIndex(), e ? this._url = t.src : (t.src = this._url, t.alt = this.options.alt);
+				var e = this._url.tagName === "IMG", t = this._image = e ? this._url : S("img");
+				w(t, "leaflet-image-layer"), this._zoomAnimated && w(t, "leaflet-zoom-animated"), this.options.className && w(t, this.options.className), t.onselectstart = l, t.onmousemove = l, t.onload = i(this.fire, this, "load"), t.onerror = i(this._overlayOnError, this, "error"), (this.options.crossOrigin || this.options.crossOrigin === "") && (t.crossOrigin = this.options.crossOrigin === !0 ? "" : this.options.crossOrigin), this.options.zIndex && this._updateZIndex(), e ? this._url = t.src : (t.src = this._url, t.alt = this.options.alt);
 			},
 			_animateZoom: function(e) {
 				var t = this._map.getZoomScale(e.zoom), n = this._map._latLngBoundsToNewLayerBounds(this._bounds, e.zoom, e.center).min;
@@ -2996,21 +2996,21 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				playsInline: !0
 			},
 			_initImage: function() {
-				var e = this._url.tagName === "VIDEO", t = this._image = e ? this._url : x("video");
-				if (C(t, "leaflet-image-layer"), this._zoomAnimated && C(t, "leaflet-zoom-animated"), this.options.className && C(t, this.options.className), t.onselectstart = l, t.onmousemove = l, t.onloadeddata = i(this.fire, this, "load"), e) {
+				var e = this._url.tagName === "VIDEO", t = this._image = e ? this._url : S("video");
+				if (w(t, "leaflet-image-layer"), this._zoomAnimated && w(t, "leaflet-zoom-animated"), this.options.className && w(t, this.options.className), t.onselectstart = l, t.onmousemove = l, t.onloadeddata = i(this.fire, this, "load"), e) {
 					for (var n = t.getElementsByTagName("source"), r = [], a = 0; a < n.length; a++) r.push(n[a].src);
 					this._url = n.length > 0 ? r : [t.src];
 				} else {
 					re(this._url) || (this._url = [this._url]), !this.options.keepAspectRatio && Object.prototype.hasOwnProperty.call(t.style, "objectFit") && (t.style.objectFit = "fill"), t.autoplay = !!this.options.autoplay, t.loop = !!this.options.loop, t.muted = !!this.options.muted, t.playsInline = !!this.options.playsInline;
 					for (var o = 0; o < this._url.length; o++) {
-						var s = x("source");
+						var s = S("source");
 						s.src = this._url[o], t.appendChild(s);
 					}
 				}
 			}
 		}), Br = Lr.extend({ _initImage: function() {
 			var e = this._image = this._url;
-			C(e, "leaflet-image-layer"), this._zoomAnimated && C(e, "leaflet-zoom-animated"), this.options.className && C(e, this.options.className), e.onselectstart = l, e.onmousemove = l;
+			w(e, "leaflet-image-layer"), this._zoomAnimated && w(e, "leaflet-zoom-animated"), this.options.className && w(e, this.options.className), e.onselectstart = l, e.onmousemove = l;
 		} }), Vr = fr.extend({
 			options: {
 				interactive: !1,
@@ -3032,10 +3032,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return this._map ? this.close() : (arguments.length ? this._source = e : e = this._source, this._prepareOpen(), this.openOn(e._map)), this;
 			},
 			onAdd: function(e) {
-				this._zoomAnimated = e._zoomAnimated, this._container || this._initLayout(), e._fadeAnimated && Kt(this._container, 0), clearTimeout(this._removeTimeout), this.getPane().appendChild(this._container), this.update(), e._fadeAnimated && Kt(this._container, 1), this.bringToFront(), this.options.interactive && (C(this._container, "leaflet-interactive"), this.addInteractiveTarget(this._container));
+				this._zoomAnimated = e._zoomAnimated, this._container || this._initLayout(), e._fadeAnimated && Kt(this._container, 0), clearTimeout(this._removeTimeout), this.getPane().appendChild(this._container), this.update(), e._fadeAnimated && Kt(this._container, 1), this.bringToFront(), this.options.interactive && (w(this._container, "leaflet-interactive"), this.addInteractiveTarget(this._container));
 			},
 			onRemove: function(e) {
-				e._fadeAnimated ? (Kt(this._container, 0), this._removeTimeout = setTimeout(i(S, void 0, this._container), 200)) : S(this._container), this.options.interactive && (w(this._container, "leaflet-interactive"), this.removeInteractiveTarget(this._container));
+				e._fadeAnimated ? (Kt(this._container, 0), this._removeTimeout = setTimeout(i(C, void 0, this._container), 200)) : C(this._container), this.options.interactive && (Ut(this._container, "leaflet-interactive"), this.removeInteractiveTarget(this._container));
 			},
 			getLatLng: function() {
 				return this._latlng;
@@ -3066,10 +3066,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return !!this._map && this._map.hasLayer(this);
 			},
 			bringToFront: function() {
-				return this._map && Vt(this._container), this;
+				return this._map && Bt(this._container), this;
 			},
 			bringToBack: function() {
-				return this._map && Ht(this._container), this;
+				return this._map && Vt(this._container), this;
 			},
 			_prepareOpen: function(e) {
 				var t = this._source;
@@ -3153,9 +3153,9 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return (this.options.closeOnClick === void 0 ? this._map.options.closePopupOnClick : this.options.closeOnClick) && (e.preclick = this.close), this.options.keepInView && (e.moveend = this._adjustPan), e;
 			},
 			_initLayout: function() {
-				var e = "leaflet-popup", t = this._container = x("div", e + " " + (this.options.className || "") + " leaflet-zoom-animated"), n = this._wrapper = x("div", e + "-content-wrapper", t);
-				if (this._contentNode = x("div", e + "-content", n), _n(t), gn(this._contentNode), D(t, "contextmenu", hn), this._tipContainer = x("div", e + "-tip-container", t), this._tip = x("div", e + "-tip", this._tipContainer), this.options.closeButton) {
-					var r = this._closeButton = x("a", e + "-close-button", t);
+				var e = "leaflet-popup", t = this._container = S("div", e + " " + (this.options.className || "") + " leaflet-zoom-animated"), n = this._wrapper = S("div", e + "-content-wrapper", t);
+				if (this._contentNode = S("div", e + "-content", n), _n(t), gn(this._contentNode), D(t, "contextmenu", hn), this._tipContainer = S("div", e + "-tip-container", t), this._tip = S("div", e + "-tip", this._tipContainer), this.options.closeButton) {
+					var r = this._closeButton = S("a", e + "-close-button", t);
 					r.setAttribute("role", "button"), r.setAttribute("aria-label", "Close popup"), r.href = "#close", r.innerHTML = "<span aria-hidden=\"true\">&#215;</span>", D(r, "click", function(e) {
 						vn(e), this.close();
 					}, this);
@@ -3167,7 +3167,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				var n = e.offsetWidth;
 				n = Math.min(n, this.options.maxWidth), n = Math.max(n, this.options.minWidth), t.width = n + 1 + "px", t.whiteSpace = "", t.height = "";
 				var r = e.offsetHeight, i = this.options.maxHeight, a = "leaflet-popup-scrolled";
-				i && r > i ? (t.height = i + "px", C(e, a)) : w(e, a), this._containerWidth = this._container.offsetWidth;
+				i && r > i ? (t.height = i + "px", w(e, a)) : Ut(e, a), this._containerWidth = this._container.offsetWidth;
 			},
 			_animateZoom: function(e) {
 				var t = this._map._latLngToNewLayerPoint(this._latlng, e.zoom, e.center), n = this._getAnchor();
@@ -3177,7 +3177,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				if (this.options.autoPan) {
 					if (this._map._panAnim && this._map._panAnim.stop(), this._autopanning) this._autopanning = !1;
 					else {
-						var e = this._map, t = parseInt(zt(this._container, "marginBottom"), 10) || 0, n = this._container.offsetHeight + t, r = this._containerWidth, i = new m(this._containerLeft, -n - this._containerBottom);
+						var e = this._map, t = parseInt(Rt(this._container, "marginBottom"), 10) || 0, n = this._container.offsetHeight + t, r = this._containerWidth, i = new m(this._containerLeft, -n - this._containerBottom);
 						i._add(E(this._container));
 						var a = e.layerPointToContainerPoint(i), o = h(this.options.autoPanPadding), s = h(this.options.autoPanPaddingTopLeft || o), c = h(this.options.autoPanPaddingBottomRight || o), l = e.getSize(), u = 0, d = 0;
 						a.x + r + c.x > l.x && (u = a.x + r - l.x + c.x), a.x - u - s.x < 0 && (u = a.x - s.x), a.y + n + c.y > l.y && (d = a.y + n - l.y + c.y), a.y - d - s.y < 0 && (d = a.y - s.y), (u || d) && (this.options.keepInView && (this._autopanning = !0), e.fire("autopanstart").panBy([u, d]));
@@ -3267,13 +3267,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_initLayout: function() {
 				var e = "leaflet-tooltip " + (this.options.className || "") + " leaflet-zoom-" + (this._zoomAnimated ? "animated" : "hide");
-				this._contentNode = this._container = x("div", e), this._container.setAttribute("role", "tooltip"), this._container.setAttribute("id", "leaflet-tooltip-" + o(this));
+				this._contentNode = this._container = S("div", e), this._container.setAttribute("role", "tooltip"), this._container.setAttribute("id", "leaflet-tooltip-" + o(this));
 			},
 			_updateLayout: function() {},
 			_adjustPan: function() {},
 			_setPosition: function(e) {
 				var t, n, r = this._map, i = this._container, a = r.latLngToContainerPoint(r.getCenter()), o = r.layerPointToContainerPoint(e), s = this.options.direction, c = i.offsetWidth, l = i.offsetHeight, u = h(this.options.offset), d = this._getAnchor();
-				s === "top" ? (t = c / 2, n = l) : s === "bottom" ? (t = c / 2, n = 0) : s === "center" ? (t = c / 2, n = l / 2) : s === "right" ? (t = 0, n = l / 2) : s === "left" ? (t = c, n = l / 2) : o.x < a.x ? (s = "right", t = 0, n = l / 2) : (s = "left", t = c + (u.x + d.x) * 2, n = l / 2), e = e.subtract(h(t, n, !0)).add(u).add(d), w(i, "leaflet-tooltip-right"), w(i, "leaflet-tooltip-left"), w(i, "leaflet-tooltip-top"), w(i, "leaflet-tooltip-bottom"), C(i, "leaflet-tooltip-" + s), Yt(i, e);
+				s === "top" ? (t = c / 2, n = l) : s === "bottom" ? (t = c / 2, n = 0) : s === "center" ? (t = c / 2, n = l / 2) : s === "right" ? (t = 0, n = l / 2) : s === "left" ? (t = c, n = l / 2) : o.x < a.x ? (s = "right", t = 0, n = l / 2) : (s = "left", t = c + (u.x + d.x) * 2, n = l / 2), e = e.subtract(h(t, n, !0)).add(u).add(d), Ut(i, "leaflet-tooltip-right"), Ut(i, "leaflet-tooltip-left"), Ut(i, "leaflet-tooltip-top"), Ut(i, "leaflet-tooltip-bottom"), w(i, "leaflet-tooltip-" + s), Yt(i, e);
 			},
 			_updatePosition: function() {
 				var e = this._map.latLngToLayerPoint(this._latlng);
@@ -3371,7 +3371,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			createIcon: function(e) {
 				var t = e && e.tagName === "DIV" ? e : document.createElement("div"), n = this.options;
-				if (n.html instanceof Element ? (Bt(t), t.appendChild(n.html)) : t.innerHTML = n.html === !1 ? "" : n.html, n.bgPos) {
+				if (n.html instanceof Element ? (zt(t), t.appendChild(n.html)) : t.innerHTML = n.html === !1 ? "" : n.html, n.bgPos) {
 					var r = h(n.bgPos);
 					t.style.backgroundPosition = -r.x + "px " + -r.y + "px";
 				}
@@ -3410,13 +3410,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				e._addZoomLimit(this);
 			},
 			onRemove: function(e) {
-				this._removeAllTiles(), S(this._container), e._removeZoomLimit(this), this._container = null, this._tileZoom = void 0;
+				this._removeAllTiles(), C(this._container), e._removeZoomLimit(this), this._container = null, this._tileZoom = void 0;
 			},
 			bringToFront: function() {
-				return this._map && (Vt(this._container), this._setAutoZIndex(Math.max)), this;
+				return this._map && (Bt(this._container), this._setAutoZIndex(Math.max)), this;
 			},
 			bringToBack: function() {
-				return this._map && (Ht(this._container), this._setAutoZIndex(Math.min)), this;
+				return this._map && (Vt(this._container), this._setAutoZIndex(Math.min)), this;
 			},
 			getContainer: function() {
 				return this._container;
@@ -3477,14 +3477,14 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_onOpaqueTile: l,
 			_initContainer: function() {
-				this._container || (this._container = x("div", "leaflet-layer " + (this.options.className || "")), this._updateZIndex(), this.options.opacity < 1 && this._updateOpacity(), this.getPane().appendChild(this._container));
+				this._container || (this._container = S("div", "leaflet-layer " + (this.options.className || "")), this._updateZIndex(), this.options.opacity < 1 && this._updateOpacity(), this.getPane().appendChild(this._container));
 			},
 			_updateLevels: function() {
 				var e = this._tileZoom, t = this.options.maxZoom;
 				if (e !== void 0) {
-					for (var n in this._levels) n = Number(n), this._levels[n].el.children.length || n === e ? (this._levels[n].el.style.zIndex = t - Math.abs(e - n), this._onUpdateLevel(n)) : (S(this._levels[n].el), this._removeTilesAtZoom(n), this._onRemoveLevel(n), delete this._levels[n]);
+					for (var n in this._levels) n = Number(n), this._levels[n].el.children.length || n === e ? (this._levels[n].el.style.zIndex = t - Math.abs(e - n), this._onUpdateLevel(n)) : (C(this._levels[n].el), this._removeTilesAtZoom(n), this._onRemoveLevel(n), delete this._levels[n]);
 					var r = this._levels[e], i = this._map;
-					return r || (r = this._levels[e] = {}, r.el = x("div", "leaflet-tile-container leaflet-zoom-animated", this._container), r.el.style.zIndex = t, r.origin = i.project(i.unproject(i.getPixelOrigin()), e).round(), r.zoom = e, this._setZoomTransform(r, i.getCenter(), i.getZoom()), r.el.offsetWidth, this._onCreateLevel(r)), this._level = r, r;
+					return r || (r = this._levels[e] = {}, r.el = S("div", "leaflet-tile-container leaflet-zoom-animated", this._container), r.el.style.zIndex = t, r.origin = i.project(i.unproject(i.getPixelOrigin()), e).round(), r.zoom = e, this._setZoomTransform(r, i.getCenter(), i.getZoom()), r.el.offsetWidth, this._onCreateLevel(r)), this._level = r, r;
 				}
 			},
 			_onUpdateLevel: l,
@@ -3511,7 +3511,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				for (var e in this._tiles) this._removeTile(e);
 			},
 			_invalidateAll: function() {
-				for (var e in this._levels) S(this._levels[e].el), this._onRemoveLevel(Number(e)), delete this._levels[e];
+				for (var e in this._levels) C(this._levels[e].el), this._onRemoveLevel(Number(e)), delete this._levels[e];
 				this._removeAllTiles(), this._tileZoom = void 0;
 			},
 			_retainParent: function(e, t, n, r) {
@@ -3625,13 +3625,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_removeTile: function(e) {
 				var t = this._tiles[e];
-				t && (S(t.el), delete this._tiles[e], this.fire("tileunload", {
+				t && (C(t.el), delete this._tiles[e], this.fire("tileunload", {
 					tile: t.el,
 					coords: this._keyToTileCoords(e)
 				}));
 			},
 			_initTile: function(e) {
-				C(e, "leaflet-tile");
+				w(e, "leaflet-tile");
 				var t = this.getTileSize();
 				e.style.width = t.x + "px", e.style.height = t.y + "px", e.onselectstart = l, e.onmousemove = l, y.ielt9 && this.options.opacity < 1 && Kt(e, this.options.opacity);
 			},
@@ -3653,7 +3653,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 					coords: e
 				});
 				var r = this._tileCoordsToKey(e);
-				n = this._tiles[r], n && (n.loaded = +/* @__PURE__ */ new Date(), this._map._fadeAnimated ? (Kt(n.el, 0), fe(this._fadeFrame), this._fadeFrame = de(this._updateOpacity, this)) : (n.active = !0, this._pruneTiles()), t || (C(n.el, "leaflet-tile-loaded"), this.fire("tileload", {
+				n = this._tiles[r], n && (n.loaded = +/* @__PURE__ */ new Date(), this._map._fadeAnimated ? (Kt(n.el, 0), fe(this._fadeFrame), this._fadeFrame = de(this._updateOpacity, this)) : (n.active = !0, this._pruneTiles()), t || (w(n.el, "leaflet-tile-loaded"), this.fire("tileload", {
 					tile: n.el,
 					coords: e
 				})), this._noTilesToLoad() && (this._loading = !1, this.fire("load"), y.ielt9 || !this._map._fadeAnimated ? de(this._pruneTiles, this) : setTimeout(i(this._pruneTiles, this), 250)));
@@ -3733,7 +3733,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				for (e in this._tiles) if (this._tiles[e].coords.z !== this._tileZoom && (t = this._tiles[e].el, t.onload = l, t.onerror = l, !t.complete)) {
 					t.src = ae;
 					var n = this._tiles[e].coords;
-					S(t), delete this._tiles[e], this.fire("tileabort", {
+					C(t), delete this._tiles[e], this.fire("tileabort", {
 						tile: t,
 						coords: n
 					});
@@ -3804,7 +3804,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				p(this, e), o(this), this._layers = this._layers || {};
 			},
 			onAdd: function() {
-				this._container || (this._initContainer(), C(this._container, "leaflet-zoom-animated")), this.getPane().appendChild(this._container), this._update(), this.on("update", this._updatePaths, this);
+				this._container || (this._initContainer(), w(this._container, "leaflet-zoom-animated")), this.getPane().appendChild(this._container), this._update(), this.on("update", this._updatePaths, this);
 			},
 			onRemove: function() {
 				this.off("update", this._updatePaths, this), this._destroyContainer();
@@ -3858,7 +3858,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				D(e, "mousemove", this._onMouseMove, this), D(e, "click dblclick mousedown mouseup contextmenu", this._onClick, this), D(e, "mouseout", this._handleMouseOut, this), e._leaflet_disable_events = !0, this._ctx = e.getContext("2d");
 			},
 			_destroyContainer: function() {
-				fe(this._redrawRequest), delete this._ctx, S(this._container), O(this._container), delete this._container;
+				fe(this._redrawRequest), delete this._ctx, C(this._container), O(this._container), delete this._container;
 			},
 			_updatePaths: function() {
 				if (!this._postponeUpdatePaths) {
@@ -3971,12 +3971,12 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_handleMouseOut: function(e) {
 				var t = this._hoveredLayer;
-				t && (w(this._container, "leaflet-interactive"), this._fireEvent([t], e, "mouseout"), this._hoveredLayer = null, this._mouseHoverThrottled = !1);
+				t && (Ut(this._container, "leaflet-interactive"), this._fireEvent([t], e, "mouseout"), this._hoveredLayer = null, this._mouseHoverThrottled = !1);
 			},
 			_handleMouseHover: function(e, t) {
 				if (!this._mouseHoverThrottled) {
 					for (var n, r, a = this._drawFirst; a; a = a.next) n = a.layer, n.options.interactive && n._containsPoint(t) && (r = n);
-					r !== this._hoveredLayer && (this._handleMouseOut(e), r && (C(this._container, "leaflet-interactive"), this._fireEvent([r], e, "mouseover"), this._hoveredLayer = r)), this._fireEvent(this._hoveredLayer ? [this._hoveredLayer] : !1, e), this._mouseHoverThrottled = !0, setTimeout(i(function() {
+					r !== this._hoveredLayer && (this._handleMouseOut(e), r && (w(this._container, "leaflet-interactive"), this._fireEvent([r], e, "mouseover"), this._hoveredLayer = r)), this._fireEvent(this._hoveredLayer ? [this._hoveredLayer] : !1, e), this._mouseHoverThrottled = !0, setTimeout(i(function() {
 						this._mouseHoverThrottled = !1;
 					}, this), 32);
 				}
@@ -4017,14 +4017,14 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			};
 		})(), ei = {
 			_initContainer: function() {
-				this._container = x("div", "leaflet-vml-container");
+				this._container = S("div", "leaflet-vml-container");
 			},
 			_update: function() {
 				this._map._animatingZoom || (Xr.prototype._update.call(this), this.fire("update"));
 			},
 			_initPath: function(e) {
 				var t = e._container = $r("shape");
-				C(t, "leaflet-vml-shape " + (this.options.className || "")), t.coordsize = "1 1", e._path = $r("path"), t.appendChild(e._path), this._updateStyle(e), this._layers[o(e)] = e;
+				w(t, "leaflet-vml-shape " + (this.options.className || "")), t.coordsize = "1 1", e._path = $r("path"), t.appendChild(e._path), this._updateStyle(e), this._layers[o(e)] = e;
 			},
 			_addPath: function(e) {
 				var t = e._container;
@@ -4032,7 +4032,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_removePath: function(e) {
 				var t = e._container;
-				S(t), e.removeInteractiveTarget(t), delete this._layers[o(e)];
+				C(t), e.removeInteractiveTarget(t), delete this._layers[o(e)];
 			},
 			_updateStyle: function(e) {
 				var t = e._stroke, n = e._fill, r = e.options, i = e._container;
@@ -4046,17 +4046,17 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				e._path.v = t;
 			},
 			_bringToFront: function(e) {
-				Vt(e._container);
+				Bt(e._container);
 			},
 			_bringToBack: function(e) {
-				Ht(e._container);
+				Vt(e._container);
 			}
 		}, ti = y.vml ? $r : Ae, ni = Xr.extend({
 			_initContainer: function() {
 				this._container = ti("svg"), this._container.setAttribute("pointer-events", "none"), this._rootGroup = ti("g"), this._container.appendChild(this._rootGroup);
 			},
 			_destroyContainer: function() {
-				S(this._container), O(this._container), delete this._container, delete this._rootGroup, delete this._svgSize;
+				C(this._container), O(this._container), delete this._container, delete this._rootGroup, delete this._svgSize;
 			},
 			_update: function() {
 				if (!(this._map._animatingZoom && this._bounds)) {
@@ -4072,13 +4072,13 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 			},
 			_initPath: function(e) {
 				var t = e._path = ti("path");
-				e.options.className && C(t, e.options.className), e.options.interactive && C(t, "leaflet-interactive"), this._updateStyle(e), this._layers[o(e)] = e;
+				e.options.className && w(t, e.options.className), e.options.interactive && w(t, "leaflet-interactive"), this._updateStyle(e), this._layers[o(e)] = e;
 			},
 			_addPath: function(e) {
 				this._rootGroup || this._initContainer(), this._rootGroup.appendChild(e._path), e.addInteractiveTarget(e._path);
 			},
 			_removePath: function(e) {
-				S(e._path), e.removeInteractiveTarget(e._path), delete this._layers[o(e)];
+				C(e._path), e.removeInteractiveTarget(e._path), delete this._layers[o(e)];
 			},
 			_updatePath: function(e) {
 				e._project(), e._update();
@@ -4098,10 +4098,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				e._path.setAttribute("d", t);
 			},
 			_bringToFront: function(e) {
-				Vt(e._path);
+				Bt(e._path);
 			},
 			_bringToBack: function(e) {
-				Ht(e._path);
+				Vt(e._path);
 			}
 		});
 		y.vml && ni.include(ei);
@@ -4153,7 +4153,7 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				return this._moved;
 			},
 			_destroy: function() {
-				S(this._pane), delete this._pane;
+				C(this._pane), delete this._pane;
 			},
 			_resetState: function() {
 				this._resetStateTimeout = 0, this._moved = !1;
@@ -4171,12 +4171,12 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 				}, this);
 			},
 			_onMouseMove: function(e) {
-				this._moved || (this._moved = !0, this._box = x("div", "leaflet-zoom-box", this._container), C(this._container, "leaflet-crosshair"), this._map.fire("boxzoomstart")), this._point = this._map.mouseEventToContainerPoint(e);
+				this._moved || (this._moved = !0, this._box = S("div", "leaflet-zoom-box", this._container), w(this._container, "leaflet-crosshair"), this._map.fire("boxzoomstart")), this._point = this._map.mouseEventToContainerPoint(e);
 				var t = new g(this._point, this._startPoint), n = t.getSize();
 				Yt(this._box, t.min), this._box.style.width = n.x + "px", this._box.style.height = n.y + "px";
 			},
 			_finish: function() {
-				this._moved && (S(this._box), w(this._container, "leaflet-crosshair")), Zt(), tn(), O(document, {
+				this._moved && (C(this._box), Ut(this._container, "leaflet-crosshair")), Zt(), tn(), O(document, {
 					contextmenu: yn,
 					mousemove: this._onMouseMove,
 					mouseup: this._onMouseUp,
@@ -4226,10 +4226,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 						dragend: this._onDragEnd
 					}, this), this._draggable.on("predrag", this._onPreDragLimit, this), e.options.worldCopyJump && (this._draggable.on("predrag", this._onPreDragWrap, this), e.on("zoomend", this._onZoomEnd, this), e.whenReady(this._onZoomEnd, this));
 				}
-				C(this._map._container, "leaflet-grab leaflet-touch-drag"), this._draggable.enable(), this._positions = [], this._times = [];
+				w(this._map._container, "leaflet-grab leaflet-touch-drag"), this._draggable.enable(), this._positions = [], this._times = [];
 			},
 			removeHooks: function() {
-				w(this._map._container, "leaflet-grab"), w(this._map._container, "leaflet-touch-drag"), this._draggable.disable();
+				Ut(this._map._container, "leaflet-grab"), Ut(this._map._container, "leaflet-touch-drag"), this._draggable.disable();
 			},
 			moved: function() {
 				return this._draggable && this._draggable._moved;
@@ -4459,10 +4459,10 @@ var l = /* @__PURE__ */ c((/* @__PURE__ */ o(((e, t, n) => {
 		});
 		var fi = In.extend({
 			addHooks: function() {
-				C(this._map._container, "leaflet-touch-zoom"), D(this._map._container, "touchstart", this._onTouchStart, this);
+				w(this._map._container, "leaflet-touch-zoom"), D(this._map._container, "touchstart", this._onTouchStart, this);
 			},
 			removeHooks: function() {
-				w(this._map._container, "leaflet-touch-zoom"), O(this._map._container, "touchstart", this._onTouchStart, this);
+				Ut(this._map._container, "leaflet-touch-zoom"), O(this._map._container, "touchstart", this._onTouchStart, this);
 			},
 			_onTouchStart: function(e) {
 				var t = this._map;
@@ -5640,7 +5640,7 @@ var Nt = (e, t) => {
 	let n = t === void 0 ? 65535 : ~~t;
 	for (let t = 0; t < e.length; t++) n = (Mt[(n >> 8 ^ e[t]) & 255] ^ n << 8) & 65535;
 	return n;
-}, Pt = Object.defineProperty, Ft = (e) => {
+}, Pt = Object.defineProperty, x = (e) => {
 	let t = {};
 	for (var n in e) Pt(t, n, {
 		get: e[n],
@@ -5648,7 +5648,7 @@ var Nt = (e, t) => {
 	});
 	return t;
 };
-function It(e) {
+function Ft(e) {
 	let t = !1, n = [];
 	for (let r = 0; r < e.length; r++) {
 		let i = e.charAt(r);
@@ -5673,16 +5673,16 @@ function It(e) {
 	}
 	return n.join("");
 }
-var Lt = /* @__PURE__ */ new Set([
+var It = /* @__PURE__ */ new Set([
 	"constructor",
 	"toString",
 	"toJSON",
 	"valueOf"
 ]);
-function Rt(e) {
-	return Lt.has(e) ? e + "$" : e;
+function Lt(e) {
+	return It.has(e) ? e + "$" : e;
 }
-function zt() {
+function Rt() {
 	let e = 0, t = 0;
 	for (let n = 0; n < 28; n += 7) {
 		let r = this.buf[this.pos++];
@@ -5696,7 +5696,7 @@ function zt() {
 	}
 	throw Error("invalid varint");
 }
-function x(e, t, n) {
+function S(e, t, n) {
 	for (let r = 0; r < 28; r += 7) {
 		let i = e >>> r, a = !(!(i >>> 7) && t == 0), o = (a ? i | 128 : i) & 255;
 		if (n.push(o), !a) return;
@@ -5710,42 +5710,42 @@ function x(e, t, n) {
 		n.push(t >>> 31 & 1);
 	}
 }
-var S = 4294967296;
-function Bt(e) {
+var C = 4294967296;
+function zt(e) {
 	let t = e[0] === "-";
 	t && (e = e.slice(1));
 	let n = 1e6, r = 0, i = 0;
 	function a(t, a) {
 		let o = Number(e.slice(t, a));
-		i *= n, r = r * n + o, r >= S && (i += r / S | 0, r %= S);
+		i *= n, r = r * n + o, r >= C && (i += r / C | 0, r %= C);
 	}
-	return a(-24, -18), a(-18, -12), a(-12, -6), a(-6), t ? w(r, i) : C(r, i);
+	return a(-24, -18), a(-18, -12), a(-12, -6), a(-6), t ? Ut(r, i) : w(r, i);
 }
-function Vt(e, t) {
-	let n = C(e, t), r = n.hi & 0x80000000;
-	r && (n = w(n.lo, n.hi));
-	let i = Ht(n.lo, n.hi);
+function Bt(e, t) {
+	let n = w(e, t), r = n.hi & 0x80000000;
+	r && (n = Ut(n.lo, n.hi));
+	let i = Vt(n.lo, n.hi);
 	return r ? "-" + i : i;
 }
-function Ht(e, t) {
-	if ({lo: e, hi: t} = Ut(e, t), t <= 2097151) return String(S * t + e);
+function Vt(e, t) {
+	if ({lo: e, hi: t} = Ht(e, t), t <= 2097151) return String(C * t + e);
 	let n = e & 0xffffff, r = (e >>> 24 | t << 8) & 0xffffff, i = t >> 16 & 65535, a = n + r * 6777216 + i * 6710656, o = r + i * 8147497, s = i * 2, c = 1e7;
 	return a >= c && (o += Math.floor(a / c), a %= c), o >= c && (s += Math.floor(o / c), o %= c), s.toString() + Wt(o) + Wt(a);
 }
-function Ut(e, t) {
+function Ht(e, t) {
 	return {
 		lo: e >>> 0,
 		hi: t >>> 0
 	};
 }
-function C(e, t) {
+function w(e, t) {
 	return {
 		lo: e | 0,
 		hi: t | 0
 	};
 }
-function w(e, t) {
-	return t = ~t, e ? e = ~e + 1 : t += 1, C(e, t);
+function Ut(e, t) {
+	return t = ~t, e ? e = ~e + 1 : t += 1, w(e, t);
 }
 var Wt = (e) => {
 	let t = String(e);
@@ -5816,16 +5816,16 @@ function qt() {
 			return typeof e != "string" && (e = e.toString()), Yt(e), e;
 		},
 		enc(e) {
-			return typeof e != "string" && (e = e.toString()), Jt(e), Bt(e);
+			return typeof e != "string" && (e = e.toString()), Jt(e), zt(e);
 		},
 		uEnc(e) {
-			return typeof e != "string" && (e = e.toString()), Yt(e), Bt(e);
+			return typeof e != "string" && (e = e.toString()), Yt(e), zt(e);
 		},
 		dec(e, t) {
-			return Vt(e, t);
+			return Bt(e, t);
 		},
 		uDec(e, t) {
-			return Ht(e, t);
+			return Vt(e, t);
 		}
 	};
 }
@@ -5915,7 +5915,7 @@ function on(e, t) {
 	}
 }
 function sn(e) {
-	for (let t of e.field) nn(t, "jsonName") || (t.jsonName = It(t.name));
+	for (let t of e.field) nn(t, "jsonName") || (t.jsonName = Ft(t.name));
 	e.nestedType.forEach(sn);
 }
 function cn(e, t) {
@@ -6240,7 +6240,7 @@ function Mn(e, t, n, r) {
 			deprecated: t.options?.deprecated ?? !1,
 			parent: a,
 			name: e,
-			localName: Rt(i == null ? e : e.substring(i.length)),
+			localName: Lt(i == null ? e : e.substring(i.length)),
 			number: t.number,
 			toString() {
 				return `enum value ${a.typeName}.${e}`;
@@ -6305,7 +6305,7 @@ function Fn(e, t, n) {
 		deprecated: e.options?.deprecated ?? !1,
 		parent: t,
 		name: o,
-		localName: Rt(o.length ? Rt(o[0].toLowerCase() + o.substring(1)) : o),
+		localName: Lt(o.length ? Lt(o[0].toLowerCase() + o.substring(1)) : o),
 		methodKind: r,
 		input: i,
 		output: a,
@@ -6323,7 +6323,7 @@ function In(e, t) {
 		parent: t,
 		fields: [],
 		name: e.name,
-		localName: Rt(It(e.name)),
+		localName: Lt(Ft(e.name)),
 		toString() {
 			return `oneof ${t.typeName}.${this.name}`;
 		}
@@ -6355,7 +6355,7 @@ function Ln(e, t, n, r, i) {
 		Zn(s, `invalid FieldDescriptorProto: extendee ${e.extendee} not found`), o.extendee = s;
 	} else {
 		let n = t;
-		Zn(n.kind == "message"), o.parent = n, o.oneof = r, o.localName = r ? It(e.name) : Rt(It(e.name)), o.jsonName = e.jsonName, o.toString = () => `field ${n.typeName}.${e.name}`;
+		Zn(n.kind == "message"), o.parent = n, o.oneof = r, o.localName = r ? Ft(e.name) : Lt(Ft(e.name)), o.jsonName = e.jsonName, o.toString = () => `field ${n.typeName}.${e.name}`;
 	}
 	let s = e.label, c = e.type, l = e.options?.jstype;
 	if (s === yn) {
@@ -6745,19 +6745,19 @@ var vr = 34028234663852886e22, yr = -34028234663852886e22, br = 0xffffffff, xr =
 	}
 	int64(e) {
 		let t = T.enc(e);
-		return x(t.lo, t.hi, this.buf), this;
+		return S(t.lo, t.hi, this.buf), this;
 	}
 	sint64(e) {
 		let t = T.enc(e), n = t.hi >> 31;
-		return x(t.lo << 1 ^ n, (t.hi << 1 | t.lo >>> 31) ^ n, this.buf), this;
+		return S(t.lo << 1 ^ n, (t.hi << 1 | t.lo >>> 31) ^ n, this.buf), this;
 	}
 	uint64(e) {
 		let t = T.uEnc(e);
-		return x(t.lo, t.hi, this.buf), this;
+		return S(t.lo, t.hi, this.buf), this;
 	}
 }, wr = class {
 	constructor(e, t = _r().decodeUtf8) {
-		this.decodeUtf8 = t, this.varint64 = zt, this.uint32 = Kt, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength);
+		this.decodeUtf8 = t, this.varint64 = Rt, this.uint32 = Kt, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength);
 	}
 	tag() {
 		let e = this.uint32(), t = e >>> 3, n = e & 7;
@@ -9687,7 +9687,7 @@ var da = wt({
 	StoreForward: () => yl,
 	Telemetry: () => Yo,
 	Xmodem: () => cs
-}), fa = Ft({
+}), fa = x({
 	ChannelSchema: () => ga,
 	ChannelSettingsSchema: () => ma,
 	Channel_Role: () => _a,
@@ -9696,7 +9696,7 @@ var da = wt({
 	file_channel: () => pa
 }), pa = /* @__PURE__ */ ua("Cg1jaGFubmVsLnByb3RvEgptZXNodGFzdGljIrgBCg9DaGFubmVsU2V0dGluZ3MSFwoLY2hhbm5lbF9udW0YASABKA1CAhgBEgsKA3BzaxgCIAEoDBIMCgRuYW1lGAMgASgJEgoKAmlkGAQgASgHEhYKDnVwbGlua19lbmFibGVkGAUgASgIEhgKEGRvd25saW5rX2VuYWJsZWQYBiABKAgSMwoPbW9kdWxlX3NldHRpbmdzGAcgASgLMhoubWVzaHRhc3RpYy5Nb2R1bGVTZXR0aW5ncyJFCg5Nb2R1bGVTZXR0aW5ncxIaChJwb3NpdGlvbl9wcmVjaXNpb24YASABKA0SFwoPaXNfY2xpZW50X211dGVkGAIgASgIIqEBCgdDaGFubmVsEg0KBWluZGV4GAEgASgFEi0KCHNldHRpbmdzGAIgASgLMhsubWVzaHRhc3RpYy5DaGFubmVsU2V0dGluZ3MSJgoEcm9sZRgDIAEoDjIYLm1lc2h0YXN0aWMuQ2hhbm5lbC5Sb2xlIjAKBFJvbGUSDAoIRElTQUJMRUQQABILCgdQUklNQVJZEAESDQoJU0VDT05EQVJZEAJCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQ2hhbm5lbFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), ma = /* @__PURE__ */ P(pa, 0), ha = /* @__PURE__ */ P(pa, 1), ga = /* @__PURE__ */ P(pa, 2), _a = /* @__PURE__ */ function(e) {
 	return e[e.DISABLED = 0] = "DISABLED", e[e.PRIMARY = 1] = "PRIMARY", e[e.SECONDARY = 2] = "SECONDARY", e;
-}({}), va = /* @__PURE__ */ N(pa, 2, 0), ya = /* @__PURE__ */ ua("Cg9kZXZpY2VfdWkucHJvdG8SCm1lc2h0YXN0aWMivgMKDkRldmljZVVJQ29uZmlnEg8KB3ZlcnNpb24YASABKA0SGQoRc2NyZWVuX2JyaWdodG5lc3MYAiABKA0SFgoOc2NyZWVuX3RpbWVvdXQYAyABKA0SEwoLc2NyZWVuX2xvY2sYBCABKAgSFQoNc2V0dGluZ3NfbG9jaxgFIAEoCBIQCghwaW5fY29kZRgGIAEoDRIgCgV0aGVtZRgHIAEoDjIRLm1lc2h0YXN0aWMuVGhlbWUSFQoNYWxlcnRfZW5hYmxlZBgIIAEoCBIWCg5iYW5uZXJfZW5hYmxlZBgJIAEoCBIUCgxyaW5nX3RvbmVfaWQYCiABKA0SJgoIbGFuZ3VhZ2UYCyABKA4yFC5tZXNodGFzdGljLkxhbmd1YWdlEisKC25vZGVfZmlsdGVyGAwgASgLMhYubWVzaHRhc3RpYy5Ob2RlRmlsdGVyEjEKDm5vZGVfaGlnaGxpZ2h0GA0gASgLMhkubWVzaHRhc3RpYy5Ob2RlSGlnaGxpZ2h0EhgKEGNhbGlicmF0aW9uX2RhdGEYDiABKAwSIQoIbWFwX2RhdGEYDyABKAsyDy5tZXNodGFzdGljLk1hcCKnAQoKTm9kZUZpbHRlchIWCg51bmtub3duX3N3aXRjaBgBIAEoCBIWCg5vZmZsaW5lX3N3aXRjaBgCIAEoCBIZChFwdWJsaWNfa2V5X3N3aXRjaBgDIAEoCBIRCglob3BzX2F3YXkYBCABKAUSFwoPcG9zaXRpb25fc3dpdGNoGAUgASgIEhEKCW5vZGVfbmFtZRgGIAEoCRIPCgdjaGFubmVsGAcgASgFIn4KDU5vZGVIaWdobGlnaHQSEwoLY2hhdF9zd2l0Y2gYASABKAgSFwoPcG9zaXRpb25fc3dpdGNoGAIgASgIEhgKEHRlbGVtZXRyeV9zd2l0Y2gYAyABKAgSEgoKaWFxX3N3aXRjaBgEIAEoCBIRCglub2RlX25hbWUYBSABKAkiPQoIR2VvUG9pbnQSDAoEem9vbRgBIAEoBRIQCghsYXRpdHVkZRgCIAEoBRIRCglsb25naXR1ZGUYAyABKAUiTAoDTWFwEiIKBGhvbWUYASABKAsyFC5tZXNodGFzdGljLkdlb1BvaW50Eg0KBXN0eWxlGAIgASgJEhIKCmZvbGxvd19ncHMYAyABKAgqJQoFVGhlbWUSCAoEREFSSxAAEgkKBUxJR0hUEAESBwoDUkVEEAIqqQIKCExhbmd1YWdlEgsKB0VOR0xJU0gQABIKCgZGUkVOQ0gQARIKCgZHRVJNQU4QAhILCgdJVEFMSUFOEAMSDgoKUE9SVFVHVUVTRRAEEgsKB1NQQU5JU0gQBRILCgdTV0VESVNIEAYSCwoHRklOTklTSBAHEgoKBlBPTElTSBAIEgsKB1RVUktJU0gQCRILCgdTRVJCSUFOEAoSCwoHUlVTU0lBThALEgkKBURVVENIEAwSCQoFR1JFRUsQDRINCglOT1JXRUdJQU4QDhINCglTTE9WRU5JQU4QDxINCglVS1JBSU5JQU4QEBINCglCVUxHQVJJQU4QERIWChJTSU1QTElGSUVEX0NISU5FU0UQHhIXChNUUkFESVRJT05BTF9DSElORVNFEB9CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIORGV2aWNlVUlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), ba = Ft({
+}({}), va = /* @__PURE__ */ N(pa, 2, 0), ya = /* @__PURE__ */ ua("Cg9kZXZpY2VfdWkucHJvdG8SCm1lc2h0YXN0aWMivgMKDkRldmljZVVJQ29uZmlnEg8KB3ZlcnNpb24YASABKA0SGQoRc2NyZWVuX2JyaWdodG5lc3MYAiABKA0SFgoOc2NyZWVuX3RpbWVvdXQYAyABKA0SEwoLc2NyZWVuX2xvY2sYBCABKAgSFQoNc2V0dGluZ3NfbG9jaxgFIAEoCBIQCghwaW5fY29kZRgGIAEoDRIgCgV0aGVtZRgHIAEoDjIRLm1lc2h0YXN0aWMuVGhlbWUSFQoNYWxlcnRfZW5hYmxlZBgIIAEoCBIWCg5iYW5uZXJfZW5hYmxlZBgJIAEoCBIUCgxyaW5nX3RvbmVfaWQYCiABKA0SJgoIbGFuZ3VhZ2UYCyABKA4yFC5tZXNodGFzdGljLkxhbmd1YWdlEisKC25vZGVfZmlsdGVyGAwgASgLMhYubWVzaHRhc3RpYy5Ob2RlRmlsdGVyEjEKDm5vZGVfaGlnaGxpZ2h0GA0gASgLMhkubWVzaHRhc3RpYy5Ob2RlSGlnaGxpZ2h0EhgKEGNhbGlicmF0aW9uX2RhdGEYDiABKAwSIQoIbWFwX2RhdGEYDyABKAsyDy5tZXNodGFzdGljLk1hcCKnAQoKTm9kZUZpbHRlchIWCg51bmtub3duX3N3aXRjaBgBIAEoCBIWCg5vZmZsaW5lX3N3aXRjaBgCIAEoCBIZChFwdWJsaWNfa2V5X3N3aXRjaBgDIAEoCBIRCglob3BzX2F3YXkYBCABKAUSFwoPcG9zaXRpb25fc3dpdGNoGAUgASgIEhEKCW5vZGVfbmFtZRgGIAEoCRIPCgdjaGFubmVsGAcgASgFIn4KDU5vZGVIaWdobGlnaHQSEwoLY2hhdF9zd2l0Y2gYASABKAgSFwoPcG9zaXRpb25fc3dpdGNoGAIgASgIEhgKEHRlbGVtZXRyeV9zd2l0Y2gYAyABKAgSEgoKaWFxX3N3aXRjaBgEIAEoCBIRCglub2RlX25hbWUYBSABKAkiPQoIR2VvUG9pbnQSDAoEem9vbRgBIAEoBRIQCghsYXRpdHVkZRgCIAEoBRIRCglsb25naXR1ZGUYAyABKAUiTAoDTWFwEiIKBGhvbWUYASABKAsyFC5tZXNodGFzdGljLkdlb1BvaW50Eg0KBXN0eWxlGAIgASgJEhIKCmZvbGxvd19ncHMYAyABKAgqJQoFVGhlbWUSCAoEREFSSxAAEgkKBUxJR0hUEAESBwoDUkVEEAIqqQIKCExhbmd1YWdlEgsKB0VOR0xJU0gQABIKCgZGUkVOQ0gQARIKCgZHRVJNQU4QAhILCgdJVEFMSUFOEAMSDgoKUE9SVFVHVUVTRRAEEgsKB1NQQU5JU0gQBRILCgdTV0VESVNIEAYSCwoHRklOTklTSBAHEgoKBlBPTElTSBAIEgsKB1RVUktJU0gQCRILCgdTRVJCSUFOEAoSCwoHUlVTU0lBThALEgkKBURVVENIEAwSCQoFR1JFRUsQDRINCglOT1JXRUdJQU4QDhINCglTTE9WRU5JQU4QDxINCglVS1JBSU5JQU4QEBINCglCVUxHQVJJQU4QERIWChJTSU1QTElGSUVEX0NISU5FU0UQHhIXChNUUkFESVRJT05BTF9DSElORVNFEB9CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIORGV2aWNlVUlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), ba = x({
 	ConfigSchema: () => xa,
 	Config_BluetoothConfigSchema: () => ro,
 	Config_BluetoothConfig_PairingMode: () => io,
@@ -9769,7 +9769,7 @@ var da = wt({
 	return e[e.LONG_FAST = 0] = "LONG_FAST", e[e.LONG_SLOW = 1] = "LONG_SLOW", e[e.VERY_LONG_SLOW = 2] = "VERY_LONG_SLOW", e[e.MEDIUM_SLOW = 3] = "MEDIUM_SLOW", e[e.MEDIUM_FAST = 4] = "MEDIUM_FAST", e[e.SHORT_SLOW = 5] = "SHORT_SLOW", e[e.SHORT_FAST = 6] = "SHORT_FAST", e[e.LONG_MODERATE = 7] = "LONG_MODERATE", e[e.SHORT_TURBO = 8] = "SHORT_TURBO", e;
 }({}), no = /* @__PURE__ */ N(F, 0, 5, 1), ro = /* @__PURE__ */ P(F, 0, 6), io = /* @__PURE__ */ function(e) {
 	return e[e.RANDOM_PIN = 0] = "RANDOM_PIN", e[e.FIXED_PIN = 1] = "FIXED_PIN", e[e.NO_PIN = 2] = "NO_PIN", e;
-}({}), ao = /* @__PURE__ */ N(F, 0, 6, 0), oo = /* @__PURE__ */ P(F, 0, 7), so = /* @__PURE__ */ P(F, 0, 8), co = Ft({
+}({}), ao = /* @__PURE__ */ N(F, 0, 6, 0), oo = /* @__PURE__ */ P(F, 0, 7), so = /* @__PURE__ */ P(F, 0, 8), co = x({
 	BluetoothConnectionStatusSchema: () => ho,
 	DeviceConnectionStatusSchema: () => uo,
 	EthernetConnectionStatusSchema: () => po,
@@ -9777,7 +9777,7 @@ var da = wt({
 	SerialConnectionStatusSchema: () => go,
 	WifiConnectionStatusSchema: () => fo,
 	file_connection_status: () => lo
-}), lo = /* @__PURE__ */ ua("Chdjb25uZWN0aW9uX3N0YXR1cy5wcm90bxIKbWVzaHRhc3RpYyKxAgoWRGV2aWNlQ29ubmVjdGlvblN0YXR1cxIzCgR3aWZpGAEgASgLMiAubWVzaHRhc3RpYy5XaWZpQ29ubmVjdGlvblN0YXR1c0gAiAEBEjsKCGV0aGVybmV0GAIgASgLMiQubWVzaHRhc3RpYy5FdGhlcm5ldENvbm5lY3Rpb25TdGF0dXNIAYgBARI9CglibHVldG9vdGgYAyABKAsyJS5tZXNodGFzdGljLkJsdWV0b290aENvbm5lY3Rpb25TdGF0dXNIAogBARI3CgZzZXJpYWwYBCABKAsyIi5tZXNodGFzdGljLlNlcmlhbENvbm5lY3Rpb25TdGF0dXNIA4gBAUIHCgVfd2lmaUILCglfZXRoZXJuZXRCDAoKX2JsdWV0b290aEIJCgdfc2VyaWFsImcKFFdpZmlDb25uZWN0aW9uU3RhdHVzEjMKBnN0YXR1cxgBIAEoCzIjLm1lc2h0YXN0aWMuTmV0d29ya0Nvbm5lY3Rpb25TdGF0dXMSDAoEc3NpZBgCIAEoCRIMCgRyc3NpGAMgASgFIk8KGEV0aGVybmV0Q29ubmVjdGlvblN0YXR1cxIzCgZzdGF0dXMYASABKAsyIy5tZXNodGFzdGljLk5ldHdvcmtDb25uZWN0aW9uU3RhdHVzInsKF05ldHdvcmtDb25uZWN0aW9uU3RhdHVzEhIKCmlwX2FkZHJlc3MYASABKAcSFAoMaXNfY29ubmVjdGVkGAIgASgIEhkKEWlzX21xdHRfY29ubmVjdGVkGAMgASgIEhsKE2lzX3N5c2xvZ19jb25uZWN0ZWQYBCABKAgiTAoZQmx1ZXRvb3RoQ29ubmVjdGlvblN0YXR1cxILCgNwaW4YASABKA0SDAoEcnNzaRgCIAEoBRIUCgxpc19jb25uZWN0ZWQYAyABKAgiPAoWU2VyaWFsQ29ubmVjdGlvblN0YXR1cxIMCgRiYXVkGAEgASgNEhQKDGlzX2Nvbm5lY3RlZBgCIAEoCEJlChNjb20uZ2Vla3N2aWxsZS5tZXNoQhBDb25uU3RhdHVzUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), uo = /* @__PURE__ */ P(lo, 0), fo = /* @__PURE__ */ P(lo, 1), po = /* @__PURE__ */ P(lo, 2), mo = /* @__PURE__ */ P(lo, 3), ho = /* @__PURE__ */ P(lo, 4), go = /* @__PURE__ */ P(lo, 5), _o = Ft({
+}), lo = /* @__PURE__ */ ua("Chdjb25uZWN0aW9uX3N0YXR1cy5wcm90bxIKbWVzaHRhc3RpYyKxAgoWRGV2aWNlQ29ubmVjdGlvblN0YXR1cxIzCgR3aWZpGAEgASgLMiAubWVzaHRhc3RpYy5XaWZpQ29ubmVjdGlvblN0YXR1c0gAiAEBEjsKCGV0aGVybmV0GAIgASgLMiQubWVzaHRhc3RpYy5FdGhlcm5ldENvbm5lY3Rpb25TdGF0dXNIAYgBARI9CglibHVldG9vdGgYAyABKAsyJS5tZXNodGFzdGljLkJsdWV0b290aENvbm5lY3Rpb25TdGF0dXNIAogBARI3CgZzZXJpYWwYBCABKAsyIi5tZXNodGFzdGljLlNlcmlhbENvbm5lY3Rpb25TdGF0dXNIA4gBAUIHCgVfd2lmaUILCglfZXRoZXJuZXRCDAoKX2JsdWV0b290aEIJCgdfc2VyaWFsImcKFFdpZmlDb25uZWN0aW9uU3RhdHVzEjMKBnN0YXR1cxgBIAEoCzIjLm1lc2h0YXN0aWMuTmV0d29ya0Nvbm5lY3Rpb25TdGF0dXMSDAoEc3NpZBgCIAEoCRIMCgRyc3NpGAMgASgFIk8KGEV0aGVybmV0Q29ubmVjdGlvblN0YXR1cxIzCgZzdGF0dXMYASABKAsyIy5tZXNodGFzdGljLk5ldHdvcmtDb25uZWN0aW9uU3RhdHVzInsKF05ldHdvcmtDb25uZWN0aW9uU3RhdHVzEhIKCmlwX2FkZHJlc3MYASABKAcSFAoMaXNfY29ubmVjdGVkGAIgASgIEhkKEWlzX21xdHRfY29ubmVjdGVkGAMgASgIEhsKE2lzX3N5c2xvZ19jb25uZWN0ZWQYBCABKAgiTAoZQmx1ZXRvb3RoQ29ubmVjdGlvblN0YXR1cxILCgNwaW4YASABKA0SDAoEcnNzaRgCIAEoBRIUCgxpc19jb25uZWN0ZWQYAyABKAgiPAoWU2VyaWFsQ29ubmVjdGlvblN0YXR1cxIMCgRiYXVkGAEgASgNEhQKDGlzX2Nvbm5lY3RlZBgCIAEoCEJlChNjb20uZ2Vla3N2aWxsZS5tZXNoQhBDb25uU3RhdHVzUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), uo = /* @__PURE__ */ P(lo, 0), fo = /* @__PURE__ */ P(lo, 1), po = /* @__PURE__ */ P(lo, 2), mo = /* @__PURE__ */ P(lo, 3), ho = /* @__PURE__ */ P(lo, 4), go = /* @__PURE__ */ P(lo, 5), _o = x({
 	ModuleConfigSchema: () => vo,
 	ModuleConfig_AmbientLightingConfigSchema: () => Ho,
 	ModuleConfig_AudioConfigSchema: () => Eo,
@@ -9819,13 +9819,13 @@ var da = wt({
 	return e[e.NONE = 0] = "NONE", e[e.UP = 17] = "UP", e[e.DOWN = 18] = "DOWN", e[e.LEFT = 19] = "LEFT", e[e.RIGHT = 20] = "RIGHT", e[e.SELECT = 10] = "SELECT", e[e.BACK = 27] = "BACK", e[e.CANCEL = 24] = "CANCEL", e;
 }({}), Vo = /* @__PURE__ */ N(I, 0, 12, 0), Ho = /* @__PURE__ */ P(I, 0, 13), Uo = /* @__PURE__ */ P(I, 1), Wo = /* @__PURE__ */ function(e) {
 	return e[e.UNKNOWN = 0] = "UNKNOWN", e[e.DIGITAL_READ = 1] = "DIGITAL_READ", e[e.DIGITAL_WRITE = 2] = "DIGITAL_WRITE", e;
-}({}), Go = /* @__PURE__ */ N(I, 0), R = Ft({
+}({}), Go = /* @__PURE__ */ N(I, 0), R = x({
 	PortNum: () => qo,
 	PortNumSchema: () => Jo,
 	file_portnums: () => Ko
 }), Ko = /* @__PURE__ */ ua("Cg5wb3J0bnVtcy5wcm90bxIKbWVzaHRhc3RpYyrlBAoHUG9ydE51bRIPCgtVTktOT1dOX0FQUBAAEhQKEFRFWFRfTUVTU0FHRV9BUFAQARIXChNSRU1PVEVfSEFSRFdBUkVfQVBQEAISEAoMUE9TSVRJT05fQVBQEAMSEAoMTk9ERUlORk9fQVBQEAQSDwoLUk9VVElOR19BUFAQBRINCglBRE1JTl9BUFAQBhIfChtURVhUX01FU1NBR0VfQ09NUFJFU1NFRF9BUFAQBxIQCgxXQVlQT0lOVF9BUFAQCBINCglBVURJT19BUFAQCRIYChRERVRFQ1RJT05fU0VOU09SX0FQUBAKEg0KCUFMRVJUX0FQUBALEhgKFEtFWV9WRVJJRklDQVRJT05fQVBQEAwSDQoJUkVQTFlfQVBQECASEQoNSVBfVFVOTkVMX0FQUBAhEhIKDlBBWENPVU5URVJfQVBQECISDgoKU0VSSUFMX0FQUBBAEhUKEVNUT1JFX0ZPUldBUkRfQVBQEEESEgoOUkFOR0VfVEVTVF9BUFAQQhIRCg1URUxFTUVUUllfQVBQEEMSCwoHWlBTX0FQUBBEEhEKDVNJTVVMQVRPUl9BUFAQRRISCg5UUkFDRVJPVVRFX0FQUBBGEhQKEE5FSUdIQk9SSU5GT19BUFAQRxIPCgtBVEFLX1BMVUdJThBIEhIKDk1BUF9SRVBPUlRfQVBQEEkSEwoPUE9XRVJTVFJFU1NfQVBQEEoSGAoUUkVUSUNVTFVNX1RVTk5FTF9BUFAQTBIQCgtQUklWQVRFX0FQUBCAAhITCg5BVEFLX0ZPUldBUkRFUhCBAhIICgNNQVgQ/wNCXQoTY29tLmdlZWtzdmlsbGUubWVzaEIIUG9ydG51bXNaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), qo = /* @__PURE__ */ function(e) {
 	return e[e.UNKNOWN_APP = 0] = "UNKNOWN_APP", e[e.TEXT_MESSAGE_APP = 1] = "TEXT_MESSAGE_APP", e[e.REMOTE_HARDWARE_APP = 2] = "REMOTE_HARDWARE_APP", e[e.POSITION_APP = 3] = "POSITION_APP", e[e.NODEINFO_APP = 4] = "NODEINFO_APP", e[e.ROUTING_APP = 5] = "ROUTING_APP", e[e.ADMIN_APP = 6] = "ADMIN_APP", e[e.TEXT_MESSAGE_COMPRESSED_APP = 7] = "TEXT_MESSAGE_COMPRESSED_APP", e[e.WAYPOINT_APP = 8] = "WAYPOINT_APP", e[e.AUDIO_APP = 9] = "AUDIO_APP", e[e.DETECTION_SENSOR_APP = 10] = "DETECTION_SENSOR_APP", e[e.ALERT_APP = 11] = "ALERT_APP", e[e.KEY_VERIFICATION_APP = 12] = "KEY_VERIFICATION_APP", e[e.REPLY_APP = 32] = "REPLY_APP", e[e.IP_TUNNEL_APP = 33] = "IP_TUNNEL_APP", e[e.PAXCOUNTER_APP = 34] = "PAXCOUNTER_APP", e[e.SERIAL_APP = 64] = "SERIAL_APP", e[e.STORE_FORWARD_APP = 65] = "STORE_FORWARD_APP", e[e.RANGE_TEST_APP = 66] = "RANGE_TEST_APP", e[e.TELEMETRY_APP = 67] = "TELEMETRY_APP", e[e.ZPS_APP = 68] = "ZPS_APP", e[e.SIMULATOR_APP = 69] = "SIMULATOR_APP", e[e.TRACEROUTE_APP = 70] = "TRACEROUTE_APP", e[e.NEIGHBORINFO_APP = 71] = "NEIGHBORINFO_APP", e[e.ATAK_PLUGIN = 72] = "ATAK_PLUGIN", e[e.MAP_REPORT_APP = 73] = "MAP_REPORT_APP", e[e.POWERSTRESS_APP = 74] = "POWERSTRESS_APP", e[e.RETICULUM_TUNNEL_APP = 76] = "RETICULUM_TUNNEL_APP", e[e.PRIVATE_APP = 256] = "PRIVATE_APP", e[e.ATAK_FORWARDER = 257] = "ATAK_FORWARDER", e[e.MAX = 511] = "MAX", e;
-}({}), Jo = /* @__PURE__ */ N(Ko, 0), Yo = Ft({
+}({}), Jo = /* @__PURE__ */ N(Ko, 0), Yo = x({
 	AirQualityMetricsSchema: () => es,
 	DeviceMetricsSchema: () => Zo,
 	EnvironmentMetricsSchema: () => Qo,
@@ -9840,14 +9840,14 @@ var da = wt({
 	file_telemetry: () => Xo
 }), Xo = /* @__PURE__ */ ua("Cg90ZWxlbWV0cnkucHJvdG8SCm1lc2h0YXN0aWMi8wEKDURldmljZU1ldHJpY3MSGgoNYmF0dGVyeV9sZXZlbBgBIAEoDUgAiAEBEhQKB3ZvbHRhZ2UYAiABKAJIAYgBARIgChNjaGFubmVsX3V0aWxpemF0aW9uGAMgASgCSAKIAQESGAoLYWlyX3V0aWxfdHgYBCABKAJIA4gBARIbCg51cHRpbWVfc2Vjb25kcxgFIAEoDUgEiAEBQhAKDl9iYXR0ZXJ5X2xldmVsQgoKCF92b2x0YWdlQhYKFF9jaGFubmVsX3V0aWxpemF0aW9uQg4KDF9haXJfdXRpbF90eEIRCg9fdXB0aW1lX3NlY29uZHMiggcKEkVudmlyb25tZW50TWV0cmljcxIYCgt0ZW1wZXJhdHVyZRgBIAEoAkgAiAEBEh4KEXJlbGF0aXZlX2h1bWlkaXR5GAIgASgCSAGIAQESIAoTYmFyb21ldHJpY19wcmVzc3VyZRgDIAEoAkgCiAEBEhsKDmdhc19yZXNpc3RhbmNlGAQgASgCSAOIAQESFAoHdm9sdGFnZRgFIAEoAkgEiAEBEhQKB2N1cnJlbnQYBiABKAJIBYgBARIQCgNpYXEYByABKA1IBogBARIVCghkaXN0YW5jZRgIIAEoAkgHiAEBEhAKA2x1eBgJIAEoAkgIiAEBEhYKCXdoaXRlX2x1eBgKIAEoAkgJiAEBEhMKBmlyX2x1eBgLIAEoAkgKiAEBEhMKBnV2X2x1eBgMIAEoAkgLiAEBEhsKDndpbmRfZGlyZWN0aW9uGA0gASgNSAyIAQESFwoKd2luZF9zcGVlZBgOIAEoAkgNiAEBEhMKBndlaWdodBgPIAEoAkgOiAEBEhYKCXdpbmRfZ3VzdBgQIAEoAkgPiAEBEhYKCXdpbmRfbHVsbBgRIAEoAkgQiAEBEhYKCXJhZGlhdGlvbhgSIAEoAkgRiAEBEhgKC3JhaW5mYWxsXzFoGBMgASgCSBKIAQESGQoMcmFpbmZhbGxfMjRoGBQgASgCSBOIAQESGgoNc29pbF9tb2lzdHVyZRgVIAEoDUgUiAEBEh0KEHNvaWxfdGVtcGVyYXR1cmUYFiABKAJIFYgBAUIOCgxfdGVtcGVyYXR1cmVCFAoSX3JlbGF0aXZlX2h1bWlkaXR5QhYKFF9iYXJvbWV0cmljX3ByZXNzdXJlQhEKD19nYXNfcmVzaXN0YW5jZUIKCghfdm9sdGFnZUIKCghfY3VycmVudEIGCgRfaWFxQgsKCV9kaXN0YW5jZUIGCgRfbHV4QgwKCl93aGl0ZV9sdXhCCQoHX2lyX2x1eEIJCgdfdXZfbHV4QhEKD193aW5kX2RpcmVjdGlvbkINCgtfd2luZF9zcGVlZEIJCgdfd2VpZ2h0QgwKCl93aW5kX2d1c3RCDAoKX3dpbmRfbHVsbEIMCgpfcmFkaWF0aW9uQg4KDF9yYWluZmFsbF8xaEIPCg1fcmFpbmZhbGxfMjRoQhAKDl9zb2lsX21vaXN0dXJlQhMKEV9zb2lsX3RlbXBlcmF0dXJlIooCCgxQb3dlck1ldHJpY3MSGAoLY2gxX3ZvbHRhZ2UYASABKAJIAIgBARIYCgtjaDFfY3VycmVudBgCIAEoAkgBiAEBEhgKC2NoMl92b2x0YWdlGAMgASgCSAKIAQESGAoLY2gyX2N1cnJlbnQYBCABKAJIA4gBARIYCgtjaDNfdm9sdGFnZRgFIAEoAkgEiAEBEhgKC2NoM19jdXJyZW50GAYgASgCSAWIAQFCDgoMX2NoMV92b2x0YWdlQg4KDF9jaDFfY3VycmVudEIOCgxfY2gyX3ZvbHRhZ2VCDgoMX2NoMl9jdXJyZW50Qg4KDF9jaDNfdm9sdGFnZUIOCgxfY2gzX2N1cnJlbnQihQUKEUFpclF1YWxpdHlNZXRyaWNzEhoKDXBtMTBfc3RhbmRhcmQYASABKA1IAIgBARIaCg1wbTI1X3N0YW5kYXJkGAIgASgNSAGIAQESGwoOcG0xMDBfc3RhbmRhcmQYAyABKA1IAogBARIfChJwbTEwX2Vudmlyb25tZW50YWwYBCABKA1IA4gBARIfChJwbTI1X2Vudmlyb25tZW50YWwYBSABKA1IBIgBARIgChNwbTEwMF9lbnZpcm9ubWVudGFsGAYgASgNSAWIAQESGwoOcGFydGljbGVzXzAzdW0YByABKA1IBogBARIbCg5wYXJ0aWNsZXNfMDV1bRgIIAEoDUgHiAEBEhsKDnBhcnRpY2xlc18xMHVtGAkgASgNSAiIAQESGwoOcGFydGljbGVzXzI1dW0YCiABKA1ICYgBARIbCg5wYXJ0aWNsZXNfNTB1bRgLIAEoDUgKiAEBEhwKD3BhcnRpY2xlc18xMDB1bRgMIAEoDUgLiAEBEhAKA2NvMhgNIAEoDUgMiAEBQhAKDl9wbTEwX3N0YW5kYXJkQhAKDl9wbTI1X3N0YW5kYXJkQhEKD19wbTEwMF9zdGFuZGFyZEIVChNfcG0xMF9lbnZpcm9ubWVudGFsQhUKE19wbTI1X2Vudmlyb25tZW50YWxCFgoUX3BtMTAwX2Vudmlyb25tZW50YWxCEQoPX3BhcnRpY2xlc18wM3VtQhEKD19wYXJ0aWNsZXNfMDV1bUIRCg9fcGFydGljbGVzXzEwdW1CEQoPX3BhcnRpY2xlc18yNXVtQhEKD19wYXJ0aWNsZXNfNTB1bUISChBfcGFydGljbGVzXzEwMHVtQgYKBF9jbzIi0gIKCkxvY2FsU3RhdHMSFgoOdXB0aW1lX3NlY29uZHMYASABKA0SGwoTY2hhbm5lbF91dGlsaXphdGlvbhgCIAEoAhITCgthaXJfdXRpbF90eBgDIAEoAhIWCg5udW1fcGFja2V0c190eBgEIAEoDRIWCg5udW1fcGFja2V0c19yeBgFIAEoDRIaChJudW1fcGFja2V0c19yeF9iYWQYBiABKA0SGAoQbnVtX29ubGluZV9ub2RlcxgHIAEoDRIXCg9udW1fdG90YWxfbm9kZXMYCCABKA0SEwoLbnVtX3J4X2R1cGUYCSABKA0SFAoMbnVtX3R4X3JlbGF5GAogASgNEh0KFW51bV90eF9yZWxheV9jYW5jZWxlZBgLIAEoDRIYChBoZWFwX3RvdGFsX2J5dGVzGAwgASgNEhcKD2hlYXBfZnJlZV9ieXRlcxgNIAEoDSJ7Cg1IZWFsdGhNZXRyaWNzEhYKCWhlYXJ0X2JwbRgBIAEoDUgAiAEBEhEKBHNwTzIYAiABKA1IAYgBARIYCgt0ZW1wZXJhdHVyZRgDIAEoAkgCiAEBQgwKCl9oZWFydF9icG1CBwoFX3NwTzJCDgoMX3RlbXBlcmF0dXJlIpECCgtIb3N0TWV0cmljcxIWCg51cHRpbWVfc2Vjb25kcxgBIAEoDRIVCg1mcmVlbWVtX2J5dGVzGAIgASgEEhcKD2Rpc2tmcmVlMV9ieXRlcxgDIAEoBBIcCg9kaXNrZnJlZTJfYnl0ZXMYBCABKARIAIgBARIcCg9kaXNrZnJlZTNfYnl0ZXMYBSABKARIAYgBARINCgVsb2FkMRgGIAEoDRINCgVsb2FkNRgHIAEoDRIOCgZsb2FkMTUYCCABKA0SGAoLdXNlcl9zdHJpbmcYCSABKAlIAogBAUISChBfZGlza2ZyZWUyX2J5dGVzQhIKEF9kaXNrZnJlZTNfYnl0ZXNCDgoMX3VzZXJfc3RyaW5nIp4DCglUZWxlbWV0cnkSDAoEdGltZRgBIAEoBxIzCg5kZXZpY2VfbWV0cmljcxgCIAEoCzIZLm1lc2h0YXN0aWMuRGV2aWNlTWV0cmljc0gAEj0KE2Vudmlyb25tZW50X21ldHJpY3MYAyABKAsyHi5tZXNodGFzdGljLkVudmlyb25tZW50TWV0cmljc0gAEjwKE2Fpcl9xdWFsaXR5X21ldHJpY3MYBCABKAsyHS5tZXNodGFzdGljLkFpclF1YWxpdHlNZXRyaWNzSAASMQoNcG93ZXJfbWV0cmljcxgFIAEoCzIYLm1lc2h0YXN0aWMuUG93ZXJNZXRyaWNzSAASLQoLbG9jYWxfc3RhdHMYBiABKAsyFi5tZXNodGFzdGljLkxvY2FsU3RhdHNIABIzCg5oZWFsdGhfbWV0cmljcxgHIAEoCzIZLm1lc2h0YXN0aWMuSGVhbHRoTWV0cmljc0gAEi8KDGhvc3RfbWV0cmljcxgIIAEoCzIXLm1lc2h0YXN0aWMuSG9zdE1ldHJpY3NIAEIJCgd2YXJpYW50Ij4KDU5hdTc4MDJDb25maWcSEgoKemVyb09mZnNldBgBIAEoBRIZChFjYWxpYnJhdGlvbkZhY3RvchgCIAEoAiqsBAoTVGVsZW1ldHJ5U2Vuc29yVHlwZRIQCgxTRU5TT1JfVU5TRVQQABIKCgZCTUUyODAQARIKCgZCTUU2ODAQAhILCgdNQ1A5ODA4EAMSCgoGSU5BMjYwEAQSCgoGSU5BMjE5EAUSCgoGQk1QMjgwEAYSCQoFU0hUQzMQBxIJCgVMUFMyMhAIEgsKB1FNQzYzMTAQCRILCgdRTUk4NjU4EAoSDAoIUU1DNTg4M0wQCxIJCgVTSFQzMRAMEgwKCFBNU0EwMDNJEA0SCwoHSU5BMzIyMRAOEgoKBkJNUDA4NRAPEgwKCFJDV0w5NjIwEBASCQoFU0hUNFgQERIMCghWRU1MNzcwMBASEgwKCE1MWDkwNjMyEBMSCwoHT1BUMzAwMRAUEgwKCExUUjM5MFVWEBUSDgoKVFNMMjU5MTFGThAWEgkKBUFIVDEwEBcSEAoMREZST0JPVF9MQVJLEBgSCwoHTkFVNzgwMhAZEgoKBkJNUDNYWBAaEgwKCElDTTIwOTQ4EBsSDAoITUFYMTcwNDgQHBIRCg1DVVNUT01fU0VOU09SEB0SDAoITUFYMzAxMDIQHhIMCghNTFg5MDYxNBAfEgkKBVNDRDRYECASCwoHUkFEU0VOUxAhEgoKBklOQTIyNhAiEhAKDERGUk9CT1RfUkFJThAjEgoKBkRQUzMxMBAkEgwKCFJBSzEyMDM1ECUSDAoITUFYMTcyNjEQJhILCgdQQ1QyMDc1ECdCZAoTY29tLmdlZWtzdmlsbGUubWVzaEIPVGVsZW1ldHJ5UHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Zo = /* @__PURE__ */ P(Xo, 0), Qo = /* @__PURE__ */ P(Xo, 1), $o = /* @__PURE__ */ P(Xo, 2), es = /* @__PURE__ */ P(Xo, 3), ts = /* @__PURE__ */ P(Xo, 4), ns = /* @__PURE__ */ P(Xo, 5), rs = /* @__PURE__ */ P(Xo, 6), is = /* @__PURE__ */ P(Xo, 7), as = /* @__PURE__ */ P(Xo, 8), os = /* @__PURE__ */ function(e) {
 	return e[e.SENSOR_UNSET = 0] = "SENSOR_UNSET", e[e.BME280 = 1] = "BME280", e[e.BME680 = 2] = "BME680", e[e.MCP9808 = 3] = "MCP9808", e[e.INA260 = 4] = "INA260", e[e.INA219 = 5] = "INA219", e[e.BMP280 = 6] = "BMP280", e[e.SHTC3 = 7] = "SHTC3", e[e.LPS22 = 8] = "LPS22", e[e.QMC6310 = 9] = "QMC6310", e[e.QMI8658 = 10] = "QMI8658", e[e.QMC5883L = 11] = "QMC5883L", e[e.SHT31 = 12] = "SHT31", e[e.PMSA003I = 13] = "PMSA003I", e[e.INA3221 = 14] = "INA3221", e[e.BMP085 = 15] = "BMP085", e[e.RCWL9620 = 16] = "RCWL9620", e[e.SHT4X = 17] = "SHT4X", e[e.VEML7700 = 18] = "VEML7700", e[e.MLX90632 = 19] = "MLX90632", e[e.OPT3001 = 20] = "OPT3001", e[e.LTR390UV = 21] = "LTR390UV", e[e.TSL25911FN = 22] = "TSL25911FN", e[e.AHT10 = 23] = "AHT10", e[e.DFROBOT_LARK = 24] = "DFROBOT_LARK", e[e.NAU7802 = 25] = "NAU7802", e[e.BMP3XX = 26] = "BMP3XX", e[e.ICM20948 = 27] = "ICM20948", e[e.MAX17048 = 28] = "MAX17048", e[e.CUSTOM_SENSOR = 29] = "CUSTOM_SENSOR", e[e.MAX30102 = 30] = "MAX30102", e[e.MLX90614 = 31] = "MLX90614", e[e.SCD4X = 32] = "SCD4X", e[e.RADSENS = 33] = "RADSENS", e[e.INA226 = 34] = "INA226", e[e.DFROBOT_RAIN = 35] = "DFROBOT_RAIN", e[e.DPS310 = 36] = "DPS310", e[e.RAK12035 = 37] = "RAK12035", e[e.MAX17261 = 38] = "MAX17261", e[e.PCT2075 = 39] = "PCT2075", e;
-}({}), ss = /* @__PURE__ */ N(Xo, 0), cs = Ft({
+}({}), ss = /* @__PURE__ */ N(Xo, 0), cs = x({
 	XModemSchema: () => us,
 	XModem_Control: () => ds,
 	XModem_ControlSchema: () => fs,
 	file_xmodem: () => ls
 }), ls = /* @__PURE__ */ ua("Cgx4bW9kZW0ucHJvdG8SCm1lc2h0YXN0aWMitgEKBlhNb2RlbRIrCgdjb250cm9sGAEgASgOMhoubWVzaHRhc3RpYy5YTW9kZW0uQ29udHJvbBILCgNzZXEYAiABKA0SDQoFY3JjMTYYAyABKA0SDgoGYnVmZmVyGAQgASgMIlMKB0NvbnRyb2wSBwoDTlVMEAASBwoDU09IEAESBwoDU1RYEAISBwoDRU9UEAQSBwoDQUNLEAYSBwoDTkFLEBUSBwoDQ0FOEBgSCQoFQ1RSTFoQGkJhChNjb20uZ2Vla3N2aWxsZS5tZXNoQgxYbW9kZW1Qcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), us = /* @__PURE__ */ P(ls, 0), ds = /* @__PURE__ */ function(e) {
 	return e[e.NUL = 0] = "NUL", e[e.SOH = 1] = "SOH", e[e.STX = 2] = "STX", e[e.EOT = 4] = "EOT", e[e.ACK = 6] = "ACK", e[e.NAK = 21] = "NAK", e[e.CAN = 24] = "CAN", e[e.CTRLZ = 26] = "CTRLZ", e;
-}({}), fs = /* @__PURE__ */ N(ls, 0, 0), z = Ft({
+}({}), fs = /* @__PURE__ */ N(ls, 0, 0), z = x({
 	ChunkedPayloadResponseSchema: () => tc,
 	ChunkedPayloadSchema: () => $s,
 	ClientNotificationSchema: () => zs,
@@ -9928,7 +9928,7 @@ var da = wt({
 	return e[e.NONE = 0] = "NONE", e[e.TX_WATCHDOG = 1] = "TX_WATCHDOG", e[e.SLEEP_ENTER_WAIT = 2] = "SLEEP_ENTER_WAIT", e[e.NO_RADIO = 3] = "NO_RADIO", e[e.UNSPECIFIED = 4] = "UNSPECIFIED", e[e.UBLOX_UNIT_FAILED = 5] = "UBLOX_UNIT_FAILED", e[e.NO_AXP192 = 6] = "NO_AXP192", e[e.INVALID_RADIO_SETTING = 7] = "INVALID_RADIO_SETTING", e[e.TRANSMIT_FAILED = 8] = "TRANSMIT_FAILED", e[e.BROWNOUT = 9] = "BROWNOUT", e[e.SX1262_FAILURE = 10] = "SX1262_FAILURE", e[e.RADIO_SPI_BUG = 11] = "RADIO_SPI_BUG", e[e.FLASH_CORRUPTION_RECOVERABLE = 12] = "FLASH_CORRUPTION_RECOVERABLE", e[e.FLASH_CORRUPTION_UNRECOVERABLE = 13] = "FLASH_CORRUPTION_UNRECOVERABLE", e;
 }({}), sc = /* @__PURE__ */ N(B, 2), cc = /* @__PURE__ */ function(e) {
 	return e[e.EXCLUDED_NONE = 0] = "EXCLUDED_NONE", e[e.MQTT_CONFIG = 1] = "MQTT_CONFIG", e[e.SERIAL_CONFIG = 2] = "SERIAL_CONFIG", e[e.EXTNOTIF_CONFIG = 4] = "EXTNOTIF_CONFIG", e[e.STOREFORWARD_CONFIG = 8] = "STOREFORWARD_CONFIG", e[e.RANGETEST_CONFIG = 16] = "RANGETEST_CONFIG", e[e.TELEMETRY_CONFIG = 32] = "TELEMETRY_CONFIG", e[e.CANNEDMSG_CONFIG = 64] = "CANNEDMSG_CONFIG", e[e.AUDIO_CONFIG = 128] = "AUDIO_CONFIG", e[e.REMOTEHARDWARE_CONFIG = 256] = "REMOTEHARDWARE_CONFIG", e[e.NEIGHBORINFO_CONFIG = 512] = "NEIGHBORINFO_CONFIG", e[e.AMBIENTLIGHTING_CONFIG = 1024] = "AMBIENTLIGHTING_CONFIG", e[e.DETECTIONSENSOR_CONFIG = 2048] = "DETECTIONSENSOR_CONFIG", e[e.PAXCOUNTER_CONFIG = 4096] = "PAXCOUNTER_CONFIG", e[e.BLUETOOTH_CONFIG = 8192] = "BLUETOOTH_CONFIG", e[e.NETWORK_CONFIG = 16384] = "NETWORK_CONFIG", e;
-}({}), lc = /* @__PURE__ */ N(B, 3), V = Ft({
+}({}), lc = /* @__PURE__ */ N(B, 3), V = x({
 	AdminMessageSchema: () => dc,
 	AdminMessage_BackupLocation: () => _c,
 	AdminMessage_BackupLocationSchema: () => vc,
@@ -9959,10 +9959,10 @@ var da = wt({
 	return e[e.FLASH = 0] = "FLASH", e[e.SD = 1] = "SD", e;
 }({}), vc = /* @__PURE__ */ N(uc, 0, 2), yc = /* @__PURE__ */ P(uc, 1), bc = /* @__PURE__ */ P(uc, 2), xc = /* @__PURE__ */ P(uc, 3), Sc = /* @__PURE__ */ P(uc, 4), Cc = /* @__PURE__ */ function(e) {
 	return e[e.INITIATE_VERIFICATION = 0] = "INITIATE_VERIFICATION", e[e.PROVIDE_SECURITY_NUMBER = 1] = "PROVIDE_SECURITY_NUMBER", e[e.DO_VERIFY = 2] = "DO_VERIFY", e[e.DO_NOT_VERIFY = 3] = "DO_NOT_VERIFY", e;
-}({}), wc = /* @__PURE__ */ N(uc, 4, 0), Tc = Ft({
+}({}), wc = /* @__PURE__ */ N(uc, 4, 0), Tc = x({
 	ChannelSetSchema: () => Dc,
 	file_apponly: () => Ec
-}), Ec = /* @__PURE__ */ ua("Cg1hcHBvbmx5LnByb3RvEgptZXNodGFzdGljIm8KCkNoYW5uZWxTZXQSLQoIc2V0dGluZ3MYASADKAsyGy5tZXNodGFzdGljLkNoYW5uZWxTZXR0aW5ncxIyCgtsb3JhX2NvbmZpZxgCIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWdCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQXBwT25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [pa, F]), Dc = /* @__PURE__ */ P(Ec, 0), Oc = Ft({
+}), Ec = /* @__PURE__ */ ua("Cg1hcHBvbmx5LnByb3RvEgptZXNodGFzdGljIm8KCkNoYW5uZWxTZXQSLQoIc2V0dGluZ3MYASADKAsyGy5tZXNodGFzdGljLkNoYW5uZWxTZXR0aW5ncxIyCgtsb3JhX2NvbmZpZxgCIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWdCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQXBwT25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [pa, F]), Dc = /* @__PURE__ */ P(Ec, 0), Oc = x({
 	ContactSchema: () => Pc,
 	GeoChatSchema: () => jc,
 	GroupSchema: () => Mc,
@@ -9978,24 +9978,24 @@ var da = wt({
 	return e[e.Unspecifed_Color = 0] = "Unspecifed_Color", e[e.White = 1] = "White", e[e.Yellow = 2] = "Yellow", e[e.Orange = 3] = "Orange", e[e.Magenta = 4] = "Magenta", e[e.Red = 5] = "Red", e[e.Maroon = 6] = "Maroon", e[e.Purple = 7] = "Purple", e[e.Dark_Blue = 8] = "Dark_Blue", e[e.Blue = 9] = "Blue", e[e.Cyan = 10] = "Cyan", e[e.Teal = 11] = "Teal", e[e.Green = 12] = "Green", e[e.Dark_Green = 13] = "Dark_Green", e[e.Brown = 14] = "Brown", e;
 }({}), Lc = /* @__PURE__ */ N(kc, 0), Rc = /* @__PURE__ */ function(e) {
 	return e[e.Unspecifed = 0] = "Unspecifed", e[e.TeamMember = 1] = "TeamMember", e[e.TeamLead = 2] = "TeamLead", e[e.HQ = 3] = "HQ", e[e.Sniper = 4] = "Sniper", e[e.Medic = 5] = "Medic", e[e.ForwardObserver = 6] = "ForwardObserver", e[e.RTO = 7] = "RTO", e[e.K9 = 8] = "K9", e;
-}({}), zc = /* @__PURE__ */ N(kc, 1), Bc = Ft({
+}({}), zc = /* @__PURE__ */ N(kc, 1), Bc = x({
 	CannedMessageModuleConfigSchema: () => Hc,
 	file_cannedmessages: () => Vc
-}), Vc = /* @__PURE__ */ ua("ChRjYW5uZWRtZXNzYWdlcy5wcm90bxIKbWVzaHRhc3RpYyItChlDYW5uZWRNZXNzYWdlTW9kdWxlQ29uZmlnEhAKCG1lc3NhZ2VzGAEgASgJQm4KE2NvbS5nZWVrc3ZpbGxlLm1lc2hCGUNhbm5lZE1lc3NhZ2VDb25maWdQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), Hc = /* @__PURE__ */ P(Vc, 0), Uc = Ft({
+}), Vc = /* @__PURE__ */ ua("ChRjYW5uZWRtZXNzYWdlcy5wcm90bxIKbWVzaHRhc3RpYyItChlDYW5uZWRNZXNzYWdlTW9kdWxlQ29uZmlnEhAKCG1lc3NhZ2VzGAEgASgJQm4KE2NvbS5nZWVrc3ZpbGxlLm1lc2hCGUNhbm5lZE1lc3NhZ2VDb25maWdQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), Hc = /* @__PURE__ */ P(Vc, 0), Uc = x({
 	LocalConfigSchema: () => Gc,
 	LocalModuleConfigSchema: () => Kc,
 	file_localonly: () => Wc
-}), Wc = /* @__PURE__ */ ua("Cg9sb2NhbG9ubHkucHJvdG8SCm1lc2h0YXN0aWMisgMKC0xvY2FsQ29uZmlnEi8KBmRldmljZRgBIAEoCzIfLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZxIzCghwb3NpdGlvbhgCIAEoCzIhLm1lc2h0YXN0aWMuQ29uZmlnLlBvc2l0aW9uQ29uZmlnEi0KBXBvd2VyGAMgASgLMh4ubWVzaHRhc3RpYy5Db25maWcuUG93ZXJDb25maWcSMQoHbmV0d29yaxgEIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLk5ldHdvcmtDb25maWcSMQoHZGlzcGxheRgFIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWcSKwoEbG9yYRgGIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcSNQoJYmx1ZXRvb3RoGAcgASgLMiIubWVzaHRhc3RpYy5Db25maWcuQmx1ZXRvb3RoQ29uZmlnEg8KB3ZlcnNpb24YCCABKA0SMwoIc2VjdXJpdHkYCSABKAsyIS5tZXNodGFzdGljLkNvbmZpZy5TZWN1cml0eUNvbmZpZyL7BgoRTG9jYWxNb2R1bGVDb25maWcSMQoEbXF0dBgBIAEoCzIjLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk1RVFRDb25maWcSNQoGc2VyaWFsGAIgASgLMiUubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuU2VyaWFsQ29uZmlnElIKFWV4dGVybmFsX25vdGlmaWNhdGlvbhgDIAEoCzIzLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkV4dGVybmFsTm90aWZpY2F0aW9uQ29uZmlnEkIKDXN0b3JlX2ZvcndhcmQYBCABKAsyKy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TdG9yZUZvcndhcmRDb25maWcSPAoKcmFuZ2VfdGVzdBgFIAEoCzIoLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlJhbmdlVGVzdENvbmZpZxI7Cgl0ZWxlbWV0cnkYBiABKAsyKC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5UZWxlbWV0cnlDb25maWcSRAoOY2FubmVkX21lc3NhZ2UYByABKAsyLC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5DYW5uZWRNZXNzYWdlQ29uZmlnEjMKBWF1ZGlvGAkgASgLMiQubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQXVkaW9Db25maWcSRgoPcmVtb3RlX2hhcmR3YXJlGAogASgLMi0ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuUmVtb3RlSGFyZHdhcmVDb25maWcSQgoNbmVpZ2hib3JfaW5mbxgLIAEoCzIrLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk5laWdoYm9ySW5mb0NvbmZpZxJIChBhbWJpZW50X2xpZ2h0aW5nGAwgASgLMi4ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQW1iaWVudExpZ2h0aW5nQ29uZmlnEkgKEGRldGVjdGlvbl9zZW5zb3IYDSABKAsyLi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5EZXRlY3Rpb25TZW5zb3JDb25maWcSPQoKcGF4Y291bnRlchgOIAEoCzIpLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlBheGNvdW50ZXJDb25maWcSDwoHdmVyc2lvbhgIIAEoDUJkChNjb20uZ2Vla3N2aWxsZS5tZXNoQg9Mb2NhbE9ubHlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z", [F, I]), Gc = /* @__PURE__ */ P(Wc, 0), Kc = /* @__PURE__ */ P(Wc, 1), qc = Ft({
+}), Wc = /* @__PURE__ */ ua("Cg9sb2NhbG9ubHkucHJvdG8SCm1lc2h0YXN0aWMisgMKC0xvY2FsQ29uZmlnEi8KBmRldmljZRgBIAEoCzIfLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZxIzCghwb3NpdGlvbhgCIAEoCzIhLm1lc2h0YXN0aWMuQ29uZmlnLlBvc2l0aW9uQ29uZmlnEi0KBXBvd2VyGAMgASgLMh4ubWVzaHRhc3RpYy5Db25maWcuUG93ZXJDb25maWcSMQoHbmV0d29yaxgEIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLk5ldHdvcmtDb25maWcSMQoHZGlzcGxheRgFIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWcSKwoEbG9yYRgGIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcSNQoJYmx1ZXRvb3RoGAcgASgLMiIubWVzaHRhc3RpYy5Db25maWcuQmx1ZXRvb3RoQ29uZmlnEg8KB3ZlcnNpb24YCCABKA0SMwoIc2VjdXJpdHkYCSABKAsyIS5tZXNodGFzdGljLkNvbmZpZy5TZWN1cml0eUNvbmZpZyL7BgoRTG9jYWxNb2R1bGVDb25maWcSMQoEbXF0dBgBIAEoCzIjLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk1RVFRDb25maWcSNQoGc2VyaWFsGAIgASgLMiUubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuU2VyaWFsQ29uZmlnElIKFWV4dGVybmFsX25vdGlmaWNhdGlvbhgDIAEoCzIzLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkV4dGVybmFsTm90aWZpY2F0aW9uQ29uZmlnEkIKDXN0b3JlX2ZvcndhcmQYBCABKAsyKy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TdG9yZUZvcndhcmRDb25maWcSPAoKcmFuZ2VfdGVzdBgFIAEoCzIoLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlJhbmdlVGVzdENvbmZpZxI7Cgl0ZWxlbWV0cnkYBiABKAsyKC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5UZWxlbWV0cnlDb25maWcSRAoOY2FubmVkX21lc3NhZ2UYByABKAsyLC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5DYW5uZWRNZXNzYWdlQ29uZmlnEjMKBWF1ZGlvGAkgASgLMiQubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQXVkaW9Db25maWcSRgoPcmVtb3RlX2hhcmR3YXJlGAogASgLMi0ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuUmVtb3RlSGFyZHdhcmVDb25maWcSQgoNbmVpZ2hib3JfaW5mbxgLIAEoCzIrLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk5laWdoYm9ySW5mb0NvbmZpZxJIChBhbWJpZW50X2xpZ2h0aW5nGAwgASgLMi4ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQW1iaWVudExpZ2h0aW5nQ29uZmlnEkgKEGRldGVjdGlvbl9zZW5zb3IYDSABKAsyLi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5EZXRlY3Rpb25TZW5zb3JDb25maWcSPQoKcGF4Y291bnRlchgOIAEoCzIpLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlBheGNvdW50ZXJDb25maWcSDwoHdmVyc2lvbhgIIAEoDUJkChNjb20uZ2Vla3N2aWxsZS5tZXNoQg9Mb2NhbE9ubHlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z", [F, I]), Gc = /* @__PURE__ */ P(Wc, 0), Kc = /* @__PURE__ */ P(Wc, 1), qc = x({
 	DeviceProfileSchema: () => Yc,
 	file_clientonly: () => Jc
-}), Jc = /* @__PURE__ */ ua("ChBjbGllbnRvbmx5LnByb3RvEgptZXNodGFzdGljIqkDCg1EZXZpY2VQcm9maWxlEhYKCWxvbmdfbmFtZRgBIAEoCUgAiAEBEhcKCnNob3J0X25hbWUYAiABKAlIAYgBARIYCgtjaGFubmVsX3VybBgDIAEoCUgCiAEBEiwKBmNvbmZpZxgEIAEoCzIXLm1lc2h0YXN0aWMuTG9jYWxDb25maWdIA4gBARI5Cg1tb2R1bGVfY29uZmlnGAUgASgLMh0ubWVzaHRhc3RpYy5Mb2NhbE1vZHVsZUNvbmZpZ0gEiAEBEjEKDmZpeGVkX3Bvc2l0aW9uGAYgASgLMhQubWVzaHRhc3RpYy5Qb3NpdGlvbkgFiAEBEhUKCHJpbmd0b25lGAcgASgJSAaIAQESHAoPY2FubmVkX21lc3NhZ2VzGAggASgJSAeIAQFCDAoKX2xvbmdfbmFtZUINCgtfc2hvcnRfbmFtZUIOCgxfY2hhbm5lbF91cmxCCQoHX2NvbmZpZ0IQCg5fbW9kdWxlX2NvbmZpZ0IRCg9fZml4ZWRfcG9zaXRpb25CCwoJX3Jpbmd0b25lQhIKEF9jYW5uZWRfbWVzc2FnZXNCZQoTY29tLmdlZWtzdmlsbGUubWVzaEIQQ2xpZW50T25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [Wc, B]), Yc = /* @__PURE__ */ P(Jc, 0), Xc = Ft({
+}), Jc = /* @__PURE__ */ ua("ChBjbGllbnRvbmx5LnByb3RvEgptZXNodGFzdGljIqkDCg1EZXZpY2VQcm9maWxlEhYKCWxvbmdfbmFtZRgBIAEoCUgAiAEBEhcKCnNob3J0X25hbWUYAiABKAlIAYgBARIYCgtjaGFubmVsX3VybBgDIAEoCUgCiAEBEiwKBmNvbmZpZxgEIAEoCzIXLm1lc2h0YXN0aWMuTG9jYWxDb25maWdIA4gBARI5Cg1tb2R1bGVfY29uZmlnGAUgASgLMh0ubWVzaHRhc3RpYy5Mb2NhbE1vZHVsZUNvbmZpZ0gEiAEBEjEKDmZpeGVkX3Bvc2l0aW9uGAYgASgLMhQubWVzaHRhc3RpYy5Qb3NpdGlvbkgFiAEBEhUKCHJpbmd0b25lGAcgASgJSAaIAQESHAoPY2FubmVkX21lc3NhZ2VzGAggASgJSAeIAQFCDAoKX2xvbmdfbmFtZUINCgtfc2hvcnRfbmFtZUIOCgxfY2hhbm5lbF91cmxCCQoHX2NvbmZpZ0IQCg5fbW9kdWxlX2NvbmZpZ0IRCg9fZml4ZWRfcG9zaXRpb25CCwoJX3Jpbmd0b25lQhIKEF9jYW5uZWRfbWVzc2FnZXNCZQoTY29tLmdlZWtzdmlsbGUubWVzaEIQQ2xpZW50T25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [Wc, B]), Yc = /* @__PURE__ */ P(Jc, 0), Xc = x({
 	MapReportSchema: () => $c,
 	ServiceEnvelopeSchema: () => Qc,
 	file_mqtt: () => Zc
-}), Zc = /* @__PURE__ */ ua("CgptcXR0LnByb3RvEgptZXNodGFzdGljImEKD1NlcnZpY2VFbnZlbG9wZRImCgZwYWNrZXQYASABKAsyFi5tZXNodGFzdGljLk1lc2hQYWNrZXQSEgoKY2hhbm5lbF9pZBgCIAEoCRISCgpnYXRld2F5X2lkGAMgASgJIt8DCglNYXBSZXBvcnQSEQoJbG9uZ19uYW1lGAEgASgJEhIKCnNob3J0X25hbWUYAiABKAkSMgoEcm9sZRgDIAEoDjIkLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZy5Sb2xlEisKCGh3X21vZGVsGAQgASgOMhkubWVzaHRhc3RpYy5IYXJkd2FyZU1vZGVsEhgKEGZpcm13YXJlX3ZlcnNpb24YBSABKAkSOAoGcmVnaW9uGAYgASgOMigubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZy5SZWdpb25Db2RlEj8KDG1vZGVtX3ByZXNldBgHIAEoDjIpLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcuTW9kZW1QcmVzZXQSGwoTaGFzX2RlZmF1bHRfY2hhbm5lbBgIIAEoCBISCgpsYXRpdHVkZV9pGAkgASgPEhMKC2xvbmdpdHVkZV9pGAogASgPEhAKCGFsdGl0dWRlGAsgASgFEhoKEnBvc2l0aW9uX3ByZWNpc2lvbhgMIAEoDRIeChZudW1fb25saW5lX2xvY2FsX25vZGVzGA0gASgNEiEKGWhhc19vcHRlZF9yZXBvcnRfbG9jYXRpb24YDiABKAhCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKTVFUVFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [F, B]), Qc = /* @__PURE__ */ P(Zc, 0), $c = /* @__PURE__ */ P(Zc, 1), el = Ft({
+}), Zc = /* @__PURE__ */ ua("CgptcXR0LnByb3RvEgptZXNodGFzdGljImEKD1NlcnZpY2VFbnZlbG9wZRImCgZwYWNrZXQYASABKAsyFi5tZXNodGFzdGljLk1lc2hQYWNrZXQSEgoKY2hhbm5lbF9pZBgCIAEoCRISCgpnYXRld2F5X2lkGAMgASgJIt8DCglNYXBSZXBvcnQSEQoJbG9uZ19uYW1lGAEgASgJEhIKCnNob3J0X25hbWUYAiABKAkSMgoEcm9sZRgDIAEoDjIkLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZy5Sb2xlEisKCGh3X21vZGVsGAQgASgOMhkubWVzaHRhc3RpYy5IYXJkd2FyZU1vZGVsEhgKEGZpcm13YXJlX3ZlcnNpb24YBSABKAkSOAoGcmVnaW9uGAYgASgOMigubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZy5SZWdpb25Db2RlEj8KDG1vZGVtX3ByZXNldBgHIAEoDjIpLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcuTW9kZW1QcmVzZXQSGwoTaGFzX2RlZmF1bHRfY2hhbm5lbBgIIAEoCBISCgpsYXRpdHVkZV9pGAkgASgPEhMKC2xvbmdpdHVkZV9pGAogASgPEhAKCGFsdGl0dWRlGAsgASgFEhoKEnBvc2l0aW9uX3ByZWNpc2lvbhgMIAEoDRIeChZudW1fb25saW5lX2xvY2FsX25vZGVzGA0gASgNEiEKGWhhc19vcHRlZF9yZXBvcnRfbG9jYXRpb24YDiABKAhCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKTVFUVFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [F, B]), Qc = /* @__PURE__ */ P(Zc, 0), $c = /* @__PURE__ */ P(Zc, 1), el = x({
 	PaxcountSchema: () => nl,
 	file_paxcount: () => tl
-}), tl = /* @__PURE__ */ ua("Cg5wYXhjb3VudC5wcm90bxIKbWVzaHRhc3RpYyI1CghQYXhjb3VudBIMCgR3aWZpGAEgASgNEgsKA2JsZRgCIAEoDRIOCgZ1cHRpbWUYAyABKA1CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIOUGF4Y291bnRQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), nl = /* @__PURE__ */ P(tl, 0), rl = Ft({
+}), tl = /* @__PURE__ */ ua("Cg5wYXhjb3VudC5wcm90bxIKbWVzaHRhc3RpYyI1CghQYXhjb3VudBIMCgR3aWZpGAEgASgNEgsKA2JsZRgCIAEoDRIOCgZ1cHRpbWUYAyABKA1CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIOUGF4Y291bnRQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), nl = /* @__PURE__ */ P(tl, 0), rl = x({
 	PowerMonSchema: () => al,
 	PowerMon_State: () => ol,
 	PowerMon_StateSchema: () => sl,
@@ -10007,17 +10007,17 @@ var da = wt({
 	return e[e.None = 0] = "None", e[e.CPU_DeepSleep = 1] = "CPU_DeepSleep", e[e.CPU_LightSleep = 2] = "CPU_LightSleep", e[e.Vext1_On = 4] = "Vext1_On", e[e.Lora_RXOn = 8] = "Lora_RXOn", e[e.Lora_TXOn = 16] = "Lora_TXOn", e[e.Lora_RXActive = 32] = "Lora_RXActive", e[e.BT_On = 64] = "BT_On", e[e.LED_On = 128] = "LED_On", e[e.Screen_On = 256] = "Screen_On", e[e.Screen_Drawing = 512] = "Screen_Drawing", e[e.Wifi_On = 1024] = "Wifi_On", e[e.GPS_Active = 2048] = "GPS_Active", e;
 }({}), sl = /* @__PURE__ */ N(il, 0, 0), cl = /* @__PURE__ */ P(il, 1), ll = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.PRINT_INFO = 1] = "PRINT_INFO", e[e.FORCE_QUIET = 2] = "FORCE_QUIET", e[e.END_QUIET = 3] = "END_QUIET", e[e.SCREEN_ON = 16] = "SCREEN_ON", e[e.SCREEN_OFF = 17] = "SCREEN_OFF", e[e.CPU_IDLE = 32] = "CPU_IDLE", e[e.CPU_DEEPSLEEP = 33] = "CPU_DEEPSLEEP", e[e.CPU_FULLON = 34] = "CPU_FULLON", e[e.LED_ON = 48] = "LED_ON", e[e.LED_OFF = 49] = "LED_OFF", e[e.LORA_OFF = 64] = "LORA_OFF", e[e.LORA_TX = 65] = "LORA_TX", e[e.LORA_RX = 66] = "LORA_RX", e[e.BT_OFF = 80] = "BT_OFF", e[e.BT_ON = 81] = "BT_ON", e[e.WIFI_OFF = 96] = "WIFI_OFF", e[e.WIFI_ON = 97] = "WIFI_ON", e[e.GPS_OFF = 112] = "GPS_OFF", e[e.GPS_ON = 113] = "GPS_ON", e;
-}({}), ul = /* @__PURE__ */ N(il, 1, 0), dl = Ft({
+}({}), ul = /* @__PURE__ */ N(il, 1, 0), dl = x({
 	HardwareMessageSchema: () => pl,
 	HardwareMessage_Type: () => ml,
 	HardwareMessage_TypeSchema: () => hl,
 	file_remote_hardware: () => fl
 }), fl = /* @__PURE__ */ ua("ChVyZW1vdGVfaGFyZHdhcmUucHJvdG8SCm1lc2h0YXN0aWMi1gEKD0hhcmR3YXJlTWVzc2FnZRIuCgR0eXBlGAEgASgOMiAubWVzaHRhc3RpYy5IYXJkd2FyZU1lc3NhZ2UuVHlwZRIRCglncGlvX21hc2sYAiABKAQSEgoKZ3Bpb192YWx1ZRgDIAEoBCJsCgRUeXBlEgkKBVVOU0VUEAASDwoLV1JJVEVfR1BJT1MQARIPCgtXQVRDSF9HUElPUxACEhEKDUdQSU9TX0NIQU5HRUQQAxIOCgpSRUFEX0dQSU9TEAQSFAoQUkVBRF9HUElPU19SRVBMWRAFQmMKE2NvbS5nZWVrc3ZpbGxlLm1lc2hCDlJlbW90ZUhhcmR3YXJlWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), pl = /* @__PURE__ */ P(fl, 0), ml = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.WRITE_GPIOS = 1] = "WRITE_GPIOS", e[e.WATCH_GPIOS = 2] = "WATCH_GPIOS", e[e.GPIOS_CHANGED = 3] = "GPIOS_CHANGED", e[e.READ_GPIOS = 4] = "READ_GPIOS", e[e.READ_GPIOS_REPLY = 5] = "READ_GPIOS_REPLY", e;
-}({}), hl = /* @__PURE__ */ N(fl, 0, 0), gl = Ft({
+}({}), hl = /* @__PURE__ */ N(fl, 0, 0), gl = x({
 	RTTTLConfigSchema: () => vl,
 	file_rtttl: () => _l
-}), _l = /* @__PURE__ */ ua("CgtydHR0bC5wcm90bxIKbWVzaHRhc3RpYyIfCgtSVFRUTENvbmZpZxIQCghyaW5ndG9uZRgBIAEoCUJmChNjb20uZ2Vla3N2aWxsZS5tZXNoQhFSVFRUTENvbmZpZ1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), vl = /* @__PURE__ */ P(_l, 0), yl = Ft({
+}), _l = /* @__PURE__ */ ua("CgtydHR0bC5wcm90bxIKbWVzaHRhc3RpYyIfCgtSVFRUTENvbmZpZxIQCghyaW5ndG9uZRgBIAEoCUJmChNjb20uZ2Vla3N2aWxsZS5tZXNoQhFSVFRUTENvbmZpZ1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), vl = /* @__PURE__ */ P(_l, 0), yl = x({
 	StoreAndForwardSchema: () => xl,
 	StoreAndForward_HeartbeatSchema: () => wl,
 	StoreAndForward_HistorySchema: () => Cl,
@@ -12070,35 +12070,79 @@ var Ju = .01, Yu = .015, Xu = 1e-5, Zu = 1, Qu = 2, $u = 3, ed = 4, td = 5, nd =
 ]), pd = {
 	lat: .8,
 	lon: 1.2
-}, md = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
-async function hd([e, t, n, r], i = () => {}, a = !1) {
-	let o = `[out:json][timeout:180];
-(
-  way${a ? "[\"highway\"~\"^(motorway|trunk|primary|secondary|tertiary)(_link)?$\"]" : "[\"highway\"]"}(${e},${t},${n},${r});
-  way["railway"~"^(rail|light_rail|subway|tram)$"](${e},${t},${n},${r});
-  way["waterway"~"^(river|canal${a ? "" : "|stream"})$"](${e},${t},${n},${r});
-  way["natural"="water"](${e},${t},${n},${r});
-  node["place"~"^(city|town|village|suburb|hamlet)$"](${e},${t},${n},${r});
-  ${a ? "" : `node["amenity"~"^(hospital|pharmacy|police|fire_station)$"](${e},${t},${n},${r});\n  node["railway"="station"](${e},${t},${n},${r});`}
-);
-out geom;`, s;
+}, md = [
+	{
+		key: "major",
+		label: "Haupt- und Landstraßen",
+		types: [Zu, Qu]
+	},
+	{
+		key: "res",
+		label: "Wohn- und Seitenstraßen",
+		types: [$u]
+	},
+	{
+		key: "track",
+		label: "Feld- und Waldwege",
+		types: [ed]
+	},
+	{
+		key: "path",
+		label: "Wander-, Fuß- und Radwege",
+		types: [td]
+	},
+	{
+		key: "rail",
+		label: "Bahnstrecken",
+		types: [nd]
+	},
+	{
+		key: "water",
+		label: "Flüsse, Bäche und Seen",
+		types: [rd, id]
+	},
+	{
+		key: "place",
+		label: "Ortsnamen",
+		types: [
+			ad,
+			od,
+			sd,
+			cd
+		]
+	},
+	{
+		key: "poi",
+		label: "Bahnhöfe, Apotheken, Kliniken",
+		types: [ld]
+	}
+], hd = md.map((e) => e.key), gd = {
+	major: "motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link",
+	res: "unclassified|residential|living_street|service",
+	track: "track",
+	path: "pedestrian|footway|path|cycleway|bridleway|steps"
+}, _d = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+async function vd([e, t, n, r], i = () => {}, a = hd) {
+	let o = new Set(a), s = `(${e},${t},${n},${r})`, c = Object.keys(gd).filter((e) => o.has(e)).map((e) => gd[e]).join("|"), l = [];
+	if (c && l.push(`way["highway"~"^(${c})$"]${s};`), o.has("rail") && l.push(`way["railway"~"^(rail|light_rail|subway|tram)$"]${s};`), o.has("water") && l.push(`way["waterway"~"^(river|canal|stream)$"]${s};`, `way["natural"="water"]${s};`), o.has("place") && l.push(`node["place"~"^(city|town|village|suburb|hamlet)$"]${s};`), o.has("poi") && l.push(`node["amenity"~"^(hospital|pharmacy|police|fire_station)$"]${s};`, `node["railway"="station"]${s};`), !l.length) throw Error("Bitte mindestens einen Inhalt auswählen.");
+	let u = `[out:json][timeout:180];\n(\n  ${l.join("\n  ")}\n);\nout geom;`, d;
 	for (let e = 0; e < 4; e++) {
-		let t = md[e % md.length];
+		let t = _d[e % _d.length];
 		try {
 			i(e ? `OpenStreetMap-Server ausgelastet, neuer Versuch (${e + 1}/4) …` : "Lade OpenStreetMap-Daten …");
 			let n = await fetch(t, {
 				method: "POST",
-				body: new URLSearchParams({ data: o })
+				body: new URLSearchParams({ data: u })
 			});
 			if (!n.ok) throw Error("Server antwortet " + n.status);
 			return i("Daten empfangen, baue Karte …"), await n.json();
 		} catch (t) {
-			s = t, await new Promise((t) => setTimeout(t, 5e3 * (e + 1)));
+			d = t, await new Promise((t) => setTimeout(t, 5e3 * (e + 1)));
 		}
 	}
-	throw Error("OpenStreetMap-Daten nicht erreichbar (" + (s?.message ?? s) + "). Bitte später nochmal versuchen.");
+	throw Error("OpenStreetMap-Daten nicht erreichbar (" + (d?.message ?? d) + "). Bitte später nochmal versuchen.");
 }
-function gd(e) {
+function yd(e) {
 	let t = e.tags ?? {};
 	return e.type === "node" ? dd[t.place] && t.name ? [...dd[t.place], t.name] : t.name && (t.amenity || t.railway === "station") ? [
 		ld,
@@ -12122,7 +12166,7 @@ function gd(e) {
 		null
 	] : null;
 }
-function _d(e, t, n) {
+function bd(e, t, n) {
 	if (e.length < 3) return e;
 	let r = Math.cos(n * Math.PI / 180), i = e.map(([e, t]) => [t * 111320 * r, e * 110540]), a = Array(e.length).fill(!1);
 	a[0] = a[e.length - 1] = !0;
@@ -12137,7 +12181,7 @@ function _d(e, t, n) {
 	}
 	return e.filter((e, t) => a[t]);
 }
-function vd(e, t, n) {
+function xd(e, t, n) {
 	let r = [e[0]];
 	for (let i = 1; i < e.length; i++) {
 		let [a, o] = e[i - 1], [s, c] = e[i], l = Math.floor(Math.max(Math.abs(s - a) / t, Math.abs(c - o) / n));
@@ -12146,7 +12190,7 @@ function vd(e, t, n) {
 	}
 	return r;
 }
-var yd = class {
+var Sd = class {
 	constructor([e, t, n, r]) {
 		Object.assign(this, {
 			s: e,
@@ -12173,7 +12217,7 @@ var yd = class {
 	}
 	addLine(e, t) {
 		if (t.filter(([e, t]) => e >= this.s - .02 && e <= this.n + .02 && t >= this.w - .03 && t <= this.e + .03).length < 2) return;
-		t = vd(t, Ju / 2, Yu / 2);
+		t = xd(t, Ju / 2, Yu / 2);
 		let n = [], r = null;
 		for (let i = 0; i < t.length; i++) {
 			let a = this.tileOf(...t[i]);
@@ -12203,44 +12247,44 @@ var yd = class {
 		}), r;
 	}
 };
-function bd(e, t, n, r) {
-	let i = new yd(t), a = (t[0] + t[2]) / 2;
+function Cd(e, t, n, r, i = null) {
+	let a = new Sd(t), o = (t[0] + t[2]) / 2;
 	for (let t of e.elements) {
-		let e = gd(t);
+		let e = yd(t);
 		if (!e || e[1] > Math.max(n, 1)) continue;
-		let [o, , s] = e;
-		if (n !== 0 || fd.has(o)) {
-			if (t.type === "node") i.addPoint(o, t.lat, t.lon, s);
+		let [s, , c] = e;
+		if ((n !== 0 || fd.has(s)) && (!i || i.has(s))) {
+			if (t.type === "node") a.addPoint(s, t.lat, t.lon, c);
 			else if (t.geometry) {
 				let e = t.geometry.filter(Boolean).map((e) => [e.lat, e.lon]);
-				e.length >= 2 && i.addLine(o, _d(e, r, a));
+				e.length >= 2 && a.addLine(s, bd(e, r, o));
 			}
 		}
 	}
-	return i.build(n);
+	return a.build(n);
 }
-async function xd(e, t, n = 700, r = 1, i = () => {}) {
-	let a = null;
-	for (let o = r; o < 4 && !(!a && o > r); o++) {
-		let r = !1;
-		for (let s of [6, 10]) {
-			i(`Baue Detailstufe ${o} …`), await new Promise((e) => setTimeout(e, 0));
-			let c = bd(e, t, o, s);
-			if (c.length / 1024 <= n) {
-				a = {
-					bytes: c,
-					level: o
-				}, r = !0;
-				break;
-			}
-		}
-		if (!r) break;
-	}
-	if (!a) throw Error(`Das Gebiet ist zu groß für ${n} KB. Bitte ein kleineres Gebiet wählen.`);
-	return a;
+async function wd(e, t, n = 700, r = hd, i = () => {}) {
+	let a = new Set(r), o = new Set(md.filter((e) => a.has(e.key)).flatMap((e) => e.types)), s = null;
+	for (let r of [
+		6,
+		10,
+		15,
+		20
+	]) if (i(`Baue Karte (Vereinfachung ${r} m) …`), await new Promise((e) => setTimeout(e, 0)), s = {
+		bytes: Cd(e, t, 3, r, o),
+		level: 3,
+		tol: r
+	}, s.bytes.length / 1024 <= n) return {
+		...s,
+		fits: !0
+	};
+	return {
+		...s,
+		fits: !1
+	};
 }
 // src/mapupload.js
-var Sd = da, Cd = 287, wd = 162, Td = (e) => Math.round(e / 1024), Ed = (e) => e.length >= 40 && new TextDecoder().decode(e.subarray(0, 4)) === "TKM1", Dd = class {
+var Td = da, Ed = 287, Dd = 162, Od = (e) => Math.round(e / 1024), kd = (e) => e.length >= 40 && new TextDecoder().decode(e.subarray(0, 4)) === "TKM1", Ad = class {
 	constructor(e, t) {
 		this.getDevice = e, this.getMyNode = t, this.waiter = null, this.log = [], this.t0 = 0, this.resume = null;
 	}
@@ -12272,12 +12316,12 @@ var Sd = da, Cd = 287, wd = 162, Td = (e) => Math.round(e / 1024), Ed = (e) => e
 		try {
 			i = t.transport.toDevice.getWriter();
 			for (let t of e) {
-				let e = h(Sd.Mesh.MeshPacketSchema, {
+				let e = h(Td.Mesh.MeshPacketSchema, {
 					payloadVariant: {
 						case: "decoded",
 						value: {
 							payload: new TextEncoder().encode(t),
-							portnum: Cd
+							portnum: Ed
 						}
 					},
 					from: this.getMyNode(),
@@ -12285,7 +12329,7 @@ var Sd = da, Cd = 287, wd = 162, Td = (e) => Math.round(e / 1024), Ed = (e) => e
 					id: Math.floor(Math.random() * 0x7fffffff) + 1,
 					wantAck: !1
 				});
-				await i.write(nt(Sd.Mesh.ToRadioSchema, h(Sd.Mesh.ToRadioSchema, { payloadVariant: {
+				await i.write(nt(Td.Mesh.ToRadioSchema, h(Td.Mesh.ToRadioSchema, { payloadVariant: {
 					case: "packet",
 					value: e
 				} })));
@@ -12310,7 +12354,7 @@ var Sd = da, Cd = 287, wd = 162, Td = (e) => Math.round(e / 1024), Ed = (e) => e
 	}
 	async upload(e, t = {}) {
 		let n = t.label ?? "Karte", r = t.cancelled ?? (() => !1);
-		if (!Ed(e)) throw gt("Das ist keine ThinkKira-Kartendatei (.tkm).");
+		if (!kd(e)) throw gt("Das ist keine ThinkKira-Kartendatei (.tkm).");
 		this.log.length = 0, this.t0 = Date.now(), this.mlog("Start", n, e.length, "Byte");
 		let i = 0, a = await this.query();
 		if (this.mlog("Stand im Gerät:", a ? `${a.got}/${a.expected} läuft=${a.up} ${a.diag ?? ""}` : "keine Antwort"), a?.up && a.expected === e.length && a.got > 0 && a.got < e.length && this.resume === n) i = a.got, this.mlog("Setze fort bei", i);
@@ -12329,7 +12373,7 @@ var Sd = da, Cd = 287, wd = 162, Td = (e) => Math.round(e / 1024), Ed = (e) => e
 		for (; i < e.length;) {
 			if (r()) throw gt("Abgebrochen.");
 			let n = "";
-			for (let t of e.subarray(i, i + wd)) n += String.fromCharCode(t);
+			for (let t of e.subarray(i, i + Dd)) n += String.fromCharCode(t);
 			let a = this.wait(2500, "keine Quittung", (e) => typeof e == "number" && e > i);
 			await this.fastSend(["mapd|" + i + "|" + btoa(n)]);
 			let c;
@@ -12337,7 +12381,7 @@ var Sd = da, Cd = 287, wd = 162, Td = (e) => Math.round(e / 1024), Ed = (e) => e
 				c = await a;
 			} catch (t) {
 				if (this.mlog("keine Quittung bei", i, "Versuch", o + 1), t.message !== "keine Quittung") throw t;
-				if (++o > 36) throw gt(`Das Gerät quittiert seit 90 Sekunden nicht mehr (bei ${Td(i)} von ${Td(e.length)} KB). Gerät neu starten, neu verbinden und nochmal übertragen – es geht dann an dieser Stelle weiter.`);
+				if (++o > 36) throw gt(`Das Gerät quittiert seit 90 Sekunden nicht mehr (bei ${Od(i)} von ${Od(e.length)} KB). Gerät neu starten, neu verbinden und nochmal übertragen – es geht dann an dieser Stelle weiter.`);
 				if (o % 3 == 0) {
 					let e = await this.query();
 					if (this.mlog("Stand im Gerät:", e ? `${e.got}/${e.expected} läuft=${e.up} ${e.diag ?? ""}` : "keine Antwort"), e && !e.up) throw gt("Das Gerät hat den Kartenempfang abgebrochen. Bitte nochmal übertragen.");
@@ -12365,94 +12409,94 @@ var Sd = da, Cd = 287, wd = 162, Td = (e) => Math.round(e / 1024), Ed = (e) => e
 		if (this.resume = null, !c) throw gt("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Meist ist die Karte trotzdem fertig: Gerät trennen, neu verbinden und nachsehen.");
 		return this.mlog("fertig"), !0;
 	}
-}, Od = "thinkkira-waypoints", kd = 64, Ad = 19, jd, W, Md, G = Wd(), Nd = null, Pd = !1, Fd = !0, K = {
+}, jd = "thinkkira-waypoints", Md = 64, Nd = 19, Pd, W, Fd, G = qd(), Id = null, Ld = !1, Rd = !0, K = {
 	status: "nicht verbunden",
 	host: localStorage.getItem("tk-wlan-host") ?? "",
 	version: null,
 	dev: null,
 	buf: [],
 	uploading: !1
-}, q = new Vu(Id, (e, t) => {
-	K.status = e, K.dev = null, ep = null, tp = !1, np = [], wf = null, Rd = null, K.wpImport = !1, t || Gp(), Rp(), t && ["get", "wpl"].forEach((e) => q.send(e)), $(), e.startsWith("Verbindung verloren") && Q(e + " Bitte neu verbinden.", !0);
+}, q = new Vu(zd, (e, t) => {
+	K.status = e, K.dev = null, op = null, sp = !1, cp = [], Af = null, Vd = null, K.wpImport = !1, t || Zp(), Wp(), t && ["get", "wpl"].forEach((e) => q.send(e)), $(), e.startsWith("Verbindung verloren") && Q(e + " Bitte neu verbinden.", !0);
 });
-function Id(e) {
-	Of = Date.now();
+function zd(e) {
+	Pf = Date.now();
 	let t = e.split("|");
 	if (t[0] === "m") K.version = t[2];
-	else if (t[0] === "p" && t[1] === "end") K.dev = K.buf, K.buf = [], K.wpImport && (K.wpImport = !1, Ud());
+	else if (t[0] === "p" && t[1] === "end") K.dev = K.buf, K.buf = [], K.wpImport && (K.wpImport = !1, Kd());
 	else if (t[0] === "p") K.buf.push({
 		name: t[2],
 		lat: t[3] * 1e-7,
 		lon: t[4] * 1e-7
 	});
-	else if (t[0] === "t") return Nf(e.slice(2));
-	else if (t[0] === "P") return Up(t);
+	else if (t[0] === "t") return zf(e.slice(2));
+	else if (t[0] === "P") return Yp(t);
 	else if (t[0] === "k") {
-		_f.onText(e);
+		Cf.onText(e);
 		return;
-	} else if (t[0] === "R") return yp(t);
-	else if (t[0] === "err" && t[1]?.startsWith("Karte") && J.up) return void _f.onText(e);
-	else if (t[0] === "err") tp = !1, np = [], Q("Gerät meldet: " + t[1], !0);
+	} else if (t[0] === "R") return Tp(t);
+	else if (t[0] === "err" && t[1]?.startsWith("Karte") && J.up) return void Cf.onText(e);
+	else if (t[0] === "err") sp = !1, cp = [], Q("Gerät meldet: " + t[1], !0);
 	else return;
 	$();
 }
-var Ld = (e, t) => {
+var Bd = (e, t) => {
 	let n = (e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
-}, Rd = null;
-function zd(e, t, n = !1) {
-	if (!Rd?.wait.has(e)) return Q(t, n);
-	if (Rd.wait.delete(e), Rd.out.push(t), Rd.bad ||= n, Rd.wait.size) return;
-	let r = Rd;
-	Rd = null, Q(r.out.join(" "), r.bad), $();
+}, Vd = null;
+function Hd(e, t, n = !1) {
+	if (!Vd?.wait.has(e)) return Q(t, n);
+	if (Vd.wait.delete(e), Vd.out.push(t), Vd.bad ||= n, Vd.wait.size) return;
+	let r = Vd;
+	Vd = null, Q(r.out.join(" "), r.bad), $();
 }
-function Bd(e) {
-	let t = Rd = e.length ? {
+function Ud(e) {
+	let t = Vd = e.length ? {
 		wait: new Set(e),
 		out: [],
 		bad: !1
 	} : null;
 	setTimeout(() => {
-		Rd === t && (Rd = null, Q([...t.out, "Das Gerät hat nicht auf alles geantwortet. Bitte nochmal versuchen."].join(" "), !0), $());
+		Vd === t && (Vd = null, Q([...t.out, "Das Gerät hat nicht auf alles geantwortet. Bitte nochmal versuchen."].join(" "), !0), $());
 	}, 3e4);
 }
-var Vd = (e, t) => e.name === t.name && Math.abs(e.lat - t.lat) < 2e-6 && Math.abs(e.lon - t.lon) < 2e-6;
-async function Hd() {
-	if (!K.dev) return zd("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
-	let e = G.filter((e) => !K.dev.some((t) => Vd(t, e)));
-	if (!e.length) return zd("wp", G.length ? "Alle Wegpunkte sind schon auf dem Gerät." : "Keine Wegpunkte zum Hochladen.");
-	let t = kd - K.dev.length;
-	if (e.length > t) return zd("wp", `Auf dem Gerät ist nur Platz für ${t} weitere Wegpunkte (höchstens ${kd}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, !0);
-	let n = Ld(K.version, "0.5.1");
+var Wd = (e, t) => e.name === t.name && Math.abs(e.lat - t.lat) < 2e-6 && Math.abs(e.lon - t.lon) < 2e-6;
+async function Gd() {
+	if (!K.dev) return Hd("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
+	let e = G.filter((e) => !K.dev.some((t) => Wd(t, e)));
+	if (!e.length) return Hd("wp", G.length ? "Alle Wegpunkte sind schon auf dem Gerät." : "Keine Wegpunkte zum Hochladen.");
+	let t = Md - K.dev.length;
+	if (e.length > t) return Hd("wp", `Auf dem Gerät ist nur Platz für ${t} weitere Wegpunkte (höchstens ${Md}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, !0);
+	let n = Bd(K.version, "0.5.1");
 	K.uploading = !0, $();
-	for (let t of e) q.send(`${n ? "wpq" : "wpa"}|${qd(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`), await new Promise((e) => setTimeout(e, n ? 150 : 600));
-	K.dev = null, q.send("wpl"), K.uploading = !1, zd("wp", `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} aufs Gerät geladen.`), $();
+	for (let t of e) q.send(`${n ? "wpq" : "wpa"}|${Xd(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`), await new Promise((e) => setTimeout(e, n ? 150 : 600));
+	K.dev = null, q.send("wpl"), K.uploading = !1, Hd("wp", `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} aufs Gerät geladen.`), $();
 }
-function Ud() {
-	if (!K.dev) return zd("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
-	let e = K.dev.filter((e) => !G.some((t) => Vd(e, t)));
+function Kd() {
+	if (!K.dev) return Hd("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
+	let e = K.dev.filter((e) => !G.some((t) => Wd(e, t)));
 	e.forEach((e) => G.push({
-		id: Kd(),
+		id: Yd(),
 		...e
-	})), Gd(), ef(), e.length && nf(), zd("wp", e.length ? `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät."), $();
+	})), Jd(), rf(), e.length && of(), Hd("wp", e.length ? `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät."), $();
 }
-function Wd() {
+function qd() {
 	try {
-		let e = JSON.parse(localStorage.getItem(Od) ?? "[]");
+		let e = JSON.parse(localStorage.getItem(jd) ?? "[]");
 		return Array.isArray(e) ? e.filter((e) => isFinite(e.lat) && isFinite(e.lon)) : [];
 	} catch {
 		return [];
 	}
 }
-function Gd() {
-	localStorage.setItem(Od, JSON.stringify(G));
-}
-var Kd = () => Math.random().toString(36).slice(2, 10), qd = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").trim().slice(0, Ad) || "WP";
 function Jd() {
+	localStorage.setItem(jd, JSON.stringify(G));
+}
+var Yd = () => Math.random().toString(36).slice(2, 10), Xd = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").trim().slice(0, Nd) || "WP";
+function Zd() {
 	for (let e = 1;; e++) if (!G.some((t) => t.name === "WP " + e)) return "WP " + e;
 }
-function Yd(e) {
+function Qd(e) {
 	let t = (e) => String(e).replace(/[<>&"]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
@@ -12461,25 +12505,25 @@ function Yd(e) {
 	})[e]);
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n${e.map((e) => `  <wpt lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${t(e.name)}</name></wpt>`).join("\n")}\n</gpx>\n`;
 }
-function Xd(e) {
+function $d(e) {
 	let t = new DOMParser().parseFromString(e, "application/xml");
 	if (t.querySelector("parsererror")) throw Error("Die Datei ist keine gültige GPX-Datei.");
 	return [...t.querySelectorAll("wpt")].map((e) => ({
-		id: Kd(),
+		id: Yd(),
 		lat: parseFloat(e.getAttribute("lat")),
 		lon: parseFloat(e.getAttribute("lon")),
-		name: qd(e.querySelector("name")?.textContent)
+		name: Xd(e.querySelector("name")?.textContent)
 	})).filter((e) => isFinite(e.lat) && isFinite(e.lon) && Math.abs(e.lat) <= 90 && Math.abs(e.lon) <= 180);
 }
-function Zd() {
+function ef() {
 	if (!G.length) return Q("Es sind noch keine Wegpunkte gesetzt.", !0);
 	let e = b("a", {
-		href: URL.createObjectURL(new Blob([Yd(G)], { type: "application/gpx+xml" })),
+		href: URL.createObjectURL(new Blob([Qd(G)], { type: "application/gpx+xml" })),
 		download: "thinkkira-wegpunkte.gpx"
 	});
 	document.body.append(e), e.click(), e.remove(), setTimeout(() => URL.revokeObjectURL(e.href), 5e3);
 }
-function Qd() {
+function tf() {
 	let e = b("input", {
 		type: "file",
 		accept: ".gpx,application/gpx+xml,application/xml"
@@ -12487,17 +12531,17 @@ function Qd() {
 	e.addEventListener("change", async () => {
 		let t = e.files[0];
 		if (t) try {
-			let e = await t.text(), n = Xd(e), r = jf(e);
-			if (r.length >= 2 && Mf(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Q(`Track mit ${r.length} Punkten geladen.`) : Q("In der Datei sind keine Wegpunkte und kein Track.", !0);
-			let i = n.filter((e) => !G.some((t) => Vd(t, e)));
-			G.push(...i), Gd(), ef(), nf(), $(), Q(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
+			let e = await t.text(), n = $d(e), r = Lf(e);
+			if (r.length >= 2 && Rf(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Q(`Track mit ${r.length} Punkten geladen.`) : Q("In der Datei sind keine Wegpunkte und kein Track.", !0);
+			let i = n.filter((e) => !G.some((t) => Wd(t, e)));
+			G.push(...i), Jd(), rf(), of(), $(), Q(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
 		} catch (e) {
 			Q(e.message, !0);
 		}
 	}), e.click();
 }
-function $d(e) {
-	let t = e.id === Nd ? "#dc3545" : "#0d6efd";
+function nf(e) {
+	let t = e.id === Id ? "#dc3545" : "#0d6efd";
 	return l.default.divIcon({
 		className: "",
 		html: `<i class="fas fa-map-marker-alt" style="font-size:28px;color:${t};text-shadow:0 0 2px #fff"></i>`,
@@ -12506,10 +12550,10 @@ function $d(e) {
 		tooltipAnchor: [0, -26]
 	});
 }
-function ef() {
-	if (Md.clearLayers(), !Pd) for (let e of G) {
+function rf() {
+	if (Fd.clearLayers(), !Ld) for (let e of G) {
 		let t = l.default.marker([e.lat, e.lon], {
-			icon: $d(e),
+			icon: nf(e),
 			draggable: !0,
 			title: e.name
 		});
@@ -12517,24 +12561,24 @@ function ef() {
 			permanent: !0,
 			direction: "top",
 			className: "small"
-		}), t.on("click", () => tf(e.id)), t.on("dragend", () => {
+		}), t.on("click", () => af(e.id)), t.on("dragend", () => {
 			let n = t.getLatLng();
-			e.lat = +n.lat.toFixed(7), e.lon = +n.lng.toFixed(7), Gd(), $();
-		}), Md.addLayer(t);
+			e.lat = +n.lat.toFixed(7), e.lon = +n.lng.toFixed(7), Jd(), $();
+		}), Fd.addLayer(t);
 	}
 }
-function tf(e, t = !1) {
-	Nd = e, ef(), $();
+function af(e, t = !1) {
+	Id = e, rf(), $();
 	let n = G.find((t) => t.id === e);
-	t && n && W.setView([n.lat, n.lon], Math.max(W.getZoom(), 14)), jd.querySelector(`[data-wp="${e}"]`)?.scrollIntoView({ block: "nearest" });
+	t && n && W.setView([n.lat, n.lon], Math.max(W.getZoom(), 14)), Pd.querySelector(`[data-wp="${e}"]`)?.scrollIntoView({ block: "nearest" });
 }
-function nf() {
+function of() {
 	G.length === 1 ? W.setView([G[0].lat, G[0].lon], 14) : G.length && W.fitBounds(l.default.latLngBounds(G.map((e) => [e.lat, e.lon])), {
 		padding: [30, 30],
 		maxZoom: 15
 	});
 }
-async function rf(e) {
+async function sf(e) {
 	if (e = e.trim(), e) try {
 		let [t] = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q=" + encodeURIComponent(e))).json();
 		if (!t) return Q("Ort nicht gefunden.", !0);
@@ -12552,27 +12596,51 @@ var J = {
 	corners: [],
 	busy: !1,
 	status: "",
-	result: null
-}, af = (e) => [(e[2] - e[0]) * 111.1, (e[3] - e[1]) * 111.3 * Math.cos((e[0] + e[2]) / 2 * Math.PI / 180)], of = (e) => e[2] - e[0] > pd.lat + .001 || e[3] - e[1] > pd.lon + .001, sf = (e) => l.default.divIcon({
+	result: null,
+	data: null,
+	dataBox: null,
+	dataCats: [],
+	cats: cf()
+};
+function cf() {
+	try {
+		let e = JSON.parse(localStorage.getItem("tk-map-cats") || "null");
+		if (Array.isArray(e) && e.length) return e.filter((e) => hd.includes(e));
+	} catch {}
+	return [...hd];
+}
+var lf = (e, t) => !!e && !!t && e.every((e, n) => e === t[n]);
+async function uf(e, t) {
+	J.cats = t ? [.../* @__PURE__ */ new Set([...J.cats, e])] : J.cats.filter((t) => t !== e), localStorage.setItem("tk-map-cats", JSON.stringify(J.cats));
+	let n = J.area?.box;
+	J.data && lf(n, J.dataBox) && J.cats.every((e) => J.dataCats.includes(e)) && J.cats.length ? (J.busy = !0, $(), J.result = {
+		...J.result,
+		...await wd(J.data, n, 700, J.cats, () => {})
+	}, J.busy = !1) : J.result &&= {
+		...J.result,
+		stale: !0
+	}, $();
+}
+var df = (e) => [(e[2] - e[0]) * 111.1, (e[3] - e[1]) * 111.3 * Math.cos((e[0] + e[2]) / 2 * Math.PI / 180)], ff = (e) => e[2] - e[0] > pd.lat + .001 || e[3] - e[1] > pd.lon + .001, pf = (e) => l.default.divIcon({
 	className: "",
 	html: `<div style="width:26px;height:26px;border-radius:50%;background:#198754;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 3px #000;cursor:move">${e}</div>`,
 	iconSize: [26, 26],
 	iconAnchor: [13, 13]
 });
-function cf() {
+function mf() {
 	let [e, t] = J.corners;
 	if (!e || (J.m1 || (J.m1 = l.default.marker(e, {
-		icon: sf(1),
+		icon: pf(1),
 		draggable: !0,
 		title: "Ecke 1 – ziehen zum Verschieben"
-	}).addTo(W), J.m1.on("drag", () => df(0)), J.m1.on("dragend", () => pf())), J.m1.setLatLng(e), !t)) return;
+	}).addTo(W), J.m1.on("drag", () => _f(0)), J.m1.on("dragend", () => yf())), J.m1.setLatLng(e), !t)) return;
 	J.m2 || (J.m2 = l.default.marker(t, {
-		icon: sf(2),
+		icon: pf(2),
 		draggable: !0,
 		title: "Ecke 2 – ziehen zum Verschieben"
-	}).addTo(W), J.m2.on("drag", () => df(1)), J.m2.on("dragend", () => pf())), J.m2.setLatLng(t);
-	let n = uf(), r = {
-		color: of(n) ? "#dc3545" : "#198754",
+	}).addTo(W), J.m2.on("drag", () => _f(1)), J.m2.on("dragend", () => yf())), J.m2.setLatLng(t);
+	let n = gf(), r = {
+		color: ff(n) ? "#dc3545" : "#198754",
 		weight: 3,
 		fillOpacity: .08,
 		interactive: !1
@@ -12598,19 +12666,19 @@ function cf() {
 				draggable: !0,
 				title: "Grenze verschieben"
 			}).addTo(W);
-			n.on("drag", () => lf(e)), n.on("dragend", () => pf()), J.edges[e] = n;
+			n.on("drag", () => hf(e)), n.on("dragend", () => yf()), J.edges[e] = n;
 		}
 	}
 }
-function lf(e) {
-	let t = J.edges[e].getLatLng(), [n, r, i, a] = uf(), o = .005, s = (e, t, n) => {
+function hf(e) {
+	let t = J.edges[e].getLatLng(), [n, r, i, a] = gf(), o = .005, s = (e, t, n) => {
 		for (let r of J.corners) e && r.lat === t && (r.lat = n), !e && r.lng === t && (r.lng = n);
 	};
-	e === "n" && s(!0, i, Math.min(n + pd.lat, Math.max(n + o, t.lat))), e === "s" && s(!0, n, Math.max(i - pd.lat, Math.min(i - o, t.lat))), e === "e" && s(!1, a, Math.min(r + pd.lon, Math.max(r + o, t.lng))), e === "w" && s(!1, r, Math.max(a - pd.lon, Math.min(a - o, t.lng))), J.corners = J.corners.map((e) => l.default.latLng(e.lat, e.lng)), J.result = null, cf();
-	let c = jd.querySelector(".tk-area-info");
-	c && (c.textContent = hf(uf()));
+	e === "n" && s(!0, i, Math.min(n + pd.lat, Math.max(n + o, t.lat))), e === "s" && s(!0, n, Math.max(i - pd.lat, Math.min(i - o, t.lat))), e === "e" && s(!1, a, Math.min(r + pd.lon, Math.max(r + o, t.lng))), e === "w" && s(!1, r, Math.max(a - pd.lon, Math.min(a - o, t.lng))), J.corners = J.corners.map((e) => l.default.latLng(e.lat, e.lng)), J.result = null, mf();
+	let c = Pd.querySelector(".tk-area-info");
+	c && (c.textContent = xf(gf()));
 }
-var uf = () => {
+var gf = () => {
 	let [e, t] = J.corners;
 	return [
 		Math.min(e.lat, t.lat),
@@ -12619,48 +12687,52 @@ var uf = () => {
 		Math.max(e.lng, t.lng)
 	];
 };
-function df(e) {
+function _f(e) {
 	let t = e ? J.m2 : J.m1, n = t.getLatLng(), r = J.corners[1 - e];
 	if (r) {
 		let e = Math.max(r.lat - pd.lat, Math.min(r.lat + pd.lat, n.lat)), i = Math.max(r.lng - pd.lon, Math.min(r.lng + pd.lon, n.lng));
 		(e !== n.lat || i !== n.lng) && (n = l.default.latLng(e, i), t.setLatLng(n));
 	}
-	J.corners[e] = n, J.result = null, cf();
-	let i = jd.querySelector(".tk-area-info");
-	i && J.corners[1] && (i.textContent = hf(uf()));
+	J.corners[e] = n, J.result = null, mf();
+	let i = Pd.querySelector(".tk-area-info");
+	i && J.corners[1] && (i.textContent = xf(gf()));
 }
-function ff() {
+function vf() {
 	J.m1?.remove(), J.m2?.remove(), J.rect?.remove(), Object.values(J.edges ?? {}).forEach((e) => e.remove()), J.m1 = J.m2 = J.rect = J.edges = null, J.corners = [], J.area = null, J.result = null;
 }
-function pf(e) {
-	e && (ff(), J.corners = [l.default.latLng(e[0], e[1]), l.default.latLng(e[2], e[3])]), J.corners.length === 2 && (J.area = { box: uf().map((e) => +e.toFixed(4)) }, cf()), J.result = null, $();
+function yf(e) {
+	e && (vf(), J.corners = [l.default.latLng(e[0], e[1]), l.default.latLng(e[2], e[3])]), J.corners.length === 2 && (J.area = { box: gf().map((e) => +e.toFixed(4)) }, mf()), J.result = null, $();
 }
-function mf(e) {
+function bf(e) {
 	if (!J.area?.pick) return !1;
-	if (!J.corners.length) return J.corners = [e], cf(), Q("Ecke 1 ist gesetzt. Jetzt die gegenüberliegende Ecke 2 anklicken."), !0;
+	if (!J.corners.length) return J.corners = [e], mf(), Q("Ecke 1 ist gesetzt. Jetzt die gegenüberliegende Ecke 2 anklicken."), !0;
 	let t = e, n = J.corners[0];
-	return t = l.default.latLng(Math.max(n.lat - pd.lat, Math.min(n.lat + pd.lat, t.lat)), Math.max(n.lng - pd.lon, Math.min(n.lng + pd.lon, t.lng))), J.corners[1] = t, t.lat !== e.lat || t.lng !== e.lng ? Q("Das Gebiet wurde auf die erlaubte Größe begrenzt.") : Q("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben."), pf(), !0;
+	return t = l.default.latLng(Math.max(n.lat - pd.lat, Math.min(n.lat + pd.lat, t.lat)), Math.max(n.lng - pd.lon, Math.min(n.lng + pd.lon, t.lng))), J.corners[1] = t, t.lat !== e.lat || t.lng !== e.lng ? Q("Das Gebiet wurde auf die erlaubte Größe begrenzt.") : Q("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben."), yf(), !0;
 }
-var hf = (e) => {
-	let [t, n] = af(e);
-	return `Gebiet: ${n.toFixed(0)} × ${t.toFixed(0)} km` + (of(e) ? " – zu groß, höchstens etwa 80 × 90 km. Ecken oder Seiten zusammenschieben." : ". Ecken (1, 2) und Seiten lassen sich verschieben, bis die Höchstgröße erreicht ist.");
+var xf = (e) => {
+	let [t, n] = df(e);
+	return `Gebiet: ${n.toFixed(0)} × ${t.toFixed(0)} km` + (ff(e) ? " – zu groß, höchstens etwa 80 × 90 km. Ecken oder Seiten zusammenschieben." : ". Ecken (1, 2) und Seiten lassen sich verschieben, bis die Höchstgröße erreicht ist.");
 };
-async function gf() {
+async function Sf() {
 	let e = J.area?.box;
 	if (!e) return;
-	if (of(e)) return Q("Das Gebiet ist zu groß. Bitte höchstens etwa 80 × 90 km wählen.", !0);
+	if (ff(e)) return Q("Das Gebiet ist zu groß. Bitte höchstens etwa 80 × 90 km wählen.", !0);
+	let [t, n] = df(e);
+	if (t * n > 1600 && J.cats.some((e) => e === "res" || e === "track" || e === "path")) return Q(`Mit Wohnstraßen, Feld- oder Wanderwegen passt höchstens etwa 15 × 15 km (gewählt: ${n.toFixed(0)} × ${t.toFixed(0)} km). Gebiet verkleinern oder diese Haken entfernen.`, !0);
 	J.busy = !0, J.result = null;
-	let t = (e) => {
+	let r = (e) => {
 		J.status = e, $();
 	};
 	try {
-		let n = await hd(e, t, (e[2] - e[0]) * (e[3] - e[1]) > .08), r = await xd(n, e, 700, 0, t), i = {
+		let t = await vd(e, r, J.cats);
+		J.data = t, J.dataBox = [...e], J.dataCats = [...J.cats];
+		let n = await wd(t, e, 700, J.cats, r), i = {
 			city: 0,
 			town: 1,
 			village: 2
-		}, a = n.elements.filter((t) => t.type === "node" && i[t.tags?.place] !== void 0 && t.tags.name && t.lat >= e[0] && t.lat <= e[2] && t.lon >= e[1] && t.lon <= e[3]).sort((e, t) => i[e.tags.place] - i[t.tags.place] || (+t.tags.population || 0) - (+e.tags.population || 0))[0], o = (a?.tags.name ?? "gebiet").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+		}, a = t.elements.filter((t) => t.type === "node" && i[t.tags?.place] !== void 0 && t.tags.name && t.lat >= e[0] && t.lat <= e[2] && t.lon >= e[1] && t.lon <= e[3]).sort((e, t) => i[e.tags.place] - i[t.tags.place] || (+t.tags.population || 0) - (+e.tags.population || 0))[0], o = (a?.tags.name ?? "gebiet").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 		J.result = {
-			...r,
+			...n,
 			name: `karte-${o || "gebiet"}.tkm`,
 			place: a?.tags.name
 		}, J.status = "";
@@ -12669,11 +12741,11 @@ async function gf() {
 	}
 	J.busy = !1, $();
 }
-var _f = new Dd(() => q.device, () => q.myNode);
-async function vf() {
+var Cf = new Ad(() => q.device, () => q.myNode);
+async function wf() {
 	let e = J.result;
-	if (e && q.connected) {
-		if (!Ld(K.version, "0.4.1")) return Q("Für Karten bitte zuerst im Loader die neueste ThinkKira installieren.", !0);
+	if (e && e.fits && !e.stale && q.connected) {
+		if (!Bd(K.version, "0.4.1")) return Q("Für Karten bitte zuerst im Loader die neueste ThinkKira installieren.", !0);
 		if (confirm(`Karte „${e.place ?? e.name}“ (${Math.round(e.bytes.length / 1024)} KB) aufs Gerät laden? Eine vorhandene Offline-Karte wird ersetzt. Dauert per USB einige Minuten.`)) {
 			J.up = {
 				sent: 0,
@@ -12681,7 +12753,7 @@ async function vf() {
 				cancel: !1
 			}, $();
 			try {
-				await _f.upload(e.bytes, {
+				await Cf.upload(e.bytes, {
 					label: e.name,
 					cancelled: () => J.up?.cancel,
 					onProgress: (e) => {
@@ -12696,59 +12768,64 @@ async function vf() {
 		}
 	}
 }
-function yf() {
+function Tf() {
 	let e = J.result, t = b("a", {
 		href: URL.createObjectURL(new Blob([e.bytes], { type: "application/octet-stream" })),
 		download: e.name
 	});
 	document.body.append(t), t.click(), t.remove(), setTimeout(() => URL.revokeObjectURL(t.href), 5e3);
 }
-function bf() {
-	let e = J.area?.box, t = !!J.area?.pick, n = [
-		"nur Hauptstraßen",
-		"Straßen",
-		"Straßen und Wege",
-		"alle Wege und Pfade"
-	], r = e ? b("div", { class: "small tk-area-info " + (of(e) ? "text-danger" : "text-muted") }, hf(e)) : t ? b("div", { class: "small text-warning-emphasis" }, J.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.") : null;
-	return Op("offline", "fa-map", "Eigene Offline-Karte erstellen", null, b("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), dann direkt aufs Gerät laden oder als Datei speichern."), b("div", {}, kp(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
-		ff(), t || (J.area = { pick: [] }, Q("Erste Ecke des Gebiets auf der Karte anklicken.")), $();
-	}, J.busy), kp("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
+function Ef() {
+	let e = J.area?.box, t = !!J.area?.pick, n = (e) => Math.round(e.bytes.length / 1024), r = b("div", { class: "mt-2" }, b("div", { class: "small fw-semibold mb-1" }, "Inhalt der Karte"), ...md.map((e) => b("div", { class: "form-check form-check-sm small mb-0" }, b("input", {
+		class: "form-check-input",
+		type: "checkbox",
+		id: "tk-cat-" + e.key,
+		checked: J.cats.includes(e.key) ? "" : null,
+		disabled: J.busy ? "" : null,
+		onchange: (t) => uf(e.key, t.target.checked)
+	}), b("label", {
+		class: "form-check-label",
+		for: "tk-cat-" + e.key
+	}, e.label))), b("div", { class: "form-text" }, "Mit allen Wegen passen etwa 15 × 15 km auf das Gerät, in Städten weniger. Weniger Haken = größeres Gebiet möglich.")), i = e ? b("div", { class: "small tk-area-info " + (ff(e) ? "text-danger" : "text-muted") }, xf(e)) : t ? b("div", { class: "small text-warning-emphasis" }, J.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.") : null;
+	return Pp("offline", "fa-map", "Eigene Offline-Karte erstellen", null, b("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), dann direkt aufs Gerät laden oder als Datei speichern."), b("div", {}, Fp(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
+		vf(), t || (J.area = { pick: [] }, Q("Erste Ecke des Gebiets auf der Karte anklicken.")), $();
+	}, J.busy), Fp("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
 		let e = W.getBounds(), t = e.getCenter(), n = Math.min(pd.lat, e.getNorth() - e.getSouth()) / 2, r = Math.min(pd.lon, e.getEast() - e.getWest()) / 2;
-		pf([
+		yf([
 			t.lat - n,
 			t.lng - r,
 			t.lat + n,
 			t.lng + r
 		]), (n * 2 >= pd.lat || r * 2 >= pd.lon) && Q("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
-	}, J.busy)), r, e ? kp("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (ff(), $()), J.busy) : null, e ? kp(J.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", gf, J.busy || of(e)) : null, J.status ? b("div", { class: "small mt-2" }, b("i", { class: "fas fa-spinner fa-spin me-1" }), J.status) : null, J.result ? b("div", { class: "mt-2" }, b("div", { class: "small" }, `Fertig: ${J.result.place ? J.result.place + ", " : ""}${Math.round(J.result.bytes.length / 1024)} KB, Detail: ${n[J.result.level]}.`), J.up ? b("div", {}, b("div", { class: "small mt-2" }, `Übertrage … ${Math.round(J.up.sent / 1024)} von ${Math.round(J.up.total / 1024)} KB`), b("div", {
+	}, J.busy)), i, r, e ? Fp("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (vf(), $()), J.busy) : null, e ? Fp(J.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", Sf, J.busy || ff(e)) : null, J.status ? b("div", { class: "small mt-2" }, b("i", { class: "fas fa-spinner fa-spin me-1" }), J.status) : null, J.result ? b("div", { class: "mt-2" }, b("div", { class: "small " + (J.result.fits && !J.result.stale ? "" : "text-danger") }, J.result.stale ? "Inhalt geändert – bitte „Karte bauen“ drücken." : J.result.fits ? `Fertig: ${J.result.place ? J.result.place + ", " : ""}${n(J.result)} KB von höchstens 700 KB` + (J.result.tol > 6 ? ` (Linien um ${J.result.tol} m vereinfacht)` : "") + "." : `Zu groß: ${n(J.result)} KB, höchstens 700 KB passen. Gebiet verkleinern oder Haken entfernen.`), !J.result.fits || J.result.stale ? null : J.up ? b("div", {}, b("div", { class: "small mt-2" }, `Übertrage … ${Math.round(J.up.sent / 1024)} von ${Math.round(J.up.total / 1024)} KB`), b("div", {
 		class: "progress my-1",
 		role: "progressbar",
 		"aria-label": "Fortschritt"
 	}, b("div", {
 		class: "progress-bar",
 		style: `width:${Math.round(100 * J.up.sent / J.up.total)}%`
-	})), kp("Abbrechen", "fa-times", "outline-danger", () => J.up.cancel = !0)) : q.connected ? kp("Aufs Gerät laden", "fa-upload", "primary", vf) : b("div", { class: "form-text" }, "Zum Aufs-Gerät-Laden oben das Gerät verbinden."), J.up ? null : kp("Als Datei speichern (.tkm)", "fa-save", "outline-secondary", yf)) : null, b("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
+	})), Fp("Abbrechen", "fa-times", "outline-danger", () => J.up.cancel = !0)) : q.connected ? Fp("Aufs Gerät laden", "fa-upload", "primary", wf) : b("div", { class: "form-text" }, "Zum Aufs-Gerät-Laden oben das Gerät verbinden."), J.up || !J.result.fits || J.result.stale ? null : Fp("Als Datei speichern (.tkm)", "fa-save", "outline-secondary", Tf)) : null, b("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
 }
-var xf = "thinkkira-track", Y = Af(), Sf, Cf, wf = null, Tf = 0, Ef, Df = 0, Of = 0;
-function kf() {
-	clearTimeout(Ef), Ef = setTimeout(() => {
-		if (wf === null) return;
-		if (wf === "" && Df++ < 1) return q.send("trk"), kf();
-		let e = wf.length;
-		wf = null;
-		let t = Date.now() - Of < 2e4;
-		zd("tr", e ? `Der Track kam nur teilweise an (${e} Zeichen). Bitte nochmal holen.` : t ? "Das Gerät antwortet, schickt aber keinen Track. Bitte Gerät neu starten und nochmal versuchen." : "Vom Gerät kommt gerade gar keine Antwort. Bitte trennen, neu verbinden und nochmal versuchen.", !0), $();
+var Df = "thinkkira-track", Y = If(), Of, kf, Af = null, jf = 0, Mf, Nf = 0, Pf = 0;
+function Ff() {
+	clearTimeout(Mf), Mf = setTimeout(() => {
+		if (Af === null) return;
+		if (Af === "" && Nf++ < 1) return q.send("trk"), Ff();
+		let e = Af.length;
+		Af = null;
+		let t = Date.now() - Pf < 2e4;
+		Hd("tr", e ? `Der Track kam nur teilweise an (${e} Zeichen). Bitte nochmal holen.` : t ? "Das Gerät antwortet, schickt aber keinen Track. Bitte Gerät neu starten und nochmal versuchen." : "Vom Gerät kommt gerade gar keine Antwort. Bitte trennen, neu verbinden und nochmal versuchen.", !0), $();
 	}, 1e4);
 }
-function Af() {
+function If() {
 	try {
-		let e = JSON.parse(localStorage.getItem(xf) ?? "null");
+		let e = JSON.parse(localStorage.getItem(Df) ?? "null");
 		return e && Array.isArray(e.pts) && e.pts.length >= 2 ? e : null;
 	} catch {
 		return null;
 	}
 }
-function jf(e) {
+function Lf(e) {
 	return [...new DOMParser().parseFromString(e, "application/xml").querySelectorAll("trkpt, rtept")].map((e) => {
 		let t = Date.parse(e.querySelector("time")?.textContent ?? "");
 		return [
@@ -12758,86 +12835,86 @@ function jf(e) {
 		];
 	}).filter(([e, t]) => isFinite(e) && isFinite(t) && Math.abs(e) <= 90 && Math.abs(t) <= 180 && (e || t));
 }
-function Mf(e, t = "ThinkKira Track") {
+function Rf(e, t = "ThinkKira Track") {
 	Y = {
 		name: t,
 		pts: e
-	}, Tf = 0;
+	}, jf = 0;
 	try {
-		localStorage.setItem(xf, JSON.stringify(Y));
+		localStorage.setItem(Df, JSON.stringify(Y));
 	} catch {
 		Q("Der Track ist zu groß, um ihn im Browser zu behalten. Er wird nur bis zum Neuladen angezeigt.", !0);
 	}
-	Wf(!0), $();
+	Xf(!0), $();
 }
-function Nf(e) {
-	if (e === "cleared") return zd("trc", "Track im Gerät gelöscht.");
-	if (wf === null) return;
+function zf(e) {
+	if (e === "cleared") return Hd("trc", "Track im Gerät gelöscht.");
+	if (Af === null) return;
 	if (!e.startsWith("end|")) {
-		wf = (wf ?? "") + e, kf();
+		Af = (Af ?? "") + e, Ff();
 		return;
 	}
-	clearTimeout(Ef);
-	let t = (wf ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number)).filter((e) => e.length >= 2 && (e[0] || e[1])).map(([e, t, n]) => [
+	clearTimeout(Mf);
+	let t = (Af ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number)).filter((e) => e.length >= 2 && (e[0] || e[1])).map(([e, t, n]) => [
 		e * 1e-7,
 		t * 1e-7,
 		n || 0
 	]);
-	if (wf = null, t.length < 2) return zd("tr", t.length ? "Im Track ist erst ein Punkt." : "Kein Track im Gerät.", !Rd), $();
-	Mf(t, "ThinkKira Track " + (/* @__PURE__ */ new Date((t[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE")), zd("tr", `${t.length} Track-Punkte vom Gerät geholt.`);
+	if (Af = null, t.length < 2) return Hd("tr", t.length ? "Im Track ist erst ein Punkt." : "Kein Track im Gerät.", !Vd), $();
+	Rf(t, "ThinkKira Track " + (/* @__PURE__ */ new Date((t[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE")), Hd("tr", `${t.length} Track-Punkte vom Gerät geholt.`);
 }
-var Pf = (e, t) => {
+var Bf = (e, t) => {
 	let n = Math.PI / 180, r = (t[0] - e[0]) * n, i = (t[1] - e[1]) * n, a = Math.sin(r / 2) ** 2 + Math.cos(e[0] * n) * Math.cos(t[0] * n) * Math.sin(i / 2) ** 2;
 	return 12742e3 * Math.asin(Math.sqrt(a));
-}, Ff = (e) => e.reduce((t, n, r) => (t.push(r ? t[r - 1] + Pf(e[r - 1], n) : 0), t), []), If = (e) => e < 1e3 ? Math.round(e) + " m" : (e / 1e3).toFixed(e < 1e4 ? 2 : 1).replace(".", ",") + " km", Lf = (e) => e >= 3600 ? `${Math.floor(e / 3600)} h ${String(Math.floor(e % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(e / 60))} min`, Rf = (e) => e ? (/* @__PURE__ */ new Date(e * 1e3)).toLocaleString("de-DE", {
+}, Vf = (e) => e.reduce((t, n, r) => (t.push(r ? t[r - 1] + Bf(e[r - 1], n) : 0), t), []), Hf = (e) => e < 1e3 ? Math.round(e) + " m" : (e / 1e3).toFixed(e < 1e4 ? 2 : 1).replace(".", ",") + " km", Uf = (e) => e >= 3600 ? `${Math.floor(e / 3600)} h ${String(Math.floor(e % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(e / 60))} min`, Wf = (e) => e ? (/* @__PURE__ */ new Date(e * 1e3)).toLocaleString("de-DE", {
 	day: "2-digit",
 	month: "2-digit",
 	hour: "2-digit",
 	minute: "2-digit",
 	second: "2-digit"
-}) : "ohne Zeit", zf = (e, t) => l.default.divIcon({
+}) : "ohne Zeit", Gf = (e, t) => l.default.divIcon({
 	className: "",
 	html: `<div style="padding:1px 6px;border-radius:10px;background:${t};color:#fff;font-weight:bold;font-size:12px;border:2px solid #fff;box-shadow:0 0 3px #000;white-space:nowrap">${e}</div>`,
 	iconSize: null,
 	iconAnchor: [10, 10]
 });
-function Bf(e, t = Y.cum, n = Y.pts) {
+function Kf(e, t = Y.cum, n = Y.pts) {
 	let r = Math.max(0, e - 2), i = Math.min(n.length - 1, e + 2), a = n[i][2] - n[r][2];
 	return n[r][2] && n[i][2] && a > 0 ? (t[i] - t[r]) / a * 3.6 : null;
 }
-var Vf = (e) => e.toFixed(1).replace(".", ",") + " km/h";
-function Hf(e, t) {
+var qf = (e) => e.toFixed(1).replace(".", ",") + " km/h";
+function Jf(e, t) {
 	let n = 0, r = 0, i = 0;
 	for (let i = 1; i < e.length; i++) {
 		let a = e[i][2] - e[i - 1][2], o = t[i] - t[i - 1];
 		!e[i][2] || !e[i - 1][2] || a <= 0 || a <= 300 && o / a * 3.6 >= 1 && (n += a, r += o);
 	}
-	for (let n = 0; n < e.length; n++) i = Math.max(i, Bf(n, t, e) ?? 0);
+	for (let n = 0; n < e.length; n++) i = Math.max(i, Kf(n, t, e) ?? 0);
 	return {
 		moving: n,
 		avg: n ? r / n * 3.6 : 0,
 		vmax: i
 	};
 }
-function Uf(e) {
-	let t = Y.pts[e], n = Y.cum, r = Y.pts[0][2], i = Bf(e), a = e ? Y.pts[e - 1] : null, o = a ? `<br>vom vorigen Punkt: ${If(n[e] - n[e - 1])}${t[2] && a[2] && t[2] > a[2] ? ` in ${t[2] - a[2]} s` : ""}` : "";
-	return `Punkt ${e + 1} von ${Y.pts.length}<br>${Rf(t[2])}${t[2] && r ? " · nach " + Lf(t[2] - r) : ""}<br>${If(n[e])} ab Start${i === null ? "" : `<br>Tempo hier ca. ${Vf(i)} (geschätzt)`}${o}`;
+function Yf(e) {
+	let t = Y.pts[e], n = Y.cum, r = Y.pts[0][2], i = Kf(e), a = e ? Y.pts[e - 1] : null, o = a ? `<br>vom vorigen Punkt: ${Hf(n[e] - n[e - 1])}${t[2] && a[2] && t[2] > a[2] ? ` in ${t[2] - a[2]} s` : ""}` : "";
+	return `Punkt ${e + 1} von ${Y.pts.length}<br>${Wf(t[2])}${t[2] && r ? " · nach " + Uf(t[2] - r) : ""}<br>${Hf(n[e])} ab Start${i === null ? "" : `<br>Tempo hier ca. ${qf(i)} (geschätzt)`}${o}`;
 }
-function Wf(e = !1) {
-	if (Sf?.remove(), Sf = null, Cf = null, !Y || !W) return;
-	Y.cum = Ff(Y.pts);
+function Xf(e = !1) {
+	if (Of?.remove(), Of = null, kf = null, !Y || !W) return;
+	Y.cum = Vf(Y.pts);
 	let t = Y.pts.map((e) => [e[0], e[1]]);
-	Sf = l.default.layerGroup().addTo(W), l.default.polyline(t, {
+	Of = l.default.layerGroup().addTo(W), l.default.polyline(t, {
 		color: "#fff",
 		weight: 8,
 		opacity: .8,
 		interactive: !1
-	}).addTo(Sf);
+	}).addTo(Of);
 	let n = l.default.polyline(t, {
 		color: "#6f42c1",
 		weight: 4,
 		bubblingMouseEvents: !1
-	}).addTo(Sf);
+	}).addTo(Of);
 	Y.pts.length <= 3e3 && t.forEach((e, t) => l.default.circleMarker(e, {
 		radius: 3,
 		color: "#6f42c1",
@@ -12845,39 +12922,39 @@ function Wf(e = !1) {
 		fillColor: "#fff",
 		fillOpacity: 1,
 		bubblingMouseEvents: !1
-	}).bindTooltip(() => Uf(t)).on("click", () => Gf(t)).addTo(Sf)), n.on("mousemove", (e) => {
+	}).bindTooltip(() => Yf(t)).on("click", () => Zf(t)).addTo(Of)), n.on("mousemove", (e) => {
 		let t = 0, r = 1e400;
 		Y.pts.forEach((n, i) => {
 			let a = (n[0] - e.latlng.lat) ** 2 + (n[1] - e.latlng.lng) ** 2;
 			a < r && (r = a, t = i);
-		}), n.bindTooltip(Uf(t), { sticky: !0 }).openTooltip(e.latlng);
+		}), n.bindTooltip(Yf(t), { sticky: !0 }).openTooltip(e.latlng);
 	}), l.default.marker(t[0], {
-		icon: zf("Start", "#198754"),
+		icon: Gf("Start", "#198754"),
 		interactive: !1
-	}).addTo(Sf), l.default.marker(t[t.length - 1], {
-		icon: zf("Ende", "#dc3545"),
+	}).addTo(Of), l.default.marker(t[t.length - 1], {
+		icon: Gf("Ende", "#dc3545"),
 		interactive: !1
-	}).addTo(Sf), Cf = l.default.circleMarker(t[Tf] ?? t[0], {
+	}).addTo(Of), kf = l.default.circleMarker(t[jf] ?? t[0], {
 		radius: 8,
 		color: "#fd7e14",
 		weight: 3,
 		fillColor: "#fff",
 		fillOpacity: 1,
 		interactive: !1
-	}), Tf && Cf.addTo(Sf), e && W.fitBounds(n.getBounds(), {
+	}), jf && kf.addTo(Of), e && W.fitBounds(n.getBounds(), {
 		padding: [30, 30],
 		maxZoom: 17
 	});
 }
-function Gf(e, t = !1) {
-	if (Tf = e, !Cf) return;
-	Cf.setLatLng([Y.pts[e][0], Y.pts[e][1]]), Sf.hasLayer(Cf) || Cf.addTo(Sf), t && W.panTo(Cf.getLatLng(), { animate: !1 });
-	let n = jd.querySelector(".tk-trk-pos");
-	n && (n.innerHTML = Uf(e));
-	let r = jd.querySelector(".tk-trk-slider");
+function Zf(e, t = !1) {
+	if (jf = e, !kf) return;
+	kf.setLatLng([Y.pts[e][0], Y.pts[e][1]]), Of.hasLayer(kf) || kf.addTo(Of), t && W.panTo(kf.getLatLng(), { animate: !1 });
+	let n = Pd.querySelector(".tk-trk-pos");
+	n && (n.innerHTML = Yf(e));
+	let r = Pd.querySelector(".tk-trk-slider");
 	r && +r.value !== e && (r.value = String(e));
 }
-function Kf() {
+function Qf() {
 	let e = Y.pts.map(([e, t, n]) => `    <trkpt lat="${e.toFixed(7)}" lon="${t.toFixed(7)}">${n ? `<time>${(/* @__PURE__ */ new Date(n * 1e3)).toISOString()}</time>` : ""}</trkpt>`).join("\n"), t = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${((e) => String(e).replace(/[<>&]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
@@ -12888,152 +12965,152 @@ function Kf() {
 	});
 	document.body.append(n), n.click(), n.remove(), setTimeout(() => URL.revokeObjectURL(n.href), 5e3);
 }
-function qf() {
-	if (!Y) return Op("track", "fa-route", "Track (aufgezeichneter Weg)", null, b("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: oben „Alles herunterladen (vom Gerät)“. Oder eine GPX-Datei mit Track über „Wegpunkte importieren“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."));
-	let e = Y.pts, t = e.length, n = Y.cum ?? Ff(e), r = e[0][2], i = e[t - 1][2], a = r && i > r ? i - r : 0, o = Hf(e, n), s = b("input", {
+function $f() {
+	if (!Y) return Pp("track", "fa-route", "Track (aufgezeichneter Weg)", null, b("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: oben „Alles herunterladen (vom Gerät)“. Oder eine GPX-Datei mit Track über „Wegpunkte importieren“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."));
+	let e = Y.pts, t = e.length, n = Y.cum ?? Vf(e), r = e[0][2], i = e[t - 1][2], a = r && i > r ? i - r : 0, o = Jf(e, n), s = b("input", {
 		type: "range",
 		class: "form-range tk-trk-slider",
 		min: "0",
 		max: String(t - 1),
-		value: String(Tf),
+		value: String(jf),
 		"aria-label": "Punkt im Track wählen"
 	});
-	s.addEventListener("input", () => Gf(+s.value, !0));
+	s.addEventListener("input", () => Zf(+s.value, !0));
 	let c = b("div", { class: "small tk-trk-pos" }, "Regler bewegen oder auf die Linie bzw. einen Punkt zeigen, um Zeit und Strecke zu sehen.");
-	return Tf && Y.cum && (c.innerHTML = Uf(Tf)), Op("track", "fa-route", "Track (aufgezeichneter Weg)", b("span", { class: "badge text-bg-primary" }, t + " Punkte"), b("div", { class: "small" }, b("b", {}, Y.name)), b("div", { class: "small text-muted" }, `${t} Punkte · ${If(n[t - 1])}` + (a ? ` · ${Lf(a)} · Ø ${Vf(n[t - 1] / a * 3.6)}` : ""), r ? b("br") : null, r ? `${Rf(r)} bis ${Rf(i)}` : null, o.moving ? b("br") : null, o.moving ? `In Bewegung ${Lf(o.moving)} · Ø ${Vf(o.avg)} · schnellstens ca. ${Vf(o.vmax)}` : null, a ? b("div", { class: "form-text mt-0" }, "Tempo geschätzt aus Strecke und Zeit zwischen den Punkten (Luftlinie, Punkt alle ≥ 10 s und ≥ 10 m)") : null), b("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"), s, c, b("div", {}, kp("Zeigen", "fa-expand", "outline-secondary", () => Wf(!0)), kp("Als GPX speichern", "fa-save", "outline-primary", Kf), kp("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
-		Y = null, localStorage.removeItem(xf), Wf(), $();
+	return jf && Y.cum && (c.innerHTML = Yf(jf)), Pp("track", "fa-route", "Track (aufgezeichneter Weg)", b("span", { class: "badge text-bg-primary" }, t + " Punkte"), b("div", { class: "small" }, b("b", {}, Y.name)), b("div", { class: "small text-muted" }, `${t} Punkte · ${Hf(n[t - 1])}` + (a ? ` · ${Uf(a)} · Ø ${qf(n[t - 1] / a * 3.6)}` : ""), r ? b("br") : null, r ? `${Wf(r)} bis ${Wf(i)}` : null, o.moving ? b("br") : null, o.moving ? `In Bewegung ${Uf(o.moving)} · Ø ${qf(o.avg)} · schnellstens ca. ${qf(o.vmax)}` : null, a ? b("div", { class: "form-text mt-0" }, "Tempo geschätzt aus Strecke und Zeit zwischen den Punkten (Luftlinie, Punkt alle ≥ 10 s und ≥ 10 m)") : null), b("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"), s, c, b("div", {}, Fp("Zeigen", "fa-expand", "outline-secondary", () => Xf(!0)), Fp("Als GPX speichern", "fa-save", "outline-primary", Qf), Fp("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
+		Y = null, localStorage.removeItem(Df), Xf(), $();
 	})));
 }
-var Jf = "thinkkira-routes", Yf = 40, Xf = 12, X = op(), Zf = Math.min(+(localStorage.getItem(Jf + "-sel") ?? 0) || 0, X.length - 1), Z = X[Zf].pts, Qf = !1, $f, ep = null, tp = !1, np = [], rp = 0, ip = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").replace(/^#+/, "").trim().slice(0, Ad);
-function ap(e) {
-	return Array.isArray(e) ? e.filter((e) => isFinite(e?.lat) && isFinite(e?.lon)).slice(0, Yf) : [];
+var ep = "thinkkira-routes", tp = 40, np = 12, X = fp(), rp = Math.min(+(localStorage.getItem(ep + "-sel") ?? 0) || 0, X.length - 1), Z = X[rp].pts, ip = !1, ap, op = null, sp = !1, cp = [], lp = 0, up = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").replace(/^#+/, "").trim().slice(0, Nd);
+function dp(e) {
+	return Array.isArray(e) ? e.filter((e) => isFinite(e?.lat) && isFinite(e?.lon)).slice(0, tp) : [];
 }
-function op() {
+function fp() {
 	let e = [];
 	try {
-		let t = JSON.parse(localStorage.getItem(Jf) ?? "null");
+		let t = JSON.parse(localStorage.getItem(ep) ?? "null");
 		if (Array.isArray(t)) e = t.filter((e) => e && typeof e.name == "string").map((e) => ({
-			name: ip(e.name) || "Route",
-			pts: ap(e.pts)
+			name: up(e.name) || "Route",
+			pts: dp(e.pts)
 		}));
 		else {
-			let t = ap(JSON.parse(localStorage.getItem("thinkkira-route") ?? "[]"));
+			let t = dp(JSON.parse(localStorage.getItem("thinkkira-route") ?? "[]"));
 			t.length && (e = [{
 				name: "Route",
 				pts: t
 			}]);
 		}
 	} catch {}
-	return e.length ? e.slice(0, Xf) : [{
+	return e.length ? e.slice(0, np) : [{
 		name: "Route 1",
 		pts: []
 	}];
 }
-function sp() {
-	localStorage.setItem(Jf, JSON.stringify(X)), localStorage.setItem(Jf + "-sel", String(Zf));
+function pp() {
+	localStorage.setItem(ep, JSON.stringify(X)), localStorage.setItem(ep + "-sel", String(rp));
 }
-function cp(e) {
-	Zf = Math.max(0, Math.min(e, X.length - 1)), Z = X[Zf].pts, sp(), fp(), bp(), $();
+function mp(e) {
+	rp = Math.max(0, Math.min(e, X.length - 1)), Z = X[rp].pts, pp(), vp(), Ep(), $();
 }
-function lp(e) {
-	let t = ip(e) || "Route";
-	for (let n = 2; X.some((e) => e.name === t); n++) t = `${ip(e).slice(0, 16)} ${n}`;
+function hp(e) {
+	let t = up(e) || "Route";
+	for (let n = 2; X.some((e) => e.name === t); n++) t = `${up(e).slice(0, 16)} ${n}`;
 	return t;
 }
-var up = () => Z.reduce((e, t, n) => e + (n ? Pf([Z[n - 1].lat, Z[n - 1].lon], [t.lat, t.lon]) : 0), 0), dp = (e) => l.default.divIcon({
+var gp = () => Z.reduce((e, t, n) => e + (n ? Bf([Z[n - 1].lat, Z[n - 1].lon], [t.lat, t.lon]) : 0), 0), _p = (e) => l.default.divIcon({
 	className: "",
 	html: `<div style="background:#6f42c1;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font:bold 12px sans-serif;box-shadow:0 0 3px #000">${e}</div>`,
 	iconSize: [24, 24],
 	iconAnchor: [12, 12]
 });
-function fp() {
-	$f?.remove(), Z.length && ($f = l.default.layerGroup().addTo(W), Z.length > 1 && l.default.polyline(Z.map((e) => [e.lat, e.lon]), {
+function vp() {
+	ap?.remove(), Z.length && (ap = l.default.layerGroup().addTo(W), Z.length > 1 && l.default.polyline(Z.map((e) => [e.lat, e.lon]), {
 		color: "#6f42c1",
 		weight: 4,
 		dashArray: "8 6"
-	}).addTo($f), Z.forEach((e, t) => {
+	}).addTo(ap), Z.forEach((e, t) => {
 		let n = l.default.marker([e.lat, e.lon], {
-			icon: dp(t + 1),
+			icon: _p(t + 1),
 			draggable: !0,
 			title: `${t + 1}. ${e.name} – ziehen zum Verschieben`
-		}).addTo($f);
+		}).addTo(ap);
 		n.on("dragend", () => {
 			let t = n.getLatLng();
-			e.lat = +t.lat.toFixed(7), e.lon = +t.lng.toFixed(7), sp(), fp(), $();
+			e.lat = +t.lat.toFixed(7), e.lon = +t.lng.toFixed(7), pp(), vp(), $();
 		});
 	}));
 }
-function pp(e) {
-	return Qf ? Z.length >= Yf ? (Q(`Mehr als ${Yf} Punkte kann das Gerät nicht speichern.`, !0), !0) : (Z.push({
+function yp(e) {
+	return ip ? Z.length >= tp ? (Q(`Mehr als ${tp} Punkte kann das Gerät nicht speichern.`, !0), !0) : (Z.push({
 		name: "Punkt " + (Z.length + 1),
 		lat: +e.lat.toFixed(7),
 		lon: +e.lng.toFixed(7)
-	}), sp(), fp(), $(), !0) : !1;
+	}), pp(), vp(), $(), !0) : !1;
 }
-var mp = () => Ld(K.version, "0.7.9");
-function hp(e) {
-	q.send(mp() ? `rtb|${ip(e.name)}` : "rtb");
-	for (let t of e.pts) q.send(`rta|${qd(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`);
+var bp = () => Bd(K.version, "0.7.9");
+function xp(e) {
+	q.send(bp() ? `rtb|${up(e.name)}` : "rtb");
+	for (let t of e.pts) q.send(`rta|${Xd(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`);
 	q.send("rte");
 }
-var gp;
-function _p() {
-	clearTimeout(gp), gp = setTimeout(() => {
-		tp && (tp = !1, np = [], zd("rt", "Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", !0), $());
+var Sp;
+function Cp() {
+	clearTimeout(Sp), Sp = setTimeout(() => {
+		sp && (sp = !1, cp = [], Hd("rt", "Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", !0), $());
 	}, 2e4);
 }
-function vp() {
-	if (np = (mp() ? X : [X[Zf]]).filter((e) => e.pts.length), !np.length) return zd("rt", "Keine Route zum Hochladen.");
-	rp = np.length, tp = !0, $(), hp(np[0]), _p();
+function wp() {
+	if (cp = (bp() ? X : [X[rp]]).filter((e) => e.pts.length), !cp.length) return Hd("rt", "Keine Route zum Hochladen.");
+	lp = cp.length, sp = !0, $(), xp(cp[0]), Cp();
 }
-function yp(e) {
+function Tp(e) {
 	if (e[1] === "ok") {
-		let t = np.shift();
-		if (np.length) {
-			hp(np[0]), _p();
+		let t = cp.shift();
+		if (cp.length) {
+			xp(cp[0]), Cp();
 			return;
 		}
-		tp = !1, clearTimeout(gp);
+		sp = !1, clearTimeout(Sp);
 		let n = (e) => +e == 1 ? "1 Route" : `${e} Routen`;
-		t ? zd("rt", `${rp > 1 ? `${rp} Routen` : `„${t.name}“`} aufs Gerät geladen.${e[3] ? ` Auf dem Gerät: ${n(e[3])}.` : ""}` + (Rd ? "" : " Am Gerät: Navigation → Menü → „Navigation zu …“ → „Route …“.")) : e[2] === "0" && zd("rtd", +e[3] ? `Route auf dem Gerät gelöscht. Noch ${n(e[3])}.` : "Routen auf dem Gerät gelöscht.");
+		t ? Hd("rt", `${lp > 1 ? `${lp} Routen` : `„${t.name}“`} aufs Gerät geladen.${e[3] ? ` Auf dem Gerät: ${n(e[3])}.` : ""}` + (Vd ? "" : " Am Gerät: Navigation → Menü → „Navigation zu …“ → „Route …“.")) : e[2] === "0" && Hd("rtd", +e[3] ? `Route auf dem Gerät gelöscht. Noch ${n(e[3])}.` : "Routen auf dem Gerät gelöscht.");
 	} else if (e[1] === "end") {
-		if (ep === null) return;
-		let e = ep.filter((e) => e.pts.length);
+		if (op === null) return;
+		let e = op.filter((e) => e.pts.length);
 		if (e.length) {
 			for (let t of e) {
 				let e = X.findIndex((e) => e.name === t.name);
-				e >= 0 ? X[e].pts = t.pts : X.length < Xf && (X.length === 1 && !X[0].pts.length ? X[0] = t : X.push(t));
+				e >= 0 ? X[e].pts = t.pts : X.length < np && (X.length === 1 && !X[0].pts.length ? X[0] = t : X.push(t));
 			}
-			Zf = Math.max(0, X.findIndex((t) => t.name === e[0].name)), Z = X[Zf].pts, sp(), fp(), bp(), zd("rt", e.length === 1 ? `Route „${e[0].name}“ mit ${e[0].pts.length} Punkten vom Gerät geholt.` : `${e.length} Routen vom Gerät geholt.`);
-		} else zd("rt", "Keine Route auf dem Gerät.", !Rd);
-		ep = null;
-	} else ep !== null && (e[1] === "#" ? ep.push({
-		name: ip(e[2]) || "Route",
+			rp = Math.max(0, X.findIndex((t) => t.name === e[0].name)), Z = X[rp].pts, pp(), vp(), Ep(), Hd("rt", e.length === 1 ? `Route „${e[0].name}“ mit ${e[0].pts.length} Punkten vom Gerät geholt.` : `${e.length} Routen vom Gerät geholt.`);
+		} else Hd("rt", "Keine Route auf dem Gerät.", !Vd);
+		op = null;
+	} else op !== null && (e[1] === "#" ? op.push({
+		name: up(e[2]) || "Route",
 		pts: []
-	}) : (ep.length || ep.push({
+	}) : (op.length || op.push({
 		name: "Route",
 		pts: []
-	}), ep.at(-1).pts.push({
+	}), op.at(-1).pts.push({
 		name: e[1],
 		lat: e[2] * 1e-7,
 		lon: e[3] * 1e-7
 	})));
 	$();
 }
-function bp() {
+function Ep() {
 	Z.length && W.fitBounds(l.default.latLngBounds(Z.map((e) => [e.lat, e.lon])).pad(.2));
 }
-var xp = (e) => String(e).replace(/[<&>"]/g, "");
-function Sp() {
+var Dp = (e) => String(e).replace(/[<&>"]/g, "");
+function Op() {
 	let e = X.filter((e) => e.pts.length);
 	if (!e.length) return Q("Es gibt noch keine Route mit Punkten.", !0);
-	let t = e.map((e) => `<rte><name>${xp(e.name)}</name>\n` + e.pts.map((e) => `  <rtept lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${xp(e.name)}</name></rtept>`).join("\n") + "\n</rte>").join("\n"), n = b("a", {
+	let t = e.map((e) => `<rte><name>${Dp(e.name)}</name>\n` + e.pts.map((e) => `  <rtept lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${Dp(e.name)}</name></rtept>`).join("\n") + "\n</rte>").join("\n"), n = b("a", {
 		href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n${t}\n</gpx>\n`], { type: "application/gpx+xml" })),
 		download: e.length === 1 ? `thinkkira-${e[0].name.replace(/[^\w-]+/g, "_")}.gpx` : "thinkkira-routen.gpx"
 	});
 	document.body.append(n), n.click(), n.remove(), setTimeout(() => URL.revokeObjectURL(n.href), 5e3);
 }
-function Cp() {
+function kp() {
 	let e = b("input", {
 		type: "file",
 		accept: ".gpx,application/gpx+xml,application/xml"
@@ -13044,9 +13121,9 @@ function Cp() {
 		let n = new DOMParser().parseFromString(await t.text(), "application/xml");
 		if (n.querySelector("parsererror")) return Q("Die Datei ist keine gültige GPX-Datei.", !0);
 		let r = [...n.querySelectorAll("rte")].map((e, n) => ({
-			name: ip(e.querySelector(":scope > name")?.textContent) || ip(t.name.replace(/\.gpx$/i, "")) || `Route ${n + 1}`,
-			pts: ap([...e.querySelectorAll("rtept")].map((e, t) => ({
-				name: qd(e.querySelector("name")?.textContent || "Punkt " + (t + 1)),
+			name: up(e.querySelector(":scope > name")?.textContent) || up(t.name.replace(/\.gpx$/i, "")) || `Route ${n + 1}`,
+			pts: dp([...e.querySelectorAll("rtept")].map((e, t) => ({
+				name: Xd(e.querySelector("name")?.textContent || "Punkt " + (t + 1)),
 				lat: parseFloat(e.getAttribute("lat")),
 				lon: parseFloat(e.getAttribute("lon"))
 			})))
@@ -13057,27 +13134,27 @@ function Cp() {
 			let t = X.findIndex((t) => t.name === e.name);
 			if (t >= 0) X[t].pts = e.pts;
 			else if (X.length === 1 && !X[0].pts.length) X[0] = e;
-			else if (X.length < Xf) X.push(e);
+			else if (X.length < np) X.push(e);
 			else continue;
 			i++;
 		}
-		cp(Math.max(0, X.findIndex((e) => e.name === r[0].name))), Q(i === r.length ? `${i} Route${i === 1 ? "" : "n"} aus der Datei geladen.` : `${i} von ${r.length} Routen geladen (höchstens ${Xf}).`, i < r.length);
+		mp(Math.max(0, X.findIndex((e) => e.name === r[0].name))), Q(i === r.length ? `${i} Route${i === 1 ? "" : "n"} aus der Datei geladen.` : `${i} von ${r.length} Routen geladen (höchstens ${np}).`, i < r.length);
 	}), e.click();
 }
-function wp(e, t) {
+function Ap(e, t) {
 	let n = b("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: e.name,
-		maxlength: String(Ad),
+		maxlength: String(Nd),
 		"aria-label": `Name von Punkt ${t + 1}`
 	});
 	n.addEventListener("input", () => {
-		e.name = qd(n.value), sp();
+		e.name = Xd(n.value), pp();
 	});
 	let r = (e) => () => {
-		Z.splice(t + e, 0, Z.splice(t, 1)[0]), sp(), fp(), $();
-	}, i = t ? Pf([Z[t - 1].lat, Z[t - 1].lon], [e.lat, e.lon]) : 0;
+		Z.splice(t + e, 0, Z.splice(t, 1)[0]), pp(), vp(), $();
+	}, i = t ? Bf([Z[t - 1].lat, Z[t - 1].lon], [e.lat, e.lon]) : 0;
 	return b("li", { class: "list-group-item px-2 py-1" }, b("div", { class: "d-flex gap-1 align-items-center" }, b("span", {
 		class: "badge rounded-pill",
 		style: "background:#6f42c1"
@@ -13101,39 +13178,39 @@ function wp(e, t) {
 		title: "Entfernen",
 		"aria-label": "Entfernen",
 		onclick: () => {
-			Z.splice(t, 1), sp(), fp(), $();
+			Z.splice(t, 1), pp(), vp(), $();
 		}
-	}, b("i", { class: "fas fa-trash" }))), t ? b("div", { class: "small text-muted" }, `${If(i)} ab Punkt ${t}`) : null);
+	}, b("i", { class: "fas fa-trash" }))), t ? b("div", { class: "small text-muted" }, `${Hf(i)} ab Punkt ${t}`) : null);
 }
-function Tp() {
+function jp() {
 	let e = b("select", {
 		class: "form-select form-select-sm",
 		"aria-label": "Route wählen",
-		onchange: (e) => cp(+e.target.value)
+		onchange: (e) => mp(+e.target.value)
 	}, ...X.map((e, t) => b("option", {
 		value: String(t),
-		selected: t === Zf ? "" : null
+		selected: t === rp ? "" : null
 	}, `${e.name} (${e.pts.length})`))), t = b("input", {
 		type: "text",
 		class: "form-control form-control-sm",
-		value: X[Zf].name,
-		maxlength: String(Ad),
+		value: X[rp].name,
+		maxlength: String(Nd),
 		"aria-label": "Name der Route",
 		placeholder: "Name der Route"
 	});
 	return t.addEventListener("change", () => {
-		let e = ip(t.value);
-		!e || X.some((t, n) => n !== Zf && t.name === e) ? (Q(e ? `Es gibt schon eine Route „${e}“.` : "Die Route braucht einen Namen.", !0), t.value = X[Zf].name) : (X[Zf].name = e, sp(), $());
+		let e = up(t.value);
+		!e || X.some((t, n) => n !== rp && t.name === e) ? (Q(e ? `Es gibt schon eine Route „${e}“.` : "Die Route braucht einen Namen.", !0), t.value = X[rp].name) : (X[rp].name = e, pp(), $());
 	}), b("div", { class: "mt-1" }, b("div", { class: "d-flex gap-1" }, e, b("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary text-nowrap",
 		title: "Neue Route",
-		disabled: X.length >= Xf ? "" : null,
+		disabled: X.length >= np ? "" : null,
 		onclick: () => {
 			X.push({
-				name: lp(`Route ${X.length + 1}`),
+				name: hp(`Route ${X.length + 1}`),
 				pts: []
-			}), Qf = !0, cp(X.length - 1);
+			}), ip = !0, mp(X.length - 1);
 		}
 	}, b("i", { class: "fas fa-plus" }), " Neu"), b("button", {
 		type: "button",
@@ -13141,25 +13218,25 @@ function Tp() {
 		title: "Route hier löschen",
 		"aria-label": "Route hier löschen",
 		onclick: () => {
-			(!X[Zf].pts.length || confirm(`Route „${X[Zf].name}“ hier im Browser löschen?`)) && (X.splice(Zf, 1), X.length || X.push({
+			(!X[rp].pts.length || confirm(`Route „${X[rp].name}“ hier im Browser löschen?`)) && (X.splice(rp, 1), X.length || X.push({
 				name: "Route 1",
 				pts: []
-			}), cp(Math.min(Zf, X.length - 1)));
+			}), mp(Math.min(rp, X.length - 1)));
 		}
 	}, b("i", { class: "fas fa-trash" }))), b("div", { class: "input-group input-group-sm mt-1" }, b("span", { class: "input-group-text" }, "Name"), t));
 }
-function Ep() {
-	let e = q.connected, t = e && Ld(K.version, "0.7.7");
-	return Op("route", "fa-map-signs", "Route planen", Z.length ? b("span", {
+function Mp() {
+	let e = q.connected, t = e && Bd(K.version, "0.7.7");
+	return Pp("route", "fa-map-signs", "Route planen", Z.length ? b("span", {
 		class: "badge",
 		style: "background:#6f42c1"
-	}, `${Z.length} · ${If(up())}`) : null, Tp(), b("div", { class: "d-flex align-items-center gap-2 mt-2" }, b("div", { class: "form-check form-switch mb-0" }, b("input", {
+	}, `${Z.length} · ${Hf(gp())}`) : null, jp(), b("div", { class: "d-flex align-items-center gap-2 mt-2" }, b("div", { class: "form-check form-switch mb-0" }, b("input", {
 		type: "checkbox",
 		class: "form-check-input",
 		id: "tk-route-plan",
-		checked: Qf ? "" : null,
+		checked: ip ? "" : null,
 		onchange: (e) => {
-			Qf = e.target.checked, $();
+			ip = e.target.checked, $();
 		}
 	}), b("label", {
 		class: "form-check-label small",
@@ -13167,66 +13244,66 @@ function Ep() {
 	}, "Punkte auf der Karte setzen")), b("i", {
 		class: "fas fa-info-circle text-muted",
 		title: "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Punkte deshalb an Abzweigungen setzen."
-	})), Qf ? b("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null, b("div", {}, kp("Routen exportieren", "fa-file-export", "primary", Sp, !X.some((e) => e.pts.length)), kp("Routen importieren", "fa-file-import", "outline-secondary", Cp), kp("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
-		let e = Math.min(G.length, Yf - Z.length);
+	})), ip ? b("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null, b("div", {}, Fp("Routen exportieren", "fa-file-export", "primary", Op, !X.some((e) => e.pts.length)), Fp("Routen importieren", "fa-file-import", "outline-secondary", kp), Fp("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
+		let e = Math.min(G.length, tp - Z.length);
 		for (let t of G.slice(0, e)) Z.push({
 			name: t.name,
 			lat: t.lat,
 			lon: t.lon
 		});
-		sp(), fp(), $(), e < G.length && Q(`Nur ${e} Wegpunkte übernommen: eine Route hat höchstens ${Yf} Punkte.`, !0);
-	}, !G.length || Z.length >= Yf), kp("Punkte leeren", "fa-eraser", "outline-danger", () => {
-		confirm(`Alle Punkte der Route „${X[Zf].name}“ hier im Browser entfernen?`) && (Z.length = 0, sp(), fp(), $());
-	}, !Z.length)), e && !t ? b("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.") : null, t && !mp() ? b("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null, Z.length ? b("ul", {
+		pp(), vp(), $(), e < G.length && Q(`Nur ${e} Wegpunkte übernommen: eine Route hat höchstens ${tp} Punkte.`, !0);
+	}, !G.length || Z.length >= tp), Fp("Punkte leeren", "fa-eraser", "outline-danger", () => {
+		confirm(`Alle Punkte der Route „${X[rp].name}“ hier im Browser entfernen?`) && (Z.length = 0, pp(), vp(), $());
+	}, !Z.length)), e && !t ? b("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.") : null, t && !bp() ? b("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null, Z.length ? b("ul", {
 		class: "list-group mt-2",
 		style: "max-height:40vh;overflow:auto"
-	}, ...Z.map(wp)) : b("div", { class: "form-text" }, "Schalter „Punkte auf der Karte setzen“ einschalten und nacheinander auf die Karte klicken."));
+	}, ...Z.map(Ap)) : b("div", { class: "form-text" }, "Schalter „Punkte auf der Karte setzen“ einschalten und nacheinander auf die Karte klicken."));
 }
-var Dp = /* @__PURE__ */ new Set([
+var Np = /* @__PURE__ */ new Set([
 	"wps",
 	"route",
 	"track",
 	"offline"
 ]);
-function Op(e, t, n, r, ...i) {
-	let a = Dp.has(e);
+function Pp(e, t, n, r, ...i) {
+	let a = Np.has(e);
 	return b("div", { class: "card card-body mb-3 py-2" }, b("button", {
 		type: "button",
 		class: "btn btn-link p-0 text-start text-decoration-none fw-bold w-100 d-flex align-items-center gap-1",
 		style: "color:inherit",
 		"aria-expanded": a ? "false" : "true",
 		onclick: () => {
-			a ? Dp.delete(e) : Dp.add(e), $();
+			a ? Np.delete(e) : Np.add(e), $();
 		}
 	}, b("i", { class: "fas " + t + " me-1" }), b("span", { class: "flex-grow-1" }, n), r ?? null, b("i", { class: "fas " + (a ? "fa-chevron-down" : "fa-chevron-up") + " small text-muted" })), ...a ? [] : i.filter(Boolean));
 }
-var Q = (e, t = !1) => qu(e, t), kp = (e, t, n, r, i = !1) => b("button", {
+var Q = (e, t = !1) => qu(e, t), Fp = (e, t, n, r, i = !1) => b("button", {
 	type: "button",
 	class: "btn btn-sm btn-" + n + " me-2 mt-2",
 	onclick: r,
 	disabled: i ? "" : null
 }, b("i", { class: "fas " + t + " me-1" }), e);
-function Ap() {
-	let e = Ld(K.version, "0.7.7");
-	Bd([
+function Ip() {
+	let e = Bd(K.version, "0.7.7");
+	Ud([
 		"wp",
 		"tr",
 		...e ? ["rt"] : []
-	]), K.wpImport = !0, q.send("wpl"), e && (ep = [], q.send("rtl")), wf = "", Df = 0, q.send("trk"), kf(), $();
+	]), K.wpImport = !0, q.send("wpl"), e && (op = [], q.send("rtl")), Af = "", Nf = 0, q.send("trk"), Ff(), $();
 }
-async function jp() {
-	let e = Ld(K.version, "0.7.7");
-	Bd(["wp", ...e ? ["rt"] : []]), await Hd(), e && vp();
+async function Lp() {
+	let e = Bd(K.version, "0.7.7");
+	Ud(["wp", ...e ? ["rt"] : []]), await Gd(), e && wp();
 }
-async function Mp() {
+async function Rp() {
 	if (!confirm("Alle Wegpunkte, Routen und den Track IM GERÄT löschen? Das lässt sich nicht rückgängig machen. Hier im Browser bleibt alles erhalten.")) return;
-	let e = Ld(K.version, "0.7.7");
-	if (Bd(["trc", ...e ? ["rtd"] : []]), K.uploading = !0, $(), Ld(K.version, "0.7.15")) q.send("wpx");
+	let e = Bd(K.version, "0.7.7");
+	if (Ud(["trc", ...e ? ["rtd"] : []]), K.uploading = !0, $(), Bd(K.version, "0.7.15")) q.send("wpx");
 	else for (let e = (K.dev?.length ?? 0) - 1; e >= 0; e--) q.send("wpd|" + e), await new Promise((e) => setTimeout(e, 300));
-	e && q.send(mp() ? "rtd|" : "rtd"), q.send("trc"), K.uploading = !1, K.dev = null, q.send("wpl"), $();
+	e && q.send(bp() ? "rtd|" : "rtd"), q.send("trc"), K.uploading = !1, K.dev = null, q.send("wpl"), $();
 }
-function Np() {
-	let e = q.connected, t = K.uploading || tp || wf !== null || !!Rd, n = K.dev ? `Auf dem Gerät: ${K.dev.length} von ${kd} Wegpunkten.` : "Wegpunkte werden gelesen …";
+function zp() {
+	let e = q.connected, t = K.uploading || sp || Af !== null || !!Vd, n = K.dev ? `Auf dem Gerät: ${K.dev.length} von ${Md} Wegpunkten.` : "Wegpunkte werden gelesen …";
 	return Wu({
 		connected: e,
 		busy: !!q.device && !e,
@@ -13245,80 +13322,80 @@ function Np() {
 		onError: (e) => Q(e, !0),
 		hint: "Optional: Gerät verbinden, um Wegpunkte, Routen und Track auszutauschen. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web.",
 		panel: [
-			Uu(wf !== null || K.wpImport ? "Wird gelesen …" : "Alles herunterladen (vom Gerät)", "fa-download", "outline-primary", Ap, t, "Wegpunkte, Routen und Track vom Gerät holen"),
-			Uu(K.uploading || tp ? "Lädt …" : "Alles hochladen (ins Gerät)", "fa-upload", "primary", jp, t || !G.length && !X.some((e) => e.pts.length), "Wegpunkte und Routen aufs Gerät laden"),
-			Uu("Alles löschen (im Gerät)", "fa-trash", "outline-danger", Mp, t, "Wegpunkte, Routen und Track im Gerät löschen"),
+			Uu(Af !== null || K.wpImport ? "Wird gelesen …" : "Alles herunterladen (vom Gerät)", "fa-download", "outline-primary", Ip, t, "Wegpunkte, Routen und Track vom Gerät holen"),
+			Uu(K.uploading || sp ? "Lädt …" : "Alles hochladen (ins Gerät)", "fa-upload", "primary", Lp, t || !G.length && !X.some((e) => e.pts.length), "Wegpunkte und Routen aufs Gerät laden"),
+			Uu("Alles löschen (im Gerät)", "fa-trash", "outline-danger", Rp, t, "Wegpunkte, Routen und Track im Gerät löschen"),
 			b("div", { class: "form-text w-100 mt-1" }, n + " Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")
 		],
-		panelOpen: Fd,
+		panelOpen: Rd,
 		onPanel: (e) => {
-			Fd = e, $();
+			Rd = e, $();
 		}
 	});
 }
-function Pp(e) {
+function Bp(e) {
 	let t = b("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: e.name,
-		maxlength: String(Ad),
+		maxlength: String(Nd),
 		"aria-label": "Name des Wegpunkts"
 	});
 	return t.addEventListener("input", () => {
-		e.name = qd(t.value), Gd();
-	}), t.addEventListener("change", () => ef()), b("li", {
-		class: "list-group-item px-2 py-1" + (e.id === Nd ? " active" : ""),
+		e.name = Xd(t.value), Jd();
+	}), t.addEventListener("change", () => rf()), b("li", {
+		class: "list-group-item px-2 py-1" + (e.id === Id ? " active" : ""),
 		"data-wp": e.id
 	}, b("div", { class: "d-flex gap-1 align-items-center" }, t, b("button", {
 		type: "button",
 		class: "btn btn-sm btn-light",
 		title: "Auf der Karte zeigen",
 		"aria-label": "Auf der Karte zeigen",
-		onclick: () => tf(e.id, !0)
+		onclick: () => af(e.id, !0)
 	}, b("i", { class: "fas fa-crosshairs" })), b("button", {
 		type: "button",
 		class: "btn btn-sm btn-light",
 		title: "Löschen",
 		"aria-label": "Löschen",
 		onclick: () => {
-			G = G.filter((t) => t !== e), Gd(), ef(), $();
+			G = G.filter((t) => t !== e), Jd(), rf(), $();
 		}
-	}, b("i", { class: "fas fa-trash" }))), b("div", { class: "small " + (e.id === Nd ? "" : "text-muted") }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`));
+	}, b("i", { class: "fas fa-trash" }))), b("div", { class: "small " + (e.id === Id ? "" : "text-muted") }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`));
 }
 function $() {
-	let e = jd.querySelector(".tk-side");
+	let e = Pd.querySelector(".tk-side");
 	if (!e) return;
 	let t = e.querySelector(".list-group")?.scrollTop ?? 0;
-	jd.querySelector(".tk-devbar-slot")?.replaceChildren(Np()), e.replaceChildren(Op("wps", "fa-map-marker-alt", "Wegpunkte", b("span", { class: "badge text-bg-primary" }, String(G.length)), b("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), b("div", {}, kp("Wegpunkte exportieren", "fa-file-export", "primary", Zd, !G.length), kp("Wegpunkte importieren", "fa-file-import", "outline-secondary", Qd), kp(Pd ? "Alle zeigen" : "Alle verstecken", Pd ? "fa-eye" : "fa-eye-slash", "outline-secondary", () => {
-		Pd = !Pd, ef(), Pd || nf(), $();
-	}, !G.length), G.length ? kp("Alle löschen", "fa-trash", "outline-danger", () => {
-		confirm("Alle Wegpunkte hier im Browser entfernen? Das Gerät bleibt unverändert.") && (G = [], Gd(), ef(), $());
+	Pd.querySelector(".tk-devbar-slot")?.replaceChildren(zp()), e.replaceChildren(Pp("wps", "fa-map-marker-alt", "Wegpunkte", b("span", { class: "badge text-bg-primary" }, String(G.length)), b("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), b("div", {}, Fp("Wegpunkte exportieren", "fa-file-export", "primary", ef, !G.length), Fp("Wegpunkte importieren", "fa-file-import", "outline-secondary", tf), Fp(Ld ? "Alle zeigen" : "Alle verstecken", Ld ? "fa-eye" : "fa-eye-slash", "outline-secondary", () => {
+		Ld = !Ld, rf(), Ld || of(), $();
+	}, !G.length), G.length ? Fp("Alle löschen", "fa-trash", "outline-danger", () => {
+		confirm("Alle Wegpunkte hier im Browser entfernen? Das Gerät bleibt unverändert.") && (G = [], Jd(), rf(), $());
 	}) : null), G.length ? b("ul", {
 		class: "list-group mt-2",
 		style: "max-height:50vh;overflow:auto"
-	}, ...G.map(Pp)) : b("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben.")), Ep(), qf(), bf());
+	}, ...G.map(Bp)) : b("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben.")), Mp(), $f(), Ef());
 	let n = e.querySelector(".list-group");
-	n && (n.scrollTop = t), Jp();
+	n && (n.scrollTop = t), em();
 }
-function Fp(e) {
-	if (mf(e) || pp(e)) return;
+function Vp(e) {
+	if (bf(e) || yp(e)) return;
 	let t = {
-		id: Kd(),
-		name: Jd(),
+		id: Yd(),
+		name: Zd(),
 		lat: +e.lat.toFixed(7),
 		lon: +e.lng.toFixed(7)
 	};
-	G.push(t), Gd(), tf(t.id);
+	G.push(t), Jd(), af(t.id);
 }
-function Ip() {
-	return J.area?.pick ? J.corners.length ? "Ecke 2 hier setzen" : "Ecke 1 hier setzen" : Qf ? "Routenpunkt hier setzen" : null;
+function Hp() {
+	return J.area?.pick ? J.corners.length ? "Ecke 2 hier setzen" : "Ecke 1 hier setzen" : ip ? "Routenpunkt hier setzen" : null;
 }
-var Lp = null;
+var Up = null;
 q.onNodes = () => {
-	clearTimeout(Rp.t), Rp.t = setTimeout(Rp, 300);
+	clearTimeout(Wp.t), Wp.t = setTimeout(Wp, 300);
 };
-function Rp() {
-	if (!W || (Lp ??= l.default.layerGroup().addTo(W), Lp.clearLayers(), !q.connected || !q.nodes)) return;
+function Wp() {
+	if (!W || (Up ??= l.default.layerGroup().addTo(W), Up.clearLayers(), !q.connected || !q.nodes)) return;
 	let e = (e) => String(e).replace(/[<>&"]/g, "");
 	for (let t of q.nodes.values()) {
 		let n = t.position;
@@ -13330,84 +13407,84 @@ function Rp() {
 			weight: 2,
 			fillColor: "#198754",
 			fillOpacity: .9
-		}).bindTooltip(`<b>${e(r)}</b>${a ? "<br>" + a : ""}`, { direction: "top" }).addTo(Lp);
+		}).bindTooltip(`<b>${e(r)}</b>${a ? "<br>" + a : ""}`, { direction: "top" }).addTo(Up);
 	}
 }
-var zp = () => q.connected && Ld(K.version, "0.7.15"), Bp = null, Vp = null, Hp = !1;
-function Up(e) {
+var Gp = () => q.connected && Bd(K.version, "0.7.15"), Kp = null, qp = null, Jp = !1;
+function Yp(e) {
 	let t = e[1] * 1e-7, n = e[2] * 1e-7;
 	if (!t && !n) {
-		Hp && Q("Das Gerät hat noch keine GPS-Position" + (+e[4] ? ` (${e[4]} Satelliten)` : "") + ". Bitte draußen kurz warten.", !0), Hp = !1;
+		Jp && Q("Das Gerät hat noch keine GPS-Position" + (+e[4] ? ` (${e[4]} Satelliten)` : "") + ". Bitte draußen kurz warten.", !0), Jp = !1;
 		return;
 	}
 	let r = [t, n];
-	Bp ? Bp.setLatLng(r) : Bp = l.default.circleMarker(r, {
+	Kp ? Kp.setLatLng(r) : Kp = l.default.circleMarker(r, {
 		radius: 9,
 		color: "#fff",
 		weight: 3,
 		fillColor: "#0d6efd",
 		fillOpacity: 1
-	}).bindTooltip("Gerät (live)").addTo(W), Bp.setStyle({ fillColor: e[3] === "1" ? "#0d6efd" : "#6c757d" }), Hp && W.setView(r, Math.max(W.getZoom(), 16)), Hp = !1;
+	}).bindTooltip("Gerät (live)").addTo(W), Kp.setStyle({ fillColor: e[3] === "1" ? "#0d6efd" : "#6c757d" }), Jp && W.setView(r, Math.max(W.getZoom(), 16)), Jp = !1;
 }
-function Wp() {
-	if (zp()) {
-		Hp = !0, q.send("pos"), clearInterval(Vp), Vp = setInterval(() => q.connected ? q.send("pos") : Gp(), 5e3);
+function Xp() {
+	if (Gp()) {
+		Jp = !0, q.send("pos"), clearInterval(qp), qp = setInterval(() => q.connected ? q.send("pos") : Zp(), 5e3);
 		return;
 	}
 	let e = Y?.pts?.at(-1);
 	e && W.setView([e[0], e[1]], Math.max(W.getZoom(), 16));
 }
-function Gp() {
-	clearInterval(Vp), Vp = null, Bp?.remove(), Bp = null;
+function Zp() {
+	clearInterval(qp), qp = null, Kp?.remove(), Kp = null;
 }
-var Kp = -1;
-function qp() {
-	let e = jd?.querySelector(".tk-jump");
+var Qp = -1;
+function $p() {
+	let e = Pd?.querySelector(".tk-jump");
 	if (!e) return;
-	let t = [zp() || Y?.pts?.length ? kp("Spring zum Standort", "fa-location-arrow", "outline-primary", Wp) : null, G.length ? kp(Kp >= 0 && G.length > 1 ? `Spring zu Wegpunkten (${Kp % G.length + 1}/${G.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
-		Kp = (Kp + 1) % G.length, tf(G[Kp].id, !0);
+	let t = [Gp() || Y?.pts?.length ? Fp("Spring zum Standort", "fa-location-arrow", "outline-primary", Xp) : null, G.length ? Fp(Qp >= 0 && G.length > 1 ? `Spring zu Wegpunkten (${Qp % G.length + 1}/${G.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
+		Qp = (Qp + 1) % G.length, af(G[Qp].id, !0);
 	}) : null];
 	e.replaceChildren(...t.filter(Boolean));
 }
-function Jp() {
-	let e = jd?.querySelector(".tk-mapbox");
+function em() {
+	let e = Pd?.querySelector(".tk-mapbox");
 	if (!e) return;
-	let t = Ip();
+	let t = Hp();
 	e.classList.toggle("tk-aim", !!t);
 	let n = e.querySelector(".tk-aim-btn");
-	n && (n.lastChild.textContent = t ?? "", n.style.display = t ? "" : "none"), qp();
+	n && (n.lastChild.textContent = t ?? "", n.style.display = t ? "" : "none"), $p();
 }
-var Yp = "\n.tk-mapbox{position:relative}\n.tk-mapbox .leaflet-container,.tk-mapbox .leaflet-grab{cursor:crosshair}\n.tk-mapbox .leaflet-dragging .leaflet-grab{cursor:grabbing}\n.tk-mapbox .tk-cross,.tk-mapbox .tk-aim-btn{display:none}\n.tk-mapbox.tk-aim .tk-cross{display:block;position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;z-index:500;pointer-events:none;\n background:linear-gradient(#dc3545,#dc3545) center/2px 100% no-repeat,linear-gradient(#dc3545,#dc3545) center/100% 2px no-repeat;\n border:2px solid #dc3545;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8)}\n.tk-mapbox.tk-aim .tk-aim-btn{display:inline-block;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500}\n.tk-more{position:relative}.tk-more>summary{list-style:none}.tk-more>summary::-webkit-details-marker{display:none}\n";
-function Xp(e) {
-	jd = e, document.getElementById("tk-leaflet-css") || document.head.append(b("style", { id: "tk-leaflet-css" }, u + Yp));
+var tm = "\n.tk-mapbox{position:relative}\n.tk-mapbox .leaflet-container,.tk-mapbox .leaflet-grab{cursor:crosshair}\n.tk-mapbox .leaflet-dragging .leaflet-grab{cursor:grabbing}\n.tk-mapbox .tk-cross,.tk-mapbox .tk-aim-btn{display:none}\n.tk-mapbox.tk-aim .tk-cross{display:block;position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;z-index:500;pointer-events:none;\n background:linear-gradient(#dc3545,#dc3545) center/2px 100% no-repeat,linear-gradient(#dc3545,#dc3545) center/100% 2px no-repeat;\n border:2px solid #dc3545;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8)}\n.tk-mapbox.tk-aim .tk-aim-btn{display:inline-block;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500}\n.tk-more{position:relative}.tk-more>summary{list-style:none}.tk-more>summary::-webkit-details-marker{display:none}\n";
+function nm(e) {
+	Pd = e, document.getElementById("tk-leaflet-css") || document.head.append(b("style", { id: "tk-leaflet-css" }, u + tm));
 	let t = b("input", {
 		type: "search",
 		class: "form-control form-control-sm",
 		placeholder: "Ort suchen, z. B. Potsdam",
 		"aria-label": "Ort suchen"
 	});
-	t.addEventListener("keydown", (e) => e.key === "Enter" && rf(t.value));
+	t.addEventListener("keydown", (e) => e.key === "Enter" && sf(t.value));
 	let n = b("div", {
 		class: "border rounded",
 		style: "height:70vh;min-height:380px"
 	});
-	jd.replaceChildren(b("div", { class: "tk-devbar-slot" }), b("div", { class: "row g-3" }, b("div", { class: "col-lg-8" }, b("div", { class: "input-group input-group-sm mb-2" }, t, b("button", {
+	Pd.replaceChildren(b("div", { class: "tk-devbar-slot" }), b("div", { class: "row g-3" }, b("div", { class: "col-lg-8" }, b("div", { class: "input-group input-group-sm mb-2" }, t, b("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: () => rf(t.value)
+		onclick: () => sf(t.value)
 	}, b("i", { class: "fas fa-search me-1" }), "Suchen")), b("div", { class: "tk-mapbox" }, n, b("div", {
 		class: "tk-cross",
 		"aria-hidden": "true"
 	}), b("button", {
 		type: "button",
 		class: "btn btn-danger btn-sm shadow tk-aim-btn",
-		onclick: () => W && Fp(W.getCenter())
+		onclick: () => W && Vp(W.getCenter())
 	}, b("i", { class: "fas fa-crosshairs me-1" }), "")), b("div", { class: "tk-jump" }), b("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), b("div", { class: "col-lg-4 tk-side" }))), W = l.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), l.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 		maxZoom: 19,
 		attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
-	}).addTo(W), Md = l.default.layerGroup().addTo(W), W.on("click", (e) => Fp(e.latlng)), ef(), fp(), Y ? Wf(!0) : G.length && nf(), $(), Y && Tf && Gf(Tf), window.addEventListener("storage", (e) => {
-		e.key === xf && (Y = Af(), Tf = 0, Wf(!0), $());
+	}).addTo(W), Fd = l.default.layerGroup().addTo(W), W.on("click", (e) => Vp(e.latlng)), rf(), vp(), Y ? Xf(!0) : G.length && of(), $(), Y && jf && Zf(jf), window.addEventListener("storage", (e) => {
+		e.key === Df && (Y = If(), jf = 0, Xf(!0), $());
 	});
 }
-var Zp = document.getElementById("tk-map");
-Zp && Xp(Zp);
+var rm = document.getElementById("tk-map");
+rm && nm(rm);
