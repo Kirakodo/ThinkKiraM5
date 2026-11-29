@@ -2099,14 +2099,11 @@ void Shell::showUpdateMenu()
         m.items.push_back({"Suche …", nullptr});
         break;
     case UpdState::NONE:
-        m.items.push_back({"Aktuell (neueste: " + u.latest + ")", nullptr});
-        break;
-    case UpdState::ERROR:
-        m.items.push_back({"Fehler: " + u.error, nullptr});
-        break;
-    case UpdState::AVAILABLE:
-        m.items.push_back({"Neu: " + u.latest, nullptr});
-        m.items.push_back({"Jetzt installieren", [this]() {
+    case UpdState::AVAILABLE: {
+        bool fresh = u.state == UpdState::AVAILABLE;
+        m.items.push_back({fresh ? "Neu: " + u.latest : "Aktuell (neueste: " + u.latest + ")", nullptr});
+        // „Erneut installieren“ lädt dieselbe Version nochmal (z. B. um das Update am Gerät zu testen)
+        m.items.push_back({fresh ? "Jetzt installieren" : "Erneut installieren", [this]() {
                                std::string err;
                                closeMenus();
                                if (!updateInstall(err))
@@ -2115,6 +2112,10 @@ void Shell::showUpdateMenu()
                                                          "Blaue LED blinkt dabei.", "Nicht ausschalten!", "Danach startet ThinkKira neu."});
                                rebootAtMsec = millis() + 3000;
                            }});
+        break;
+    }
+    case UpdState::ERROR:
+        m.items.push_back({"Fehler: " + u.error, nullptr});
         break;
     default:
         m.items.push_back({"Kein WLAN: in den Einstellungen einschalten", nullptr});
