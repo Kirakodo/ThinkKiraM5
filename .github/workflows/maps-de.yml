@@ -80,4 +80,21 @@ jobs:
         run: |
           gh release view karten >/dev/null 2>&1 || gh release create karten --prerelease --title "ThinkKira Offline-Karten" \
             --notes "Offline-Karten für ThinkKira. Kartendaten © OpenStreetMap-Mitwirkende, ODbL (https://www.openstreetmap.org/copyright)."
-          gh release upload karten karten/*.tkm karten/karten.json --clobber
+          # einzeln und langsam hochladen (sonst greift GitHubs Sekundär-Ratenlimit), das Verzeichnis zuletzt
+          up() { for t in 1 2 3 4 5 6; do gh release upload karten "$1" --clobber && return 0; echo "neuer Versuch in $((t * 60)) s"; sleep $((t * 60)); done; return 1; }
+          # zuerst nicht mehr verzeichnete Teilkarten der neu gebauten Regionen löschen (Release-Grenze 1000 Dateien)
+          RID=$(gh api "repos/${{ github.repository }}/releases/tags/karten" --jq .id)
+          gh api --paginate "repos/${{ github.repository }}/releases/$RID/assets?per_page=100" --jq '.[] | "\(.id) \(.name)"' > assets.txt
+          python3 - <<'EOF' > stale.txt
+          import json, re
+          keep = {m["name"] + ".tkm" for m in json.load(open("karten/karten.json"))["maps"]} | {"karten.json"}
+          built = [x["name"] for x in json.load(open("regions.json"))]
+          for line in open("assets.txt"):
+              aid, name = line.split()
+              n = name[:-4]
+              if name not in keep and any(n == r or n == "voll-" + r or re.fullmatch(re.escape("voll-" + r) + r"-\d+", n) for r in built):
+                  print(aid, name)
+          EOF
+          while read -r id name; do echo "lösche $name"; gh api -X DELETE "repos/${{ github.repository }}/releases/assets/$id" || true; sleep 1; done < stale.txt
+          for f in karten/*.tkm; do up "$f"; sleep 2; done
+          up karten/karten.json

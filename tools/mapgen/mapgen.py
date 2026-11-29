@@ -292,27 +292,31 @@ def ext(el):
 
 
 def build_split(data, bbox, budget_kb, tols=(6, 10, 15), depth=0, onlog=print):
-    """Alle Straßen und Wege (Stufe 3); passt es nicht, stärker vereinfachen, dann Gebiet halbieren.
+    """Alle Straßen und Wege (Stufe 3); passt es nicht, stärker vereinfachen, dann das Gebiet in so viele
+    Felder teilen, wie die Größe verlangt (nicht nur halbieren: weniger, vollere Karten).
     → Liste von (bbox, bytes, tol, elemente)"""
+    out = None
     for tol in tols:
         out = make(data, bbox, 3, tol)
         onlog(f"{'  ' * depth}{bbox}: Vereinfachung {tol} m: {len(out) / 1024:.0f} KB")
         if len(out) / 1024 <= budget_kb:
             return [(bbox, out, tol, data)]
-    if depth >= 6:
+    if depth >= 8:
         raise SystemExit("Gebiet lässt sich nicht klein genug teilen")
     s, w, n, e = bbox
     lat0 = (s + n) / 2
-    if (n - s) * 110.5 >= (e - w) * 111.3 * math.cos(math.radians(lat0)):
-        m = round((s + n) / 2, 4)
-        halves = [(s, w, m, e), (m, w, n, e)]
-    else:
-        m = round((w + e) / 2, 4)
-        halves = [(s, w, n, m), (s, m, n, e)]
+    hk, wk = (n - s) * 110.5, (e - w) * 111.3 * math.cos(math.radians(lat0))
+    k = max(2, math.ceil(len(out) / 1024 / (budget_kb * 0.85)))
+    cols = max(1, min(k, round(math.sqrt(k * wk / hk))))
+    rows = max(1, math.ceil(k / cols))
+    if rows * cols < 2:
+        rows, cols = (2, 1) if hk >= wk else (1, 2)
     res = []
-    for hb in halves:
-        sub = [el for el in data["elements"] if (x := el.get("_ext")) and x[0] <= hb[2] + 0.01 and x[2] >= hb[0] - 0.01 and x[1] <= hb[3] + 0.015 and x[3] >= hb[1] - 0.015]
-        res += build_split({"elements": sub}, hb, budget_kb, tols, depth + 1, onlog)
+    for ry in range(rows):
+        for cx in range(cols):
+            hb = (round(s + (n - s) * ry / rows, 4), round(w + (e - w) * cx / cols, 4), round(s + (n - s) * (ry + 1) / rows, 4), round(w + (e - w) * (cx + 1) / cols, 4))
+            sub = [el for el in data["elements"] if (x := el.get("_ext")) and x[0] <= hb[2] + 0.01 and x[2] >= hb[0] - 0.01 and x[1] <= hb[3] + 0.015 and x[3] >= hb[1] - 0.015]
+            res += build_split({"elements": sub}, hb, budget_kb, tols, depth + 1, onlog)
     return res
 
 
