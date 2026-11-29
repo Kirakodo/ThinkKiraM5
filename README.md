@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, aufgebaut als Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.7.9 (Phasen 1–7 umgesetzt).** Meshtastic-Basis, Kira-Funk, eigene E-Ink-Oberfläche mit Designer, Navigation mit Routen, Offline-Karten für Deutschland, Update per WLAN direkt aus GitHub-Releases, Energiesparprofile, SOS, Wecker und Umweltsensor (Kartendaten © OpenStreetMap-Mitwirkende, ODbL). Plan: [docs/PLAN.md](docs/PLAN.md)
+> **Stand: v0.7.12 (Phasen 1–7 umgesetzt).** Meshtastic-Basis, Kira-Funk, eigene E-Ink-Oberfläche mit Designer, Navigation mit Routen, Offline-Karten für Deutschland, Update per WLAN direkt aus GitHub-Releases, Energiesparprofile, SOS, Wecker und Umweltsensor (Kartendaten © OpenStreetMap-Mitwirkende, ODbL). Plan: [docs/PLAN.md](docs/PLAN.md)
 
 **Versionen:** `0.<Phase>.<Fix>`, z. B. 0.7.9 = Phase 7, neunte Korrektur. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
@@ -72,7 +72,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 ### WLAN & Update
 - Konfigurator und Designer verbinden sich auch per WLAN (Adresse steht am Gerät unter Menü → WLAN & Web)
 - **Update aus GitHub-Releases:** Mit WLAN prüft das Gerät kurz nach dem Verbinden und dann alle 12 h, ob es eine neue Version gibt. Installiert wird erst nach Bestätigung im Menü „Update“ (oben in den Einstellungen, dauert 2–4 Minuten). Schlägt es fehl, läuft die bisherige Firmware weiter.
-- **Wichtig:** Bis einschließlich 0.7.8 ging das Update am Gerät nicht (Fehler „Updater fehlt“). 0.7.9 deshalb einmal über den Loader installieren, danach klappt es am Gerät.
+- **Wichtig:** Bis einschließlich 0.7.11 brach das Update am Gerät ohne Meldung ab (das Gerät startete mit der alten Version neu). 0.7.12 deshalb einmal über den Loader installieren, danach klappt es am Gerät. Der Updater selbst wird nur über den Loader erneuert.
 
 ### Energie
 - Energiesparprofile:
