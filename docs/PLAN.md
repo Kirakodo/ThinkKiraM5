@@ -1,6 +1,6 @@
 # ThinkKira – Umsetzungsplan
 
-Stand: 27.11.2026 · Gerät: Elecrow ThinkNode M5 · Basis: `meshtastic/firmware` (Branch `develop`)
+Stand: 29.11.2026 (v0.7.9) · Gerät: Elecrow ThinkNode M5 · Basis: `meshtastic/firmware` (Branch `develop`)
 
 ## Grundsätze
 
@@ -79,6 +79,17 @@ Stand: 27.11.2026 · Gerät: Elecrow ThinkNode M5 · Basis: `meshtastic/firmware
 ### Phase 7 – Extras (umgesetzt 28.11.2026, v0.7.x)
 - SOS (Countdown, Notfall-Position alle 60 s), I²C-Sensoren über Meshtastic-Telemetrie (Bus SDA 2/SCL 1), Wecker über RTC.
 **Test:** SOS mit zweitem Gerät empfangen, BME280 anschließen, Wecker.
+
+#### Korrekturen und Ergänzungen 0.7.1–0.7.9
+- 7. Seite Kompass; Bildschirmschoner hell/dunkel; PSRAM genutzt; Vorgaben Licht immer, Töne aus, Auffrischen aus.
+- Navigation: Himmelsrichtung statt Grad, Tempo/Kurs aus der Strecke (ab 8 m), GPS alle 2 s beim Navigieren; Pause/Stopp nur bei laufender Navigation; Menü „Navigation zu …“ (Wegpunkt, Knoten, Route).
+- Routen: bis 12 mit Namen (je 40 Punkte), auf der Karten-Seite geplant, am Gerät nach Namen gewählt.
+- Karte am Gerät: Laufrichtungs-Pfeil, „Karte folgt“ immer/am Rand/nie.
+- Track: Abruf repariert (Datei wurde über das Ende gelesen → Hänger und Startproblem, 0.7.8), Tempo je Punkt auf der Webseite, Löschen von der Webseite.
+- Abgesicherter Start (Zweittaste beim Einschalten): löscht Ziel, Routen, Track.
+- Update am Gerät: Updater wurde bis 0.7.8 nicht erkannt (falscher Projektname), ab 0.7.9 behoben; Update steht oben in den Einstellungen.
+- Neue Standard-Menüs werden auf dem Gerät automatisch übernommen, selbst geänderte Seiten bleiben.
+- Webseiten erkennen einen Geräte-Neustart (Lebenszeichen `hb`) und trennen sauber, ohne selbst neu zu verbinden.
 
 ### Phase 8 – Webseite & Konfigurator
 - `web/` (Vite, statisch, relative Pfade): Projektseite, Flasher (`esp-web-tools`), Tab „Configurator“ (`@meshtastic/core`, Web Serial + Web Bluetooth), Backup/Restore, `web/EINBAU.md`.

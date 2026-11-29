@@ -2,16 +2,16 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, aufgebaut als Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.7.1 (Phasen 1–7 umgesetzt).** Meshtastic-Basis, Kira-Funk, eigene E-Ink-Oberfläche mit Designer, Navigation, Offline-Karten für Deutschland, Update per WLAN direkt aus GitHub-Releases, Energiesparprofile, SOS, Wecker und Umweltsensor (Kartendaten © OpenStreetMap-Mitwirkende, ODbL). Plan: [docs/PLAN.md](docs/PLAN.md)
+> **Stand: v0.7.9 (Phasen 1–7 umgesetzt).** Meshtastic-Basis, Kira-Funk, eigene E-Ink-Oberfläche mit Designer, Navigation mit Routen, Offline-Karten für Deutschland, Update per WLAN direkt aus GitHub-Releases, Energiesparprofile, SOS, Wecker und Umweltsensor (Kartendaten © OpenStreetMap-Mitwirkende, ODbL). Plan: [docs/PLAN.md](docs/PLAN.md)
 
-**Versionen:** `0.<Phase>.<Fix>`, z. B. 0.7.1 = Phase 7, erste Fehlerkorrektur.
+**Versionen:** `0.<Phase>.<Fix>`, z. B. 0.7.9 = Phase 7, neunte Korrektur. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
 ## Idee
 
 Das ThinkNode M5 ist ein kleines LoRa-Mesh-Gerät mit GPS und E-Ink-Display. ThinkKiraM5 behält die volle Meshtastic-Kompatibilität und ergänzt sie um:
 
-- eine **vereinfachte Bedienung** mit 6 Seiten und zwei Tasten,
-- **Navigation zu Wegpunkten** und Knoten mit Richtungspfeil,
+- eine **vereinfachte Bedienung** mit 7 Seiten und zwei Tasten,
+- **Navigation zu Wegpunkten**, Knoten und **Routen** mit Richtungspfeil und Kompass,
 - **Offline-Karten** direkt im Gerät (ohne SD-Karte),
 - **Loader, Konfigurator, Designer und Karte** im Browser,
 - **Updates per WLAN** direkt am Gerät.
@@ -22,10 +22,10 @@ Eigene Änderungen liegen getrennt vom Meshtastic-Code (`src/custom/`, eigene Pl
 
 | Bauteil | Details |
 |---|---|
-| Prozessor | ESP32-S3, 4 MB Flash, WLAN + Bluetooth 5 |
+| Prozessor | ESP32-S3, 4 MB Flash, 8 MB PSRAM (wird genutzt), WLAN + Bluetooth 5 |
 | Funk | LoRa SX1262, EU 868 MHz, bis 22 dBm, RP-SMA |
 | GPS | v1.0: Quectel L76K · v2.0: AG3352 (wird automatisch erkannt) |
-| Display | 1,54" E-Ink, 200 × 200, mit Hintergrundlicht |
+| Display | 1,54" E-Ink, 200 × 200, mit Licht (Helligkeit am Drehregler, Software schaltet nur an/aus) |
 | Sonstiges | RTC PCF8563, Buzzer, blaue und rote LED, 2 Tasten, GPS-Schalter |
 | Akku | 1200 mAh, USB-C |
 | Erweiterung | zweiter I²C-Bus für externe Sensoren (z. B. BME280) |
@@ -40,31 +40,39 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 - Funk-Statistik (RSSI/SNR, Paketzähler) und Reichweitentest
 
 ### Oberfläche
-- 6 Seiten, Menüs mit 2 Ebenen, Schnellantworten, Ausschalten
+- 7 Seiten (mit Kompass), Menüs mit 2 Ebenen, Schnellantworten, Ausschalten
+- Vorgaben ab Werk: Licht immer an, Töne aus, Auffrischen aus, Gerätename „ThinkKira xxxx“
+- Neue Standard-Menüs kommen mit Updates automatisch aufs Gerät. Seiten, deren Menü man im Designer selbst geändert hat, bleiben so.
 - Eigenes Startlogo und ThinkKira-Version auf dem Startbildschirm (Logo aus Bild erzeugen: `tools/logo/logo2xbm.py`)
 - Statuszeile oben frei einstellbar: Seitenname, Uhrzeit, Symbole für GPS, WLAN, Bluetooth, Akku, ungelesene Nachrichten, Knoten online, Funkmodus
 - Eigene „Tipps nach dem Start“ statt der Meshtastic-Tipps
 - **Auffrischen** (kurzes Schwarz-Weiß-Blinken gegen Schlieren) einstellbar: aus, selten, normal, oft, oder von Hand
-- **Bildschirmschoner** nach 1, 5, 15 oder 30 min ohne Tastendruck: Uhr, Logo, eigenes Bild, Bild mit Uhr, Infos oder eigener Text (z. B. Name und Telefonnummer)
+- **Bildschirmschoner** nach 1, 5, 15 oder 30 min ohne Tastendruck: Uhr, Logo, eigenes Bild, Bild mit Uhr, Infos oder eigener Text (z. B. Name und Telefonnummer), hell oder dunkel
 
 ### Uhrzeit
 - Zeitzone und Sommerzeit (automatisch nach EU-Regel, immer Winter- oder immer Sommerzeit), Vorgabe Deutschland
 - Uhr am Gerät von Hand stellen oder vom Konfigurator übernehmen
 
 ### GPS & Navigation
-- Kompass aus dem GPS-Kurs, Peilung und Entfernung zum Ziel
-- Bis zu 64 Wegpunkte, Ziel aus Wegpunkten oder Knoten, Ziel bleibt über Neustart erhalten
-- Navigationsseite mit Pfeil, Entfernung, Ankunftszeit und Ankunftssignal (Radius einstellbar)
-- Wegpunkte aus dem Mesh übernehmen, Track-Aufzeichnung
+- Kompass aus der Laufrichtung (kein Kompass-Chip nötig), Peilung und Entfernung zum Ziel
+- Bis zu 64 Wegpunkte, Ziel aus Wegpunkten, Knoten oder Routen, Ziel bleibt über Neustart erhalten
+- **Routen:** bis zu 12 Routen mit Namen und je 40 Punkten, auf der Webseite geplant. Das Gerät führt Punkt für Punkt in Luftlinie und schaltet am Punkt automatisch weiter.
+- Navigationsseite mit Pfeil, Himmelsrichtung, Tempo, Entfernung, Ankunftszeit und Ankunftssignal (Radius einstellbar)
+- Navigation **pausieren** und **stoppen** (nur sichtbar, wenn eine läuft)
+- Während Navigation, Track und auf Navigation/Kompass/Karte misst das GPS alle 2 s
+- Wegpunkte aus dem Mesh übernehmen, Track-Aufzeichnung (Punkt alle ≥ 10 s und ≥ 10 m)
+- **Abgesicherter Start:** Zweittaste beim Einschalten halten → Ziel, Routen und Track werden gelöscht (falls das Gerät wegen dieser Daten nicht startet)
 
 ### Offline-Karten
 - Vektorkarte (Straßen, Wege, Gewässer, Orte) im Flash, 3 Zoomstufen, Norden oben oder Laufrichtung, Verschieben, Wegpunkte und Ziel-Linie
+- Pfeil zeigt die eigene Laufrichtung. „Karte folgt“ einstellbar: immer, erst am Rand oder nie (Gerät und Konfigurator)
 - Fertige Karten: Detailkarten für Großstädte und Wandergebiete (z. B. Potsdam–Ludwigsfelde, Berlin, Harz, Rügen) und grobe Karten für ganz Deutschland (ca. 50 × 50 km je Feld), gebaut per GitHub Action aus OpenStreetMap-Daten (`tools/mapgen/`)
 - Eigene Karte für ein frei gewähltes Gebiet im Browser bauen (Bereich „Karte“)
 
 ### WLAN & Update
 - Konfigurator und Designer verbinden sich auch per WLAN (Adresse steht am Gerät unter Menü → WLAN & Web)
-- **Update aus GitHub-Releases:** Mit WLAN prüft das Gerät kurz nach dem Verbinden und dann alle 12 h, ob es eine neue Version gibt. Installiert wird erst nach Bestätigung im Menü „Update“ (dauert 2–4 Minuten). Schlägt es fehl, läuft die bisherige Firmware weiter.
+- **Update aus GitHub-Releases:** Mit WLAN prüft das Gerät kurz nach dem Verbinden und dann alle 12 h, ob es eine neue Version gibt. Installiert wird erst nach Bestätigung im Menü „Update“ (oben in den Einstellungen, dauert 2–4 Minuten). Schlägt es fehl, läuft die bisherige Firmware weiter.
+- **Wichtig:** Bis einschließlich 0.7.8 ging das Update am Gerät nicht (Fehler „Updater fehlt“). 0.7.9 deshalb einmal über den Loader installieren, danach klappt es am Gerät.
 
 ### Energie
 - Energiesparprofile:
@@ -91,14 +99,15 @@ Die Belegung lässt sich im Designer ändern. Im Schlafmodus weckt die Zweittast
 
 ### Seiten
 
-Die 6 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein.
+Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein.
 
 1. **Start**: Uhrzeit, Akku, GPS, Signal, Knoten online, ungelesene Nachrichten, aktuelles Ziel
 2. **Nachrichten**: Antworten mit Schnellantworten, neue Nachricht, Chats
-3. **Navigation**: Ziel wählen, Wegpunkt speichern, Track starten/stoppen
-4. **Karte**: Zoom, Verschieben, Wegpunkt setzen, Ausrichtung
+3. **Navigation**: „Navigation zu …“ (Wegpunkt, Knoten, Route), pausieren, stoppen, Wegpunkt speichern, Wegpunkte verwalten, Track starten/stoppen
+4. **Karte**: Zoom, Verschieben, Wegpunkt setzen, Ausrichtung, Karte folgt
 5. **Knoten**: Nachricht senden, als Ziel wählen, Favorit, Trace Route, Signal-Info
-6. **Einstellungen**: Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Update, Neustart, Ausschalten)
+6. **Einstellungen**: Update (ganz oben), Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Neustart, Ausschalten)
+7. **Kompass**: großer Kompass mit Ziel; Menü: Navigation zu …, pausieren, stoppen, zur Navigation, zur Karte, Wegpunkt speichern
 
 ## Webseite: Loader, Konfigurator, Designer, Karte
 
@@ -108,7 +117,7 @@ Die Seite holt Firmware **und** ihre eigenen Web-Dateien automatisch aus dem [ne
 
 ### Loader
 - **Firmware wählen:** neueste ThinkKira (empfohlen), ältere ThinkKira-Versionen, Original-Meshtastic fürs M5 (auch mit InkHUD-Anzeige) oder eine eigene `.bin` vom PC
-- Nach dem Flashen startet das Gerät selbst in die neue Firmware
+- Nach dem Flashen startet das Gerät selbst in die neue Firmware, der Loader gibt den Anschluss frei und setzt seine Anzeige zurück
 - **Gerät auslesen** (Chip, Speicher, installierte Firmware)
 - **Backup erstellen** (komplettes Flash als `.bin`) und **Backup zurückspielen**
 
@@ -121,14 +130,15 @@ Die Seite holt Firmware **und** ihre eigenen Web-Dateien automatisch aus dem [ne
 - **ThinkKira:** Funkmodus, Energiesparprofil, SOS-Einstellungen, Wecker & Erinnerungen, Uhr stellen
 - **Design-Datei** aus dem Designer ans Gerät übertragen oder vom Gerät herunterladen
 - **Karte laden:** Karte aus der Liste wählen (die Karte zur eigenen GPS-Position ist mit 📍 markiert) oder eigene `.tkm`-Datei wählen, Stück für Stück mit Quittung übertragen. Bricht die Übertragung ab, macht „Karte laden“ an derselben Stelle weiter.
-- **Fehlersuche:** Fehlerprotokoll zum Kopieren, Laufzeit und Grund des letzten Neustarts
+- **Fehlersuche:** Fehlerprotokoll zum Kopieren, Laufzeit und Grund des letzten Neustarts, Neustart-Protokoll (Tab ThinkKira)
+- **Neustart erkannt:** Startet das Gerät neu (z. B. nach dem Speichern), trennt der Konfigurator sauber. Danach selbst neu verbinden. Karte und Designer merken einen Neustart ebenfalls (ab Gerät 0.7.7).
 
 > **Tipp:** Hängt der Karten-Upload oder antwortet das Gerät nicht, Gerät neu starten (Taste lang drücken oder USB kurz trennen), neu verbinden, 10 Sekunden warten und nochmal „Karte laden“ drücken.
 
 ### Designer
 Läuft mit oder ohne Gerät, der Entwurf bleibt im Browser gespeichert.
 - Seitenreihenfolge, Startseite und Bausteine der Startseite
-- Menüs mit Untermenüs, Tastenbelegung, Schnellantworten
+- Menüs mit Untermenüs, „Standard für diese Seite“, Tastenbelegung (auch Doppelklick), Schnellantworten. Ältere Geräte bekommen automatisch ein Menü, das sie kennen.
 - Statuszeile mit Symbolen (links/rechts), mit Vorschau wie auf dem Gerät
 - „Tipps nach dem Start“
 - Bildschirmschoner: Art, Zeit, Text und eigenes Bild (wird aus einem Foto in Schwarz-Weiß umgewandelt)
@@ -138,7 +148,8 @@ Läuft mit oder ohne Gerät, der Entwurf bleibt im Browser gespeichert.
 ### Karte
 Deutschland-Karte (OpenStreetMap) im Browser.
 - **Wegpunkte** per Klick setzen, als GPX speichern/laden und mit dem Gerät austauschen (USB, Bluetooth, WLAN)
-- **Track** vom Gerät oder aus einer GPX-Datei anzeigen: Start, Ende, Strecke, Dauer, Uhrzeit jedes Punkts, mit Regler
+- **Routen planen:** mehrere Routen mit Namen anlegen, Punkte per Klick setzen, verschieben, umsortieren; eine oder alle aufs Gerät laden, vom Gerät holen, auf dem Gerät löschen, als GPX speichern
+- **Track** vom Gerät oder aus einer GPX-Datei anzeigen: Start, Ende, Strecke, Dauer, Uhrzeit jedes Punkts, mit Regler; geschätztes Tempo je Punkt, Bewegungszeit, Ø- und Höchsttempo; Track im Gerät löschen
 - **Eigene Offline-Karte:** Ecke 1 und Ecke 2 anklicken, Ecken und Seiten verschieben (höchstens etwa 80 × 90 km), „Karte bauen“ (höchstens 700 KB), Datei speichern und im Konfigurator aufs Gerät laden
 
 ## Roadmap
@@ -160,7 +171,7 @@ Deutschland-Karte (OpenStreetMap) im Browser.
 1. In Chrome oder Edge am PC öffnen: **https://devsven.de/Key/ThinkKira** → Tab **Loader**
 2. ThinkNode M5 per USB-C anschließen.
 3. Beim ersten Wechsel auf ThinkKira „Gerät vorher komplett löschen“ angehakt lassen.
-4. **„Firmware installieren“** klicken, Port wählen, warten bis „Fertig!“ erscheint.
+4. **„Installieren / Aktualisieren“** klicken, Port wählen, warten bis „Fertig!“ erscheint.
 5. Einstellungen danach im Tab **Konfigurator** (USB oder Bluetooth).
 
 ### Firmware-Dateien direkt
