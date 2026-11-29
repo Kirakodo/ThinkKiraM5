@@ -67,7 +67,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 ### Offline-Karten
 - Vektorkarte (Straßen, Wege, Gewässer, Orte) im Flash, 3 Zoomstufen, Norden oben oder Laufrichtung, Verschieben, Wegpunkte und Ziel-Linie
 - Pfeil zeigt die eigene Laufrichtung. „Karte folgt“ einstellbar: immer, erst am Rand oder nie (Gerät und Konfigurator)
-- Fertige Karten: Detailkarten für Großstädte und Wandergebiete (z. B. Potsdam–Ludwigsfelde, Berlin, Harz, Rügen) und Karten für ganz Deutschland, gebaut per GitHub Action aus OpenStreetMap-Daten (`tools/mapgen/`). Alle enthalten alle Straßen und Wege (auch Feld-, Wander- und Radwege); passt ein Gebiet nicht in 700 KB, wird es in Teilkarten geteilt
+- Fertige Karten: Detailkarten für Großstädte und Wandergebiete (z. B. Potsdam–Ludwigsfelde, Berlin, Harz, Rügen) und eine Übersicht für ganz Deutschland (ca. 50 × 50 km je Feld), gebaut per GitHub Action aus OpenStreetMap-Daten (`tools/mapgen/`). Zusätzlich Karten „Alle Wege“ (ab 0.8.2) mit allen Straßen und Wegen (auch Feld-, Wander- und Radwege), dafür in kleinere Teilkarten geteilt. Die Auswahl ist nach Art und Region gruppiert
 - Eigene Karte für ein frei gewähltes Gebiet im Browser bauen (Bereich „Karte“). Inhalte per Haken wählbar (Standard: alles), die Größe wird sofort angezeigt
 - Wohnstraßen sind ab 0.8.2 in jeder Zoomstufe zu sehen
 

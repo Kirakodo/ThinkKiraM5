@@ -6,9 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "nur diese Karten neu bauen (Namen mit Komma, leer = alle)"
+        description: "nur diese Karten neu bauen (Namen mit Komma, „regionen“ = alle Detailregionen, „raster“ = alle Rasterfelder, leer = alle)"
         default: ""
         required: false
+      voll:
+        description: "Zusatzkarten mit allen Straßen und Wegen bauen (voll-…, bei Bedarf geteilt); die bestehenden Karten bleiben"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,33 +38,36 @@ jobs:
       - name: Karten bauen
         env:
           ONLY: ${{ github.event.inputs.only }}
+          VOLL: ${{ github.event.inputs.voll }}
         run: |
           python3 - <<'EOF'
           import json, os
           r = json.load(open("tools/mapgen/regions-de.json", encoding="utf-8"))
           only = {x.strip() for x in os.environ.get("ONLY", "").split(",") if x.strip()}
           if only:
-              r = [x for x in r if x["name"] in only]
+              r = [x for x in r if x["name"] in only or x.get("kind", "region") + ("en" if x.get("kind", "region") == "region" else "") in only]
           json.dump(r, open("regions.json", "w"), ensure_ascii=False)
           print(len(r), "Regionen")
           EOF
-          python3 tools/mapgen/batch.py --pbf filtered.osm.pbf --regions regions.json --out karten
+          python3 tools/mapgen/batch.py --pbf filtered.osm.pbf --regions regions.json --out karten ${{ github.event.inputs.voll == 'true' && '--all' || '' }}
           ls karten/*.tkm | wc -l
       - name: Verzeichnis zusammenführen (bei Teil-Neubau)
-        if: ${{ github.event.inputs.only != '' }}
+        if: ${{ github.event.inputs.only != '' || github.event.inputs.voll == 'true' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ONLY: ${{ github.event.inputs.only }}
+          VOLL: ${{ github.event.inputs.voll }}
         run: |
           gh release download karten -p karten.json -O old.json || echo '{"maps":[]}' > old.json
           python3 - <<'EOF'
           import json
           old, new = json.load(open("old.json")), json.load(open("karten/karten.json"))
           import os, re
-          only = [x.strip() for x in os.environ.get("ONLY", "").split(",") if x.strip()]
-          # alte Einträge der neu gebauten Regionen weg (auch Teilkarten <name>-1, -2 …)
-          gone = lambda n: any(n == r or re.fullmatch(re.escape(r) + r"-\d+", n) for r in only)
-          new["maps"] = sorted([m for m in old["maps"] if not gone(m["name"])] + new["maps"], key=lambda x: (x["kind"] != "region", x.get("group", ""), x["title"]))
+          built = [x["name"] for x in json.load(open("regions.json"))]
+          pre = "voll-" if os.environ.get("VOLL") == "true" else ""
+          # alte Einträge der neu gebauten Regionen weg (bei vollen Karten auch die Teilkarten voll-<name>-1, -2 …)
+          gone = lambda n: any(n == pre + r or re.fullmatch(re.escape(pre + r) + r"-\d+", n) for r in built)
+          new["maps"] = sorted([m for m in old["maps"] if not gone(m["name"])] + new["maps"], key=lambda x: ({"full": 0, "region": 1}.get(x["kind"], 2), x.get("group", ""), x["title"]))
           json.dump(new, open("karten/karten.json", "w"), ensure_ascii=False, indent=1)
           EOF
       - name: An Release „karten“ hängen

@@ -21,6 +21,7 @@ ap.add_argument("--pbf", required=True)
 ap.add_argument("--regions", required=True)
 ap.add_argument("--out", default="karten")
 ap.add_argument("--chunk", type=int, default=3, help="Regionen je osmium-Durchlauf (je Auszug ca. 2 GB Speicher)")
+ap.add_argument("--all", action="store_true", help="Zusatzkarten „voll-…“ mit allen Straßen und Wegen (bei Bedarf geteilt) statt der Standardkarten")
 ap.add_argument("--min-objects", type=int, default=300, help="Regionen mit weniger OSM-Objekten auslassen (Meer, Ausland)")
 a = ap.parse_args()
 
@@ -45,9 +46,10 @@ for i in range(0, len(regions), a.chunk):
         gj = os.path.join(work, r["name"] + ".geojsonseq")
         subprocess.run(["osmium", "export", "-f", "geojsonseq", "--overwrite", "-o", gj, pbf], check=True, stderr=subprocess.DEVNULL)
         info = os.path.join(work, r["name"] + ".info.json")
-        tkm = os.path.join(a.out, r["name"] + ".tkm")
+        tkm = os.path.join(a.out, ("voll-" if a.all else "") + r["name"] + ".tkm")
         cmd = [sys.executable, os.path.join(HERE, "mapgen.py"), "--geojson", gj, "--bbox", ",".join(str(x) for x in r["bbox"]),
-               "--budget", str(r.get("budget", 700)), "--all", "--out", tkm, "--info", info]
+               "--budget", str(r.get("budget", 700)), "--out", tkm, "--info", info]
+        cmd += ["--all"] if a.all else ["--min-level", str(r.get("minLevel", 1))]
         res = subprocess.run(cmd, capture_output=True, text=True)
         os.remove(pbf)
         os.remove(gj)
@@ -63,22 +65,24 @@ for i in range(0, len(regions), a.chunk):
             failed.append(r["name"])
             continue
         if inf["objects"] < a.min_objects:
-            for pt in inf["parts"]:
+            for pt in inf.get("parts", [{"file": os.path.basename(r["name"] + ".tkm")}]):
                 os.remove(os.path.join(a.out, pt["file"]))
             print(f"– {r['name']}: leer, ausgelassen", flush=True)
             continue
+        if not a.all:  # Standardkarte wie bisher: eine Datei, höchste passende Detailstufe
+            title = r.get("title") or ("Umgebung " + " / ".join(inf["places"][:2]) if inf["places"] else r["name"])
+            index.append({"name": r["name"], "title": title, "kind": r.get("kind", "region"), "bbox": r["bbox"], "level": inf["level"], "bytes": inf["bytes"]})
+            print(f"✓ {r['name']}: {title}, Stufe {inf['level']}, {inf['bytes'] // 1024} KB", flush=True)
+            continue
         parts = inf["parts"]
-        for pt in parts:
+        group = r.get("title") or ("Umgebung " + " / ".join(inf["places"][:2]) if inf["places"] else r["name"])
+        for k, pt in enumerate(parts, 1):
             pl = pt["places"]
-            if r.get("title"):
-                title = r["title"] + (" – " + pl[0] if len(parts) > 1 and pl else (f" (Teil {parts.index(pt) + 1})" if len(parts) > 1 else ""))
-            else:
-                title = "Umgebung " + " / ".join(pl[:2]) if pl else pt["file"][:-4]
-            index.append({"name": pt["file"][:-4], "title": title, "kind": r.get("kind", "region"), "group": r.get("title") or r["name"],
-                          "bbox": pt["bbox"], "level": 3, "bytes": pt["bytes"]})
-        print(f"✓ {r['name']}: {len(parts)} Karte(n), {sum(p['bytes'] for p in parts) // 1024} KB", flush=True)
+            title = group if len(parts) == 1 else group + " – " + (pl[0] if pl else f"Teil {k}")
+            index.append({"name": pt["file"][:-4], "title": title, "kind": "full", "group": group, "bbox": pt["bbox"], "level": 3, "bytes": pt["bytes"]})
+        print(f"✓ {r['name']}: {len(parts)} Karte(n) mit allen Wegen, {sum(p['bytes'] for p in parts) // 1024} KB", flush=True)
 
-index.sort(key=lambda x: (x["kind"] != "region", x["group"], x["title"]))
+index.sort(key=lambda x: ({"full": 0, "region": 1}.get(x["kind"], 2), x.get("group", ""), x["title"]))
 json.dump({"version": 2, "license": "Kartendaten © OpenStreetMap-Mitwirkende, ODbL", "maps": index},
           open(os.path.join(a.out, "karten.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"{len(index)} Karten, {len(failed)} fehlgeschlagen: {', '.join(failed)}")

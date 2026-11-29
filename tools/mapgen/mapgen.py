@@ -363,7 +363,7 @@ def main():
             info.append({"file": os.path.basename(fn), "bbox": [round(x, 4) for x in pb], "level": 3, "tol": tol, "bytes": len(out), "places": top_places(sub, pb)})
         if a.info:
             with open(a.info, "w", encoding="utf-8") as f:
-                json.dump({"parts": info, "objects": len(data["elements"])}, f, ensure_ascii=False)
+                json.dump({"parts": info, "objects": len(data["elements"]), "places": top_places(data, bbox)}, f, ensure_ascii=False)
         print(f"Fertig: {len(parts)} Karte(n). Daten © OpenStreetMap-Mitwirkende (ODbL).")
         return
     best = None

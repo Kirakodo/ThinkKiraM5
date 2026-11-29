@@ -384,7 +384,8 @@ function mapForPosition(list) {
   const lat = p.latitudeI * 1e-7,
     lon = p.longitudeI * 1e-7;
   const hits = list.filter((m) => lat >= m.bbox[0] && lat <= m.bbox[2] && lon >= m.bbox[1] && lon <= m.bbox[3]);
-  hits.sort((a, b) => (a.kind !== "region") - (b.kind !== "region") || (a.bbox[2] - a.bbox[0]) * (a.bbox[3] - a.bbox[1]) - (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]));
+  const rank = (m) => ({ full: 0, region: 1 })[m.kind] ?? 2;
+  hits.sort((a, b) => rank(a) - rank(b) || (a.bbox[2] - a.bbox[0]) * (a.bbox[3] - a.bbox[1]) - (b.bbox[2] - b.bbox[0]) * (b.bbox[3] - b.bbox[1]));
   return hits[0] ?? null;
 }
 
@@ -395,17 +396,20 @@ function mapPicker() {
   if (!state.mapPick || !list.some((m) => m.name === state.mapPick)) state.mapPick = (here ?? list[0]).name;
   const sel = el("select", { class: "form-select form-select-sm mb-2", "aria-label": "Karte", onchange: (e) => (state.mapPick = e.target.value) });
   const kb = (m) => (m.bytes ? " (" + Math.round(m.bytes / 1024) + " KB)" : "");
-  // ab Karten-Verzeichnis 2: Teilkarten einer Region mit „group“ – je Detailregion eine Gruppe, das Raster in einer
+  // Gruppen: Karten mit allen Wegen (je Region), Detailkarten, grobe Übersicht; Detailstufe steht hinter dem Namen
+  const DETAIL = ["", "nur Hauptstraßen", "Straßen und Feldwege", "alle Wege"];
   const groups = [];
   const byGroup = new Map();
   for (const m of list) {
-    const label = m.kind === "region" ? (m.group ?? "Detailkarten (Städte und Wandergebiete)") : "Ganz Deutschland";
+    const label =
+      m.kind === "full" ? "Alle Wege: " + (m.group ?? "weitere") : m.kind === "region" ? "Städte und Wandergebiete (größer, weniger Wege)" : "Ganz Deutschland, Übersicht (ca. 50 × 50 km)";
     if (!byGroup.has(label)) groups.push([label, byGroup.set(label, []).get(label)]);
     byGroup.get(label).push(m);
   }
+  groups.sort((a, b) => b[0].startsWith("Alle Wege") - a[0].startsWith("Alle Wege")); // Karten mit allen Wegen zuerst
   for (const [label, ms] of groups) {
     const g = el("optgroup", { label });
-    for (const m of ms) g.append(el("option", { value: m.name }, (here && m.name === here.name ? "📍 " : "") + m.title + kb(m)));
+    for (const m of ms) g.append(el("option", { value: m.name }, (here && m.name === here.name ? "📍 " : "") + m.title + (m.kind !== "full" && DETAIL[m.level] ? " – " + DETAIL[m.level] : "") + kb(m)));
     sel.append(g);
   }
   sel.value = state.mapPick;
@@ -1196,7 +1200,7 @@ function kiraBoxes() {
               )
             : null,
         ),
-    hint("Übertragung per USB dauert einige Minuten. Alle Karten enthalten alle Straßen und Wege (Feld-, Wander- und Radwege). Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
+    hint("Übertragung per USB dauert einige Minuten. Karten unter „Alle Wege“ enthalten alle Straßen und Wege (auch Feld-, Wander- und Radwege) und sind dafür kleiner. Die anderen decken mehr Fläche ab, mit weniger Wegen. Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
   );
   // Energiesparprofil (E|profil|akku|lädt)
   const en = state.energy;

@@ -13127,8 +13127,11 @@ function rg() {
 function ig(e) {
 	let t = K.nodes.get(K.myNodeNum)?.position;
 	if (!t?.latitudeI) return null;
-	let n = t.latitudeI * 1e-7, r = t.longitudeI * 1e-7, i = e.filter((e) => n >= e.bbox[0] && n <= e.bbox[2] && r >= e.bbox[1] && r <= e.bbox[3]);
-	return i.sort((e, t) => (e.kind !== "region") - (t.kind !== "region") || (e.bbox[2] - e.bbox[0]) * (e.bbox[3] - e.bbox[1]) - (t.bbox[2] - t.bbox[0]) * (t.bbox[3] - t.bbox[1])), i[0] ?? null;
+	let n = t.latitudeI * 1e-7, r = t.longitudeI * 1e-7, i = e.filter((e) => n >= e.bbox[0] && n <= e.bbox[2] && r >= e.bbox[1] && r <= e.bbox[3]), a = (e) => ({
+		full: 0,
+		region: 1
+	})[e.kind] ?? 2;
+	return i.sort((e, t) => a(e) - a(t) || (e.bbox[2] - e.bbox[0]) * (e.bbox[3] - e.bbox[1]) - (t.bbox[2] - t.bbox[0]) * (t.bbox[3] - t.bbox[1])), i[0] ?? null;
 }
 function ag() {
 	rg();
@@ -13138,15 +13141,21 @@ function ag() {
 		class: "form-select form-select-sm mb-2",
 		"aria-label": "Karte",
 		onchange: (e) => K.mapPick = e.target.value
-	}), r = (e) => e.bytes ? " (" + Math.round(e.bytes / 1024) + " KB)" : "", i = [], a = /* @__PURE__ */ new Map();
+	}), r = (e) => e.bytes ? " (" + Math.round(e.bytes / 1024) + " KB)" : "", i = [
+		"",
+		"nur Hauptstraßen",
+		"Straßen und Feldwege",
+		"alle Wege"
+	], a = [], o = /* @__PURE__ */ new Map();
 	for (let t of e) {
-		let e = t.kind === "region" ? t.group ?? "Detailkarten (Städte und Wandergebiete)" : "Ganz Deutschland";
-		a.has(e) || i.push([e, a.set(e, []).get(e)]), a.get(e).push(t);
+		let e = t.kind === "full" ? "Alle Wege: " + (t.group ?? "weitere") : t.kind === "region" ? "Städte und Wandergebiete (größer, weniger Wege)" : "Ganz Deutschland, Übersicht (ca. 50 × 50 km)";
+		o.has(e) || a.push([e, o.set(e, []).get(e)]), o.get(e).push(t);
 	}
-	for (let [e, a] of i) {
-		let i = U("optgroup", { label: e });
-		for (let e of a) i.append(U("option", { value: e.name }, (t && e.name === t.name ? "📍 " : "") + e.title + r(e)));
-		n.append(i);
+	a.sort((e, t) => t[0].startsWith("Alle Wege") - e[0].startsWith("Alle Wege"));
+	for (let [e, o] of a) {
+		let a = U("optgroup", { label: e });
+		for (let e of o) a.append(U("option", { value: e.name }, (t && e.name === t.name ? "📍 " : "") + e.title + (e.kind !== "full" && i[e.level] ? " – " + i[e.level] : "") + r(e)));
+		n.append(a);
 	}
 	return n.value = K.mapPick, U("div", {}, n, t ? U("div", { class: "small text-muted mb-2" }, "📍 = passt zur aktuellen Position des Geräts") : null);
 }
@@ -13805,7 +13814,7 @@ function Pg() {
 	}, "primary", "fa-map"), Y("Kartendatei wählen …", async () => {
 		let e = await zh(".tkm");
 		e && await lg(new Uint8Array(await e.arrayBuffer()), e.name);
-	}, "outline-secondary", "fa-folder-open"), l ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, K.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(K.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Alle Karten enthalten alle Straßen und Wege (Feld-, Wander- und Radwege). Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), f = K.energy, ee;
+	}, "outline-secondary", "fa-folder-open"), l ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, K.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(K.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Karten unter „Alle Wege“ enthalten alle Straßen und Wege (auch Feld-, Wander- und Radwege) und sind dafür kleiner. Die anderen decken mehr Fläche ab, mit weniger Wegen. Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), f = K.energy, ee;
 	if (e && f) {
 		let e = [
 			[
