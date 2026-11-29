@@ -101,7 +101,7 @@ Die Belegung lässt sich im Designer ändern. Im Schlafmodus weckt die Zweittast
 
 Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein.
 
-1. **Start**: Uhrzeit, Akku, GPS, Signal, Knoten online, ungelesene Nachrichten, aktuelles Ziel
+1. **Start**: Standard: Uhr groß, Akku, GPS-Status, letztes Signal, Position, Ziel und Entfernung (im Designer änderbar; weitere Bausteine: Knoten online, Nachrichten, Funkmodus, Umweltsensor)
 2. **Nachrichten**: Antworten mit Schnellantworten, neue Nachricht, Chats
 3. **Navigation**: „Navigation zu …“ (Wegpunkt, Knoten, Route), pausieren, stoppen, Wegpunkt speichern, Wegpunkte verwalten, Track starten/stoppen
 4. **Karte**: Zoom, Verschieben, Wegpunkt setzen, Ausrichtung, Karte folgt

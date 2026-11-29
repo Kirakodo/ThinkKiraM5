@@ -68,7 +68,7 @@ export const MAX_LEN = 169;
 export const DEFAULT_UI = {
   order: "0126345",
   pages: 127,
-  start: "cbtgsknm",
+  start: "cbgspt",
   replies: ["OK", "Ja", "Nein", "Bin unterwegs", "Komme gleich", "Alles gut", "Wo bist du?", "Brauche Hilfe"],
   keys: DEFAULT_KEYS,
   bar: DEFAULT_BAR,

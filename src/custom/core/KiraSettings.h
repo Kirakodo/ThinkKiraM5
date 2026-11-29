@@ -22,7 +22,7 @@ struct Settings {
     uint8_t pages = 0x7F;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass)
     // Designer (Konfigurator): Reihenfolge der Seiten als Ziffern 0–5, Bausteine der Startseite, Schnellantworten
     char order[8] = "0126345"; // Seitenreihenfolge, Ziffern 0–6 (6 = Kompass)
-    char start[12] = "cbtgsknm"; // c Uhr, b Akku, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus, p Position
+    char start[12] = "cbgspt";  // c Uhr, b Akku, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus, p Position
     uint16_t arrive = 20; // Ankunftsradius in m
     uint8_t mapFollow = 0; // Karte folgt der Position: 0 immer, 1 erst am Rand, 2 nie (nur per Menü)
     // SOS: Countdown (s), Wiederholung (s), Kanal, Text vor der Position

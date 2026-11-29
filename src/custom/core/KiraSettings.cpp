@@ -33,8 +33,11 @@ static void parseLine(char *s)
         current.pages = (uint8_t)(atoi(val) | 0x21); // Start und Einstellungen immer an
     else if (!strcmp(key, "order"))
         setOrder(val);
-    else if (!strcmp(key, "start"))
-        setStart(val);
+    else if (!strcmp(key, "start")) {
+        // frühere Standard-Startseiten (nie selbst geändert) bekommen den neuen Standard
+        if (strcmp(val, "cbtgsknm") && strcmp(val, "cbgsknm"))
+            setStart(val);
+    }
     else if (!strcmp(key, "replies"))
         setReplies(val);
     else if (!strcmp(key, "mapfollow"))
