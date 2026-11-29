@@ -8,6 +8,7 @@
 #include "GPS.h"
 #ifdef THINKKIRA
 #include "custom/core/KiraGps.h"
+#include "GeoCoord.h"
 #endif
 #include "GPSLog.h"
 #include "GpioLogic.h"
@@ -2531,6 +2532,45 @@ bool GPS::lookForLocation()
         return false;
     }
 
+#ifdef THINKKIRA
+    // ThinkKira: schwache Fixe (z. B. kurz nach dem Standby) bis 60 s verwerfen; Sprünge > 500 m, die schneller als
+    // 250 km/h wären, erst nach 5 übereinstimmenden Fixen übernehmen
+    {
+        static uint32_t weakSince = 0, lastOkMs = 0;
+        static int32_t candLat = 0, candLon = 0;
+        static uint8_t candN = 0;
+        const int32_t lat = toDegInt(loc.lat), lon = toDegInt(loc.lng);
+        const uint32_t sats = reader.satellites.isValid() ? reader.satellites.value() : 99;
+        if (reader.hdop.value() > 500 || sats < 5) {
+            if (!weakSince)
+                weakSince = millis() | 1;
+            if (millis() - weakSince < 60000) {
+                LOG_DEBUG("[Kira] GPS: schwacher Fix verworfen (HDOP %u, Sats %u)", reader.hdop.value(), sats);
+                return false;
+            }
+        } else
+            weakSince = 0;
+        if (hasValidLocation && (p.latitude_i || p.longitude_i) && lastOkMs) {
+            const float d = GeoCoord::latLongToMeter(p.latitude_i * 1e-7, p.longitude_i * 1e-7, lat * 1e-7, lon * 1e-7);
+            const float maxD = (millis() - lastOkMs) / 1000.0f * 70.0f; // 70 m/s = 250 km/h
+            if (d > 500 && d > maxD) {
+                if (candN && GeoCoord::latLongToMeter(candLat * 1e-7, candLon * 1e-7, lat * 1e-7, lon * 1e-7) < 100)
+                    candN++;
+                else {
+                    candLat = lat;
+                    candLon = lon;
+                    candN = 1;
+                }
+                if (candN < 5) {
+                    LOG_WARN("[Kira] GPS: Sprung %d m verworfen (%u/5)", (int)d, candN);
+                    return false;
+                }
+            }
+        }
+        candN = 0;
+        lastOkMs = millis();
+    }
+#endif
     p.latitude_i = toDegInt(loc.lat);
     p.longitude_i = toDegInt(loc.lng);
 

@@ -60,7 +60,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 - Navigationsseite mit Pfeil, Himmelsrichtung, Tempo, Entfernung, Ankunftszeit und Ankunftssignal (Radius einstellbar)
 - Navigation **pausieren** und **stoppen** (nur sichtbar, wenn eine läuft)
 - Während Navigation, Track und auf Navigation/Kompass/Karte misst das GPS alle 2 s
-- Zwischen zwei Messungen bleibt das GPS im Standby (nicht stromlos): Der nächste Fix kommt nach wenigen Sekunden statt nach ~20 s. Nicht genutzte Meshtastic-Module (Audio, Paxcounter, Reichweitentest, Store & Forward, ATAK, Fern-GPIO u. a.) sind nicht eingebaut (ab 0.8.0).
+- Zwischen zwei Messungen bleibt das GPS im Standby (nicht stromlos): Der nächste Fix kommt nach wenigen Sekunden statt nach ~20 s. Nicht genutzte Meshtastic-Module (Audio, Paxcounter, Reichweitentest, Store & Forward, ATAK, Fern-GPIO u. a.) sind nicht eingebaut (ab 0.8.0). Ab 0.8.1 verwirft das Gerät ungenaue Fixe (HDOP > 5 oder unter 5 Satelliten, bis 60 s lang) und unplausible Sprünge (> 500 m, schneller als 250 km/h).
 - Wegpunkte aus dem Mesh übernehmen, Track-Aufzeichnung (Punkt alle ≥ 10 s und ≥ 10 m)
 - **Abgesicherter Start:** Zweittaste beim Einschalten halten → Ziel, Routen und Track werden gelöscht (falls das Gerät wegen dieser Daten nicht startet)
 
