@@ -24,14 +24,13 @@ import {
 } from "./designer.js";
 import { menuToText, parseMenu, menusForVersion } from "./menu-model.js";
 import { KiraLink, cleanHost } from "./live.js";
-import { deviceBar, barButton } from "./devicebar.js";
+import { deviceBar, barButton, showMsg } from "./devicebar.js";
 
 const KEY = "thinkkira-design";
 let root,
   d,
   preview = 0,
-  previewMenu = false,
-  msgTimer;
+  previewMenu = false;
 
 // ---------- Live-Verbindung zum Gerät ----------
 const live = {
@@ -275,12 +274,7 @@ function save() {
   } catch {}
 }
 
-function msg(text, bad = false) {
-  const t = root.querySelector(".tk-msg");
-  t.replaceChildren(el("div", { class: "alert py-2 mb-3 " + (bad ? "alert-danger" : "alert-success") }, text));
-  clearTimeout(msgTimer);
-  msgTimer = setTimeout(() => t.replaceChildren(), 5000);
-}
+const msg = (text, bad = false) => showMsg(text, bad);
 
 function render() {
   const view = designerView({
@@ -310,7 +304,6 @@ function render() {
   root.replaceChildren(
     el("p", { class: "text-muted" }, "Hier stellst du die Oberfläche des ThinkKira ein, mit oder ohne Gerät. Der Entwurf bleibt in diesem Browser gespeichert."),
     liveBar(),
-    root.querySelector(".tk-msg") ?? el("div", { class: "tk-msg" }), // Meldung bleibt beim Neuzeichnen stehen
     view,
   );
 }

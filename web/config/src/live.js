@@ -154,6 +154,19 @@ export class KiraLink {
           if (text !== "hb") this.onText(text);
         }
       });
+      // andere Knoten (für die Karte): Name und Position
+      this.nodes = new Map();
+      this.myNode = 0;
+      device.events.onMyNodeInfo.subscribe((i) => (this.myNode = i.myNodeNum));
+      device.events.onNodeInfoPacket.subscribe((n) => {
+        this.nodes.set(n.num, { ...this.nodes.get(n.num), ...n });
+        this.onNodes?.();
+      });
+      device.events.onPositionPacket.subscribe((p) => {
+        const n = this.nodes.get(p.from) ?? { num: p.from };
+        this.nodes.set(p.from, { ...n, position: p.data, lastHeard: Math.floor(Date.now() / 1000) });
+        this.onNodes?.();
+      });
       device.events.onDeviceStatus.subscribe((s) => {
         if (s === CONFIGURED && !this.ready) {
           this.ready = true;

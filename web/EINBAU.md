@@ -40,8 +40,7 @@ Inhalt der Karte **`Konfigurator.php`** in `SUBPAGES/keylink/ThinkKira/`:
 - Startet von selbst, sobald `<div id="tk-config">` da ist. Alle CSS-Klassen beginnen mit `tk-`.
 - Verbindung per **USB (Web Serial)** oder **Bluetooth (Web Bluetooth)**: nur HTTPS, Chrome/Edge (Bluetooth auch Android-Chrome).
 - Seiten: Gerät & Name · Kanäle · Funk (LoRa) · Position & GPS · Energie · WLAN · Bluetooth · Anzeige · Sicherheit ·
-  alle Module (MQTT, Telemetrie/Sensoren, Buzzer & LEDs, …) · Wegpunkte (senden, GPX-Import/Export) · Schnellantworten ·
-  ThinkKira-Funktionen (werden mit den Firmware-Phasen freigeschaltet) · System (Backup/Restore, Neustart, Werkseinstellungen).
+  Nachrichten · Knoten · Kira-Funk · Module · Schnellantworten · SOS & Wecker · Offline-Karte · System (Backup/Restore, Neustart, Werkseinstellungen).
 - Alles auf Deutsch.
 
 ## Designer (eigener Tab, Karte `Designer.php`)
@@ -68,15 +67,23 @@ Deutschland-Karte (OpenStreetMap) mit Wegpunkten, GPX, Track-Anzeige und eigener
 <script type="module" src="/_scripts/php/keylink/thinkkira/firmware.php?asset=thinkkira-map.js"></script>
 ```
 
+## Übersicht (Tab „Übersicht“)
+
+Funktionen, Bilder der Bildschirme, kurze Anleitung und aktuelle Version (aus dem Release).
+
+```html
+<div id="tk-overview" data-firmware="/_scripts/php/keylink/thinkkira/firmware.php"></div>
+<script type="module" src="/_scripts/php/keylink/thinkkira/firmware.php?asset=thinkkira-overview.js"></script>
+```
+
+- `firmware.php` muss neu hochgeladen werden (neue erlaubte Datei `thinkkira-overview.js`).
+
 ## Erlaubte Dateien in `firmware.php`
-`?asset=` `manifest.json` · `thinkkira-m5.factory.bin` · `thinkkira-m5.bin` · `thinkkira-loader.js` · `thinkkira-loader.css` · `thinkkira-config.js` · `thinkkira-config.css` · `thinkkira-designer.js` · `thinkkira-map.js`
+`?asset=` `manifest.json` · `thinkkira-m5.factory.bin` · `thinkkira-m5.bin` · `thinkkira-loader.js` · `thinkkira-loader.css` · `thinkkira-config.js` · `thinkkira-config.css` · `thinkkira-designer.js` · `thinkkira-map.js` · `thinkkira-overview.js`
 
 ## Updates
 Alles kommt aus `https://github.com/Kirakodo/ThinkKiraM5/releases/latest`. Neues Release = Seite aktuell, auf dem Server ist nichts zu tun.
 Nur wenn sich `firmware.php` selbst ändert, muss sie neu hochgeladen werden.
-
-## Übersicht
-Kurzbeschreibung, Funktionen und Download-Link: Texte aus der README (Abschnitte „Idee“, „Geplante Funktionen“, „Bedienung“).
 
 ## Design
 

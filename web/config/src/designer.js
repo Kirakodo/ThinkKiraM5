@@ -346,7 +346,7 @@ function shownLabel(e) {
   return e.label || ACTIONS[e.action][1];
 }
 
-function drawPreview(canvas, d, pageIdx, menu) {
+export function drawPreview(canvas, d, pageIdx, menu) {
   const s = 2; // 200×200 doppelt groß
   const c = canvas.getContext("2d");
   c.setTransform(s, 0, 0, s, 0, 0);

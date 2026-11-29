@@ -8,7 +8,7 @@ import { ESPLoader, Transport } from "esptool-js";
 import { el, fehlerText, deFehler } from "./form.js";
 import { readBootInfo, readRuntimeInfo } from "./deviceinfo.js";
 import { closePort } from "./serial.js";
-import { deviceBar } from "./devicebar.js";
+import { deviceBar, showMsg } from "./devicebar.js";
 
 let root, fw, manifest;
 let busy = false;
@@ -21,6 +21,7 @@ function setStatus(text, kind = "") {
   const cls = { ok: "alert alert-success", bad: "alert alert-danger" }[kind] || "text-muted";
   ui.status.className = "mt-3 mb-0 " + cls;
   ui.status.textContent = text;
+  if (kind === "ok" || kind === "bad") showMsg(text, kind === "bad"); // Ergebnis zusätzlich wie überall unten rechts
 }
 function setProgress(pct, done = false) {
   ui.progress.classList.toggle("d-none", pct <= 0);
@@ -62,11 +63,13 @@ function showInfo(sections, append = false) {
   );
   const save = el("button", { type: "button", class: "btn btn-sm btn-outline-secondary mt-3", onclick: saveInfo }, el("i", { class: "fas fa-file-download me-1" }), "Infos als Datei speichern");
   ui.info.replaceChildren(el("h6", { class: "fw-bold mt-4" }, "Geräte-Infos"), el("div", { class: "row g-3" }, ...cards), save);
+  renderBar();
 }
 // Nach Update/Neustart: alte Geräte-Infos und Fortschritt weg, damit nichts mehr nach „verbunden“ aussieht
 function resetView() {
   lastInfo = [];
   ui.info.replaceChildren();
+  renderBar();
   setProgress(100, true);
   setTimeout(() => !busy && setProgress(0), 4000);
 }
@@ -117,6 +120,11 @@ async function devicePort() {
   if (same) return (dev.port = same);
   return pickPort();
 }
+// Kurzinfo für die Leiste aus „Gerät auslesen“: ThinkKira-Version bzw. Firmware und Flash-Größe
+function devSummary() {
+  const v = (k) => lastInfo.flatMap(([, rows]) => rows).find(([n]) => n === k)?.[1];
+  return [v("ThinkKira-Version") ? "ThinkKira " + v("ThinkKira-Version") : v("Meshtastic-Firmware") ? "Meshtastic " + v("Meshtastic-Firmware") : null, v("Flash-Größe")].filter(Boolean).join(" · ");
+}
 function disconnectBar() {
   if (busy) return;
   dev = null;
@@ -131,12 +139,12 @@ function renderBar() {
     deviceBar({
       connected: !!dev,
       busy: false,
-      status: dev ? "verbunden (USB)" : "nicht verbunden",
+      status: dev ? "verbunden (USB)" + (devSummary() ? " · " + devSummary() : "") : "nicht verbunden",
       kinds: ["serial"],
       connect: async () => {
         try {
           await pickPort();
-          setStatus("Gerät gewählt. Jetzt oben eine Aktion wählen.");
+          readDevice(); // gleich Version, Speicher und Einstellungen zeigen
         } catch (e) {
           if (e?.name !== "NotFoundError") setStatus(errorText(e), "bad");
         }
@@ -461,7 +469,7 @@ async function logToggle() {
     await logPort.open({ baudRate: 115200 });
   } catch (e) {
     logPort = null;
-    return setStatus("Log: " + errorText(e), "error");
+    return setStatus("Log: " + errorText(e), "bad");
   }
   logOn = true;
   setBusy(true);

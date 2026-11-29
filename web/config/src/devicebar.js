@@ -66,3 +66,16 @@ export function deviceBar(o) {
     !connected && o.hint ? el("div", { class: "form-text" }, o.hint) : null,
   );
 }
+
+// Meldungen: auf allen Seiten gleich, unten rechts über allem (auch über der Karte). Fehler bleiben länger stehen.
+let msgBox, msgTimer;
+export function showMsg(text, bad = false) {
+  if (!msgBox || !msgBox.isConnected) {
+    msgBox = el("div", { class: "position-fixed bottom-0 end-0 p-3 tk-toast", style: "z-index:2000;max-width:min(32rem,100vw)", role: "status", "aria-live": "polite" });
+    document.body.append(msgBox);
+  }
+  const close = el("button", { type: "button", class: "btn-close ms-2", "aria-label": "Schließen", onclick: () => msgBox.replaceChildren() });
+  msgBox.replaceChildren(el("div", { class: "alert shadow py-2 mb-0 d-flex align-items-start " + (bad ? "alert-danger" : "alert-success") }, el("div", { class: "flex-grow-1" }, text), close));
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => msgBox.replaceChildren(), bad ? 15000 : 6000);
+}

@@ -30,12 +30,19 @@ function configFrames(id) {
   return [
     frame({ payloadVariant: { case: "myInfo", value: { myNodeNum: MY } } }),
     frame({ payloadVariant: { case: "nodeInfo", value: { num: MY, user: { longName: "Sven M5", shortName: "SV5", hwModel: 107 } } } }),
+    frame({ payloadVariant: { case: "nodeInfo", value: { num: 0x0badf00d, user: { longName: "Anna Wandern", shortName: "ANN", hwModel: 107 }, position: { latitudeI: 523950000, longitudeI: 130700000 }, lastHeard: Math.floor(Date.now() / 1000) - 300, snr: 6.5, hopsAway: 0, deviceMetrics: { batteryLevel: 77 } } } }),
     frame({ payloadVariant: { case: "metadata", value: { firmwareVersion: "2.8.3.test", hwModel: 107, hasWifi: true, hasBluetooth: true } } }),
     frame({ payloadVariant: { case: "config", value: create(C.ConfigSchema, { payloadVariant: { case: "device", value: { role: 0 } } }) } }),
     frame({ payloadVariant: { case: "config", value: create(C.ConfigSchema, { payloadVariant: { case: "lora", value: { region: 3, modemPreset: 0 } } }) } }),
     frame({ payloadVariant: { case: "config", value: create(C.ConfigSchema, { payloadVariant: { case: "network", value: { wifiSsid: "Altes-Netz" } } }) } }),
     frame({ payloadVariant: { case: "channel", value: { index: 0, role: 1, settings: { name: "" } } } }),
     frame({ payloadVariant: { case: "configCompleteId", value: id } }),
+    frame({
+      payloadVariant: {
+        case: "packet",
+        value: create(P.Mesh.MeshPacketSchema, { from: 0x0badf00d, to: 0xffffffff, channel: 0, rxTime: Math.floor(Date.now() / 1000), payloadVariant: { case: "decoded", value: { portnum: 1, payload: new TextEncoder().encode("Hallo vom Test!") } } }),
+      },
+    }),
   ];
 }
 

@@ -7,14 +7,15 @@ import L from "leaflet";
 import leafletCss from "leaflet/dist/leaflet.css?inline";
 import { el } from "./form.js";
 import { KiraLink, cleanHost } from "./live.js";
-import { deviceBar, barButton } from "./devicebar.js";
+import { deviceBar, barButton, showMsg } from "./devicebar.js";
 import { MAX_SPAN, buildMap, fetchOsm } from "./mapgen.js";
+import { MapUpload } from "./mapupload.js";
 
 const KEY = "thinkkira-waypoints";
 const MAX_DEVICE = 64; // so viele Wegpunkte speichert das Gerät
 const NAME_MAX = 19;
 
-let root, map, layer, msgTimer;
+let root, map, layer;
 let wps = load(); // { id, name, lat, lon }
 let selected = null;
 let wpHidden = false; // „Alle verstecken“: Wegpunkte nicht auf der Karte zeigen
@@ -32,6 +33,7 @@ const link = new KiraLink(onDeviceText, (text, ok) => {
   bulk = null;
   live.wpImport = false;
   if (!ok) stopPos();
+  drawNodes();
   if (ok) ["get", "wpl"].forEach((c) => link.send(c));
   renderSide();
   if (text.startsWith("Verbindung verloren")) msg(text + " Bitte neu verbinden.", true);
@@ -51,7 +53,12 @@ function onDeviceText(text) {
   } else if (f[0] === "p") live.buf.push({ name: f[2], lat: +f[3] * 1e-7, lon: +f[4] * 1e-7 });
   else if (f[0] === "t") return onTrackChunk(text.slice(2));
   else if (f[0] === "P") return onPos(f);
+  else if (f[0] === "k") {
+    mapper.onText(text);
+    return;
+  }
   else if (f[0] === "R") return onRouteText(f);
+  else if (f[0] === "err" && f[1]?.startsWith("Karte") && off.up) return void mapper.onText(text);
   else if (f[0] === "err") {
     routeBusy = false;
     routeQueue = [];
@@ -424,6 +431,33 @@ async function makeOffline() {
   renderSide();
 }
 
+// Gebaute Karte direkt aufs Gerät (wie im Konfigurator, gleiche Übertragung)
+const mapper = new MapUpload(() => link.device, () => link.myNode);
+async function offlineToDevice() {
+  const r = off.result;
+  if (!r || !link.connected) return;
+  if (!versionAtLeast(live.version, "0.4.1")) return msg("Für Karten bitte zuerst im Loader die neueste ThinkKira installieren.", true);
+  if (!confirm(`Karte „${r.place ?? r.name}“ (${Math.round(r.bytes.length / 1024)} KB) aufs Gerät laden? Eine vorhandene Offline-Karte wird ersetzt. Dauert per USB einige Minuten.`)) return;
+  off.up = { sent: 0, total: r.bytes.length, cancel: false };
+  renderSide();
+  try {
+    await mapper.upload(r.bytes, {
+      label: r.name,
+      cancelled: () => off.up?.cancel,
+      onProgress: (sent) => {
+        off.up.sent = sent;
+        renderSide();
+      },
+    });
+    msg(`Karte aufs Gerät geladen (${Math.round(r.bytes.length / 1024)} KB). Am Gerät: Seite „Karte“.`);
+  } catch (e) {
+    msg("Karte: " + (e.message ?? e), true);
+  } finally {
+    off.up = null;
+    renderSide();
+  }
+}
+
 function saveOffline() {
   const r = off.result;
   const a = el("a", { href: URL.createObjectURL(new Blob([r.bytes], { type: "application/octet-stream" })), download: r.name });
@@ -447,7 +481,7 @@ function offlineBox() {
     "fa-map",
     "Eigene Offline-Karte erstellen",
     null,
-    el("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), als Datei speichern. Aufs Gerät kommt sie im Konfigurator unter Offline-Karte → „Datei wählen“."),
+    el("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), dann direkt aufs Gerät laden oder als Datei speichern."),
     el(
       "div",
       {},
@@ -476,7 +510,18 @@ function offlineBox() {
           "div",
           { class: "mt-2" },
           el("div", { class: "small" }, `Fertig: ${off.result.place ? off.result.place + ", " : ""}${Math.round(off.result.bytes.length / 1024)} KB, Detail: ${LEVEL[off.result.level]}.`),
-          button("Karte speichern (.tkm)", "fa-save", "success", saveOffline),
+          off.up
+            ? el(
+                "div",
+                {},
+                el("div", { class: "small mt-2" }, `Übertrage … ${Math.round(off.up.sent / 1024)} von ${Math.round(off.up.total / 1024)} KB`),
+                el("div", { class: "progress my-1", role: "progressbar", "aria-label": "Fortschritt" }, el("div", { class: "progress-bar", style: `width:${Math.round((100 * off.up.sent) / off.up.total)}%` })),
+                button("Abbrechen", "fa-times", "outline-danger", () => (off.up.cancel = true)),
+              )
+            : link.connected
+              ? button("Aufs Gerät laden", "fa-upload", "primary", offlineToDevice)
+              : el("div", { class: "form-text" }, "Zum Aufs-Gerät-Laden oben das Gerät verbinden."),
+          off.up ? null : button("Als Datei speichern (.tkm)", "fa-save", "outline-secondary", saveOffline),
         )
       : null,
     el("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
@@ -1103,12 +1148,7 @@ function card(id, ic, title, badge, ...body) {
   return el("div", { class: "card card-body mb-3 py-2" }, head, ...(closed ? [] : body.filter(Boolean)));
 }
 
-function msg(text, bad = false) {
-  const t = root.querySelector(".tk-msg");
-  t.replaceChildren(el("div", { class: "alert py-2 mb-2 " + (bad ? "alert-danger" : "alert-success") }, text));
-  clearTimeout(msgTimer);
-  msgTimer = setTimeout(() => t.replaceChildren(), bad ? 20000 : 6000); // Fehler länger zeigen
-}
+const msg = (text, bad = false) => showMsg(text, bad);
 
 const button = (text, ic, kind, onclick, disabled = false) =>
   el("button", { type: "button", class: "btn btn-sm btn-" + kind + " me-2 mt-2", onclick, disabled: disabled ? "" : null }, el("i", { class: "fas " + ic + " me-1" }), text);
@@ -1259,15 +1299,11 @@ function renderSide() {
       }, !wps.length),
       wps.length
         ? button("Alle löschen", "fa-trash", "outline-danger", () => {
-            if (root.querySelector(".tk-confirm")) {
-              wps = [];
-              save();
-              drawMarkers();
-              renderSide();
-              return;
-            }
-            msg("Nochmal auf „Alle löschen“ klicken, um alle Wegpunkte in diesem Browser zu entfernen. Das Gerät bleibt unverändert.", true);
-            root.querySelector(".tk-msg").firstChild.classList.add("tk-confirm");
+            if (!confirm("Alle Wegpunkte hier im Browser entfernen? Das Gerät bleibt unverändert.")) return;
+            wps = [];
+            save();
+            drawMarkers();
+            renderSide();
           })
         : null,
       ),
@@ -1299,6 +1335,30 @@ function aimText() {
   if (routePlan) return "Routenpunkt hier setzen";
   return null;
 }
+// Andere Knoten mit Position (kommen vom verbundenen Gerät)
+let nodeLayer = null;
+link.onNodes = () => {
+  clearTimeout(drawNodes.t);
+  drawNodes.t = setTimeout(drawNodes, 300);
+};
+function drawNodes() {
+  if (!map) return;
+  nodeLayer ??= L.layerGroup().addTo(map);
+  nodeLayer.clearLayers();
+  if (!link.connected || !link.nodes) return;
+  const esc = (t) => String(t).replace(/[<>&"]/g, "");
+  for (const n of link.nodes.values()) {
+    const p = n.position;
+    if (n.num === link.myNode || !p?.latitudeI) continue;
+    const name = n.user?.longName || n.user?.shortName || "!" + (n.num >>> 0).toString(16);
+    const ago = n.lastHeard ? Math.round(Date.now() / 1000 - n.lastHeard) : null;
+    const when = ago === null ? "" : ago < 90 ? "gerade eben" : ago < 5400 ? `vor ${Math.round(ago / 60)} min` : `vor ${Math.round(ago / 3600)} h`;
+    L.circleMarker([p.latitudeI * 1e-7, p.longitudeI * 1e-7], { radius: 7, color: "#fff", weight: 2, fillColor: "#198754", fillOpacity: 0.9 })
+      .bindTooltip(`<b>${esc(name)}</b>${when ? "<br>" + when : ""}`, { direction: "top" })
+      .addTo(nodeLayer);
+  }
+}
+
 // Live-Position vom Gerät (Befehl pos → P|lat_i|lon_i|fix|sats|zeit, ab 0.7.15). Nach „Spring zum Standort“
 // alle 5 s neu, solange verbunden; der Punkt auf der Karte folgt.
 const hasPos = () => link.connected && versionAtLeast(live.version, "0.7.15");
@@ -1384,7 +1444,6 @@ function mount(r) {
   const mapDiv = el("div", { class: "border rounded", style: "height:70vh;min-height:380px" });
   root.replaceChildren(
     el("div", { class: "tk-devbar-slot" }),
-    el("div", { class: "tk-msg" }),
     el(
       "div",
       { class: "row g-3" },

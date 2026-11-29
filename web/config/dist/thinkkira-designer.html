@@ -7452,6 +7452,18 @@ var ou = (e, t) => {
 					let e = new TextDecoder().decode(t.payload);
 					e.startsWith("m|") && (this.version = e.split("|")[2]), e !== "hb" && this.onText(e);
 				}
+			}), this.nodes = /* @__PURE__ */ new Map(), this.myNode = 0, r.events.onMyNodeInfo.subscribe((e) => this.myNode = e.myNodeNum), r.events.onNodeInfoPacket.subscribe((e) => {
+				this.nodes.set(e.num, {
+					...this.nodes.get(e.num),
+					...e
+				}), this.onNodes?.();
+			}), r.events.onPositionPacket.subscribe((e) => {
+				let t = this.nodes.get(e.from) ?? { num: e.from };
+				this.nodes.set(e.from, {
+					...t,
+					position: e.data,
+					lastHeard: Math.floor(Date.now() / 1e3)
+				}), this.onNodes?.();
 			}), r.events.onDeviceStatus.subscribe((e) => {
 				e === Zl && !this.ready ? (this.ready = !0, this.stopWatch?.(), this.stopWatch = au(r, (e) => this.send(e), () => ou(this.version, "0.7.7"), () => {
 					this.device === r && (this.cleanup(r, n), this.onStatus("Verbindung verloren (Gerät neu gestartet?)", !1));
@@ -7529,8 +7541,24 @@ function uu(e) {
 		onclick: () => e.onPanel?.(!c)
 	}, cu("fa-exchange-alt"), e.panelTitle ?? "Mit dem Gerät", t("i", { class: "fas " + (c ? "fa-chevron-up" : "fa-chevron-down") + " small text-muted ms-1" })), c ? t("div", { class: "d-flex flex-wrap align-items-center" }, ...s) : null) : null, !n && e.hint ? t("div", { class: "form-text" }, e.hint) : null);
 }
+var du, fu;
+function pu(e, n = !1) {
+	du && du.isConnected || (du = t("div", {
+		class: "position-fixed bottom-0 end-0 p-3 tk-toast",
+		style: "z-index:2000;max-width:min(32rem,100vw)",
+		role: "status",
+		"aria-live": "polite"
+	}), document.body.append(du));
+	let r = t("button", {
+		type: "button",
+		class: "btn-close ms-2",
+		"aria-label": "Schließen",
+		onclick: () => du.replaceChildren()
+	});
+	du.replaceChildren(t("div", { class: "alert shadow py-2 mb-0 d-flex align-items-start " + (n ? "alert-danger" : "alert-success") }, t("div", { class: "flex-grow-1" }, e), r)), clearTimeout(fu), fu = setTimeout(() => du.replaceChildren(), n ? 15e3 : 6e3);
+}
 // src/designer-main.js
-var du = "thinkkira-design", fu, X, pu = 0, mu = !1, hu, Z = {
+var mu = "thinkkira-design", hu, X, gu = 0, _u = !1, Z = {
 	status: "nicht verbunden",
 	on: localStorage.getItem("tk-designer-live") !== "0",
 	host: localStorage.getItem("tk-wlan-host") ?? "",
@@ -7542,25 +7570,25 @@ var du = "thinkkira-design", fu, X, pu = 0, mu = !1, hu, Z = {
 	},
 	sent: null,
 	timer: null
-}, gu = new su(Su, (e, t) => {
+}, vu = new su(wu, (e, t) => {
 	Z.status = e, t && (Z.dev = {}, Z.sent = null, [
 		"get",
 		"ui",
 		"mg",
 		"tg"
-	].forEach((e) => gu.send(e))), $();
-}), _u = (e, t) => {
+	].forEach((e) => vu.send(e))), $();
+}), yu = (e, t) => {
 	let n = (e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
-}, vu = () => _u(Z.version, "0.4.4"), yu = () => _u(Z.version, "0.7.0"), bu = () => !_u(Z.version, "0.7.2"), xu = () => !_u(Z.version, "0.7.4");
-function Su(e) {
+}, bu = () => yu(Z.version, "0.4.4"), xu = () => yu(Z.version, "0.7.0"), Su = () => !yu(Z.version, "0.7.2"), Cu = () => !yu(Z.version, "0.7.4");
+function wu(e) {
 	let [t, n, r] = e.split("|"), i = e.slice(2);
 	if (t === "m") Z.version = r;
 	else if (t === "u") Z.dev.ui = Fe(e.split("|").slice(1));
 	else if (t === "Z" && n === "ia") return;
 	else if (t === "Z") {
-		let t = e.split("|"), n = !bu() && t.length >= 7;
+		let t = e.split("|"), n = !Su() && t.length >= 7;
 		Z.dev.saver = {
 			timeout: +t[1],
 			style: +t[2],
@@ -7574,16 +7602,16 @@ function Su(e) {
 	else if (t === "err") Q("Gerät meldet: " + n, !0);
 	else return;
 	let a = Z.dev;
-	if (!Z.sent && a.ui && a.menuText !== void 0 && (a.tips !== void 0 || !vu()) && (a.saver || !yu())) {
+	if (!Z.sent && a.ui && a.menuText !== void 0 && (a.tips !== void 0 || !bu()) && (a.saver || !xu())) {
 		let e = null;
 		try {
 			e = l(a.menuText);
 		} catch {}
 		if (Z.sent = {
-			ui: Ie(a.ui, bu(), xu()),
-			menu: e ? d(e, bu() ? 6 : 7) : a.menuText,
+			ui: Ie(a.ui, Su(), Cu()),
+			menu: e ? d(e, Su() ? 6 : 7) : a.menuText,
 			tips: a.tips ?? "",
-			saver: a.saver ? Te(a.saver, bu()) : "",
+			saver: a.saver ? Te(a.saver, Su()) : "",
 			img: a.saver?.hasImage ? "device" : ""
 		}, a.saver) {
 			let { timeout: e, style: t, refresh: n, text: r, logo: i } = a.saver;
@@ -7593,13 +7621,13 @@ function Su(e) {
 				style: t,
 				refresh: n,
 				text: r,
-				...bu() ? {} : { logo: i }
-			}, Au();
+				...Su() ? {} : { logo: i }
+			}, Mu();
 		}
 	}
 	$();
 }
-function Cu() {
+function Tu() {
 	let e = Z.dev;
 	if (!e.ui) return null;
 	let t;
@@ -7619,56 +7647,56 @@ function Cu() {
 		saver: n
 	};
 }
-function wu(e = !1) {
-	if (!gu.connected) return;
+function Eu(e = !1) {
+	if (!vu.connected) return;
 	let t = m(X);
 	t.menus = c(t.menus, Z.version);
 	let n = He(t);
 	if (n) return Q("Nicht übertragen: " + n, !0);
-	let r = bu(), i = {
-		ui: Ie(t, r, xu()),
+	let r = Su(), i = {
+		ui: Ie(t, r, Cu()),
 		menu: d(t.menus, r ? 6 : 7),
 		tips: je(t.tips),
 		saver: Te(t.saver, r),
 		img: t.saver.image
 	}, a = e ? {} : Z.sent ?? {}, o = [];
-	if (i.ui !== a.ui && o.push(i.ui), i.menu !== a.menu && o.push(...Le(t.menus, r)), vu() && i.tips !== a.tips && o.push(...Pe(t.tips)), yu() && i.saver !== a.saver && o.push(i.saver), yu() && i.img && i.img !== a.img ? o.push(...Ee(i.img)) : yu() && !i.img && a.img && X.saver.removed && (o.push("six"), X.saver.removed = !1), !o.length) return e ? Q("Das Gerät hat schon diesen Stand.") : null;
-	o.forEach((e) => gu.send(e)), Z.sent = i, i.ui !== a.ui && i.menu === a.menu && Q("Gerät: Änderung übertragen.");
+	if (i.ui !== a.ui && o.push(i.ui), i.menu !== a.menu && o.push(...Le(t.menus, r)), bu() && i.tips !== a.tips && o.push(...Pe(t.tips)), xu() && i.saver !== a.saver && o.push(i.saver), xu() && i.img && i.img !== a.img ? o.push(...Ee(i.img)) : xu() && !i.img && a.img && X.saver.removed && (o.push("six"), X.saver.removed = !1), !o.length) return e ? Q("Das Gerät hat schon diesen Stand.") : null;
+	o.forEach((e) => vu.send(e)), Z.sent = i, i.ui !== a.ui && i.menu === a.menu && Q("Gerät: Änderung übertragen.");
 }
-function Tu() {
-	Z.on && gu.connected && (clearTimeout(Z.timer), Z.timer = setTimeout(() => wu(), 800));
+function Du() {
+	Z.on && vu.connected && (clearTimeout(Z.timer), Z.timer = setTimeout(() => Eu(), 800));
 }
-var Eu = !0;
-function Du(e) {
+var Ou = !0;
+function ku(e) {
 	return (async () => {
 		try {
-			e === "wlan" && localStorage.setItem("tk-wlan-host", Z.host = $l(Z.host)), await gu.connect(e, Z.host);
+			e === "wlan" && localStorage.setItem("tk-wlan-host", Z.host = $l(Z.host)), await vu.connect(e, Z.host);
 		} catch (e) {
 			Q(e.unreachable ? e.message + " Gerät und Computer im selben WLAN, WLAN am Gerät an? Fragt der Browser nach „Geräten im lokalen Netzwerk“: Zulassen. Wurde das abgelehnt: Schloss-Symbol links neben der Adresszeile → Lokales Netzwerk → Zulassen, dann nochmal verbinden." : "Verbindung fehlgeschlagen: " + (e.message ?? e), !0);
 		}
 	})();
 }
-function Ou() {
-	let e = gu.connected, n = t("input", {
+function Au() {
+	let e = vu.connected, n = t("input", {
 		type: "checkbox",
 		class: "form-check-input",
 		role: "switch",
 		id: "tk-live"
 	});
 	n.checked = Z.on, n.addEventListener("change", () => {
-		Z.on = n.checked, localStorage.setItem("tk-designer-live", Z.on ? "1" : "0"), Z.on && wu(), $();
+		Z.on = n.checked, localStorage.setItem("tk-designer-live", Z.on ? "1" : "0"), Z.on && Eu(), $();
 	});
 	let r = [
 		e ? lu("Design herunterladen (vom Gerät)", "fa-download", "outline-primary", () => {
-			let e = Cu();
+			let e = Tu();
 			if (!e) return Q("Das Gerät hat sein Design noch nicht geschickt. Bitte kurz warten.", !0);
-			X = m(e), pu = 0, Au(), $(), Q("Design vom Gerät geladen.");
+			X = m(e), gu = 0, Mu(), $(), Q("Design vom Gerät geladen.");
 		}) : null,
 		e ? t("div", { class: "form-check form-switch mt-2 me-3 mb-0" }, n, t("label", {
 			class: "form-check-label",
 			for: "tk-live"
 		}, "Live-Modus")) : null,
-		e && !Z.on ? lu("Design hochladen (ins Gerät)", "fa-upload", "primary", () => wu(!0)) : null,
+		e && !Z.on ? lu("Design hochladen (ins Gerät)", "fa-upload", "primary", () => Eu(!0)) : null,
 		lu("Design hochladen (in den Designer)", "fa-folder-open", "outline-secondary", async () => {
 			let e = await Ve();
 			if (e) try {
@@ -7677,7 +7705,7 @@ function Ou() {
 					...t,
 					tips: t.tips ?? X.tips,
 					saver: t.saver ?? X.saver
-				}), pu = 0, Au(), $(), Tu(), Q("Design „" + e.name + "“ geladen.");
+				}), gu = 0, Mu(), $(), Du(), Q("Design „" + e.name + "“ geladen.");
 			} catch (e) {
 				Q(e.message, !0);
 			}
@@ -7685,83 +7713,80 @@ function Ou() {
 		lu("Als Datei speichern", "fa-save", "outline-secondary", () => {
 			let e = He(X);
 			if (e) return Q(e, !0);
-			Au(), ze(X), Q("Design-Datei gespeichert.");
+			Mu(), ze(X), Q("Design-Datei gespeichert.");
 		}),
 		lu("Standard wiederherstellen", "fa-magic", "outline-danger", () => {
-			confirm("Den Entwurf auf das Standard-Design zurücksetzen?" + (e && Z.on ? " Im Live-Modus geht das auch sofort aufs Gerät." : "")) && (X = m(p), pu = 0, Au(), $(), Tu());
+			confirm("Den Entwurf auf das Standard-Design zurücksetzen?" + (e && Z.on ? " Im Live-Modus geht das auch sofort aufs Gerät." : "")) && (X = m(p), gu = 0, Mu(), $(), Du());
 		}),
 		e && Z.on ? t("div", { class: "form-text w-100 mt-1" }, "Live-Modus an: jede Änderung geht sofort aufs Gerät. Aus: erst mit „Design hochladen (ins Gerät)“.") : null,
-		e && !vu() && Z.version ? t("div", { class: "form-text w-100 mt-1" }, "Tipps brauchen ThinkKira 0.4.4 oder neuer.") : null
+		e && !bu() && Z.version ? t("div", { class: "form-text w-100 mt-1" }, "Tipps brauchen ThinkKira 0.4.4 oder neuer.") : null
 	];
 	return uu({
 		connected: e,
-		busy: !!gu.device && !e,
+		busy: !!vu.device && !e,
 		status: Z.status,
 		version: Z.version,
 		host: Z.host,
 		onHost: (e) => Z.host = e,
-		connect: Du,
-		disconnect: () => gu.disconnect(),
+		connect: ku,
+		disconnect: () => vu.disconnect(),
 		onError: (e) => Q(e, !0),
 		hint: "Optional: Gerät verbinden, um sein Design zu laden und Änderungen live zu sehen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web.",
 		panel: r,
 		panelTitle: "Design",
 		panelOffline: !0,
-		panelOpen: Eu,
+		panelOpen: Ou,
 		onPanel: (e) => {
-			Eu = e, $();
+			Ou = e, $();
 		}
 	});
 }
-function ku() {
+function ju() {
 	try {
-		let e = localStorage.getItem(du);
+		let e = localStorage.getItem(mu);
 		if (e) return m(Be(e));
 	} catch {}
 	return m(p);
 }
-function Au() {
+function Mu() {
 	try {
-		localStorage.setItem(du, JSON.stringify(Re(X)));
+		localStorage.setItem(mu, JSON.stringify(Re(X)));
 	} catch {}
 }
-function Q(e, n = !1) {
-	let r = fu.querySelector(".tk-msg");
-	r.replaceChildren(t("div", { class: "alert py-2 mb-3 " + (n ? "alert-danger" : "alert-success") }, e)), clearTimeout(hu), hu = setTimeout(() => r.replaceChildren(), 5e3);
-}
+var Q = (e, t = !1) => pu(e, t);
 function $() {
 	let e = Je({
 		d: X,
-		preview: pu,
+		preview: gu,
 		hint: (e) => t("div", { class: "form-text mb-2" }, e),
 		changed: () => {
-			Au(), $(), Tu();
+			Mu(), $(), Du();
 		},
 		typed: () => {
-			Au(), Tu();
+			Mu(), Du();
 		},
 		setPreview: (e) => {
-			pu = e, $();
+			gu = e, $();
 		},
-		previewMenu: mu,
+		previewMenu: _u,
 		setPreviewMenu: (e) => {
-			mu = e, $();
+			_u = e, $();
 		},
 		actions: []
 	});
-	fu.replaceChildren(t("p", { class: "text-muted" }, "Hier stellst du die Oberfläche des ThinkKira ein, mit oder ohne Gerät. Der Entwurf bleibt in diesem Browser gespeichert."), Ou(), fu.querySelector(".tk-msg") ?? t("div", { class: "tk-msg" }), e);
+	hu.replaceChildren(t("p", { class: "text-muted" }, "Hier stellst du die Oberfläche des ThinkKira ein, mit oder ohne Gerät. Der Entwurf bleibt in diesem Browser gespeichert."), Au(), e);
 }
-function ju() {
-	if (fu = document.getElementById("tk-designer"), fu) {
-		X = ku();
+function Nu() {
+	if (hu = document.getElementById("tk-designer"), hu) {
+		X = ju();
 		try {
 			$();
 		} catch (e) {
-			console.error("ThinkKira Designer:", e), X = m(p), Au(), $(), Q("Der gespeicherte Entwurf ließ sich nicht öffnen. Der Designer startet mit dem Standard-Design.", !0);
+			console.error("ThinkKira Designer:", e), X = m(p), Mu(), $(), Q("Der gespeicherte Entwurf ließ sich nicht öffnen. Der Designer startet mit dem Standard-Design.", !0);
 		}
 	}
 }
-document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", ju) : ju();
+document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Nu) : Nu();
 
 </script>
 </body>
