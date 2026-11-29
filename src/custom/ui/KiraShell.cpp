@@ -659,7 +659,7 @@ Shell::Menu Shell::buildMenu(const std::string &title, const std::vector<MenuEnt
         } else {
             std::string id = e.action, custom = e.label;
             // „Navigation beenden“ nur zeigen, wenn eine läuft
-            if (id == "nav.stop" && !(kiraNav && kiraNav->target().kind != ThinkKira::TARGET_NONE))
+            if ((id == "nav.stop" || id == "nav.pause") && !(kiraNav && kiraNav->target().kind != ThinkKira::TARGET_NONE))
                 continue;
             m.items.push_back({custom.empty() ? actionLabel(id) : custom, [this, id, custom]() {
                                    size_t depth = stack.size();
@@ -711,7 +711,21 @@ std::string Shell::actionLabel(const std::string &id)
         return u.state == ThinkKira::UpdState::AVAILABLE ? "Update " + u.latest + " installieren" : std::string("Update suchen");
     }
     if (id == "nav.route")
-        return kiraNav && kiraNav->routeIndex() >= 0 ? "Route beenden" : "Route navigieren";
+        return kiraNav && kiraNav->routeIndex() >= 0 ? "Route beenden" : "Route …";
+    if (id == "nav.pause")
+        return kiraNav && kiraNav->paused() ? "Navigation fortsetzen" : "Navigation pausieren";
+    if (id == "nav.stop")
+        return "Navigation stoppen";
+    if (id == "nav.towp")
+        return "Wegpunkt …";
+    if (id == "nav.tonode")
+        return "Knoten …";
+    if (id == "page.nav")
+        return "Zur Navigation";
+    if (id == "page.map")
+        return "Zur Karte";
+    if (id == "page.compass")
+        return "Zum Kompass";
     if (id == "display.refresh") {
         static const char *const R[] = {"Auffrischen: aus", "Auffrischen: selten", "Auffrischen: normal", "Auffrischen: oft"};
         return R[s.refresh % 4];
@@ -795,6 +809,19 @@ bool Shell::runAction(const std::string &id)
         toast("Nachrichten gelöscht");
     } else if (id == "nav.goto") {
         pushMenu(menuTargets());
+    } else if (id == "nav.towp") {
+        pushMenu(menuWaypoints(false));
+    } else if (id == "nav.tonode") {
+        pushMenu(menuNodeList());
+    } else if (id == "nav.pause") {
+        if (kiraNav)
+            kiraNav->setPaused(!kiraNav->paused());
+        closeMenus();
+        toast(kiraNav && kiraNav->paused() ? "Navigation pausiert" : "Navigation läuft weiter");
+    } else if (id == "page.nav" || id == "page.map" || id == "page.compass") {
+        closeMenus();
+        page = id == "page.nav" ? P_NAV : id == "page.map" ? P_MAP : P_COMPASS;
+        redraw(true);
     } else if (id == "nav.wpsave") {
         std::string name;
         bool ok = kiraNav && kiraNav->addHere(name);
@@ -1133,8 +1160,7 @@ Shell::Menu Shell::menuTargets()
     Menu m{"Navigieren zu …", {}};
     m.items.push_back({"Wegpunkt …", [this]() { pushMenu(menuWaypoints(false)); }});
     m.items.push_back({"Knoten …", [this]() { pushMenu(menuNodeList()); }});
-    if (kiraNav && kiraNav->target().kind != TARGET_NONE)
-        m.items.push_back({"Navigation beenden", [this]() { runAction("nav.stop"); }});
+    m.items.push_back({actionLabel("nav.route"), [this]() { runAction("nav.route"); }});
     return m;
 }
 
@@ -1648,7 +1674,7 @@ void Shell::drawNav()
     const int16_t cx = width() / 2, cy = top + 62, r = 50;
     if (n.haveTarget) {
         setFont(fontSmall);
-        printAt(cx, top + 2, parse(std::string("Ziel: ") + kiraNav->target().name), CENTER);
+        printAt(cx, top + 2, parse(std::string(kiraNav->paused() ? "Pause: " : "Ziel: ") + kiraNav->target().name), CENTER);
         // in Bewegung: relativ zur Laufrichtung; im Stand: Peilung mit Norden oben
         float ang = n.moving ? n.bearing - n.course : n.bearing;
         drawArrow(cx, cy + 6, r - 6, ang);

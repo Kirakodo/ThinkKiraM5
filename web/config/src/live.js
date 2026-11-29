@@ -44,6 +44,9 @@ export async function openWlan(host) {
 // Erkennt, wenn das Gerät nicht mehr antwortet (z. B. Neustart bei weiter eingestecktem USB-Kabel):
 // nach 10 s Stille ein Lebenszeichen „hb“ (ab 0.7.7), nach 25 s Stille gilt die Verbindung als verloren.
 // supported() sagt, ob das Gerät „hb“ kennt; ältere Geräte werden nicht überwacht.
+// Schließen darf nicht hängen, wenn das Gerät schon weg ist (Neustart): nach 3 s aufgeben
+export const within = (p, ms = 3000) => Promise.race([Promise.resolve(p), new Promise((r) => setTimeout(r, ms))]);
+
 export function watchDevice(device, send, supported, lost) {
   let last = Date.now();
   device.events.onFromRadio.subscribe(() => (last = Date.now()));
@@ -137,10 +140,10 @@ export class KiraLink {
       device?.complete?.();
     } catch {}
     try {
-      await device?.transport?.toDevice?.close();
+      await within(device?.transport?.toDevice?.close());
     } catch {}
     try {
-      await transport?.disconnect();
+      await within(transport?.disconnect());
     } catch {}
   }
 

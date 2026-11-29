@@ -55,6 +55,9 @@ class KiraNav : private concurrency::OSThread
     const Target &target() const { return tgt; }
     void setTarget(const Target &t);
     void clearTarget();
+    // Pause: Ziel bleibt, aber keine Ankunft/Weiterschalten und kein schnelles GPS
+    bool paused() const { return pauseOn; }
+    void setPaused(bool on) { pauseOn = on && tgt.kind != TARGET_NONE; rev++; }
 
     const std::vector<Waypoint> &waypoints();
     bool addWaypoint(const char *name, int32_t lat, int32_t lon, uint32_t time); // speichert
@@ -101,6 +104,7 @@ class KiraNav : private concurrency::OSThread
 
     NavInfo nav;
     Target tgt;
+    bool pauseOn = false;
     std::vector<Waypoint> wps;
     bool wpLoaded = false;
     int32_t lastLat = 0, lastLon = 0;

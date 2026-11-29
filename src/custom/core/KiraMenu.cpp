@@ -4,6 +4,7 @@
 #include "FSCommon.h"
 #include "SPILock.h"
 #include "configuration.h"
+#include <algorithm>
 #include <string.h>
 
 namespace ThinkKira
@@ -15,7 +16,8 @@ static const char *const ACTIONS[] = {
     "msg.chats",  "msg.clear",    "nav.goto",    "nav.wpsave",   "nav.track",   "map.offline", "nodes.list", "ping",
     "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
-    "map.wphere", "map.gohere", "nav.route", "map.follow"};
+    "map.wphere", "map.gohere", "nav.route", "map.follow", "nav.pause", "nav.towp", "nav.tonode", "page.nav", "page.map",
+    "page.compass"};
 
 const char *const DEFAULT_MENU = "P0\n"
                                  "Ipos.send|Position senden\n"
@@ -28,13 +30,16 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Imsg.chats|Alle Chats\n"
                                  "Imsg.clear|Löschen\n"
                                  "P2\n"
-                                 "Inav.goto|Navigieren zu …\n"
+                                 "SNavigation zu …\n"
+                                 "Inav.towp|\n"
+                                 "Inav.tonode|\n"
                                  "Inav.route|\n"
+                                 "E\n"
+                                 "Inav.pause|\n"
+                                 "Inav.stop|\n"
                                  "Inav.wpsave|Wegpunkt hier speichern\n"
                                  "Iwp.manage|Wegpunkte verwalten\n"
-                                 "Inav.stop|Navigation beenden\n"
                                  "Inav.track|\n"
-                                 "Ipos.send|Position senden\n"
                                  "P3\n"
                                  "Imap.move|Karte verschieben\n"
                                  "Imap.zoomin|Hineinzoomen\n"
@@ -49,10 +54,16 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Inodes.list|Knoten wählen …\n"
                                  "Iping|Reichweitentest (Ping)\n"
                                  "P6\n"
-                                 "Inav.goto|Navigieren zu …\n"
+                                 "SNavigation zu …\n"
+                                 "Inav.towp|\n"
+                                 "Inav.tonode|\n"
                                  "Inav.route|\n"
+                                 "E\n"
+                                 "Inav.pause|\n"
+                                 "Inav.stop|\n"
+                                 "Ipage.nav|\n"
+                                 "Ipage.map|\n"
                                  "Inav.wpsave|Wegpunkt hier speichern\n"
-                                 "Inav.stop|Navigation beenden\n"
                                  "P5\n"
                                  "Isys.update|\n"
                                  "SFunk\n"
@@ -81,7 +92,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Isensor.toggle|\n"
                                  "Isys.info|Info\n"
                                  "Isys.time|Uhrzeit & Zeitzone\n"
-                                                                  "Isys.reboot|Neustart\n"
+                                 "Isys.reboot|Neustart\n"
                                  "Isys.off|Ausschalten\n"
                                  "E\n";
 
@@ -176,8 +187,10 @@ static void load()
         concurrency::LockGuard g(spiLock);
         File f = FSCom.open(PATH, FILE_O_READ);
         if (f) {
-            while (f.available() && text.size() < MENU_MAX_TEXT)
-                text += (char)f.read();
+            size_t n = std::min((size_t)f.size(), MENU_MAX_TEXT); // nie über das Dateiende lesen
+            text.resize(n);
+            int got = n ? f.read((uint8_t *)&text[0], n) : 0;
+            text.resize(got > 0 ? (size_t)got : 0);
             f.close();
         }
     }
@@ -187,6 +200,18 @@ static void load()
         if (!text.empty())
             LOG_WARN("[Kira] Menüdatei fehlerhaft (%s), nutze Standard", err.c_str());
         loadDefault();
+    }
+    // Update gehört in die Einstellungen (Hauptebene): fehlt es in einem eigenen Menü, oben einfügen
+    bool hasUpdate = false;
+    for (const MenuEntry &e : menus[5]) {
+        hasUpdate |= e.action == "sys.update";
+        for (const MenuEntry &x : e.sub)
+            hasUpdate |= x.action == "sys.update";
+    }
+    if (!hasUpdate) {
+        MenuEntry u;
+        u.action = "sys.update";
+        menus[5].insert(menus[5].begin(), u);
     }
     // ältere Menüdateien (vor dem Kompass) haben kein Menü für Seite 6: Standard nehmen
     if (menus[6].empty()) {

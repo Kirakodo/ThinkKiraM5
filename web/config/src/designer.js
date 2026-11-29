@@ -806,6 +806,23 @@ export function designerView(v) {
     hint("Gilt für die Seite in der Vorschau (Auge-Symbol links wählt die Seite). Leerer Text = Standardtext; Schalter zeigen dann automatisch ihren Zustand. Höchstens 2 Ebenen."),
     el("ul", { class: "list-group mb-2" }, ...(list.length ? list.map((_, i) => entryRow(list, i, 1)) : [el("li", { class: "list-group-item text-muted" }, "Kein Menü – langes Drücken zeigt dann einen Hinweis")])),
     addControls(list, 1),
+    el(
+      "button",
+      {
+        type: "button",
+        class: "btn btn-sm btn-outline-secondary mt-1",
+        title: "Menü dieser Seite auf den Standard zurücksetzen",
+        onclick: () => {
+          d.menus[mp] = cloneMenus(parseMenu(DEFAULT_MENU_TEXT))[mp];
+          changed();
+        },
+      },
+      el("i", { class: "fas fa-undo me-1" }),
+      "Standard für diese Seite",
+    ),
+    list.some((e) => e.action === "nav.goto")
+      ? hint("„Navigieren zu …“ ist eine feste Liste vom Gerät und lässt sich nicht bearbeiten. Für eine eigene Auswahl ein Untermenü anlegen und dort z. B. „Navigieren zu Wegpunkt …“, „… Knoten …“ und „Route …“ eintragen (ab 0.7.9), oder „Standard für diese Seite“ drücken.")
+      : null,
   );
 
   // --- Tasten

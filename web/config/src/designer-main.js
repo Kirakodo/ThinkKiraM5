@@ -22,7 +22,7 @@ import {
   saverCommand,
   saverImageCommands,
 } from "./designer.js";
-import { menuToText, parseMenu } from "./menu-model.js";
+import { menuToText, parseMenu, menusForVersion } from "./menu-model.js";
 import { KiraLink, cleanHost } from "./live.js";
 
 const KEY = "thinkkira-design";
@@ -132,6 +132,7 @@ function deviceDesign() {
 function pushToDevice(all = false) {
   if (!link.connected) return;
   const c = copy(d);
+  c.menus = menusForVersion(c.menus, live.version); // ältere Geräte kennen neue Menü-Aktionen nicht
   const err = checkDesign(c);
   if (err) return msg("Nicht übertragen: " + err, true);
   const old = legacy();

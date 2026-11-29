@@ -100,10 +100,19 @@ async function connect() {
     const chip = await loader.main();
     if (!/ESP32-S3/i.test(chip)) throw deFehler("Falscher Chip: " + chip + " (erwartet ESP32-S3)");
   } catch (e) {
-    await transport.disconnect().catch(() => {});
+    await release({ transport, port });
     throw e;
   }
   return { loader, transport, port };
+}
+
+// Verbindung sicher freigeben. Nach dem Neustart des Geräts kann disconnect() hängen bleiben (Anschluss weg):
+// dann nach 3 s den Port direkt schließen, damit Konfigurator und Karte ihn wieder öffnen können.
+async function release(conn) {
+  if (!conn?.transport) return;
+  const timeout = new Promise((r) => setTimeout(() => r("timeout"), 3000));
+  const r = await Promise.race([conn.transport.disconnect().then(() => "ok", () => "err"), timeout]);
+  if (r !== "ok") await conn.port?.close().catch(() => {});
 }
 
 function errorText(e) {
@@ -121,7 +130,7 @@ async function run(task) {
   } catch (e) {
     setStatus(errorText(e), "bad");
   } finally {
-    await conn?.transport?.disconnect().catch(() => {});
+    await release(conn);
     setBusy(false);
   }
 }
@@ -284,7 +293,7 @@ function readDevice() {
     showInfo((await readBootInfo(conn.loader)).sections);
     setProgress(50);
     await rebootToFirmware(conn.loader); // Neustart in die Firmware
-    await conn.transport.disconnect().catch(() => {});
+    await release(conn);
     keep(null);
     const rt = await readRuntimeInfo(conn.port, (t) => setStatus(t));
     setProgress(100, true);

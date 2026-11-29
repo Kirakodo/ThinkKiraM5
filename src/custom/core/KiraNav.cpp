@@ -34,7 +34,7 @@ void gpsFastFor(uint32_t ms)
 }
 bool gpsFast()
 {
-    if (kiraNav && (kiraNav->tracking() || kiraNav->target().kind != TARGET_NONE))
+    if (kiraNav && (kiraNav->tracking() || (kiraNav->target().kind != TARGET_NONE && !kiraNav->paused())))
         return true;
     return fastUntil && (int32_t)(fastUntil - millis()) > 0;
 }
@@ -321,6 +321,7 @@ void KiraNav::setTarget(const Target &t)
         saveRoutePos();
     }
     tgt = t;
+    pauseOn = false;
     saveTarget();
     rev++;
     setIntervalFromNow(0); // sofort neu berechnen
@@ -333,6 +334,7 @@ void KiraNav::clearTarget()
         saveRoutePos();
     }
     tgt = Target();
+    pauseOn = false;
     nav.haveTarget = false;
     saveTarget();
     rev++;
@@ -545,6 +547,7 @@ bool KiraNav::startRoute(size_t no, size_t from)
     rteNo = (int16_t)no;
     rte = rtes[no].pts;
     rteIdx = (int16_t)from;
+    pauseOn = false;
     saveRoutePos();
     aimRoute();
     return true;
@@ -660,7 +663,7 @@ int32_t KiraNav::runOnce()
             nav.distance = GeoCoord::latLongToMeter(la, lo, tgt.lat * 1e-7, tgt.lon * 1e-7);
             nav.bearing = toDeg(GeoCoord::bearing(la, lo, tgt.lat * 1e-7, tgt.lon * 1e-7));
             nav.etaSec = nav.speedKmh >= MIN_SPEED_KMH ? (uint32_t)(nav.distance / (nav.speedKmh / 3.6f)) : 0;
-            if (nav.distance <= arrivalRadius)
+            if (nav.distance <= arrivalRadius && !pauseOn)
                 onArrived();
         }
 

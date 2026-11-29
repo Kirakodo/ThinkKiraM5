@@ -13,12 +13,18 @@ export const ACTIONS = {
   "msg.new": ["Neue Nachricht an alle", "msg.new"],
   "msg.chats": ["Alle Chats anzeigen", "msg.chats"],
   "msg.clear": ["Nachrichten löschen", "msg.clear"],
-  "nav.goto": ["Navigieren zu … (Wegpunkt/Knoten)", "nav.goto"],
+  "nav.goto": ["Navigieren zu … (feste Liste: Wegpunkt/Knoten/Route)", "nav.goto"],
   "nav.wpsave": ["Wegpunkt hier speichern", "nav.wpsave"],
   "map.follow": ["Karte folgt: immer / erst am Rand / nie (ab 0.7.8)", "Karte folgt: immer"],
-  "nav.route": ["Route navigieren/beenden: bei mehreren Routen Auswahl nach Name (Routen aus der Karte, ab 0.7.7)", "Route navigieren"],
+  "nav.route": ["Route navigieren/beenden: bei mehreren Routen Auswahl nach Name (Routen aus der Karte, ab 0.7.7)", "Route …"],
   "wp.manage": ["Wegpunkte verwalten", "wp.manage"],
-  "nav.stop": ["Navigation beenden", "nav.stop"],
+  "nav.stop": ["Navigation stoppen (nur sichtbar, wenn eine läuft)", "Navigation stoppen"],
+  "nav.pause": ["Navigation pausieren/fortsetzen (nur sichtbar, wenn eine läuft, ab 0.7.9)", "Navigation pausieren"],
+  "nav.towp": ["Navigieren zu Wegpunkt … (ab 0.7.9)", "Wegpunkt …"],
+  "nav.tonode": ["Navigieren zu Knoten … (ab 0.7.9)", "Knoten …"],
+  "page.nav": ["Zur Seite Navigation (ab 0.7.9)", "Zur Navigation"],
+  "page.map": ["Zur Seite Karte (ab 0.7.9)", "Zur Karte"],
+  "page.compass": ["Zur Seite Kompass (ab 0.7.9)", "Zum Kompass"],
   "nav.track": ["Track starten/stoppen", "Track starten"],
   "track.clear": ["Track löschen", "track.clear"],
   "map.offline": ["Karten-Info", "map.offline"],
@@ -65,13 +71,16 @@ Imsg.new|Neue Nachricht (alle)
 Imsg.chats|Alle Chats
 Imsg.clear|Löschen
 P2
-Inav.goto|Navigieren zu …
+SNavigation zu …
+Inav.towp|
+Inav.tonode|
 Inav.route|
+E
+Inav.pause|
+Inav.stop|
 Inav.wpsave|Wegpunkt hier speichern
 Iwp.manage|Wegpunkte verwalten
-Inav.stop|Navigation beenden
 Inav.track|
-Ipos.send|Position senden
 P3
 Imap.move|Karte verschieben
 Imap.zoomin|Hineinzoomen
@@ -86,10 +95,16 @@ P4
 Inodes.list|Knoten wählen …
 Iping|Reichweitentest (Ping)
 P6
-Inav.goto|Navigieren zu …
+SNavigation zu …
+Inav.towp|
+Inav.tonode|
 Inav.route|
+E
+Inav.pause|
+Inav.stop|
+Ipage.nav|
+Ipage.map|
 Inav.wpsave|Wegpunkt hier speichern
-Inav.stop|Navigation beenden
 P5
 Isys.update|
 SFunk
@@ -124,6 +139,37 @@ E
 `;
 
 export const MENU_MAX_TEXT = 3000;
+
+// Ab welcher Firmware eine Aktion bekannt ist (ältere Geräte lehnen das ganze Menü sonst ab)
+export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9" };
+const atLeast = (v, min) => {
+  const a = String(v ?? "0").split(".").map(Number),
+    b = min.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((a[i] || 0) !== b[i]) return (a[i] || 0) > b[i];
+  return true;
+};
+// Menü für ein älteres Gerät: Wegpunkt-/Knoten-Auswahl → „Navigieren zu …“, Unbekanntes weglassen, leere Untermenüs weg.
+// version leer = unbekannt → unverändert.
+export function menusForVersion(menus, version) {
+  if (!version) return menus;
+  const ok = (a) => !ACTION_SINCE[a] || atLeast(version, ACTION_SINCE[a]);
+  const fix = (list) => {
+    const out = [];
+    for (const e of list) {
+      if (e.sub) {
+        const sub = fix(e.sub);
+        if (sub.length) out.push({ label: e.label, sub });
+        continue;
+      }
+      let a = e.action;
+      if (!ok(a)) a = a === "nav.towp" || a === "nav.tonode" ? "nav.goto" : null;
+      if (!a || (a !== e.action && out.some((x) => x.action === a))) continue;
+      out.push({ action: a, label: a === e.action ? e.label : "Wegpunkt/Knoten …" });
+    }
+    return out;
+  };
+  return menus.map(fix);
+}
 
 export const MENU_PAGES = 7; // 0–5 wie bisher, 6 = Kompass (ab ThinkKira 0.7.2)
 

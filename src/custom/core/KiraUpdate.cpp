@@ -149,7 +149,8 @@ bool updateInstall(std::string &error)
     }
     const esp_partition_t *upd = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_1, nullptr);
     esp_app_desc_t d;
-    if (!upd || esp_ota_get_partition_description(upd, &d) != ESP_OK || strcmp(d.project_name, "thinkkira-updater") != 0) {
+    // PlatformIO setzt als Projektname den Ordner „updater“ (bis 0.7.8 wurde nur „thinkkira-updater“ akzeptiert)
+    if (!upd || esp_ota_get_partition_description(upd, &d) != ESP_OK || (strcmp(d.project_name, "thinkkira-updater") != 0 && strcmp(d.project_name, "updater") != 0)) {
         error = "Updater fehlt: einmal über den Loader installieren";
         return false;
     }

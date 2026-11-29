@@ -548,10 +548,36 @@ const fmtTime = (t) => (t ? new Date(t * 1000).toLocaleString("de-DE", { day: "2
 const flag = (txt, color) =>
   L.divIcon({ className: "", html: `<div style="padding:1px 6px;border-radius:10px;background:${color};color:#fff;font-weight:bold;font-size:12px;border:2px solid #fff;box-shadow:0 0 3px #000;white-space:nowrap">${txt}</div>`, iconSize: null, iconAnchor: [10, 10] });
 
+// Geschätztes Tempo am Punkt i (km/h): Strecke durch Zeit über bis zu 2 Punkte davor und danach (glättet GPS-Zittern).
+// null = keine Zeiten. Das Gerät speichert höchstens alle 10 s einen Punkt und nur nach ≥ 10 m.
+function speedAt(i, cd = track.cum, pts = track.pts) {
+  const a = Math.max(0, i - 2), b = Math.min(pts.length - 1, i + 2);
+  const dt = pts[b][2] - pts[a][2];
+  return pts[a][2] && pts[b][2] && dt > 0 ? ((cd[b] - cd[a]) / dt) * 3.6 : null;
+}
+const fmtKmh = (v) => v.toFixed(1).replace(".", ",") + " km/h";
+// Kennzahlen: Bewegungszeit (Abschnitte ab 1 km/h und ohne Lücke über 5 min), Ø in Bewegung, Höchsttempo (geglättet)
+function trackStats(pts, cd) {
+  let moving = 0, movedM = 0, vmax = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const dt = pts[i][2] - pts[i - 1][2], dm = cd[i] - cd[i - 1];
+    if (!pts[i][2] || !pts[i - 1][2] || dt <= 0) continue;
+    if (dt <= 300 && (dm / dt) * 3.6 >= 1) {
+      moving += dt;
+      movedM += dm;
+    }
+  }
+  for (let i = 0; i < pts.length; i++) vmax = Math.max(vmax, speedAt(i, cd, pts) ?? 0);
+  return { moving, avg: moving ? (movedM / moving) * 3.6 : 0, vmax };
+}
+
 function pointInfo(i) {
   const p = track.pts[i], cd = track.cum;
   const t0 = track.pts[0][2];
-  return `Punkt ${i + 1} von ${track.pts.length}<br>${fmtTime(p[2])}${p[2] && t0 ? " · nach " + fmtDur(p[2] - t0) : ""}<br>${fmtKm(cd[i])} ab Start`;
+  const v = speedAt(i);
+  const prev = i ? track.pts[i - 1] : null;
+  const leg = prev ? `<br>vom vorigen Punkt: ${fmtKm(cd[i] - cd[i - 1])}${p[2] && prev[2] && p[2] > prev[2] ? ` in ${p[2] - prev[2]} s` : ""}` : "";
+  return `Punkt ${i + 1} von ${track.pts.length}<br>${fmtTime(p[2])}${p[2] && t0 ? " · nach " + fmtDur(p[2] - t0) : ""}<br>${fmtKm(cd[i])} ab Start${v !== null ? `<br>Tempo hier ca. ${fmtKmh(v)} (geschätzt)` : ""}${leg}`;
 }
 
 function drawTrack(fit = false) {
@@ -625,11 +651,13 @@ function trackBox() {
       "Track (aufgezeichneter Weg)",
       null,
       getBtn,
+      clearBtn(),
       el("div", { class: "form-text" }, connected ? "Holt den im Gerät aufgezeichneten Weg und zeigt ihn auf der Karte." : "Gerät oben verbinden und „Track vom Gerät holen“ – oder eine GPX-Datei mit Track über „GPX laden“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."),
     );
   const pts = track.pts, n = pts.length, cd = track.cum ?? cumDist(pts);
   const t0 = pts[0][2], t1 = pts[n - 1][2];
   const dur = t0 && t1 > t0 ? t1 - t0 : 0;
+  const st = trackStats(pts, cd);
   const slider = el("input", { type: "range", class: "form-range tk-trk-slider", min: "0", max: String(n - 1), value: String(trackIdx), "aria-label": "Punkt im Track wählen" });
   slider.addEventListener("input", () => showTrackPoint(+slider.value, true));
   const pos = el("div", { class: "small tk-trk-pos" }, "Regler bewegen oder auf die Linie bzw. einen Punkt zeigen, um Zeit und Strecke zu sehen.");
@@ -643,9 +671,12 @@ function trackBox() {
     el(
       "div",
       { class: "small text-muted" },
-      `${n} Punkte · ${fmtKm(cd[n - 1])}` + (dur ? ` · ${fmtDur(dur)} · Ø ${((cd[n - 1] / dur) * 3.6).toFixed(1).replace(".", ",")} km/h` : ""),
+      `${n} Punkte · ${fmtKm(cd[n - 1])}` + (dur ? ` · ${fmtDur(dur)} · Ø ${fmtKmh((cd[n - 1] / dur) * 3.6)}` : ""),
       t0 ? el("br") : null,
       t0 ? `${fmtTime(t0)} bis ${fmtTime(t1)}` : null,
+      st.moving ? el("br") : null,
+      st.moving ? `In Bewegung ${fmtDur(st.moving)} · Ø ${fmtKmh(st.avg)} · schnellstens ca. ${fmtKmh(st.vmax)}` : null,
+      dur ? el("div", { class: "form-text mt-0" }, "Tempo geschätzt aus Strecke und Zeit zwischen den Punkten (Luftlinie, Punkt alle ≥ 10 s und ≥ 10 m)") : null,
     ),
     el("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"),
     slider,
@@ -662,8 +693,18 @@ function trackBox() {
         drawTrack();
         renderSide();
       }),
+      clearBtn(),
     ),
   );
+}
+
+// Track im Gerät löschen (Befehl trc → t|cleared)
+function clearBtn() {
+  if (!link.connected) return null;
+  return button("Track im Gerät löschen", "fa-trash", "outline-danger", () => {
+    if (!confirm("Den aufgezeichneten Track im Gerät löschen? Das lässt sich nicht rückgängig machen. Vorher evtl. „Als GPX speichern“.")) return;
+    link.send("trc");
+  });
 }
 
 // ---------- Route planen ----------

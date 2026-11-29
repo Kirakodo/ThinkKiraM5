@@ -7,12 +7,12 @@ import "./style.css";
 import { MeshDevice, Protobuf } from "@meshtastic/core";
 import { TransportWebSerial } from "@meshtastic/transport-web-serial";
 import { TransportWebBluetooth } from "@meshtastic/transport-web-bluetooth";
-import { openWlan, cleanHost, watchDevice } from "./live.js";
+import { openWlan, cleanHost, watchDevice, within } from "./live.js";
 import { create, toJson, fromJson, clone, toBinary } from "@bufbuild/protobuf";
 import { renderMessage, el, group, fehlerText, deFehler } from "./form.js";
 import { SECTION_LABELS } from "./labels.js";
 import { parseUi, uiCommand, menuCommands, tipsCommands, parseTipsText, parseDesign, exportDesign, pickFile } from "./designer.js";
-import { parseMenu } from "./menu-model.js";
+import { parseMenu, menusForVersion } from "./menu-model.js";
 
 const P = Protobuf;
 const STATUS_CONFIGURED = 7;
@@ -180,15 +180,15 @@ async function closeConnection(device, transport) {
     device?.complete?.();
   } catch {}
   try {
-    await device?.transport?.toDevice?.close();
+    await within(device?.transport?.toDevice?.close());
   } catch {}
   try {
-    await transport?.disconnect();
+    await within(transport?.disconnect());
   } catch {}
 }
 
 // Nach dem Speichern startet das Gerät oft neu. 15 s lang alle 2 s nachfragen; kommt 6 s nichts mehr, ist es ein
-// Neustart: Verbindung sauber trennen und (bei USB/WLAN) nach dem Neustart selbst wieder verbinden.
+// Neustart: Verbindung sauber trennen. Neu verbinden macht der Nutzer selbst.
 async function watchReboot(dev) {
   const t0 = Date.now();
   while (Date.now() - t0 < 15000) {
@@ -196,38 +196,11 @@ async function watchReboot(dev) {
     kiraSend("get");
     await new Promise((r) => setTimeout(r, 2000));
     if (state.device === dev && Date.now() - state.lastFrame > 6000) {
-      const kind = state.kind,
-        port = state.transport?.connection ?? null;
       await closeConnection(dev, state.transport);
-      resetConnection(kind === "ble" ? "Gerät startet neu. Bitte danach neu verbinden." : "Gerät startet neu … verbinde gleich wieder.");
-      if (kind !== "ble") reconnectAfterReboot(kind, port);
+      resetConnection("Gerät startet neu. Verbindung getrennt. Bitte danach neu verbinden.");
       return;
     }
   }
-}
-
-async function reconnectAfterReboot(kind, port) {
-  await new Promise((r) => setTimeout(r, 6000));
-  for (let i = 0; i < 12 && !state.device; i++) {
-    try {
-      let p = port;
-      if (kind === "serial") {
-        const ports = await navigator.serial.getPorts(); // nach dem Neustart ist es evtl. ein neuer Anschluss
-        p = ports.includes(port) ? port : (ports[0] ?? null);
-        if (!p) throw new Error("kein Anschluss");
-      }
-      // Gerät noch im Start: dann bleibt das Einlesen hängen. Nach 12 s ohne „verbunden“ trennen und neu versuchen.
-      await Promise.race([connect(kind, p), new Promise((r) => setTimeout(r, 12000))]);
-      if (state.device && state.status === "verbunden") return;
-      if (state.device) {
-        const d = state.device;
-        await closeConnection(d, state.transport);
-        resetConnection("Gerät startet neu … verbinde gleich wieder.");
-      }
-    } catch {}
-    await new Promise((r) => setTimeout(r, 2500));
-  }
-  if (!state.device) setStatus("Gerät nach Neustart nicht gefunden. Bitte neu verbinden.");
 }
 
 function resetConnection(status) {
@@ -1488,7 +1461,7 @@ function pageThinkKira() {
           // Reihenfolge bleibt erhalten (Sendewarteschlange); das Gerät bestätigt am Ende mit „M|ok“
           // Tipps nur, wenn die Datei welche festlegt (ältere Design-Dateien haben keine)
           const old = !versionAtLeastK("0.7.2"); // vor 0.7.2: nur 6 Seiten
-          for (const c of [uiCommand(d, old, !versionAtLeastK("0.7.4")), ...menuCommands(d.menus, old), ...(d.tips ? tipsCommands(d.tips) : [])]) kiraSend(c);
+          for (const c of [uiCommand(d, old, !versionAtLeastK("0.7.4")), ...menuCommands(menusForVersion(d.menus, state.kira?.version), old), ...(d.tips ? tipsCommands(d.tips) : [])]) kiraSend(c);
           toast("Design „" + f.name + "“ wird übertragen …");
         } catch (e) {
           toast(e.message, true);
