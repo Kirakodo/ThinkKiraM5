@@ -164,6 +164,9 @@ static esp_err_t resolve(const char *url)
             esp_http_client_get_url(c, finalUrl, sizeof(finalUrl)) == ESP_OK) {
             esp_http_client_close(c);
             esp_http_client_cleanup(c);
+            // Ziel ist der Datei-Server (signierte Adresse): nicht weiter abfragen, der mag kein HEAD
+            if (strncmp(finalUrl, "https://github.com/", 19) != 0)
+                return ESP_OK;
             continue;
         }
         // 200 (oder 403/405, weil der Datei-Server HEAD nicht mag): diese Adresse direkt laden
