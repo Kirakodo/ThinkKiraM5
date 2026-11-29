@@ -11592,7 +11592,7 @@ function o1(e, t = !1) {
 function s1(e) {
 	r1 = e;
 	let t = "serial" in navigator, n = Q.src?.value || "tk:latest";
-	Q.btn.disabled = e || !t || n === "tk:latest" && !n1 || n === "file" && !Q.own.files?.[0], Q.backup.disabled = e || !t, Q.restore.disabled = e || !t, Q.read.disabled = e || !t;
+	Q.btn.disabled = e || !t || n === "tk:latest" && !n1 || n === "file" && !Q.own.files?.[0], Q.backup.disabled = e || !t, Q.restore.disabled = e || !t, Q.read.disabled = e || !t, Q.logBtn && (Q.logBtn.disabled = e && !k1 || !t);
 }
 var c1 = [];
 function l1(e, t = !1) {
@@ -11777,7 +11777,44 @@ function O1() {
 		await _1(r.loader, n, 0, !1), await m1(r), t(null), u1(), $("Backup „" + e.name + "“ wurde zurückgespielt. Das Gerät startet neu, die Verbindung ist getrennt.", "ok");
 	});
 }
-function k1(e = "#tk-loader") {
+var k1 = null, A1 = null, j1 = [];
+async function M1() {
+	if (k1) return N1();
+	try {
+		k1 = await navigator.serial.requestPort(), k1.readable && await L_(k1), await k1.open({ baudRate: 115200 });
+	} catch (e) {
+		return k1 = null, $("Log: " + h1(e), "error");
+	}
+	s1(!0), Q.logBtn.disabled = !1, Q.logBtn.lastChild.textContent = "Log beenden", Q.logBox.classList.remove("d-none");
+	let e = new TextDecoder(), t = "";
+	A1 = k1.readable.getReader();
+	try {
+		for (;;) {
+			let { value: n, done: r } = await A1.read();
+			if (r) break;
+			let i = (t + e.decode(n, { stream: !0 })).split(/\r?\n/);
+			t = i.pop();
+			for (let e of i) j1.push((/* @__PURE__ */ new Date()).toLocaleTimeString("de-DE") + "  " + e.replace(/\x1b\[[0-9;]*m/g, ""));
+			j1.length > 2e3 && j1.splice(0, j1.length - 2e3), Q.logPre.textContent = j1.slice(-300).join("\n"), Q.logPre.scrollTop = Q.logPre.scrollHeight;
+		}
+	} catch {}
+	await N1();
+}
+async function N1() {
+	let e = k1;
+	k1 = null;
+	try {
+		await A1?.cancel();
+	} catch {}
+	try {
+		A1?.releaseLock();
+	} catch {}
+	A1 = null, await L_(e), Q.logBtn.lastChild.textContent = "Log mitlesen", s1(!1);
+}
+function P1() {
+	w1(new TextEncoder().encode(j1.join("\n") + "\n"), "thinkkira-log.txt");
+}
+function F1(e = "#tk-loader") {
 	if (e1 = typeof e == "string" ? document.querySelector(e) : e, !e1) return;
 	t1 = e1.dataset.firmware || window.TK_FIRMWARE_PHP || "firmware.php", e1.classList.add("tk-loader");
 	let t = (e) => N("i", { class: "fas fa-" + e + " me-1" });
@@ -11811,7 +11848,18 @@ function k1(e = "#tk-loader") {
 		type: "button",
 		class: "btn btn-outline-secondary",
 		onclick: E1
-	}, t("info-circle"), "Gerät auslesen"), Q.info = N("div"), Q.restore = N("button", {
+	}, t("info-circle"), "Gerät auslesen"), Q.info = N("div"), Q.logBtn = N("button", {
+		type: "button",
+		class: "btn btn-outline-secondary",
+		onclick: M1
+	}, t("terminal"), "Log mitlesen"), Q.logPre = N("pre", {
+		class: "border rounded p-2 small mb-1",
+		style: "max-height:40vh;overflow:auto;white-space:pre-wrap"
+	}), Q.logBox = N("div", { class: "mt-3 d-none" }, N("h6", { class: "fw-bold" }, "Geräte-Log"), Q.logPre, N("button", {
+		type: "button",
+		class: "btn btn-sm btn-outline-secondary",
+		onclick: P1
+	}, t("file-download"), "Log als Datei speichern")), Q.restore = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
 		onclick: D1
@@ -11848,14 +11896,15 @@ function k1(e = "#tk-loader") {
 			class: "form-check-label",
 			for: "tk-erase"
 		}, "Gerät vorher komplett löschen (empfohlen beim ersten Mal, löscht alle Einstellungen)")),
-		N("div", { class: "d-flex flex-wrap gap-2" }, Q.btn, Q.read, Q.backup, Q.restore),
-		N("p", { class: "form-text mb-0 mt-2" }, "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her."),
+		N("div", { class: "d-flex flex-wrap gap-2" }, Q.btn, Q.read, Q.backup, Q.restore, Q.logBtn),
+		N("p", { class: "form-text mb-0 mt-2" }, "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät)."),
 		Q.file,
 		Q.progress,
 		Q.status,
+		Q.logBox,
 		Q.info
 	];
 	e1.replaceChildren(...n.filter(Boolean)), s1(!1), f1();
 }
-typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => k1()) : k1());
-export { k1 as mount };
+typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => F1()) : F1());
+export { F1 as mount };

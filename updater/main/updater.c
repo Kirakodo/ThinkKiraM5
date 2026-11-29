@@ -17,6 +17,8 @@
 #include "esp_ota_ops.h"
 #include "esp_system.h"
 #include "esp_wifi.h"
+#include "driver/gpio.h"
+#include "esp_rom_sys.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "nvs.h"
@@ -39,6 +41,54 @@ static void onWifi(void *arg, esp_event_base_t base, int32_t id, void *data)
         esp_wifi_connect();
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         xEventGroupSetBits(events, GOT_IP);
+    }
+}
+
+
+// ---------- Blaue LED als Lebenszeichen (das E-Ink zeigt während des Updates nichts Neues) ----------
+// PCA9557 @0x18 an SDA 48 / SCL 47: IO1 blaue LED, IO2 LED-Strom. Kleines Bit-Banging statt I2C-Treiber
+// (die Partition hat kaum Platz). Langsam blinken = WLAN, schnell = Download, aus = fertig.
+#define PIN_SDA 48
+#define PIN_SCL 47
+static volatile int blinkMs = 500;
+
+static void i2cDelay(void) { esp_rom_delay_us(5); }
+static void sdaSet(int v) { gpio_set_level(PIN_SDA, v); i2cDelay(); }
+static void sclSet(int v) { gpio_set_level(PIN_SCL, v); i2cDelay(); }
+static void i2cByte(uint8_t b)
+{
+    for (int i = 7; i >= 0; i--) {
+        sdaSet((b >> i) & 1);
+        sclSet(1);
+        sclSet(0);
+    }
+    sdaSet(1); // ACK-Takt (ACK wird nicht ausgewertet)
+    sclSet(1);
+    sclSet(0);
+}
+static void pcaWrite(uint8_t reg, uint8_t val)
+{
+    sdaSet(1);
+    sclSet(1);
+    sdaSet(0); // Start
+    sclSet(0);
+    i2cByte(0x18 << 1);
+    i2cByte(reg);
+    i2cByte(val);
+    sdaSet(0);
+    sclSet(1);
+    sdaSet(1); // Stop
+}
+static void blinkTask(void *arg)
+{
+    gpio_config_t io = {.pin_bit_mask = (1ULL << PIN_SDA) | (1ULL << PIN_SCL), .mode = GPIO_MODE_INPUT_OUTPUT_OD, .pull_up_en = GPIO_PULLUP_ENABLE};
+    gpio_config(&io);
+    pcaWrite(0x02, 0x00);               // keine Invertierung
+    pcaWrite(0x03, (uint8_t)~0x06);     // IO1, IO2 als Ausgang
+    for (bool on = true;; on = !on) {
+        int ms = blinkMs;
+        pcaWrite(0x01, ms > 0 && on ? 0x06 : 0x04);
+        vTaskDelay(pdMS_TO_TICKS(ms > 0 ? ms : 500));
     }
 }
 
@@ -84,7 +134,38 @@ static esp_err_t download(const char *url)
         .max_redirection_count = 5,
     };
     esp_https_ota_config_t cfg = {.http_config = &http};
-    return esp_https_ota(&cfg);
+    esp_https_ota_handle_t h = NULL;
+    esp_err_t err = esp_https_ota_begin(&cfg, &h);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Verbindung fehlgeschlagen: %s", esp_err_to_name(err));
+        return err;
+    }
+    blinkMs = 120;
+    int total = esp_https_ota_get_image_size(h), lastPct = -10;
+    ESP_LOGW(TAG, "Verbunden, Größe %d Bytes", total);
+    while ((err = esp_https_ota_perform(h)) == ESP_ERR_HTTPS_OTA_IN_PROGRESS) {
+        int got = esp_https_ota_get_image_len_read(h);
+        int pct = total > 0 ? (int)((int64_t)got * 100 / total) : 0;
+        if (pct >= lastPct + 10) {
+            lastPct = pct;
+            ESP_LOGW(TAG, "%d %% (%d Bytes)", pct, got);
+        }
+    }
+    if (err == ESP_OK && !esp_https_ota_is_complete_data_received(h)) {
+        ESP_LOGE(TAG, "Daten unvollständig");
+        err = ESP_FAIL;
+    }
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Download abgebrochen bei %d Bytes: %s", esp_https_ota_get_image_len_read(h), esp_err_to_name(err));
+        esp_https_ota_abort(h);
+        blinkMs = 500;
+        return err;
+    }
+    err = esp_https_ota_finish(h);
+    if (err != ESP_OK)
+        ESP_LOGE(TAG, "Prüfen/Abschließen fehlgeschlagen: %s", esp_err_to_name(err));
+    blinkMs = 500;
+    return err;
 }
 
 // Der Bootloader (aus der Meshtastic-/Arduino-Firmware) hat App-Rollback aktiv: ein Absturz des Updaters führte
@@ -100,6 +181,8 @@ void app_main(void)
 
 static void work(void *arg)
 {
+    xTaskCreate(blinkTask, "tkled", 2048, NULL, 2, NULL);
+    ESP_LOGW(TAG, "ThinkKira Updater gestartet");
     esp_err_t err = nvs_flash_init();
     if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
         nvs_flash_erase();
@@ -158,6 +241,7 @@ static void work(void *arg)
         ESP_LOGW(TAG, "Lade %s (Versuch %d)", url, attempt);
         err = download(url);
         if (err == ESP_OK) {
+            blinkMs = 0;
             saveResult("ok");
             ESP_LOGW(TAG, "Fertig, starte neu");
             esp_restart();
@@ -165,6 +249,6 @@ static void work(void *arg)
         ESP_LOGE(TAG, "Download fehlgeschlagen: %d", err);
         if (attempt >= 3)
             backToApp(app, "Download fehlgeschlagen");
-        vTaskDelay(pdMS_TO_TICKS(attempt < 3 ? 5000 : 60000));
+        vTaskDelay(pdMS_TO_TICKS(attempt < 3 ? 5000 : 20000));
     }
 }

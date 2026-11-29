@@ -2112,7 +2112,7 @@ void Shell::showUpdateMenu()
                                if (!updateInstall(err))
                                    return showInfo("Update", {"Nicht möglich:", err});
                                showInfo("Update läuft", {"Lädt " + updateInfo().latest + " über WLAN.", "Dauert 2–4 Minuten.",
-                                                         "Nicht ausschalten!", "Danach startet ThinkKira neu."});
+                                                         "Blaue LED blinkt dabei.", "Nicht ausschalten!", "Danach startet ThinkKira neu."});
                                rebootAtMsec = millis() + 3000;
                            }});
         break;
