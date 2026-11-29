@@ -6,6 +6,9 @@
 #ifdef THINKKIRA
 #include "custom/features.h"
 #include "custom/ui/KiraLogo.h"
+#ifdef THINKKIRA
+#include "custom/core/KiraUpdate.h"
+#endif
 #define KIRA_VER "ThinkKira " THINKKIRA_VERSION
 #endif
 
@@ -204,6 +207,12 @@ void InkHUD::LogoApplet::onReboot()
     textRight = "";
     #ifdef THINKKIRA
     textTitle = "Starte neu ...";
+    if (ThinkKira::updateStarting()) {
+        // Der Updater selbst hat keine Anzeige: dieser Bildschirm bleibt während des ganzen Updates stehen
+        textTitle = "Update laeuft ...";
+        textLeft = "2-4 Min.";
+        textRight = "LED blinkt";
+    }
 #else
     textTitle = "Rebooting...";
 #endif

@@ -20,6 +20,12 @@ static const char *BIN_URL = "https://github.com/Kirakodo/ThinkKiraM5/releases/l
 static UpdateInfo info;
 static uint32_t lastCheckMs = 0, wifiUpSinceMs = 0;
 static volatile bool busy = false;
+static bool starting = false;
+
+bool updateStarting()
+{
+    return starting;
+}
 
 const UpdateInfo &updateInfo()
 {
@@ -170,6 +176,7 @@ bool updateInstall(std::string &error)
         error = "Updater lässt sich nicht starten";
         return false;
     }
+    starting = true;
     return true; // Neustart macht der Aufrufer (nach dem Zeichnen des Hinweises)
 #else
     error = "Kein WLAN";

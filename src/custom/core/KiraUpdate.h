@@ -21,6 +21,7 @@ bool versionNewer(const std::string &a, const std::string &b); // a neuer als b?
 bool updateCheckNow();                     // im Hintergrund prüfen; false ohne WLAN
 void updateAutoCheck();                    // regelmäßig aufrufen: prüft kurz nach WLAN-Verbindung und dann alle 12 h
 bool updateInstall(std::string &error);    // startet den Updater (Neustart); false bei Fehler
+bool updateStarting();                     // Updater ist gewählt, gleich folgt der Neustart (für die Neustart-Anzeige)
 std::string updateLastResult();            // Ergebnis des letzten Updates ("ok", "fail:…" oder leer), einmalig
 
 } // namespace ThinkKira
