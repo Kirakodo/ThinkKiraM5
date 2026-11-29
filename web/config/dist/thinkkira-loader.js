@@ -11365,43 +11365,55 @@ var a_ = class {
 			default: throw Error(`Unhandled case ${e.portnum}`);
 		}
 	}
-}, F_ = class e {
-	static async create(t) {
+}, F_ = /* @__PURE__ */ new Map();
+async function I_(e, t) {
+	(e.readable || e.writable) && (await F_.get(e)?.disconnect(), await L_(e)), await e.open({ baudRate: t });
+}
+async function L_(e) {
+	if (e) try {
+		e.readable && !e.readable.locked && await e.readable.cancel().catch(() => {}), e.writable && !e.writable.locked && await e.writable.abort().catch(() => {}), (e.readable || e.writable) && await e.close();
+	} catch {}
+}
+var R_ = class e {
+	static async create(t = 115200) {
 		let n = await navigator.serial.requestPort();
-		return await n.open({ baudRate: t || 115200 }), new e(n);
+		return await I_(n, t), new e(n);
 	}
-	static async createFromPort(t, n) {
-		return t.readable && t.writable || await t.open({ baudRate: n || 115200 }), new e(t);
+	static async createFromPort(t, n = 115200) {
+		return await I_(t, n), new e(t);
 	}
 	constructor(e) {
-		if (this.pipePromise = null, this.lastStatus = s_.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, !e.readable || !e.writable) throw Error("Stream not accessible");
-		this.connection = e, this.portReadable = e.readable, this.abortController = new AbortController();
-		let t = this.abortController, n = M_.toDeviceStream();
-		this.pipePromise = n.readable.pipeTo(e.writable, { signal: this.abortController.signal }).catch((e) => {
-			t.signal.aborted || (console.error("Error piping data to serial port:", e), this.connection.close().catch(() => {}), this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "write-error"));
-		}), this._toDevice = n.writable, this._fromDevice = new ReadableStream({ start: async (e) => {
-			this.fromDeviceController = e, this.emitStatus(s_.DeviceStatusEnum.DeviceConnecting);
-			let t = this.portReadable.pipeThrough(M_.fromDeviceStream()), n = t.getReader(), r = (e) => {
-				let { port: t } = e;
-				t && t === this.connection && this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "serial-disconnected");
-			};
-			navigator.serial.addEventListener("disconnect", r), this.emitStatus(s_.DeviceStatusEnum.DeviceConnected);
-			try {
-				for (;;) {
-					let { value: t, done: r } = await n.read();
-					if (r) break;
-					e.enqueue(t);
-				}
-				e.close();
-			} catch (n) {
-				this.closingByUser || this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "read-error"), e.error(n instanceof Error ? n : Error(String(n)));
+		if (!e.readable || !e.writable) throw Error("Stream not accessible");
+		this.connection = e, this.lastStatus = s_.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.abort = new AbortController(), F_.set(e, this);
+		let t = M_.toDeviceStream();
+		this.pipe = t.readable.pipeTo(e.writable, { signal: this.abort.signal }).catch(() => {
+			this.abort.signal.aborted || this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "write-error");
+		}), this._toDevice = t.writable, this._fromDevice = new ReadableStream({
+			start: async (t) => {
+				this.ctrl = t, this.emitStatus(s_.DeviceStatusEnum.DeviceConnecting), this.reader = e.readable.pipeThrough(M_.fromDeviceStream()).getReader(), this.onOsDisconnect = (t) => t.port === e && this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "serial-disconnected"), navigator.serial.addEventListener("disconnect", this.onOsDisconnect), this.emitStatus(s_.DeviceStatusEnum.DeviceConnected);
 				try {
-					await t.cancel();
-				} catch {}
-			} finally {
-				n.releaseLock(), navigator.serial.removeEventListener("disconnect", r);
-			}
-		} });
+					for (;;) {
+						let { value: e, done: n } = await this.reader.read();
+						if (n) break;
+						t.enqueue(e);
+					}
+					t.close();
+				} catch (e) {
+					if (!this.closingByUser) {
+						this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "read-error");
+						try {
+							t.error(e instanceof Error ? e : Error(String(e)));
+						} catch {}
+					}
+				} finally {
+					try {
+						this.reader.releaseLock();
+					} catch {}
+					navigator.serial.removeEventListener("disconnect", this.onOsDisconnect);
+				}
+			},
+			cancel: () => this.disconnect()
+		});
 	}
 	get toDevice() {
 		return this._toDevice;
@@ -11410,40 +11422,29 @@ var a_ = class {
 		return this._fromDevice;
 	}
 	emitStatus(e, t) {
-		e !== this.lastStatus && (this.lastStatus = e, this.fromDeviceController?.enqueue({
-			type: "status",
-			data: {
-				status: e,
-				reason: t
-			}
-		}));
+		if (e !== this.lastStatus) {
+			this.lastStatus = e;
+			try {
+				this.ctrl?.enqueue({
+					type: "status",
+					data: {
+						status: e,
+						reason: t
+					}
+				});
+			} catch {}
+		}
 	}
 	async disconnect() {
-		try {
-			if (this.closingByUser = !0, this.abortController.abort(), this.pipePromise && await this.pipePromise, this._fromDevice?.locked) try {
-				await this._fromDevice.cancel();
-			} catch {}
-			await this.connection.close();
-		} catch (e) {
-			console.warn("Could not cleanly disconnect serial port:", e);
-		} finally {
-			this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "user"), this.closingByUser = !1;
-		}
+		if (this.closed) return this.closed;
+		this.closingByUser = !0;
+		let e = this.connection;
+		return this.closed = (async () => {
+			let t = (e) => Promise.race([Promise.resolve(e).catch(() => {}), new Promise((e) => setTimeout(e, 1500))]);
+			this.abort.abort(), await t(this.reader?.cancel()), await t(this.pipe), await t(L_(e)), F_.delete(e), this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "user");
+		})(), this.closed;
 	}
-	async reconnect() {
-		this.emitStatus(s_.DeviceStatusEnum.DeviceConnecting, "reconnect");
-		try {
-			if (!this.connection.readable || !this.connection.writable) throw Error("Stream not accessible");
-			this.portReadable = this.connection.readable, this.abortController = new AbortController();
-			let e = this.abortController;
-			this.pipePromise = M_.toDeviceStream().readable.pipeTo(this.connection.writable, { signal: this.abortController.signal }).catch((t) => {
-				e.signal.aborted || (console.error("Error piping data to serial port (reconnect):", t), this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "write-error"));
-			}), this.emitStatus(s_.DeviceStatusEnum.DeviceConnected, "reconnected");
-		} catch (e) {
-			throw this.emitStatus(s_.DeviceStatusEnum.DeviceDisconnected, "reconnect-failed"), e;
-		}
-	}
-}, I_ = 287, L_ = (e) => e >= 1024 ? (e / 1024).toFixed(e % 1024 ? 2 : 0).replace(".", ",") + " MB" : e + " KB", R_ = (e, t = 8) => "0x" + e.toString(16).padStart(t, "0"), z_ = (e) => new TextDecoder().decode(e.subarray(0, Math.max(0, e.indexOf(0) < 0 ? e.length : e.indexOf(0)))), B_ = (e, t) => (e[t] | e[t + 1] << 8 | e[t + 2] << 16 | e[t + 3] << 24) >>> 0, V_ = {
+}, z_ = 287, B_ = (e) => e >= 1024 ? (e / 1024).toFixed(e % 1024 ? 2 : 0).replace(".", ",") + " MB" : e + " KB", V_ = (e, t = 8) => "0x" + e.toString(16).padStart(t, "0"), H_ = (e) => new TextDecoder().decode(e.subarray(0, Math.max(0, e.indexOf(0) < 0 ? e.length : e.indexOf(0)))), U_ = (e, t) => (e[t] | e[t + 1] << 8 | e[t + 2] << 16 | e[t + 3] << 24) >>> 0, W_ = {
 	32: "XMC / Micron",
 	104: "Boya",
 	200: "GigaDevice",
@@ -11454,15 +11455,15 @@ var a_ = class {
 	11: "XTX",
 	28: "EON",
 	194: "Macronix"
-}, H_ = {
+}, G_ = {
 	0: "App",
 	1: "Daten"
-}, U_ = {
+}, K_ = {
 	0: "factory",
 	16: "ota_0",
 	17: "ota_1",
 	32: "test"
-}, W_ = {
+}, q_ = {
 	0: "otadata",
 	1: "phy",
 	2: "nvs",
@@ -11473,59 +11474,59 @@ var a_ = class {
 	130: "spiffs",
 	131: "littlefs"
 };
-function G_(e) {
+function J_(e) {
 	let t = [];
 	for (let n = 0; n + 32 <= e.length && e[n] === 170 && e[n + 1] === 80; n += 32) {
 		let r = e[n + 2], i = e[n + 3];
 		t.push({
-			label: z_(e.subarray(n + 12, n + 28)),
+			label: H_(e.subarray(n + 12, n + 28)),
 			type: r,
 			sub: i,
-			typeName: H_[r] ?? "Typ " + r,
-			subName: (r === 0 ? U_[i] : W_[i]) ?? R_(i, 2),
-			offset: B_(e, n + 4),
-			size: B_(e, n + 8)
+			typeName: G_[r] ?? "Typ " + r,
+			subName: (r === 0 ? K_[i] : q_[i]) ?? V_(i, 2),
+			offset: U_(e, n + 4),
+			size: U_(e, n + 8)
 		});
 	}
 	return t;
 }
-function K_(e) {
-	return e[0] !== 233 || B_(e, 32) !== 0xabcd5432 ? null : {
-		version: z_(e.subarray(48, 80)),
-		project: z_(e.subarray(80, 112)),
-		time: z_(e.subarray(112, 128)),
-		date: z_(e.subarray(128, 144)),
-		idf: z_(e.subarray(144, 176))
+function Y_(e) {
+	return e[0] !== 233 || U_(e, 32) !== 0xabcd5432 ? null : {
+		version: H_(e.subarray(48, 80)),
+		project: H_(e.subarray(80, 112)),
+		time: H_(e.subarray(112, 128)),
+		date: H_(e.subarray(128, 144)),
+		idf: H_(e.subarray(144, 176))
 	};
 }
-async function q_(e) {
+async function X_(e) {
 	let t = e.chip, n = { sections: [] }, r = [];
 	r.push(["Chip", await t.getChipDescription(e)]), r.push(["Funktionen", (await t.getChipFeatures(e)).join(", ")]), r.push(["Quarz", await t.getCrystalFreq(e) + " MHz"]), r.push(["MAC-Adresse", await t.readMac(e)]), n.sections.push(["Chip", r]);
 	let i = [], a = await e.readFlashId(), o = a & 255, s = a >> 8 & 65535, c = e.DETECTED_FLASH_SIZES[a >> 16 & 255];
-	n.flashSize = c, i.push(["Flash-Chip", (V_[o] ?? "Hersteller " + R_(o, 2)) + ", ID " + R_(s, 4)]), i.push(["Flash-Größe", c ? c.replace("MB", " MB").replace("KB", " KB") : "unbekannt"]);
+	n.flashSize = c, i.push(["Flash-Chip", (W_[o] ?? "Hersteller " + V_(o, 2)) + ", ID " + V_(s, 4)]), i.push(["Flash-Größe", c ? c.replace("MB", " MB").replace("KB", " KB") : "unbekannt"]);
 	let l = await t.getPsramCap(e);
 	i.push(["PSRAM (im Chip)", {
 		0: "keins",
 		1: "8 MB",
 		2: "2 MB"
 	}[l] ?? "unbekannt (" + l + ")"]), n.sections.push(["Speicher", i]);
-	let u = G_(await e.readFlash(32768, 3072));
+	let u = J_(await e.readFlash(32768, 3072));
 	if (u.length) {
 		let t = [];
 		for (let n of u.filter((e) => e.type === 0)) {
-			let r = K_(await e.readFlash(n.offset, 256));
+			let r = Y_(await e.readFlash(n.offset, 256));
 			t.push(["Partition „" + n.label + "“", r ? `${r.version || "?"} (${r.project}, gebaut ${r.date} ${r.time}, IDF ${r.idf})` : "leer / keine gültige Firmware"]);
 		}
-		n.sections.push(["Installierte Firmware", t]), n.sections.push(["Partitionen", u.map((e) => [e.label, `${e.typeName}/${e.subName} · ab ${R_(e.offset, 6)} · ${L_(Math.round(e.size / 1024))}`])]);
+		n.sections.push(["Installierte Firmware", t]), n.sections.push(["Partitionen", u.map((e) => [e.label, `${e.typeName}/${e.subName} · ab ${V_(e.offset, 6)} · ${B_(Math.round(e.size / 1024))}`])]);
 	} else n.sections.push(["Installierte Firmware", [["Partitionstabelle", "nicht gefunden – Gerät ist leer oder gelöscht"]]]);
 	return n;
 }
-function J_(e, t) {
+function Z_(e, t) {
 	return new Promise((n, r) => setTimeout(() => r(Object.assign(Error(t), { de: !0 })), e));
 }
-async function Y_(e, t = () => {}, n = 9e3) {
+async function Q_(e, t = () => {}, n = 9e3) {
 	t("Warte auf den Start der Firmware …"), await new Promise((e) => setTimeout(e, n)), t("Frage die laufende Firmware ab …");
-	let r = new P_(await F_.createFromPort(e, 115200)), i = {
+	let r = new P_(await R_.createFromPort(e, 115200)), i = {
 		config: {},
 		kira: null,
 		kiraInfo: null,
@@ -11535,7 +11536,7 @@ async function Y_(e, t = () => {}, n = 9e3) {
 		i.my && e.num === i.my.myNodeNum ? i.me = e : (i.nodes ??= /* @__PURE__ */ new Set()).add(e.num);
 	}), a.onConfigPacket.subscribe((e) => e.payloadVariant.case && (i.config[e.payloadVariant.case] = e.payloadVariant.value)), a.onMeshPacket.subscribe((e) => {
 		let t = e?.payloadVariant?.case === "decoded" ? e.payloadVariant.value : null;
-		if (!t || t.portnum !== I_) return;
+		if (!t || t.portnum !== z_) return;
 		let n = new TextDecoder().decode(t.payload).split("|");
 		n[0] === "m" && (i.kira = {
 			mode: n[1],
@@ -11544,15 +11545,15 @@ async function Y_(e, t = () => {}, n = 9e3) {
 	});
 	try {
 		let e = new Promise((e) => a.onDeviceStatus.subscribe((t) => t === 7 && e()));
-		r.configure().catch(() => {}), await Promise.race([e, J_(3e4, "Keine Antwort von der Firmware.")]);
-		let t = (e) => r.sendPacket(new TextEncoder().encode(e), I_, "self", 0, !1, !1).catch(() => {});
+		r.configure().catch(() => {}), await Promise.race([e, Z_(3e4, "Keine Antwort von der Firmware.")]);
+		let t = (e) => r.sendPacket(new TextEncoder().encode(e), z_, "self", 0, !1, !1).catch(() => {});
 		t("get"), t("info"), await new Promise((e) => setTimeout(e, 2500));
 	} catch {
 		if (!i.my) return await r.disconnect().catch(() => {}), null;
 	}
-	return await r.disconnect().catch(() => {}), X_(i);
+	return await r.disconnect().catch(() => {}), $_(i);
 }
-function X_(e) {
+function $_(e) {
 	let t = Of, n = [], r = [], i = e.me?.user;
 	if (i && r.push(["Name", `${i.longName} (${i.shortName})`]), e.my && r.push(["Knoten-Nr.", "!" + e.my.myNodeNum.toString(16).padStart(8, "0")]), e.meta && (r.push(["Meshtastic-Firmware", e.meta.firmwareVersion]), r.push(["Hardware", e.meta.hwModel === 107 ? "Elecrow ThinkNode M5" : t.Mesh.HardwareModel[e.meta.hwModel] ?? String(e.meta.hwModel)]), r.push(["Kann", [
 		e.meta.hasWifi && "WLAN",
@@ -11564,20 +11565,20 @@ function X_(e) {
 		let r = e.kiraInfo;
 		if (r) {
 			let [, n, i, a, o, s, c, l, u, d, f, p, m] = r;
-			t.push(["GPS-Hardware", n === "v2" ? "v2.0 (AG3352)" : "v1.0 (L76K)"]), t.push(["Flash (laut Firmware)", L_(+i) + (a === i ? "" : " (Firmware gebaut für " + L_(+a) + ")")]), t.push(["Firmware-Größe", `${L_(+o)} von ${L_(+s)} (frei ${L_(+s - o)})`]), t.push(["Dateisystem", L_(+c) + (e.fsTotal ? " von " + L_(e.fsTotal) + " belegt" : " belegt")]), t.push(["PSRAM", `${l} MB eingebaut, ${+u ? L_(+u) + " genutzt" : "nicht genutzt"}`]), t.push(["Freier Arbeitsspeicher", L_(+d)]), +f >= 0 && t.push(["Akku", `${f} % (${(p / 1e3).toFixed(2).replace(".", ",")} V)${m === "1" ? ", USB angeschlossen" : ""}`]);
+			t.push(["GPS-Hardware", n === "v2" ? "v2.0 (AG3352)" : "v1.0 (L76K)"]), t.push(["Flash (laut Firmware)", B_(+i) + (a === i ? "" : " (Firmware gebaut für " + B_(+a) + ")")]), t.push(["Firmware-Größe", `${B_(+o)} von ${B_(+s)} (frei ${B_(+s - o)})`]), t.push(["Dateisystem", B_(+c) + (e.fsTotal ? " von " + B_(e.fsTotal) + " belegt" : " belegt")]), t.push(["PSRAM", `${l} MB eingebaut, ${+u ? B_(+u) + " genutzt" : "nicht genutzt"}`]), t.push(["Freier Arbeitsspeicher", B_(+d)]), +f >= 0 && t.push(["Akku", `${f} % (${(p / 1e3).toFixed(2).replace(".", ",")} V)${m === "1" ? ", USB angeschlossen" : ""}`]);
 		}
 		n.push(["ThinkKira", t]);
 	} else n.push(["ThinkKira", [["ThinkKira-Modul", "nicht gefunden – auf dem Gerät läuft keine (aktuelle) ThinkKira-Firmware"]]]);
 	return n;
 }
 // src/loader.js
-var Z_, Q_, $_, e1 = !1, Q = {}, t1 = {
+var e1, t1, n1, r1 = !1, Q = {}, i1 = {
 	"2MB": 2,
 	"4MB": 4,
 	"8MB": 8,
 	"16MB": 16,
 	"32MB": 32
-}, n1 = 262144;
+}, a1 = 262144;
 function $(e, t = "") {
 	let n = {
 		ok: "alert alert-success",
@@ -11585,48 +11586,48 @@ function $(e, t = "") {
 	}[t] || "text-muted";
 	Q.status.className = "mt-3 mb-0 " + n, Q.status.textContent = e;
 }
-function r1(e, t = !1) {
+function o1(e, t = !1) {
 	Q.progress.classList.toggle("d-none", e <= 0), Q.bar.className = t ? "progress-bar bg-success" : "progress-bar progress-bar-striped progress-bar-animated", Q.bar.style.width = e + "%", Q.bar.textContent = e + " %", Q.progress.setAttribute("aria-valuenow", String(e));
 }
-function i1(e) {
-	e1 = e;
+function s1(e) {
+	r1 = e;
 	let t = "serial" in navigator, n = Q.src?.value || "tk:latest";
-	Q.btn.disabled = e || !t || n === "tk:latest" && !$_ || n === "file" && !Q.own.files?.[0], Q.backup.disabled = e || !t, Q.restore.disabled = e || !t, Q.read.disabled = e || !t;
+	Q.btn.disabled = e || !t || n === "tk:latest" && !n1 || n === "file" && !Q.own.files?.[0], Q.backup.disabled = e || !t, Q.restore.disabled = e || !t, Q.read.disabled = e || !t;
 }
-var a1 = [];
-function o1(e, t = !1) {
-	a1 = t ? a1.concat(e) : e;
-	let n = a1.map(([e, t]) => N("div", { class: "col-lg-6" }, N("fieldset", { class: "border rounded p-3 h-100" }, N("legend", { class: "float-none w-auto px-1 fs-6 fw-bold" }, e), N("table", { class: "table table-sm mb-0" }, N("tbody", {}, ...t.map(([e, t]) => N("tr", {}, N("th", { class: "fw-normal text-muted w-50" }, e), N("td", {}, t)))))))), r = N("button", {
+var c1 = [];
+function l1(e, t = !1) {
+	c1 = t ? c1.concat(e) : e;
+	let n = c1.map(([e, t]) => N("div", { class: "col-lg-6" }, N("fieldset", { class: "border rounded p-3 h-100" }, N("legend", { class: "float-none w-auto px-1 fs-6 fw-bold" }, e), N("table", { class: "table table-sm mb-0" }, N("tbody", {}, ...t.map(([e, t]) => N("tr", {}, N("th", { class: "fw-normal text-muted w-50" }, e), N("td", {}, t)))))))), r = N("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary mt-3",
-		onclick: c1
+		onclick: d1
 	}, N("i", { class: "fas fa-file-download me-1" }), "Infos als Datei speichern");
 	Q.info.replaceChildren(N("h6", { class: "fw-bold mt-4" }, "Geräte-Infos"), N("div", { class: "row g-3" }, ...n), r);
 }
-function s1() {
-	a1 = [], Q.info.replaceChildren(), r1(100, !0), setTimeout(() => !e1 && r1(0), 4e3);
+function u1() {
+	c1 = [], Q.info.replaceChildren(), o1(100, !0), setTimeout(() => !r1 && o1(0), 4e3);
 }
-function c1() {
+function d1() {
 	let e = ["ThinkKira – Geräte-Infos (" + (/* @__PURE__ */ new Date()).toLocaleString("de-DE") + ")", ""];
-	for (let [t, n] of a1) {
+	for (let [t, n] of c1) {
 		e.push("== " + t + " ==");
 		for (let [t, r] of n) e.push(t + ": " + r);
 		e.push("");
 	}
-	x1(new TextEncoder().encode(e.join("\n")), "thinkkira-geraeteinfo.txt");
+	w1(new TextEncoder().encode(e.join("\n")), "thinkkira-geraeteinfo.txt");
 }
-async function l1() {
+async function f1() {
 	try {
-		$_ = await (await fetch(Q_ + "?asset=manifest.json", { cache: "no-store" })).json(), Q.version.textContent = $_.version, $_.release_url && (Q.gh.href = $_.release_url);
+		n1 = await (await fetch(t1 + "?asset=manifest.json", { cache: "no-store" })).json(), Q.version.textContent = n1.version, n1.release_url && (Q.gh.href = n1.release_url);
 	} catch {
-		$_ = null, Q.version.textContent = "nicht erreichbar", $("Das neueste Release konnte nicht geladen werden. Backup geht trotzdem.", "bad");
+		n1 = null, Q.version.textContent = "nicht erreichbar", $("Das neueste Release konnte nicht geladen werden. Backup geht trotzdem.", "bad");
 	}
-	i1(e1), g1();
+	s1(r1), y1();
 }
-async function u1() {
+async function p1() {
 	$("Port auswählen …");
 	let e = await navigator.serial.requestPort();
-	$("Verbinde mit dem Gerät …");
+	(e.readable || e.writable) && await L_(e), $("Verbinde mit dem Gerät …");
 	let t = new Ii(e, !1), n = new Tc({
 		transport: t,
 		baudrate: 921600,
@@ -11640,7 +11641,7 @@ async function u1() {
 		let e = await n.main();
 		if (!/ESP32-S3/i.test(e)) throw Dc("Falscher Chip: " + e + " (erwartet ESP32-S3)");
 	} catch (n) {
-		throw await d1({
+		throw await m1({
 			transport: t,
 			port: e
 		}), n;
@@ -11651,27 +11652,27 @@ async function u1() {
 		port: e
 	};
 }
-async function d1(e) {
+async function m1(e) {
 	if (!e?.transport) return;
 	let t = new Promise((e) => setTimeout(() => e("timeout"), 3e3));
-	await Promise.race([e.transport.disconnect().then(() => "ok", () => "err"), t]) !== "ok" && await e.port?.close().catch(() => {});
+	await Promise.race([e.transport.disconnect().catch(() => {}), t]), (e.port?.readable || e.port?.writable) && await L_(e.port);
 }
-function f1(e) {
+function h1(e) {
 	return console.error(e), "Fehler: " + Oc(e);
 }
-async function p1(e) {
-	if (e1) return;
-	i1(!0), r1(0);
+async function g1(e) {
+	if (r1) return;
+	s1(!0), o1(0);
 	let t;
 	try {
 		await e((e) => t = e);
 	} catch (e) {
-		$(f1(e), "bad");
+		$(h1(e), "bad");
 	} finally {
-		await d1(t), i1(!1);
+		await m1(t), s1(!1);
 	}
 }
-async function m1(e, t, n, r) {
+async function _1(e, t, n, r) {
 	r && ($("Gerät wird komplett gelöscht (ca. 20 s) …"), await e.eraseFlash()), $("Wird geschrieben …"), await e.writeFlash({
 		fileArray: [{
 			data: t,
@@ -11682,103 +11683,103 @@ async function m1(e, t, n, r) {
 		flashFreq: "keep",
 		eraseAll: !1,
 		compress: !0,
-		reportProgress: (e, t, n) => r1(Math.round(t / n * 100))
-	}), $("Neustart …"), await h1(e), r1(100, !0);
+		reportProgress: (e, t, n) => o1(Math.round(t / n * 100))
+	}), $("Neustart …"), await v1(e), o1(100, !0);
 }
-async function h1(e) {
+async function v1(e) {
 	try {
 		await e.writeReg(0x6000812c, 0, 1), await e.writeReg(0x600080b0, 0x50d83aa1), await e.writeReg(0x6000809c, 2e3), await e.writeReg(0x60008098, -805306110), await e.writeReg(0x600080b0, 0), await new Promise((e) => setTimeout(e, 300));
 	} catch (t) {
 		console.warn("Watchdog-Neustart:", t), await e.after().catch(() => {});
 	}
 }
-async function g1() {
-	let [e, t] = await Promise.all([fetch(Q_ + "?releases=1").then((e) => e.ok ? e.json() : []).catch(() => []), fetch(Q_ + "?mt=info").then((e) => e.ok ? e.json() : null).catch(() => null)]), n = Q.src.value, r = [N("option", { value: "tk:latest" }, "ThinkKira " + ($_?.version ?? "") + " (neueste, empfohlen)")], i = (Array.isArray(e) ? e : []).filter((e) => e.tag.slice(1) !== $_?.version);
+async function y1() {
+	let [e, t] = await Promise.all([fetch(t1 + "?releases=1").then((e) => e.ok ? e.json() : []).catch(() => []), fetch(t1 + "?mt=info").then((e) => e.ok ? e.json() : null).catch(() => null)]), n = Q.src.value, r = [N("option", { value: "tk:latest" }, "ThinkKira " + (n1?.version ?? "") + " (neueste, empfohlen)")], i = (Array.isArray(e) ? e : []).filter((e) => e.tag.slice(1) !== n1?.version);
 	if (i.length && r.push(N("optgroup", { label: "Ältere ThinkKira-Versionen" }, ...i.map((e) => N("option", { value: "tk:" + e.tag }, "ThinkKira " + e.tag.slice(1) + (e.date ? " vom " + e.date.split("-").reverse().join(".") : ""))))), t?.version) {
 		let e = N("optgroup", { label: "Original Meshtastic (ohne ThinkKira-Funktionen)" }, N("option", { value: "mt:m5" }, "Meshtastic " + t.version));
 		t.inkhud && e.append(N("option", { value: "mt:m5-inkhud" }, "Meshtastic " + t.version + " mit InkHUD-Anzeige")), r.push(e);
 	}
-	r.push(N("option", { value: "file" }, "Eigene Firmware-Datei (.bin) vom PC …")), Q.src.replaceChildren(...r), Q.src.value = [...Q.src.querySelectorAll("option")].some((e) => e.value === n) ? n : "tk:latest", _1();
+	r.push(N("option", { value: "file" }, "Eigene Firmware-Datei (.bin) vom PC …")), Q.src.replaceChildren(...r), Q.src.value = [...Q.src.querySelectorAll("option")].some((e) => e.value === n) ? n : "tk:latest", b1();
 }
-function _1() {
+function b1() {
 	let e = Q.src.value;
-	Q.ownBox.classList.toggle("d-none", e !== "file"), Q.srcHint.textContent = e.startsWith("mt:") ? "Achtung: Mit der originalen Meshtastic-Firmware fehlen Kira-Funk, eigene Oberfläche, Navigation und Offline-Karte. Zurück zu ThinkKira geht jederzeit hier im Loader." : e === "file" ? "Erlaubt sind komplette Abbilder (*.factory.bin, an Adresse 0) und reine App-Dateien (*.bin, an Adresse 0x10000). Nur Dateien für den ESP32-S3 im ThinkNode M5 verwenden!" : e === "tk:latest" ? "" : "Ältere Version: nur nötig, wenn die neueste Probleme macht. Einstellungen können dabei verloren gehen.", i1(e1);
+	Q.ownBox.classList.toggle("d-none", e !== "file"), Q.srcHint.textContent = e.startsWith("mt:") ? "Achtung: Mit der originalen Meshtastic-Firmware fehlen Kira-Funk, eigene Oberfläche, Navigation und Offline-Karte. Zurück zu ThinkKira geht jederzeit hier im Loader." : e === "file" ? "Erlaubt sind komplette Abbilder (*.factory.bin, an Adresse 0) und reine App-Dateien (*.bin, an Adresse 0x10000). Nur Dateien für den ESP32-S3 im ThinkNode M5 verwenden!" : e === "tk:latest" ? "" : "Ältere Version: nur nötig, wenn die neueste Probleme macht. Einstellungen können dabei verloren gehen.", s1(r1);
 }
-function v1(e) {
+function x1(e) {
 	if (e.length > 32770 && e[0] === 233 && e[32768] === 170 && e[32769] === 80) return 0;
 	if (e.length > 4096 && e[0] === 233) return 65536;
 	throw Dc("Die Datei ist keine ESP32-Firmware (.bin).");
 }
-async function y1(e) {
+async function S1(e) {
 	$("Firmware wird geladen …");
 	let t = await fetch(e, { cache: "no-store" });
 	if (!t.ok) throw Dc("Download fehlgeschlagen (" + t.status + ")");
 	return new Uint8Array(await t.arrayBuffer());
 }
-function b1() {
+function C1() {
 	let e = Q.src.value, t = Q.own.files?.[0];
-	p1(async (n) => {
+	g1(async (n) => {
 		let r, i = 0, a;
 		if (e === "tk:latest") {
-			let e = $_?.builds?.[0]?.parts?.[0];
+			let e = n1?.builds?.[0]?.parts?.[0];
 			if (!e) throw Dc("Das neueste Release ist nicht erreichbar.");
-			r = await y1(new URL(e.path, new URL(Q_ + "?asset=manifest.json", location.href)).href), i = e.offset ?? 0, a = "ThinkKira " + $_.version;
-		} else if (e.startsWith("tk:")) r = await y1(Q_ + "?tag=" + encodeURIComponent(e.slice(3)) + "&asset=thinkkira-m5.factory.bin"), a = "ThinkKira " + e.slice(4);
-		else if (e.startsWith("mt:")) r = await y1(Q_ + "?mt=" + encodeURIComponent(e.slice(3))), a = "Meshtastic" + (e === "mt:m5-inkhud" ? " (InkHUD)" : "");
+			r = await S1(new URL(e.path, new URL(t1 + "?asset=manifest.json", location.href)).href), i = e.offset ?? 0, a = "ThinkKira " + n1.version;
+		} else if (e.startsWith("tk:")) r = await S1(t1 + "?tag=" + encodeURIComponent(e.slice(3)) + "&asset=thinkkira-m5.factory.bin"), a = "ThinkKira " + e.slice(4);
+		else if (e.startsWith("mt:")) r = await S1(t1 + "?mt=" + encodeURIComponent(e.slice(3))), a = "Meshtastic" + (e === "mt:m5-inkhud" ? " (InkHUD)" : "");
 		else {
 			if (!t) throw Dc("Bitte zuerst eine Firmware-Datei wählen.");
-			r = new Uint8Array(await t.arrayBuffer()), i = v1(r), a = "„" + t.name + "“";
+			r = new Uint8Array(await t.arrayBuffer()), i = x1(r), a = "„" + t.name + "“";
 		}
 		if (r.length < 4096 || r[0] !== 233) throw Dc("Die geladene Datei ist keine gültige Firmware.");
-		let o = n(await u1()), { loader: s } = o;
-		$("Lese Geräte-Infos vor dem Update …"), o1((await q_(s)).sections), await m1(s, r, i, Q.erase.checked && i === 0), await d1(o), n(null), s1(), $("Fertig! " + a + " ist installiert. Das Gerät startet neu, die Verbindung ist getrennt. Für aktuelle Geräte-Infos „Gerät auslesen“.", "ok");
+		let o = n(await p1()), { loader: s } = o;
+		$("Lese Geräte-Infos vor dem Update …"), l1((await X_(s)).sections), await _1(s, r, i, Q.erase.checked && i === 0), await m1(o), n(null), u1(), $("Fertig! " + a + " ist installiert. Das Gerät startet neu, die Verbindung ist getrennt. Für aktuelle Geräte-Infos „Gerät auslesen“.", "ok");
 	});
 }
-function x1(e, t) {
+function w1(e, t) {
 	let n = URL.createObjectURL(new Blob([e], { type: "application/octet-stream" })), r = N("a", {
 		href: n,
 		download: t
 	});
 	document.body.append(r), r.click(), r.remove(), setTimeout(() => URL.revokeObjectURL(n), 1e4);
 }
-function S1() {
-	p1(async (e) => {
-		let { loader: t } = e(await u1());
+function T1() {
+	g1(async (e) => {
+		let { loader: t } = e(await p1());
 		$("Lese Geräte-Infos …");
-		let n = await q_(t);
-		o1(n.sections);
-		let r = n.flashSize || "4MB", i = (t1[r] || 4) * 1024 * 1024, a = new Uint8Array(i);
+		let n = await X_(t);
+		l1(n.sections);
+		let r = n.flashSize || "4MB", i = (i1[r] || 4) * 1024 * 1024, a = new Uint8Array(i);
 		$("Backup wird gelesen (" + r.replace("MB", " MB") + ", ca. 1–2 Minuten) …");
-		for (let e = 0; e < i; e += n1) {
-			let n = Math.min(n1, i - e);
-			a.set(await t.readFlash(e, n), e), r1(Math.round((e + n) / i * 100));
+		for (let e = 0; e < i; e += a1) {
+			let n = Math.min(a1, i - e);
+			a.set(await t.readFlash(e, n), e), o1(Math.round((e + n) / i * 100));
 		}
-		await h1(t), r1(100, !0), x1(a, "thinkkira-backup-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".bin"), $("Backup gespeichert (" + r.replace("MB", " MB") + "). Die Datei enthält Firmware, Einstellungen, Knoten und Schlüssel – sicher aufbewahren!", "ok");
+		await v1(t), o1(100, !0), w1(a, "thinkkira-backup-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".bin"), $("Backup gespeichert (" + r.replace("MB", " MB") + "). Die Datei enthält Firmware, Einstellungen, Knoten und Schlüssel – sicher aufbewahren!", "ok");
 	});
 }
-function C1() {
-	p1(async (e) => {
-		let t = e(await u1());
-		$("Lese Chip, Speicher und installierte Firmware …"), r1(30), o1((await q_(t.loader)).sections), r1(50), await h1(t.loader), await d1(t), e(null);
-		let n = await Y_(t.port, (e) => $(e));
-		r1(100, !0), n ? (o1(n, !0), $("Gerät ausgelesen. Nichts wurde verändert.", "ok")) : (o1([["Laufende Firmware", [["Status", "hat beim Auslesen nicht geantwortet"]]]], !0), $("Chip und Speicher ausgelesen, nichts wurde verändert. Die laufende Firmware hat nach dem Neustart nicht rechtzeitig geantwortet. Das heißt nicht, dass keine Firmware drauf ist: Zeigt das Display die ThinkKira-Oberfläche, ist alles in Ordnung. Die genaue Version steht im Konfigurator unter ThinkKira.", "ok"));
+function E1() {
+	g1(async (e) => {
+		let t = e(await p1());
+		$("Lese Chip, Speicher und installierte Firmware …"), o1(30), l1((await X_(t.loader)).sections), o1(50), await v1(t.loader), await m1(t), e(null);
+		let n = await Q_(t.port, (e) => $(e));
+		o1(100, !0), n ? (l1(n, !0), $("Gerät ausgelesen. Nichts wurde verändert.", "ok")) : (l1([["Laufende Firmware", [["Status", "hat beim Auslesen nicht geantwortet"]]]], !0), $("Chip und Speicher ausgelesen, nichts wurde verändert. Die laufende Firmware hat nach dem Neustart nicht rechtzeitig geantwortet. Das heißt nicht, dass keine Firmware drauf ist: Zeigt das Display die ThinkKira-Oberfläche, ist alles in Ordnung. Die genaue Version steht im Konfigurator unter ThinkKira.", "ok"));
 	});
 }
-function w1() {
+function D1() {
 	Q.file.value = "", Q.file.click();
 }
-function T1() {
+function O1() {
 	let e = Q.file.files?.[0];
-	e && p1(async (t) => {
+	e && g1(async (t) => {
 		let n = new Uint8Array(await e.arrayBuffer());
 		if (n.length < 65536 || n.length % 4096) throw Dc("Die Datei ist kein vollständiges Backup.");
-		let r = t(await u1());
-		await m1(r.loader, n, 0, !1), await d1(r), t(null), s1(), $("Backup „" + e.name + "“ wurde zurückgespielt. Das Gerät startet neu, die Verbindung ist getrennt.", "ok");
+		let r = t(await p1());
+		await _1(r.loader, n, 0, !1), await m1(r), t(null), u1(), $("Backup „" + e.name + "“ wurde zurückgespielt. Das Gerät startet neu, die Verbindung ist getrennt.", "ok");
 	});
 }
-function E1(e = "#tk-loader") {
-	if (Z_ = typeof e == "string" ? document.querySelector(e) : e, !Z_) return;
-	Q_ = Z_.dataset.firmware || window.TK_FIRMWARE_PHP || "firmware.php", Z_.classList.add("tk-loader");
+function k1(e = "#tk-loader") {
+	if (e1 = typeof e == "string" ? document.querySelector(e) : e, !e1) return;
+	t1 = e1.dataset.firmware || window.TK_FIRMWARE_PHP || "firmware.php", e1.classList.add("tk-loader");
 	let t = (e) => N("i", { class: "fas fa-" + e + " me-1" });
 	Q.version = N("strong", {}, "wird geladen …"), Q.gh = N("a", {
 		href: "https://github.com/Kirakodo/ThinkKiraM5/releases/latest",
@@ -11791,34 +11792,34 @@ function E1(e = "#tk-loader") {
 	}), Q.erase.checked = !0, Q.btn = N("button", {
 		type: "button",
 		class: "btn btn-primary",
-		onclick: b1
+		onclick: C1
 	}, t("download"), "Installieren / Aktualisieren"), Q.src = N("select", {
 		id: "tk-src",
 		class: "form-select",
-		onchange: _1
+		onchange: b1
 	}, N("option", { value: "tk:latest" }, "ThinkKira (neueste, empfohlen)")), Q.own = N("input", {
 		type: "file",
 		accept: ".bin",
 		class: "form-control",
 		"aria-label": "Firmware-Datei",
-		onchange: () => i1(e1)
+		onchange: () => s1(r1)
 	}), Q.ownBox = N("div", { class: "mb-2 d-none" }, Q.own), Q.srcHint = N("div", { class: "form-text mb-2" }), Q.backup = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: S1
+		onclick: T1
 	}, t("save"), "Backup erstellen"), Q.read = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: C1
+		onclick: E1
 	}, t("info-circle"), "Gerät auslesen"), Q.info = N("div"), Q.restore = N("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: w1
+		onclick: D1
 	}, t("upload"), "Backup zurückspielen"), Q.file = N("input", {
 		type: "file",
 		accept: ".bin",
 		class: "d-none",
-		onchange: T1
+		onchange: O1
 	}), Q.status = N("p", {
 		class: "mt-3 mb-0 text-muted",
 		role: "status"
@@ -11854,7 +11855,7 @@ function E1(e = "#tk-loader") {
 		Q.status,
 		Q.info
 	];
-	Z_.replaceChildren(...n.filter(Boolean)), i1(!1), l1();
+	e1.replaceChildren(...n.filter(Boolean)), s1(!1), f1();
 }
-typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => E1()) : E1());
-export { E1 as mount };
+typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => k1()) : k1());
+export { k1 as mount };

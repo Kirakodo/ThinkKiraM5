@@ -4,7 +4,7 @@
 //    Name, Knoten-Nr., Firmware, Hardware, Region, Funkmodus, GPS-Version, Akku, Speicher.
 // SPDX-License-Identifier: GPL-3.0-only
 import { MeshDevice, Protobuf } from "@meshtastic/core";
-import { TransportWebSerial } from "@meshtastic/transport-web-serial";
+import { TransportSerial as TransportWebSerial } from "./serial.js";
 
 const KIRA_PORT = 287;
 const kb = (n) => (n >= 1024 ? (n / 1024).toFixed(n % 1024 ? 2 : 0).replace(".", ",") + " MB" : n + " KB");

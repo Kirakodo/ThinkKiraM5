@@ -7,6 +7,7 @@ import "./loader.css";
 import { ESPLoader, Transport } from "esptool-js";
 import { el, fehlerText, deFehler } from "./form.js";
 import { readBootInfo, readRuntimeInfo } from "./deviceinfo.js";
+import { closePort } from "./serial.js";
 
 let root, fw, manifest;
 let busy = false;
@@ -96,6 +97,7 @@ async function loadManifest() {
 async function connect() {
   setStatus("Port auswählen …");
   const port = await navigator.serial.requestPort();
+  if (port.readable || port.writable) await closePort(port); // von einem früheren Versuch noch offen
   setStatus("Verbinde mit dem Gerät …");
   const transport = new Transport(port, false);
   const loader = new ESPLoader({
@@ -118,8 +120,8 @@ async function connect() {
 async function release(conn) {
   if (!conn?.transport) return;
   const timeout = new Promise((r) => setTimeout(() => r("timeout"), 3000));
-  const r = await Promise.race([conn.transport.disconnect().then(() => "ok", () => "err"), timeout]);
-  if (r !== "ok") await conn.port?.close().catch(() => {});
+  await Promise.race([conn.transport.disconnect().catch(() => {}), timeout]);
+  if (conn.port?.readable || conn.port?.writable) await closePort(conn.port); // noch offen: direkt schließen
 }
 
 function errorText(e) {

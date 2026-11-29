@@ -5,7 +5,7 @@
 import "./shim.js";
 import "./style.css";
 import { MeshDevice, Protobuf } from "@meshtastic/core";
-import { TransportWebSerial } from "@meshtastic/transport-web-serial";
+import { TransportSerial as TransportWebSerial } from "./serial.js";
 import { TransportWebBluetooth } from "@meshtastic/transport-web-bluetooth";
 import { openWlan, cleanHost, watchDevice, within } from "./live.js";
 import { create, toJson, fromJson, clone, toBinary } from "@bufbuild/protobuf";

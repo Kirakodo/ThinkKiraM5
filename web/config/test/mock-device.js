@@ -44,7 +44,9 @@ class FakePort {
     this.readable = null;
     this.writable = null;
   }
+  // wie ein echter SerialPort: open() auf offenem Port und close() mit gesperrten Strömen schlagen fehl
   async open() {
+    if (this.readable || this.writable) throw new DOMException("Failed to execute 'open' on 'SerialPort': The port is already open.", "InvalidStateError");
     this.readable = new ReadableStream({ start: (c) => (this.ctrl = c) });
     let buf = [];
     this.writable = new WritableStream({
@@ -233,6 +235,7 @@ class FakePort {
     }
   }
   async close() {
+    if (this.readable?.locked || this.writable?.locked) throw new TypeError("Failed to execute 'close' on 'SerialPort': Cannot cancel a locked stream");
     this.readable = this.writable = null;
   }
   getInfo() {

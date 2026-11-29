@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import "./shim.js";
 import { MeshDevice } from "@meshtastic/core";
-import { TransportWebSerial } from "@meshtastic/transport-web-serial";
+import { TransportSerial as TransportWebSerial } from "./serial.js";
 import { TransportWebBluetooth } from "@meshtastic/transport-web-bluetooth";
 import { TransportHTTP } from "@meshtastic/transport-http";
 import { deFehler } from "./form.js";

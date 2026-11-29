@@ -6183,43 +6183,55 @@ var hc = class {
 			default: throw Error(`Unhandled case ${e.portnum}`);
 		}
 	}
-}, Wc = class e {
-	static async create(t) {
+}, Wc = /* @__PURE__ */ new Map();
+async function Gc(e, t) {
+	(e.readable || e.writable) && (await Wc.get(e)?.disconnect(), await Kc(e)), await e.open({ baudRate: t });
+}
+async function Kc(e) {
+	if (e) try {
+		e.readable && !e.readable.locked && await e.readable.cancel().catch(() => {}), e.writable && !e.writable.locked && await e.writable.abort().catch(() => {}), (e.readable || e.writable) && await e.close();
+	} catch {}
+}
+var qc = class e {
+	static async create(t = 115200) {
 		let n = await navigator.serial.requestPort();
-		return await n.open({ baudRate: t || 115200 }), new e(n);
+		return await Gc(n, t), new e(n);
 	}
-	static async createFromPort(t, n) {
-		return t.readable && t.writable || await t.open({ baudRate: n || 115200 }), new e(t);
+	static async createFromPort(t, n = 115200) {
+		return await Gc(t, n), new e(t);
 	}
 	constructor(e) {
-		if (this.pipePromise = null, this.lastStatus = M.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, !e.readable || !e.writable) throw Error("Stream not accessible");
-		this.connection = e, this.portReadable = e.readable, this.abortController = new AbortController();
-		let t = this.abortController, n = Vc.toDeviceStream();
-		this.pipePromise = n.readable.pipeTo(e.writable, { signal: this.abortController.signal }).catch((e) => {
-			t.signal.aborted || (console.error("Error piping data to serial port:", e), this.connection.close().catch(() => {}), this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "write-error"));
-		}), this._toDevice = n.writable, this._fromDevice = new ReadableStream({ start: async (e) => {
-			this.fromDeviceController = e, this.emitStatus(M.DeviceStatusEnum.DeviceConnecting);
-			let t = this.portReadable.pipeThrough(Vc.fromDeviceStream()), n = t.getReader(), r = (e) => {
-				let { port: t } = e;
-				t && t === this.connection && this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "serial-disconnected");
-			};
-			navigator.serial.addEventListener("disconnect", r), this.emitStatus(M.DeviceStatusEnum.DeviceConnected);
-			try {
-				for (;;) {
-					let { value: t, done: r } = await n.read();
-					if (r) break;
-					e.enqueue(t);
-				}
-				e.close();
-			} catch (n) {
-				this.closingByUser || this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "read-error"), e.error(n instanceof Error ? n : Error(String(n)));
+		if (!e.readable || !e.writable) throw Error("Stream not accessible");
+		this.connection = e, this.lastStatus = M.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.abort = new AbortController(), Wc.set(e, this);
+		let t = Vc.toDeviceStream();
+		this.pipe = t.readable.pipeTo(e.writable, { signal: this.abort.signal }).catch(() => {
+			this.abort.signal.aborted || this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "write-error");
+		}), this._toDevice = t.writable, this._fromDevice = new ReadableStream({
+			start: async (t) => {
+				this.ctrl = t, this.emitStatus(M.DeviceStatusEnum.DeviceConnecting), this.reader = e.readable.pipeThrough(Vc.fromDeviceStream()).getReader(), this.onOsDisconnect = (t) => t.port === e && this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "serial-disconnected"), navigator.serial.addEventListener("disconnect", this.onOsDisconnect), this.emitStatus(M.DeviceStatusEnum.DeviceConnected);
 				try {
-					await t.cancel();
-				} catch {}
-			} finally {
-				n.releaseLock(), navigator.serial.removeEventListener("disconnect", r);
-			}
-		} });
+					for (;;) {
+						let { value: e, done: n } = await this.reader.read();
+						if (n) break;
+						t.enqueue(e);
+					}
+					t.close();
+				} catch (e) {
+					if (!this.closingByUser) {
+						this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "read-error");
+						try {
+							t.error(e instanceof Error ? e : Error(String(e)));
+						} catch {}
+					}
+				} finally {
+					try {
+						this.reader.releaseLock();
+					} catch {}
+					navigator.serial.removeEventListener("disconnect", this.onOsDisconnect);
+				}
+			},
+			cancel: () => this.disconnect()
+		});
 	}
 	get toDevice() {
 		return this._toDevice;
@@ -6228,45 +6240,34 @@ var hc = class {
 		return this._fromDevice;
 	}
 	emitStatus(e, t) {
-		e !== this.lastStatus && (this.lastStatus = e, this.fromDeviceController?.enqueue({
-			type: "status",
-			data: {
-				status: e,
-				reason: t
-			}
-		}));
+		if (e !== this.lastStatus) {
+			this.lastStatus = e;
+			try {
+				this.ctrl?.enqueue({
+					type: "status",
+					data: {
+						status: e,
+						reason: t
+					}
+				});
+			} catch {}
+		}
 	}
 	async disconnect() {
-		try {
-			if (this.closingByUser = !0, this.abortController.abort(), this.pipePromise && await this.pipePromise, this._fromDevice?.locked) try {
-				await this._fromDevice.cancel();
-			} catch {}
-			await this.connection.close();
-		} catch (e) {
-			console.warn("Could not cleanly disconnect serial port:", e);
-		} finally {
-			this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "user"), this.closingByUser = !1;
-		}
-	}
-	async reconnect() {
-		this.emitStatus(M.DeviceStatusEnum.DeviceConnecting, "reconnect");
-		try {
-			if (!this.connection.readable || !this.connection.writable) throw Error("Stream not accessible");
-			this.portReadable = this.connection.readable, this.abortController = new AbortController();
-			let e = this.abortController;
-			this.pipePromise = Vc.toDeviceStream().readable.pipeTo(this.connection.writable, { signal: this.abortController.signal }).catch((t) => {
-				e.signal.aborted || (console.error("Error piping data to serial port (reconnect):", t), this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "write-error"));
-			}), this.emitStatus(M.DeviceStatusEnum.DeviceConnected, "reconnected");
-		} catch (e) {
-			throw this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "reconnect-failed"), e;
-		}
+		if (this.closed) return this.closed;
+		this.closingByUser = !0;
+		let e = this.connection;
+		return this.closed = (async () => {
+			let t = (e) => Promise.race([Promise.resolve(e).catch(() => {}), new Promise((e) => setTimeout(e, 1500))]);
+			this.abort.abort(), await t(this.reader?.cancel()), await t(this.pipe), await t(Kc(e)), Wc.delete(e), this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "user");
+		})(), this.closed;
 	}
 };
 // node_modules/@meshtastic/transport-web-bluetooth/dist/mod.js
-function Gc(e) {
+function Jc(e) {
 	return e.buffer instanceof ArrayBuffer && e.byteOffset === 0 && e.byteLength === e.buffer.byteLength ? e.buffer : e.slice().buffer;
 }
-var Kc = class e {
+var Yc = class e {
 	static {
 		this.ToRadioUuid = "f75c76d2-129e-4dad-a1dd-7866124401e7";
 	}
@@ -6307,7 +6308,7 @@ var Kc = class e {
 			}
 		} }), this._toDevice = new WritableStream({ write: async (e) => {
 			try {
-				let t = Gc(e);
+				let t = Jc(e);
 				await this.toRadioCharacteristic.writeValue(t), this.readFromRadio();
 			} catch (e) {
 				throw this.emitStatus(M.DeviceStatusEnum.DeviceDisconnected, "write-error"), e;
@@ -6363,17 +6364,17 @@ var Kc = class e {
 	enqueue(e) {
 		this.fromDeviceController?.enqueue(e);
 	}
-}, qc = 3e3, Jc = 7e3, Yc = 4e3;
-function Xc(e) {
+}, Xc = 3e3, Zc = 7e3, Qc = 4e3;
+function $c(e) {
 	return e.buffer instanceof ArrayBuffer && e.byteOffset === 0 && e.byteLength === e.buffer.byteLength ? e.buffer : e.slice().buffer;
 }
-var Zc = class e {
+var el = class e {
 	static async create(t, n) {
 		let r = `${n ? "https" : "http"}://${t}`;
 		return await fetch(`${r}/api/v1/toradio`, { method: "OPTIONS" }), new e(r);
 	}
 	constructor(e) {
-		this.lastStatus = M.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.url = e, this.receiveBatchRequests = !1, this.fetchInterval = qc, this.fetching = !1, this._toDevice = new WritableStream({ write: async (e) => {
+		this.lastStatus = M.DeviceStatusEnum.DeviceDisconnected, this.closingByUser = !1, this.url = e, this.receiveBatchRequests = !1, this.fetchInterval = Xc, this.fetching = !1, this._toDevice = new WritableStream({ write: async (e) => {
 			try {
 				await this.writeToRadio(e);
 			} catch (e) {
@@ -6397,7 +6398,7 @@ var Zc = class e {
 		for (; e.byteLength > 0;) {
 			let t = new AbortController();
 			this.inflightReadController = t;
-			let n = AbortSignal.any([t.signal, AbortSignal.timeout(Jc)]);
+			let n = AbortSignal.any([t.signal, AbortSignal.timeout(Zc)]);
 			try {
 				let t = await fetch(`${this.url}/api/v1/fromradio?all=${this.receiveBatchRequests ? "true" : "false"}`, {
 					method: "GET",
@@ -6419,8 +6420,8 @@ var Zc = class e {
 			let t = await fetch(`${this.url}/api/v1/toradio`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/x-protobuf" },
-				body: Xc(e),
-				signal: AbortSignal.timeout(Yc)
+				body: $c(e),
+				signal: AbortSignal.timeout(Qc)
 			});
 			if (!t.ok) throw Error(`toradio ${t.status} ${t.statusText}`);
 		} catch (e) {
@@ -6470,7 +6471,7 @@ var Zc = class e {
 	}
 };
 // node_modules/@bufbuild/protobuf/dist/esm/is-message.js
-function Qc(e, t) {
+function tl(e, t) {
 	return typeof e == "object" && e && "$typeName" in e && typeof e.$typeName == "string" ? t === void 0 || t.typeName === e.$typeName : !1;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/descriptors.js
@@ -6479,7 +6480,7 @@ var F;
 	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
 })(F ||= {});
 // node_modules/@bufbuild/protobuf/dist/esm/wire/varint.js
-function $c() {
+function nl() {
 	let e = this.buf, t = this.pos, n = 0, r = 0;
 	for (let i = 0; i < 28; i += 7) {
 		let a = e[t++];
@@ -6501,48 +6502,48 @@ function $c() {
 		throw Error("invalid varint");
 	}
 }
-var el = 4294967296;
-function tl(e) {
+var rl = 4294967296;
+function il(e) {
 	let t = e[0] === "-";
 	t && (e = e.slice(1));
 	let n = 1e6, r = 0, i = 0;
 	function a(t, a) {
 		let o = Number(e.slice(t, a));
-		i *= n, r = r * n + o, r >= el && (i += r / el | 0, r %= el);
+		i *= n, r = r * n + o, r >= rl && (i += r / rl | 0, r %= rl);
 	}
-	return a(-24, -18), a(-18, -12), a(-12, -6), a(-6), t ? ol(r, i) : al(r, i);
+	return a(-24, -18), a(-18, -12), a(-12, -6), a(-6), t ? ll(r, i) : cl(r, i);
 }
-function nl(e, t) {
-	let n = al(e, t), r = n.hi & 0x80000000;
-	r && (n = ol(n.lo, n.hi));
-	let i = rl(n.lo, n.hi);
+function al(e, t) {
+	let n = cl(e, t), r = n.hi & 0x80000000;
+	r && (n = ll(n.lo, n.hi));
+	let i = ol(n.lo, n.hi);
 	return r ? "-" + i : i;
 }
-function rl(e, t) {
-	if ({lo: e, hi: t} = il(e, t), t <= 2097151) return String(el * t + e);
+function ol(e, t) {
+	if ({lo: e, hi: t} = sl(e, t), t <= 2097151) return String(rl * t + e);
 	let n = e & 0xffffff, r = (e >>> 24 | t << 8) & 0xffffff, i = t >> 16 & 65535, a = n + r * 6777216 + i * 6710656, o = r + i * 8147497, s = i * 2, c = 1e7;
-	return a >= c && (o += Math.floor(a / c), a %= c), o >= c && (s += Math.floor(o / c), o %= c), s.toString() + sl(o) + sl(a);
+	return a >= c && (o += Math.floor(a / c), a %= c), o >= c && (s += Math.floor(o / c), o %= c), s.toString() + ul(o) + ul(a);
 }
-function il(e, t) {
+function sl(e, t) {
 	return {
 		lo: e >>> 0,
 		hi: t >>> 0
 	};
 }
-function al(e, t) {
+function cl(e, t) {
 	return {
 		lo: e | 0,
 		hi: t | 0
 	};
 }
-function ol(e, t) {
-	return t = ~t, e ? e = ~e + 1 : t += 1, al(e, t);
+function ll(e, t) {
+	return t = ~t, e ? e = ~e + 1 : t += 1, cl(e, t);
 }
-var sl = (e) => {
+var ul = (e) => {
 	let t = String(e);
 	return "0000000".slice(t.length) + t;
 };
-function cl(e, t) {
+function dl(e, t) {
 	if (e >>> 0 < 128) t.push(e);
 	else if (e >= 0) {
 		for (; e > 127;) t.push(e & 127 | 128), e >>>= 7;
@@ -6552,7 +6553,7 @@ function cl(e, t) {
 		t.push(1);
 	}
 }
-function ll() {
+function fl() {
 	let e = this.buf[this.pos++];
 	if (!(e & 128)) return this.assertBounds(), e;
 	let t = e & 127;
@@ -6563,8 +6564,8 @@ function ll() {
 	return this.assertBounds(), t >>> 0;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/proto-int64.js
-var I = /*@__PURE__*/ ul();
-function ul() {
+var I = /*@__PURE__*/ pl();
+function pl() {
 	let e = /* @__PURE__ */ new DataView(/* @__PURE__ */ new ArrayBuffer(8));
 	if (typeof BigInt == "function" && typeof e.getBigInt64 == "function" && typeof e.getBigUint64 == "function" && typeof e.setBigInt64 == "function" && typeof e.setBigUint64 == "function" && (globalThis.Deno || globalThis.Bun || typeof process != "object" || typeof process.env != "object" || process.env.BUF_BIGINT_DISABLE !== "1")) {
 		let t = BigInt("-9223372036854775808"), n = BigInt("9223372036854775807"), r = BigInt("0"), i = BigInt("18446744073709551615");
@@ -6605,33 +6606,33 @@ function ul() {
 		zero: "0",
 		supported: !1,
 		parse(e) {
-			return typeof e != "string" && (e = e.toString()), dl(e), e;
+			return typeof e != "string" && (e = e.toString()), ml(e), e;
 		},
 		uParse(e) {
-			return typeof e != "string" && (e = e.toString()), fl(e), e;
+			return typeof e != "string" && (e = e.toString()), hl(e), e;
 		},
 		enc(e) {
-			return typeof e != "string" && (e = e.toString()), dl(e), tl(e);
+			return typeof e != "string" && (e = e.toString()), ml(e), il(e);
 		},
 		uEnc(e) {
-			return typeof e != "string" && (e = e.toString()), fl(e), tl(e);
+			return typeof e != "string" && (e = e.toString()), hl(e), il(e);
 		},
 		dec(e, t) {
-			return nl(e, t);
+			return al(e, t);
 		},
 		uDec(e, t) {
-			return rl(e, t);
+			return ol(e, t);
 		}
 	};
 }
-function dl(e) {
+function ml(e) {
 	if (!/^-?[0-9]+$/.test(e)) throw Error("invalid int64: " + e);
 }
-function fl(e) {
+function hl(e) {
 	if (!/^[0-9]+$/.test(e)) throw Error("invalid uint64: " + e);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/scalar.js
-function pl(e, t) {
+function gl(e, t) {
 	switch (e) {
 		case F.STRING: return "";
 		case F.BOOL: return !1;
@@ -6646,7 +6647,7 @@ function pl(e, t) {
 		default: return 0;
 	}
 }
-function ml(e, t) {
+function _l(e, t) {
 	switch (e) {
 		case F.BOOL: return t === !1;
 		case F.STRING: return t === "";
@@ -6657,40 +6658,40 @@ function ml(e, t) {
 	}
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/unsafe.js
-var hl = 2, L = Symbol.for("reflect unsafe local");
-function gl(e, t) {
+var vl = 2, L = Symbol.for("reflect unsafe local");
+function yl(e, t) {
 	let n = e[t.localName].case;
 	return n === void 0 ? n : t.fields.find((e) => e.localName === n);
 }
-function _l(e, t) {
+function bl(e, t) {
 	let n = t.localName;
 	if (t.oneof) return e[t.oneof.localName].case === n;
-	if (t.presence != hl) return e[n] !== void 0 && Object.prototype.hasOwnProperty.call(e, n);
+	if (t.presence != vl) return e[n] !== void 0 && Object.prototype.hasOwnProperty.call(e, n);
 	switch (t.fieldKind) {
 		case "list": return e[n].length > 0;
 		case "map": return Object.keys(e[n]).length > 0;
-		case "scalar": return !ml(t.scalar, e[n]);
+		case "scalar": return !_l(t.scalar, e[n]);
 		case "enum": return e[n] !== t.enum.values[0].number;
 	}
 	throw Error("message field with implicit presence");
 }
-function vl(e, t) {
+function xl(e, t) {
 	return Object.prototype.hasOwnProperty.call(e, t) && e[t] !== void 0;
 }
-function yl(e, t) {
+function Sl(e, t) {
 	if (t.oneof) {
 		let n = e[t.oneof.localName];
 		return n.case === t.localName ? n.value : void 0;
 	}
 	return e[t.localName];
 }
-function bl(e, t, n) {
+function Cl(e, t, n) {
 	t.oneof ? e[t.oneof.localName] = {
 		case: t.localName,
 		value: n
 	} : e[t.localName] = n;
 }
-function xl(e, t, n) {
+function wl(e, t, n) {
 	t === "__proto__" ? Object.defineProperty(e, "__proto__", {
 		value: n,
 		writable: !0,
@@ -6698,15 +6699,15 @@ function xl(e, t, n) {
 		configurable: !0
 	}) : e[t] = n;
 }
-function Sl(e, t) {
+function Tl(e, t) {
 	return Object.prototype.hasOwnProperty.call(e, t) ? e[t] : void 0;
 }
-function Cl(e, t) {
+function El(e, t) {
 	let n = t.localName;
 	if (t.oneof) {
 		let r = t.oneof.localName;
 		e[r].case === n && (e[r] = { case: void 0 });
-	} else if (t.presence != hl) delete e[n];
+	} else if (t.presence != vl) delete e[n];
 	else switch (t.fieldKind) {
 		case "map":
 			e[n] = {};
@@ -6717,15 +6718,15 @@ function Cl(e, t) {
 		case "enum":
 			e[n] = t.enum.values[0].number;
 			break;
-		case "scalar": e[n] = pl(t.scalar, t.longAsString);
+		case "scalar": e[n] = gl(t.scalar, t.longAsString);
 	}
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/guard.js
-function wl(e) {
+function Dl(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
-function Tl(e, t) {
-	if (wl(e) && L in e && "add" in e && "field" in e && typeof e.field == "function") {
+function Ol(e, t) {
+	if (Dl(e) && L in e && "add" in e && "field" in e && typeof e.field == "function") {
 		if (t !== void 0) {
 			let n = t, r = e.field();
 			return n.listKind == r.listKind && n.scalar === r.scalar && n.message?.typeName === r.message?.typeName && n.enum?.typeName === r.enum?.typeName;
@@ -6734,8 +6735,8 @@ function Tl(e, t) {
 	}
 	return !1;
 }
-function El(e, t) {
-	if (wl(e) && L in e && "has" in e && "field" in e && typeof e.field == "function") {
+function kl(e, t) {
+	if (Dl(e) && L in e && "has" in e && "field" in e && typeof e.field == "function") {
 		if (t !== void 0) {
 			let n = t, r = e.field();
 			return n.mapKey === r.mapKey && n.mapKind == r.mapKind && n.scalar === r.scalar && n.message?.typeName === r.message?.typeName && n.enum?.typeName === r.enum?.typeName;
@@ -6744,18 +6745,18 @@ function El(e, t) {
 	}
 	return !1;
 }
-function Dl(e, t) {
-	return wl(e) && L in e && "desc" in e && wl(e.desc) && e.desc.kind === "message" && (t === void 0 || e.desc.typeName == t.typeName);
+function Al(e, t) {
+	return Dl(e) && L in e && "desc" in e && Dl(e.desc) && e.desc.kind === "message" && (t === void 0 || e.desc.typeName == t.typeName);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/wkt/wrappers.js
-function Ol(e) {
-	return Ml(e.$typeName);
+function jl(e) {
+	return Fl(e.$typeName);
 }
-function kl(e) {
+function Ml(e) {
 	let t = e.fields[0];
-	return Ml(e.typeName) && t !== void 0 && t.fieldKind == "scalar" && t.name == "value" && t.number == 1;
+	return Fl(e.typeName) && t !== void 0 && t.fieldKind == "scalar" && t.name == "value" && t.number == 1;
 }
-function Al(e) {
+function Nl(e) {
 	switch (e.typeName) {
 		case "google.protobuf.Any":
 		case "google.protobuf.Timestamp":
@@ -6764,10 +6765,10 @@ function Al(e) {
 		case "google.protobuf.Struct":
 		case "google.protobuf.Value":
 		case "google.protobuf.ListValue": return !0;
-		default: return kl(e);
+		default: return Ml(e);
 	}
 }
-var jl = /*@__PURE__*/ new Set([
+var Pl = /*@__PURE__*/ new Set([
 	"google.protobuf.DoubleValue",
 	"google.protobuf.FloatValue",
 	"google.protobuf.Int64Value",
@@ -6778,43 +6779,43 @@ var jl = /*@__PURE__*/ new Set([
 	"google.protobuf.StringValue",
 	"google.protobuf.BytesValue"
 ]);
-function Ml(e) {
-	return jl.has(e);
+function Fl(e) {
+	return Pl.has(e);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/create.js
-var Nl = 999, Pl = 998, Fl = 2;
+var Il = 999, Ll = 998, Rl = 2;
 function R(e, t) {
-	return Qc(t, e) ? t : Ll(e)(t);
+	return tl(t, e) ? t : Bl(e)(t);
 }
-var Il = /* @__PURE__ */ new WeakMap();
-function Ll(e) {
-	let t = Il.get(e);
-	return t === void 0 && (t = Hl(e), Il.set(e, t)), t;
+var zl = /* @__PURE__ */ new WeakMap();
+function Bl(e) {
+	let t = zl.get(e);
+	return t === void 0 && (t = Gl(e), zl.set(e, t)), t;
 }
-var Rl = 0, zl = 1, Bl = 2, Vl = 3;
-function Hl(e) {
-	let t = e.typeName, { properties: n, prototype: r } = Ul(e);
+var Vl = 0, Hl = 1, Ul = 2, Wl = 3;
+function Gl(e) {
+	let t = e.typeName, { properties: n, prototype: r } = Kl(e);
 	return (e) => {
 		let i;
 		r === void 0 ? i = { $typeName: t } : (i = Object.create(r), i.$typeName = t);
 		for (let t = 0; t < n.length; t++) {
 			let r = n[t], a = r.name, o = e?.[a];
 			switch (r.kind) {
-				case Rl:
+				case Vl:
 					o == null ? r.constant !== void 0 && (i[a] = r.constant) : i[a] = r.convert === void 0 ? o : r.convert(o);
 					break;
-				case zl:
+				case Hl:
 					i[a] = r.convert !== void 0 && Array.isArray(o) ? o.map(r.convert) : o ?? [];
 					break;
-				case Bl:
-					if (r.convert === void 0 || !wl(o)) i[a] = o ?? {};
+				case Ul:
+					if (r.convert === void 0 || !Dl(o)) i[a] = o ?? {};
 					else {
 						let e = {}, t = Object.keys(o);
-						for (let n = 0; n < t.length; n++) xl(e, t[n], r.convert(o[t[n]]));
+						for (let n = 0; n < t.length; n++) wl(e, t[n], r.convert(o[t[n]]));
 						i[a] = e;
 					}
 					break;
-				case Vl: {
+				case Wl: {
 					let e = o;
 					if (e?.case != null) {
 						let t = r.convert.get(e.case);
@@ -6834,48 +6835,48 @@ function Hl(e) {
 		return i;
 	};
 }
-function Ul(e) {
-	let t = [], n = {}, r = ql(e);
+function Kl(e) {
+	let t = [], n = {}, r = Xl(e);
 	for (let i of e.members) {
 		let e = i.localName;
 		if (i.kind == "oneof") t.push({
 			name: e,
-			kind: Vl,
+			kind: Wl,
 			constant: void 0,
-			convert: Wl(i)
+			convert: ql(i)
 		});
 		else switch (i.fieldKind) {
 			case "message":
 				t.push({
 					name: e,
-					kind: Rl,
+					kind: Vl,
 					constant: void 0,
-					convert: Gl(i)
+					convert: Jl(i)
 				});
 				break;
 			case "list":
 				t.push({
 					name: e,
-					kind: zl,
+					kind: Hl,
 					constant: void 0,
-					convert: i.listKind == "message" ? Gl(i) ?? ((e) => e) : i.scalar == F.BYTES ? Kl : void 0
+					convert: i.listKind == "message" ? Jl(i) ?? ((e) => e) : i.scalar == F.BYTES ? Yl : void 0
 				});
 				break;
 			case "map":
 				t.push({
 					name: e,
-					kind: Bl,
+					kind: Ul,
 					constant: void 0,
-					convert: i.mapKind == "message" ? Gl(i) ?? ((e) => e) : i.scalar == F.BYTES ? Kl : void 0
+					convert: i.mapKind == "message" ? Jl(i) ?? ((e) => e) : i.scalar == F.BYTES ? Yl : void 0
 				});
 				break;
 			default: {
-				let a = Jl(i);
+				let a = Zl(i);
 				t.push({
 					name: e,
-					kind: Rl,
-					constant: i.presence == Fl ? a : void 0,
-					convert: i.fieldKind == "scalar" && i.scalar == F.BYTES ? Kl : void 0
+					kind: Vl,
+					constant: i.presence == Rl ? a : void 0,
+					convert: i.fieldKind == "scalar" && i.scalar == F.BYTES ? Yl : void 0
 				}), r && (n[e] = a);
 				break;
 			}
@@ -6886,36 +6887,36 @@ function Ul(e) {
 		prototype: r ? n : void 0
 	};
 }
-function Wl(e) {
+function ql(e) {
 	let t = /* @__PURE__ */ new Map();
 	for (let n of e.fields) {
 		let e;
-		n.fieldKind == "message" ? e = Gl(n) : n.fieldKind == "scalar" && n.scalar == F.BYTES && (e = Kl), t.set(n.localName, e ?? ((e) => e));
+		n.fieldKind == "message" ? e = Jl(n) : n.fieldKind == "scalar" && n.scalar == F.BYTES && (e = Yl), t.set(n.localName, e ?? ((e) => e));
 	}
 	return t;
 }
-function Gl(e) {
-	if (e.fieldKind == "message" && !e.oneof && kl(e.message)) return e.message.fields[0].scalar == F.BYTES ? Kl : void 0;
+function Jl(e) {
+	if (e.fieldKind == "message" && !e.oneof && Ml(e.message)) return e.message.fields[0].scalar == F.BYTES ? Yl : void 0;
 	if (e.message.typeName == "google.protobuf.Struct" && e.parent.typeName !== "google.protobuf.Value") return;
 	let t = e.message, n;
-	return (e) => !wl(e) || Qc(e, t) ? e : (n ??= Ll(t), n(e));
+	return (e) => !Dl(e) || tl(e, t) ? e : (n ??= Bl(t), n(e));
 }
-function Kl(e) {
+function Yl(e) {
 	return Array.isArray(e) ? new Uint8Array(e) : e;
 }
-function ql(e) {
+function Xl(e) {
 	switch (e.file.edition) {
-		case Nl: return !1;
-		case Pl: return !0;
-		default: return e.fields.some((e) => e.presence != Fl && e.fieldKind != "message" && !e.oneof);
+		case Il: return !1;
+		case Ll: return !0;
+		default: return e.fields.some((e) => e.presence != Rl && e.fieldKind != "message" && !e.oneof);
 	}
 }
-function Jl(e) {
+function Zl(e) {
 	let t = e.getDefaultValue();
-	return t === void 0 ? e.fieldKind == "scalar" ? pl(e.scalar, e.longAsString) : e.enum.values[0].number : e.fieldKind == "scalar" && e.longAsString ? t.toString() : t;
+	return t === void 0 ? e.fieldKind == "scalar" ? gl(e.scalar, e.longAsString) : e.enum.values[0].number : e.fieldKind == "scalar" && e.longAsString ? t.toString() : t;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/error.js
-var Yl = [
+var Ql = [
 	"FieldValueInvalidError",
 	"FieldListRangeError",
 	"ForeignFieldError"
@@ -6924,16 +6925,16 @@ var Yl = [
 		super(t), this.name = n, this.field = () => e;
 	}
 };
-function Xl(e) {
-	return e instanceof Error && Yl.includes(e.name) && "field" in e && typeof e.field == "function";
+function $l(e) {
+	return e instanceof Error && Ql.includes(e.name) && "field" in e && typeof e.field == "function";
 }
 // node_modules/@bufbuild/protobuf/dist/esm/wire/text-encoding.js
-var Zl;
-function Ql(e) {
-	Zl = Object.assign(Object.assign({}, e), { encodeUtf8Into: e.encodeUtf8Into ?? eu(e.encodeUtf8.bind(e)) });
+var eu;
+function tu(e) {
+	eu = Object.assign(Object.assign({}, e), { encodeUtf8Into: e.encodeUtf8Into ?? ru(e.encodeUtf8.bind(e)) });
 }
-function $l() {
-	if (!Zl) {
+function nu() {
+	if (!eu) {
 		let e = globalThis;
 		if (!e.TextEncoder || !e.TextDecoder) throw Error("encoding API missing: install TextEncoder and TextDecoder on globalThis");
 		let t = new e.TextEncoder(), n = new e.TextDecoder("utf-8", { ignoreBOM: !0 }), r, i = {
@@ -6956,11 +6957,11 @@ function $l() {
 		};
 		t.encodeInto && (i.encodeUtf8Into = t.encodeInto.bind(t));
 		let a = String.prototype.isWellFormed;
-		a && (i.checkUtf8 = (e) => a.call(e)), Ql(i);
+		a && (i.checkUtf8 = (e) => a.call(e)), tu(i);
 	}
-	return Zl;
+	return eu;
 }
-function eu(e) {
+function ru(e) {
 	return (t, n) => {
 		let r = e(t);
 		return n.set(r), { written: r.byteLength };
@@ -6971,14 +6972,14 @@ var B;
 (function(e) {
 	e[e.Varint = 0] = "Varint", e[e.Bit64 = 1] = "Bit64", e[e.LengthDelimited = 2] = "LengthDelimited", e[e.StartGroup = 3] = "StartGroup", e[e.EndGroup = 4] = "EndGroup", e[e.Bit32 = 5] = "Bit32";
 })(B ||= {});
-var tu = class {
+var iu = class {
 	constructor(e) {
-		this.stackPos = [], this.encodeUtf8Into = e ? eu(e) : $l().encodeUtf8Into, this.buffer = iu, this.viewCache = au, this.pos = 0;
+		this.stackPos = [], this.encodeUtf8Into = e ? ru(e) : nu().encodeUtf8Into, this.buffer = su, this.viewCache = cu, this.pos = 0;
 	}
 	ensureCapacity(e) {
 		let t = this.pos + e;
 		if (t > this.buffer.length) {
-			let e = this.buffer.length || nu;
+			let e = this.buffer.length || au;
 			for (; e < t;) e *= 2;
 			let n = new Uint8Array(e);
 			this.pos > 0 && n.set(this.buffer), this.buffer = n;
@@ -6995,13 +6996,13 @@ var tu = class {
 		return this.pos = 0, this.stackPos = [], e;
 	}
 	fork() {
-		return this.stackPos.push(this.pos), this.ensureCapacity(ru), this.buffer[this.pos++] = 0, this;
+		return this.stackPos.push(this.pos), this.ensureCapacity(ou), this.buffer[this.pos++] = 0, this;
 	}
 	join() {
 		let e = this.stackPos.pop();
 		if (e === void 0) throw Error("invalid state, fork stack empty");
-		let t = this.pos - e - ru, n = su(t);
-		return n > ru && (this.ensureCapacity(n - ru), this.buffer.copyWithin(e + n, e + ru, this.pos)), this.pos = e, this.uint32(t), this.pos += t, this;
+		let t = this.pos - e - ou, n = uu(t);
+		return n > ou && (this.ensureCapacity(n - ou), this.buffer.copyWithin(e + n, e + ou, this.pos)), this.pos = e, this.uint32(t), this.pos += t, this;
 	}
 	tag(e, t) {
 		return this.uint32((e << 3 | t) >>> 0);
@@ -7010,12 +7011,12 @@ var tu = class {
 		return this.ensureCapacity(e.length), this.buffer.set(e, this.pos), this.pos += e.length, this;
 	}
 	uint32(e) {
-		if (uu(e), this.ensureCapacity(5), e < 128) return this.buffer[this.pos++] = e, this;
+		if (pu(e), this.ensureCapacity(5), e < 128) return this.buffer[this.pos++] = e, this;
 		for (; e > 127;) this.buffer[this.pos++] = e & 127 | 128, e >>>= 7;
 		return this.buffer[this.pos++] = e, this;
 	}
 	int32(e) {
-		if (lu(e), e >= 0) return this.uint32(e);
+		if (fu(e), e >= 0) return this.uint32(e);
 		this.ensureCapacity(10);
 		for (let t = 0; t < 9; t++) this.buffer[this.pos++] = e & 127 | 128, e >>= 7;
 		return this.buffer[this.pos++] = 1, this;
@@ -7029,7 +7030,7 @@ var tu = class {
 	string(e) {
 		typeof e != "string" && (e = String(e));
 		let t = e.length;
-		if (t <= ou) {
+		if (t <= lu) {
 			this.ensureCapacity(t + 1);
 			let n = this.buffer, r = this.pos;
 			n[r++] = t;
@@ -7042,23 +7043,23 @@ var tu = class {
 			if (i == t) return this.pos = r, this;
 		}
 		this.ensureCapacity(t * 3 + 5);
-		let n = su(t), r = this.buffer, i = this.pos, { written: a } = this.encodeUtf8Into(e, r.subarray(i + n)), o = su(a);
+		let n = uu(t), r = this.buffer, i = this.pos, { written: a } = this.encodeUtf8Into(e, r.subarray(i + n)), o = uu(a);
 		return o != n && r.copyWithin(i + o, i + n, i + n + a), this.uint32(a), this.pos += a, this;
 	}
 	float(e) {
-		return du(e), this.ensureCapacity(4), this.view().setFloat32(this.pos, e, !0), this.pos += 4, this;
+		return mu(e), this.ensureCapacity(4), this.view().setFloat32(this.pos, e, !0), this.pos += 4, this;
 	}
 	double(e) {
 		return this.ensureCapacity(8), this.view().setFloat64(this.pos, e, !0), this.pos += 8, this;
 	}
 	fixed32(e) {
-		return uu(e), this.ensureCapacity(4), this.view().setUint32(this.pos, e, !0), this.pos += 4, this;
+		return pu(e), this.ensureCapacity(4), this.view().setUint32(this.pos, e, !0), this.pos += 4, this;
 	}
 	sfixed32(e) {
-		return lu(e), this.ensureCapacity(4), this.view().setInt32(this.pos, e, !0), this.pos += 4, this;
+		return fu(e), this.ensureCapacity(4), this.view().setInt32(this.pos, e, !0), this.pos += 4, this;
 	}
 	sint32(e) {
-		return lu(e), this.uint32((e << 1 ^ e >> 31) >>> 0);
+		return fu(e), this.uint32((e << 1 ^ e >> 31) >>> 0);
 	}
 	sfixed64(e) {
 		let t = I.enc(e);
@@ -7099,13 +7100,13 @@ var tu = class {
 		}
 		return n[r++] = t >>> 31 & 1, this.pos = r, this;
 	}
-}, nu = 128, ru = 1, iu = /* @__PURE__ */ new Uint8Array(), au = new DataView(iu.buffer), ou = 32;
-function su(e) {
+}, au = 128, ou = 1, su = /* @__PURE__ */ new Uint8Array(), cu = new DataView(su.buffer), lu = 32;
+function uu(e) {
 	return e < 128 ? 1 : e < 16384 ? 2 : e < 2097152 ? 3 : e < 268435456 ? 4 : 5;
 }
-var cu = class {
-	constructor(e, t = $l().decodeUtf8) {
-		this.decodeUtf8 = t, this.varint64Lo = 0, this.varint64Hi = 0, this.varint64 = $c, this.uint32 = ll, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength);
+var du = class {
+	constructor(e, t = nu().decodeUtf8) {
+		this.decodeUtf8 = t, this.varint64Lo = 0, this.varint64Hi = 0, this.varint64 = nl, this.uint32 = fl, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength);
 	}
 	tag() {
 		let e = this.pos, t = this.uint32(), n = this.pos - e;
@@ -7194,7 +7195,7 @@ var cu = class {
 		let t = this.uint32(), n = this.pos;
 		this.pos += t, this.assertBounds();
 		let r = this.buf;
-		if (t <= ou) {
+		if (t <= lu) {
 			let i = Array(t);
 			for (let a = 0; a < t; a++) {
 				let t = r[n + a];
@@ -7206,17 +7207,17 @@ var cu = class {
 		return this.decodeUtf8(r.subarray(n, this.pos), e);
 	}
 };
-function lu(e) {
+function fu(e) {
 	if (typeof e == "string") e = Number(e);
 	else if (typeof e != "number") throw Error("invalid int32: " + typeof e);
 	if (!Number.isInteger(e) || e > 0x7fffffff || e < -0x80000000) throw Error("invalid int32: " + e);
 }
-function uu(e) {
+function pu(e) {
 	if (typeof e == "string") e = Number(e);
 	else if (typeof e != "number") throw Error("invalid uint32: " + typeof e);
 	if (!Number.isInteger(e) || e > 0xffffffff || e < 0) throw Error("invalid uint32: " + e);
 }
-function du(e) {
+function mu(e) {
 	if (typeof e == "string") {
 		let t = e;
 		if (e = Number(e), Number.isNaN(e) && t !== "NaN") throw Error("invalid float32: " + t);
@@ -7224,35 +7225,35 @@ function du(e) {
 	if (!Number.isFinite(Math.fround(e)) && Number.isFinite(e)) throw Error("invalid float32: " + e);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/reflect-check.js
-function fu(e, t) {
-	let n = e.fieldKind == "list" ? Tl(t, e) : e.fieldKind == "map" ? El(t, e) : hu(e, t);
+function hu(e, t) {
+	let n = e.fieldKind == "list" ? Ol(t, e) : e.fieldKind == "map" ? kl(t, e) : vu(e, t);
 	if (n === !0) return;
 	let r;
 	switch (e.fieldKind) {
 		case "list":
-			r = `expected ${yu(e)}, got ${V(t)}`;
+			r = `expected ${Su(e)}, got ${V(t)}`;
 			break;
 		case "map":
-			r = `expected ${bu(e)}, got ${V(t)}`;
+			r = `expected ${Cu(e)}, got ${V(t)}`;
 			break;
-		default: r = _u(e, t, n);
+		default: r = bu(e, t, n);
 	}
 	return new z(e, r);
 }
-function pu(e, t, n) {
-	let r = hu(e, n);
-	if (r !== !0) return new z(e, `list item #${t + 1}: ${_u(e, n, r)}`);
+function gu(e, t, n) {
+	let r = vu(e, n);
+	if (r !== !0) return new z(e, `list item #${t + 1}: ${bu(e, n, r)}`);
 }
-function mu(e, t, n) {
-	let r = gu(e.mapKey)(t);
-	if (r !== !0) return new z(e, `invalid map key: ${_u({ scalar: e.mapKey }, t, r)}`);
-	let i = hu(e, n);
-	if (i !== !0) return new z(e, `map entry ${V(t)}: ${_u(e, n, i)}`);
+function _u(e, t, n) {
+	let r = yu(e.mapKey)(t);
+	if (r !== !0) return new z(e, `invalid map key: ${bu({ scalar: e.mapKey }, t, r)}`);
+	let i = vu(e, n);
+	if (i !== !0) return new z(e, `map entry ${V(t)}: ${bu(e, n, i)}`);
 }
-function hu(e, t) {
-	return e.scalar === void 0 ? e.enum === void 0 ? Dl(t, e.message) : e.enum.open ? gu(F.INT32)(t) : e.enum.values.some((e) => e.number === t) : gu(e.scalar)(t);
+function vu(e, t) {
+	return e.scalar === void 0 ? e.enum === void 0 ? Al(t, e.message) : e.enum.open ? yu(F.INT32)(t) : e.enum.values.some((e) => e.number === t) : yu(e.scalar)(t);
 }
-function gu(e) {
+function yu(e) {
 	switch (e) {
 		case F.DOUBLE: return (e) => typeof e == "number";
 		case F.FLOAT: return (e) => typeof e == "number" ? !Number.isFinite(Math.fround(e)) && Number.isFinite(e) ? `${e.toFixed()} out of range` : !0 : !1;
@@ -7262,7 +7263,7 @@ function gu(e) {
 		case F.FIXED32:
 		case F.UINT32: return (e) => typeof e != "number" || !Number.isInteger(e) ? !1 : e > 0xffffffff || e < 0 ? `${e.toFixed()} out of range` : !0;
 		case F.BOOL: return (e) => typeof e == "boolean";
-		case F.STRING: return (e) => typeof e == "string" ? $l().checkUtf8(e) || "invalid UTF8" : !1;
+		case F.STRING: return (e) => typeof e == "string" ? nu().checkUtf8(e) || "invalid UTF8" : !1;
 		case F.BYTES: return (e) => e instanceof Uint8Array;
 		case F.INT64:
 		case F.SFIXED64:
@@ -7285,12 +7286,12 @@ function gu(e) {
 		};
 	}
 }
-function _u(e, t, n) {
-	return n = typeof n == "string" ? `: ${n}` : `, got ${V(t)}`, e.scalar === void 0 ? e.enum === void 0 ? `expected ${vu(e.message)}` + n : `expected ${e.enum.toString()}` + n : `expected ${xu(e.scalar)}` + n;
+function bu(e, t, n) {
+	return n = typeof n == "string" ? `: ${n}` : `, got ${V(t)}`, e.scalar === void 0 ? e.enum === void 0 ? `expected ${xu(e.message)}` + n : `expected ${e.enum.toString()}` + n : `expected ${wu(e.scalar)}` + n;
 }
 function V(e) {
 	switch (typeof e) {
-		case "object": return e === null ? "null" : e instanceof Uint8Array ? `Uint8Array(${e.length})` : Array.isArray(e) ? `Array(${e.length})` : Tl(e) ? yu(e.field()) : El(e) ? bu(e.field()) : Dl(e) ? vu(e.desc) : Qc(e) ? `message ${e.$typeName}` : "object";
+		case "object": return e === null ? "null" : e instanceof Uint8Array ? `Uint8Array(${e.length})` : Array.isArray(e) ? `Array(${e.length})` : Ol(e) ? Su(e.field()) : kl(e) ? Cu(e.field()) : Al(e) ? xu(e.desc) : tl(e) ? `message ${e.$typeName}` : "object";
 		case "string": return e.length > 30 ? "string" : `"${e.split("\"").join("\\\"")}"`;
 		case "boolean":
 		case "number": return String(e);
@@ -7298,24 +7299,24 @@ function V(e) {
 		default: return typeof e;
 	}
 }
-function vu(e) {
+function xu(e) {
 	return `ReflectMessage (${e.typeName})`;
 }
-function yu(e) {
+function Su(e) {
 	switch (e.listKind) {
 		case "message": return `ReflectList (${e.message.toString()})`;
 		case "enum": return `ReflectList (${e.enum.toString()})`;
 		case "scalar": return `ReflectList (${F[e.scalar]})`;
 	}
 }
-function bu(e) {
+function Cu(e) {
 	switch (e.mapKind) {
 		case "message": return `ReflectMap (${F[e.mapKey]}, ${e.message.toString()})`;
 		case "enum": return `ReflectMap (${F[e.mapKey]}, ${e.enum.toString()})`;
 		case "scalar": return `ReflectMap (${F[e.mapKey]}, ${F[e.scalar]})`;
 	}
 }
-function xu(e) {
+function wu(e) {
 	switch (e) {
 		case F.STRING: return "string";
 		case F.BOOL: return "boolean";
@@ -7335,13 +7336,13 @@ function xu(e) {
 	}
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/message.js
-var Su = 0;
-function Cu(e) {
-	if (wu(e)) return {
-		toMessage: (e) => Tu(e),
-		toLocal: (e) => Eu(e)
+var Tu = 0;
+function Eu(e) {
+	if (Du(e)) return {
+		toMessage: (e) => Ou(e),
+		toLocal: (e) => ku(e)
 	};
-	if (e.fieldKind == "message" && !e.oneof && kl(e.message)) {
+	if (e.fieldKind == "message" && !e.oneof && Ml(e.message)) {
 		let t = e.message, n = t.fields[0].localName;
 		return {
 			toMessage: (e) => {
@@ -7357,32 +7358,32 @@ function Cu(e) {
 		toLocal: (e) => e
 	};
 }
-function wu(e) {
+function Du(e) {
 	return e.message.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value";
 }
-function Tu(e) {
+function Ou(e) {
 	let t = {
 		$typeName: "google.protobuf.Struct",
 		fields: {}
 	};
-	if (wl(e)) for (let n of Object.keys(e)) xl(t.fields, n, Ou(e[n]));
+	if (Dl(e)) for (let n of Object.keys(e)) wl(t.fields, n, ju(e[n]));
 	return t;
 }
-function Eu(e) {
+function ku(e) {
 	let t = {};
-	for (let n of Object.keys(e.fields)) xl(t, n, Du(e.fields[n]));
+	for (let n of Object.keys(e.fields)) wl(t, n, Au(e.fields[n]));
 	return t;
 }
-function Du(e) {
+function Au(e) {
 	switch (e.kind.case) {
-		case "structValue": return Eu(e.kind.value);
-		case "listValue": return e.kind.value.values.map(Du);
+		case "structValue": return ku(e.kind.value);
+		case "listValue": return e.kind.value.values.map(Au);
 		case "nullValue":
 		case void 0: return null;
 		default: return e.kind.value;
 	}
 }
-function Ou(e) {
+function ju(e) {
 	let t = {
 		$typeName: "google.protobuf.Value",
 		kind: { case: void 0 }
@@ -7408,35 +7409,35 @@ function Ou(e) {
 			break;
 		case "object": if (e === null) t.kind = {
 			case: "nullValue",
-			value: Su
+			value: Tu
 		};
 		else if (Array.isArray(e)) {
 			let n = {
 				$typeName: "google.protobuf.ListValue",
 				values: []
 			};
-			if (Array.isArray(e)) for (let t of e) n.values.push(Ou(t));
+			if (Array.isArray(e)) for (let t of e) n.values.push(ju(t));
 			t.kind = {
 				case: "listValue",
 				value: n
 			};
 		} else t.kind = {
 			case: "structValue",
-			value: Tu(e)
+			value: Ou(e)
 		};
 	}
 	return t;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/reflect.js
-function ku(e, t, n = !0) {
-	return new ju(e, t, n);
+function Mu(e, t, n = !0) {
+	return new Pu(e, t, n);
 }
-var Au = /* @__PURE__ */ new WeakMap(), ju = class {
+var Nu = /* @__PURE__ */ new WeakMap(), Pu = class {
 	get sortedFields() {
-		let e = Au.get(this.desc);
+		let e = Nu.get(this.desc);
 		if (e) return e;
 		let t = this.desc.fields.concat().sort((e, t) => e.number - t.number);
-		return Au.set(this.desc, t), t;
+		return Nu.set(this.desc, t), t;
 	}
 	constructor(e, t, n = !0) {
 		this.lists = /* @__PURE__ */ new Map(), this.maps = /* @__PURE__ */ new Map(), this.check = n, this.desc = e, this.message = this[L] = t ?? R(e), this.fields = e.fields, this.oneofs = e.oneofs, this.members = e.members;
@@ -7445,36 +7446,36 @@ var Au = /* @__PURE__ */ new WeakMap(), ju = class {
 		return this._fieldsByNumber ||= new Map(this.desc.fields.map((e) => [e.number, e])), this._fieldsByNumber.get(e);
 	}
 	oneofCase(e) {
-		return Mu(this.message, e), gl(this.message, e);
+		return Fu(this.message, e), yl(this.message, e);
 	}
 	isSet(e) {
-		return Mu(this.message, e), _l(this.message, e);
+		return Fu(this.message, e), bl(this.message, e);
 	}
 	clear(e) {
-		Mu(this.message, e), Cl(this.message, e);
+		Fu(this.message, e), El(this.message, e);
 	}
 	get(e) {
-		Mu(this.message, e);
-		let t = yl(this.message, e);
+		Fu(this.message, e);
+		let t = Sl(this.message, e);
 		switch (e.fieldKind) {
 			case "list":
 				let n = this.lists.get(e);
-				return n && n[L] === t || this.lists.set(e, n = new Nu(e, t, this.check)), n;
+				return n && n[L] === t || this.lists.set(e, n = new Iu(e, t, this.check)), n;
 			case "map":
 				let r = this.maps.get(e);
-				return r && r[L] === t || this.maps.set(e, r = new Pu(e, t, this.check)), r;
-			case "message": return Iu(e, t, this.check);
-			case "scalar": return t === void 0 ? pl(e.scalar, !1) : Uu(e, t);
+				return r && r[L] === t || this.maps.set(e, r = new Lu(e, t, this.check)), r;
+			case "message": return zu(e, t, this.check);
+			case "scalar": return t === void 0 ? gl(e.scalar, !1) : Ku(e, t);
 			case "enum": return t ?? e.enum.values[0].number;
 		}
 	}
 	set(e, t) {
-		if (Mu(this.message, e), this.check) {
-			let n = fu(e, t);
+		if (Fu(this.message, e), this.check) {
+			let n = hu(e, t);
 			if (n) throw n;
 		}
 		let n;
-		n = e.fieldKind == "message" ? Fu(e, t) : El(t) || Tl(t) ? t[L] : Wu(e, t), bl(this.message, e, n);
+		n = e.fieldKind == "message" ? Ru(e, t) : kl(t) || Ol(t) ? t[L] : qu(e, t), Cl(this.message, e, n);
 	}
 	getUnknown() {
 		return this.message.$unknown;
@@ -7483,10 +7484,10 @@ var Au = /* @__PURE__ */ new WeakMap(), ju = class {
 		this.message.$unknown = e;
 	}
 };
-function Mu(e, t) {
+function Fu(e, t) {
 	if (t.parent.typeName !== e.$typeName) throw new z(t, `cannot use ${t.toString()} with message ${e.$typeName}`, "ForeignFieldError");
 }
-var Nu = class {
+var Iu = class {
 	field() {
 		return this._field;
 	}
@@ -7498,22 +7499,22 @@ var Nu = class {
 	}
 	get(e) {
 		let t = this._arr[e];
-		return t === void 0 ? void 0 : Ru(this._field, t, this.check);
+		return t === void 0 ? void 0 : Vu(this._field, t, this.check);
 	}
 	set(e, t) {
 		if (e < 0 || e >= this._arr.length) throw new z(this._field, `list item #${e + 1}: out of range`);
 		if (this.check) {
-			let n = pu(this._field, e, t);
+			let n = gu(this._field, e, t);
 			if (n) throw n;
 		}
-		this._arr[e] = Lu(this._field, t);
+		this._arr[e] = Bu(this._field, t);
 	}
 	add(e) {
 		if (this.check) {
-			let t = pu(this._field, this._arr.length, e);
+			let t = gu(this._field, this._arr.length, e);
 			if (t) throw t;
 		}
-		this._arr.push(Lu(this._field, e));
+		this._arr.push(Bu(this._field, e));
 	}
 	clear() {
 		this._arr.splice(0, this._arr.length);
@@ -7525,12 +7526,12 @@ var Nu = class {
 		return this._arr.keys();
 	}
 	*values() {
-		for (let e of this._arr) yield Ru(this._field, e, this.check);
+		for (let e of this._arr) yield Vu(this._field, e, this.check);
 	}
 	*entries() {
-		for (let e = 0; e < this._arr.length; e++) yield [e, Ru(this._field, this._arr[e], this.check)];
+		for (let e = 0; e < this._arr.length; e++) yield [e, Vu(this._field, this._arr[e], this.check)];
 	}
-}, Pu = class {
+}, Lu = class {
 	constructor(e, t, n = !0) {
 		this.obj = this[L] = t ?? {}, this.check = n, this._field = e;
 	}
@@ -7539,30 +7540,30 @@ var Nu = class {
 	}
 	set(e, t) {
 		if (this.check) {
-			let n = mu(this._field, e, t);
+			let n = _u(this._field, e, t);
 			if (n) throw n;
 		}
-		return xl(this.obj, Vu(e), zu(this._field, t)), this;
+		return wl(this.obj, Wu(e), Hu(this._field, t)), this;
 	}
 	delete(e) {
-		let t = Vu(e), n = Object.prototype.hasOwnProperty.call(this.obj, t);
+		let t = Wu(e), n = Object.prototype.hasOwnProperty.call(this.obj, t);
 		return n && delete this.obj[t], n;
 	}
 	clear() {
 		for (let e of Object.keys(this.obj)) delete this.obj[e];
 	}
 	get(e) {
-		let t = Sl(this.obj, Vu(e));
-		return t !== void 0 && (t = Bu(this._field, t, this.check)), t;
+		let t = Tl(this.obj, Wu(e));
+		return t !== void 0 && (t = Uu(this._field, t, this.check)), t;
 	}
 	has(e) {
-		return Object.prototype.hasOwnProperty.call(this.obj, Vu(e));
+		return Object.prototype.hasOwnProperty.call(this.obj, Wu(e));
 	}
 	*keys() {
-		for (let e of Object.keys(this.obj)) yield Hu(e, this._field.mapKey);
+		for (let e of Object.keys(this.obj)) yield Gu(e, this._field.mapKey);
 	}
 	*entries() {
-		for (let e of Object.entries(this.obj)) yield [Hu(e[0], this._field.mapKey), Bu(this._field, e[1], this.check)];
+		for (let e of Object.entries(this.obj)) yield [Gu(e[0], this._field.mapKey), Uu(this._field, e[1], this.check)];
 	}
 	[Symbol.iterator]() {
 		return this.entries();
@@ -7571,37 +7572,37 @@ var Nu = class {
 		return Object.keys(this.obj).length;
 	}
 	*values() {
-		for (let e of Object.values(this.obj)) yield Bu(this._field, e, this.check);
+		for (let e of Object.values(this.obj)) yield Uu(this._field, e, this.check);
 	}
 	forEach(e, t) {
 		for (let n of this.entries()) e.call(t, n[1], n[0], this);
 	}
 };
-function Fu(e, t) {
-	return Dl(t) ? Ol(t.message) && !e.oneof && e.fieldKind == "message" ? t.message.value : t.desc.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value" ? Eu(t.message) : t.message : t;
+function Ru(e, t) {
+	return Al(t) ? jl(t.message) && !e.oneof && e.fieldKind == "message" ? t.message.value : t.desc.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value" ? ku(t.message) : t.message : t;
 }
-function Iu(e, t, n) {
-	return t !== void 0 && (kl(e.message) && !e.oneof && e.fieldKind == "message" ? t = {
+function zu(e, t, n) {
+	return t !== void 0 && (Ml(e.message) && !e.oneof && e.fieldKind == "message" ? t = {
 		$typeName: e.message.typeName,
-		value: Uu(e.message.fields[0], t)
-	} : e.message.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value" && wl(t) && (t = Tu(t))), new ju(e.message, t, n);
+		value: Ku(e.message.fields[0], t)
+	} : e.message.typeName == "google.protobuf.Struct" && e.parent.typeName != "google.protobuf.Value" && Dl(t) && (t = Ou(t))), new Pu(e.message, t, n);
 }
-function Lu(e, t) {
-	return e.listKind == "message" ? Fu(e, t) : Wu(e, t);
+function Bu(e, t) {
+	return e.listKind == "message" ? Ru(e, t) : qu(e, t);
 }
-function Ru(e, t, n) {
-	return e.listKind == "message" ? Iu(e, t, n) : Uu(e, t);
-}
-function zu(e, t) {
-	return e.mapKind == "message" ? Fu(e, t) : Wu(e, t);
-}
-function Bu(e, t, n) {
-	return e.mapKind == "message" ? Iu(e, t, n) : t;
-}
-function Vu(e) {
-	return typeof e == "string" || typeof e == "number" ? e : String(e);
+function Vu(e, t, n) {
+	return e.listKind == "message" ? zu(e, t, n) : Ku(e, t);
 }
 function Hu(e, t) {
+	return e.mapKind == "message" ? Ru(e, t) : qu(e, t);
+}
+function Uu(e, t, n) {
+	return e.mapKind == "message" ? zu(e, t, n) : t;
+}
+function Wu(e) {
+	return typeof e == "string" || typeof e == "number" ? e : String(e);
+}
+function Gu(e, t) {
 	switch (t) {
 		case F.STRING: return e;
 		case F.INT32:
@@ -7631,7 +7632,7 @@ function Hu(e, t) {
 	}
 	return e;
 }
-function Uu(e, t) {
+function Ku(e, t) {
 	switch (e.scalar) {
 		case F.INT64:
 		case F.SFIXED64:
@@ -7643,7 +7644,7 @@ function Uu(e, t) {
 	}
 	return t;
 }
-function Wu(e, t) {
+function qu(e, t) {
 	switch (e.scalar) {
 		case F.INT64:
 		case F.SFIXED64:
@@ -7656,42 +7657,42 @@ function Wu(e, t) {
 	return t;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/clone.js
-function Gu(e, t) {
-	return Ku(ku(e, t)).message;
+function Ju(e, t) {
+	return Yu(Mu(e, t)).message;
 }
-function Ku(e) {
-	let t = ku(e.desc);
+function Yu(e) {
+	let t = Mu(e.desc);
 	for (let n of e.fields) if (e.isSet(n)) switch (n.fieldKind) {
 		case "list":
 			let r = t.get(n);
-			for (let t of e.get(n)) r.add(qu(n, t));
+			for (let t of e.get(n)) r.add(Xu(n, t));
 			break;
 		case "map":
 			let i = t.get(n);
-			for (let t of e.get(n).entries()) i.set(t[0], qu(n, t[1]));
+			for (let t of e.get(n).entries()) i.set(t[0], Xu(n, t[1]));
 			break;
-		default: t.set(n, qu(n, e.get(n)));
+		default: t.set(n, Xu(n, e.get(n)));
 	}
 	let n = e.getUnknown();
 	return n && n.length > 0 && t.setUnknown([...n]), t;
 }
-function qu(e, t) {
-	return e.message !== void 0 && Dl(t) ? Ku(t) : e.scalar == F.BYTES && t instanceof Uint8Array ? t.slice() : t;
+function Xu(e, t) {
+	return e.message !== void 0 && Al(t) ? Yu(t) : e.scalar == F.BYTES && t instanceof Uint8Array ? t.slice() : t;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/wire/base64-encoding.js
-var Ju = Uint8Array.prototype.setFromBase64;
-function Yu(e) {
+var Zu = Uint8Array.prototype.setFromBase64;
+function Qu(e) {
 	let t = e.length, n = t - (t + 3 >> 2);
 	!(t & 3) && e[t - 1] == "=" && (n -= e[t - 2] == "=" ? 2 : 1);
 	let r = new Uint8Array(n), i = -1;
-	if (Ju) try {
-		let n = Ju.call(r, e);
+	if (Zu) try {
+		let n = Zu.call(r, e);
 		n.read == t && (i = n.written);
 	} catch {}
-	return i < 0 && (i = Xu(r, e)), i == n ? r : r.subarray(0, i);
+	return i < 0 && (i = $u(r, e)), i == n ? r : r.subarray(0, i);
 }
-function Xu(e, t) {
-	let n = id(), r = 0, i = 0, a, o = 0;
+function $u(e, t) {
+	let n = sd(), r = 0, i = 0, a, o = 0;
 	for (let s = 0; s < t.length; s++) {
 		if (a = n[t.charCodeAt(s)], a === void 0) switch (t[s]) {
 			case "=": i = 0;
@@ -7717,7 +7718,7 @@ function Xu(e, t) {
 	if (i == 1) throw Error("invalid base64 string");
 	return r;
 }
-var Zu = Uint8Array.prototype.toBase64, Qu = {
+var ed = Uint8Array.prototype.toBase64, td = {
 	std: {
 		alphabet: "base64",
 		omitPadding: !1
@@ -7731,9 +7732,9 @@ var Zu = Uint8Array.prototype.toBase64, Qu = {
 		omitPadding: !0
 	}
 };
-function $u(e, t = "std") {
-	if (Zu) return Zu.call(e, Qu[t]);
-	let n = rd(t), r = t == "std", i = "", a = 0, o, s = 0;
+function nd(e, t = "std") {
+	if (ed) return ed.call(e, td[t]);
+	let n = od(t), r = t == "std", i = "", a = 0, o, s = 0;
 	for (let t = 0; t < e.length; t++) switch (o = e[t], a) {
 		case 0:
 			i += n[o >> 2], s = (o & 3) << 4, a = 1;
@@ -7745,21 +7746,21 @@ function $u(e, t = "std") {
 	}
 	return a && (i += n[s], r && (i += "=", a == 1 && (i += "="))), i;
 }
-var ed, td, nd;
-function rd(e) {
-	return ed || (ed = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split(""), td = ed.slice(0, -2).concat("-", "_")), e == "url" ? td : ed;
+var rd, id, ad;
+function od(e) {
+	return rd || (rd = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/".split(""), id = rd.slice(0, -2).concat("-", "_")), e == "url" ? id : rd;
 }
-function id() {
-	if (!nd) {
-		nd = [];
-		let e = rd("std");
-		for (let t = 0; t < e.length; t++) nd[e[t].charCodeAt(0)] = t;
-		nd[45] = e.indexOf("+"), nd[95] = e.indexOf("/");
+function sd() {
+	if (!ad) {
+		ad = [];
+		let e = od("std");
+		for (let t = 0; t < e.length; t++) ad[e[t].charCodeAt(0)] = t;
+		ad[45] = e.indexOf("+"), ad[95] = e.indexOf("/");
 	}
-	return nd;
+	return ad;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/names.js
-function ad(e) {
+function cd(e) {
 	let t = !1, n = [];
 	for (let r = 0; r < e.length; r++) {
 		let i = e.charAt(r);
@@ -7784,34 +7785,34 @@ function ad(e) {
 	}
 	return n.join("");
 }
-function od(e) {
+function ld(e) {
 	return e.replace(/[A-Z]/g, (e) => "_" + e.toLowerCase());
 }
-var sd = /* @__PURE__ */ new Set([
+var ud = /* @__PURE__ */ new Set([
 	"constructor",
 	"toString",
 	"toJSON",
 	"valueOf"
 ]);
-function cd(e) {
-	return sd.has(e) ? e + "$" : e;
+function dd(e) {
+	return ud.has(e) ? e + "$" : e;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/codegenv2/restore-json-names.js
-function ld(e) {
-	for (let t of e.field) vl(t, "jsonName") || (t.jsonName = ad(t.name));
-	e.nestedType.forEach(ld);
+function fd(e) {
+	for (let t of e.field) xl(t, "jsonName") || (t.jsonName = cd(t.name));
+	e.nestedType.forEach(fd);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/wire/text-format.js
-function ud(e, t) {
+function pd(e, t) {
 	let n = e.values.find((e) => e.name === t);
 	if (!n) throw Error(`cannot parse ${e} default value: ${t}`);
 	return n.number;
 }
-function dd(e, t) {
+function md(e, t) {
 	switch (e) {
 		case F.STRING: return t;
 		case F.BYTES: {
-			let n = fd(t);
+			let n = hd(t);
 			if (n === !1) throw Error(`cannot parse ${F[e]} default value: ${t}`);
 			return n;
 		}
@@ -7835,7 +7836,7 @@ function dd(e, t) {
 		case F.SFIXED32: return parseInt(t, 10);
 	}
 }
-function fd(e) {
+function hd(e) {
 	let t = [], n = {
 		tail: e,
 		c: "",
@@ -7917,26 +7918,26 @@ function fd(e) {
 	return new Uint8Array(t);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/reflect/nested-types.js
-function* pd(e) {
+function* gd(e) {
 	switch (e.kind) {
 		case "file":
-			for (let t of e.messages) yield t, yield* pd(t);
+			for (let t of e.messages) yield t, yield* gd(t);
 			yield* e.enums, yield* e.services, yield* e.extensions;
 			break;
 		case "message":
-			for (let t of e.nestedMessages) yield t, yield* pd(t);
+			for (let t of e.nestedMessages) yield t, yield* gd(t);
 			yield* e.nestedEnums, yield* e.nestedExtensions;
 	}
 }
 // node_modules/@bufbuild/protobuf/dist/esm/registry.js
-function md(e, t) {
-	return hd([e, t]);
+function _d(e, t) {
+	return vd([e, t]);
 }
-function hd(e, t) {
-	let n = gd();
+function vd(e, t) {
+	let n = yd();
 	if (!e.length) return n;
 	if ("$typeName" in e[0] && e[0].$typeName == "google.protobuf.FileDescriptorSet") {
-		for (let r of e[0].file) t?.(r), Rd(r, n);
+		for (let r of e[0].file) t?.(r), Vd(r, n);
 		return n;
 	}
 	if ("$typeName" in e[0]) {
@@ -7951,11 +7952,11 @@ function hd(e, t) {
 			}
 			return t.concat(...t.map(o));
 		}
-		for (let e of [r, ...o(r)].reverse()) t?.(e), Rd(e, n);
+		for (let e of [r, ...o(r)].reverse()) t?.(e), Vd(e, n);
 	} else for (let t of e) for (let e of t.files) n.addFile(e);
 	return n;
 }
-function gd() {
+function yd() {
 	let e = /* @__PURE__ */ new Map(), t = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Map();
 	return {
 		kind: "registry",
@@ -7968,7 +7969,7 @@ function gd() {
 			return n.values();
 		},
 		addFile(e, t, r) {
-			if (n.set(e.proto.name, e), !t) for (let t of pd(e)) this.add(t);
+			if (n.set(e.proto.name, e), !t) for (let t of gd(e)) this.add(t);
 			if (r) for (let n of e.dependencies) this.addFile(n, t, r);
 		},
 		add(n) {
@@ -8005,7 +8006,7 @@ function gd() {
 		}
 	};
 }
-var _d = 998, vd = 999, yd = 9999, bd = 9, xd = 10, Sd = 11, Cd = 12, wd = 14, Td = 3, Ed = 2, Dd = 1, Od = 0, kd = 1, Ad = 2, jd = 3, Md = 1, Nd = 2, Pd = 1, Fd = 2, Id = 1002, Ld = {
+var bd = 998, xd = 999, Sd = 9999, Cd = 9, wd = 10, Td = 11, Ed = 12, Dd = 14, Od = 3, kd = 2, Ad = 1, jd = 0, Md = 1, Nd = 2, Pd = 3, Fd = 1, Id = 2, Ld = 1, Rd = 2, zd = 1002, Bd = {
 	998: {
 		fieldPresence: 1,
 		enumType: 2,
@@ -8062,14 +8063,14 @@ var _d = 998, vd = 999, yd = 9999, bd = 9, xd = 10, Sd = 11, Cd = 12, wd = 14, T
 		enforceProtoLimits: 2
 	}
 };
-function Rd(e, t) {
+function Vd(e, t) {
 	let n = {
 		kind: "file",
 		proto: e,
 		deprecated: e.options?.deprecated ?? !1,
-		edition: qd(e),
+		edition: Xd(e),
 		name: e.name.replace(/\.proto$/, ""),
-		dependencies: Jd(e, t),
+		dependencies: Zd(e, t),
 		enums: [],
 		messages: [],
 		extensions: [],
@@ -8082,45 +8083,45 @@ function Rd(e, t) {
 			return r.get(e);
 		},
 		add(e) {
-			lf(e.proto.options?.mapEntry === !0), r.set(e.typeName, e);
+			ff(e.proto.options?.mapEntry === !0), r.set(e.typeName, e);
 		}
 	};
-	for (let r of e.enumType) Vd(r, n, void 0, t);
-	for (let r of e.messageType) Hd(r, n, void 0, t, i);
-	for (let r of e.service) Ud(r, n, t);
-	zd(n, t);
-	for (let e of r.values()) Bd(e, t, i);
-	for (let e of n.messages) Bd(e, t, i), zd(e, t);
+	for (let r of e.enumType) Wd(r, n, void 0, t);
+	for (let r of e.messageType) Gd(r, n, void 0, t, i);
+	for (let r of e.service) Kd(r, n, t);
+	Hd(n, t);
+	for (let e of r.values()) Ud(e, t, i);
+	for (let e of n.messages) Ud(e, t, i), Hd(e, t);
 	t.addFile(n, !0);
 }
-function zd(e, t) {
+function Hd(e, t) {
 	switch (e.kind) {
 		case "file":
 			for (let n of e.proto.extension) {
-				let r = Kd(n, e, t);
+				let r = Yd(n, e, t);
 				e.extensions.push(r), t.add(r);
 			}
 			break;
 		case "message":
 			for (let n of e.proto.extension) {
-				let r = Kd(n, e, t);
+				let r = Yd(n, e, t);
 				e.nestedExtensions.push(r), t.add(r);
 			}
-			for (let n of e.nestedMessages) zd(n, t);
+			for (let n of e.nestedMessages) Hd(n, t);
 	}
 }
-function Bd(e, t, n) {
-	let r = e.proto.oneofDecl.map((t) => Gd(t, e)), i = /* @__PURE__ */ new Set();
+function Ud(e, t, n) {
+	let r = e.proto.oneofDecl.map((t) => Jd(t, e)), i = /* @__PURE__ */ new Set();
 	for (let a of e.proto.field) {
-		let o = ef(a, r), s = Kd(a, e, t, o, n);
+		let o = rf(a, r), s = Yd(a, e, t, o, n);
 		e.fields.push(s), e.field[s.localName] = s, o === void 0 ? e.members.push(s) : (o.fields.push(s), i.has(o) || (i.add(o), e.members.push(o)));
 	}
 	for (let t of r.filter((e) => i.has(e))) e.oneofs.push(t);
-	for (let r of e.nestedMessages) Bd(r, t, n);
+	for (let r of e.nestedMessages) Ud(r, t, n);
 }
-function Vd(e, t, n, r) {
+function Wd(e, t, n, r) {
 	var i, a;
-	let o = Yd(e.name, e.value), s = {
+	let o = Qd(e.name, e.value), s = {
 		kind: "enum",
 		proto: e,
 		deprecated: e.options?.deprecated ?? !1,
@@ -8128,7 +8129,7 @@ function Vd(e, t, n, r) {
 		parent: n,
 		open: !0,
 		name: e.name,
-		typeName: Qd(e, n, t),
+		typeName: tf(e, n, t),
 		value: {},
 		values: [],
 		sharedPrefix: o,
@@ -8136,7 +8137,7 @@ function Vd(e, t, n, r) {
 			return `enum ${this.typeName}`;
 		}
 	};
-	s.open = af(s), r.add(s);
+	s.open = cf(s), r.add(s);
 	for (let t of e.value) {
 		let e = t.name, n = {
 			kind: "enum_value",
@@ -8144,9 +8145,9 @@ function Vd(e, t, n, r) {
 			deprecated: t.options?.deprecated ?? !1,
 			parent: s,
 			name: e,
-			localName: cd(o == null ? e : e.substring(o.length)),
+			localName: dd(o == null ? e : e.substring(o.length)),
 			number: t.number,
-			jsonName: Xd(t) ?? e,
+			jsonName: $d(t) ?? e,
 			toString() {
 				return `enum value ${s.typeName}.${e}`;
 			}
@@ -8155,7 +8156,7 @@ function Vd(e, t, n, r) {
 	}
 	(n?.nestedEnums ?? t.enums).push(s);
 }
-function Hd(e, t, n, r, i) {
+function Gd(e, t, n, r, i) {
 	let a = {
 		kind: "message",
 		proto: e,
@@ -8163,7 +8164,7 @@ function Hd(e, t, n, r, i) {
 		file: t,
 		parent: n,
 		name: e.name,
-		typeName: Qd(e, n, t),
+		typeName: tf(e, n, t),
 		fields: [],
 		field: {},
 		oneofs: [],
@@ -8176,17 +8177,17 @@ function Hd(e, t, n, r, i) {
 		}
 	};
 	e.options?.mapEntry === !0 ? i.add(a) : ((n?.nestedMessages ?? t.messages).push(a), r.add(a));
-	for (let n of e.enumType) Vd(n, t, a, r);
-	for (let n of e.nestedType) Hd(n, t, a, r, i);
+	for (let n of e.enumType) Wd(n, t, a, r);
+	for (let n of e.nestedType) Gd(n, t, a, r, i);
 }
-function Ud(e, t, n) {
+function Kd(e, t, n) {
 	let r = {
 		kind: "service",
 		proto: e,
 		deprecated: e.options?.deprecated ?? !1,
 		file: t,
 		name: e.name,
-		typeName: Qd(e, void 0, t),
+		typeName: tf(e, void 0, t),
 		methods: [],
 		method: {},
 		toString() {
@@ -8195,15 +8196,15 @@ function Ud(e, t, n) {
 	};
 	t.services.push(r), n.add(r);
 	for (let t of e.method) {
-		let e = Wd(t, r, n);
+		let e = qd(t, r, n);
 		r.methods.push(e), r.method[e.localName] = e;
 	}
 }
-function Wd(e, t, n) {
+function qd(e, t, n) {
 	let r;
 	r = e.clientStreaming && e.serverStreaming ? "bidi_streaming" : e.clientStreaming ? "client_streaming" : e.serverStreaming ? "server_streaming" : "unary";
-	let i = n.getMessage($d(e.inputType)), a = n.getMessage($d(e.outputType));
-	lf(i, `invalid MethodDescriptorProto: input_type ${e.inputType} not found`), lf(a, `invalid MethodDescriptorProto: output_type ${e.inputType} not found`);
+	let i = n.getMessage(nf(e.inputType)), a = n.getMessage(nf(e.outputType));
+	ff(i, `invalid MethodDescriptorProto: input_type ${e.inputType} not found`), ff(a, `invalid MethodDescriptorProto: output_type ${e.inputType} not found`);
 	let o = e.name;
 	return {
 		kind: "rpc",
@@ -8211,17 +8212,17 @@ function Wd(e, t, n) {
 		deprecated: e.options?.deprecated ?? !1,
 		parent: t,
 		name: o,
-		localName: cd(o.length ? cd(o[0].toLowerCase() + o.substring(1)) : o),
+		localName: dd(o.length ? dd(o[0].toLowerCase() + o.substring(1)) : o),
 		methodKind: r,
 		input: i,
 		output: a,
-		idempotency: e.options?.idempotencyLevel ?? Od,
+		idempotency: e.options?.idempotencyLevel ?? jd,
 		toString() {
 			return `rpc ${t.typeName}.${o}`;
 		}
 	};
 }
-function Gd(e, t) {
+function Jd(e, t) {
 	return {
 		kind: "oneof",
 		proto: e,
@@ -8229,13 +8230,13 @@ function Gd(e, t) {
 		parent: t,
 		fields: [],
 		name: e.name,
-		localName: cd(ad(e.name)),
+		localName: dd(cd(e.name)),
 		toString() {
 			return `oneof ${t.typeName}.${this.name}`;
 		}
 	};
 }
-function Kd(e, t, n, r, i) {
+function Yd(e, t, n, r, i) {
 	let a = i === void 0, o = {
 		kind: "field",
 		proto: e,
@@ -8245,8 +8246,8 @@ function Kd(e, t, n, r, i) {
 		scalar: void 0,
 		message: void 0,
 		enum: void 0,
-		presence: tf(e, r, a, t),
-		utf8Validation: sf(e, t),
+		presence: af(e, r, a, t),
+		utf8Validation: uf(e, t),
 		listKind: void 0,
 		mapKind: void 0,
 		mapKey: void 0,
@@ -8256,13 +8257,13 @@ function Kd(e, t, n, r, i) {
 		getDefaultValue: void 0
 	}, s;
 	if (a) {
-		let r = t.kind == "file" ? t : t.file, i = t.kind == "file" ? void 0 : t, a = Qd(e, i, r);
+		let r = t.kind == "file" ? t : t.file, i = t.kind == "file" ? void 0 : t, a = tf(e, i, r);
 		o.kind = "extension", o.file = r, o.parent = i, o.oneof = void 0, o.typeName = a, o.jsonName = `[${a}]`, s = () => `extension ${a}`;
-		let c = n.getMessage($d(e.extendee));
-		lf(c, `invalid FieldDescriptorProto: extendee ${e.extendee} not found`), o.extendee = c;
+		let c = n.getMessage(nf(e.extendee));
+		ff(c, `invalid FieldDescriptorProto: extendee ${e.extendee} not found`), o.extendee = c;
 	} else {
 		let n = t;
-		lf(n.kind == "message"), o.parent = n, o.oneof = r, o.localName = r ? ad(e.name) : cd(ad(e.name)), o.jsonName = e.jsonName, s = () => `field ${n.typeName}.${e.name}`;
+		ff(n.kind == "message"), o.parent = n, o.oneof = r, o.localName = r ? cd(e.name) : dd(cd(e.name)), o.jsonName = e.jsonName, s = () => `field ${n.typeName}.${e.name}`;
 	}
 	Object.defineProperty(o, "toString", {
 		value: s,
@@ -8271,60 +8272,60 @@ function Kd(e, t, n, r, i) {
 		configurable: !0
 	});
 	let c = e.label, l = e.type, u = e.options?.jstype;
-	if (c === Td) {
-		let r = l == Sd ? i?.get($d(e.typeName)) : void 0;
+	if (c === Od) {
+		let r = l == Td ? i?.get(nf(e.typeName)) : void 0;
 		if (r) {
 			o.fieldKind = "map";
-			let { key: e, value: t } = rf(r);
+			let { key: e, value: t } = sf(r);
 			return o.mapKey = e.scalar, o.mapKind = t.fieldKind, o.message = t.message, o.delimitedEncoding = !1, o.enum = t.enum, o.scalar = t.scalar, o;
 		}
 		switch (o.fieldKind = "list", l) {
-			case Sd:
-			case xd:
-				o.listKind = "message", o.message = n.getMessage($d(e.typeName)), lf(o.message), o.delimitedEncoding = of(e, t);
-				break;
+			case Td:
 			case wd:
-				o.listKind = "enum", o.enum = n.getEnum($d(e.typeName)), lf(o.enum);
+				o.listKind = "message", o.message = n.getMessage(nf(e.typeName)), ff(o.message), o.delimitedEncoding = lf(e, t);
 				break;
-			default: o.listKind = "scalar", o.scalar = l, o.longAsString = u == Dd;
+			case Dd:
+				o.listKind = "enum", o.enum = n.getEnum(nf(e.typeName)), ff(o.enum);
+				break;
+			default: o.listKind = "scalar", o.scalar = l, o.longAsString = u == Ad;
 		}
-		return o.packed = nf(e, t), o;
+		return o.packed = of(e, t), o;
 	}
 	switch (l) {
-		case Sd:
-		case xd:
-			o.fieldKind = "message", o.message = n.getMessage($d(e.typeName)), lf(o.message, `invalid FieldDescriptorProto: type_name ${e.typeName} not found`), o.delimitedEncoding = of(e, t), o.getDefaultValue = () => void 0;
+		case Td:
+		case wd:
+			o.fieldKind = "message", o.message = n.getMessage(nf(e.typeName)), ff(o.message, `invalid FieldDescriptorProto: type_name ${e.typeName} not found`), o.delimitedEncoding = lf(e, t), o.getDefaultValue = () => void 0;
 			break;
-		case wd: {
-			let t = n.getEnum($d(e.typeName));
-			lf(t !== void 0, `invalid FieldDescriptorProto: type_name ${e.typeName} not found`), o.fieldKind = "enum", o.enum = n.getEnum($d(e.typeName)), o.getDefaultValue = () => vl(e, "defaultValue") ? ud(t, e.defaultValue) : void 0;
+		case Dd: {
+			let t = n.getEnum(nf(e.typeName));
+			ff(t !== void 0, `invalid FieldDescriptorProto: type_name ${e.typeName} not found`), o.fieldKind = "enum", o.enum = n.getEnum(nf(e.typeName)), o.getDefaultValue = () => xl(e, "defaultValue") ? pd(t, e.defaultValue) : void 0;
 			break;
 		}
-		default: o.fieldKind = "scalar", o.scalar = l, o.longAsString = u == Dd, o.getDefaultValue = () => vl(e, "defaultValue") ? dd(l, e.defaultValue) : void 0;
+		default: o.fieldKind = "scalar", o.scalar = l, o.longAsString = u == Ad, o.getDefaultValue = () => xl(e, "defaultValue") ? md(l, e.defaultValue) : void 0;
 	}
 	return o;
 }
-function qd(e) {
+function Xd(e) {
 	switch (e.syntax) {
 		case "":
-		case "proto2": return _d;
-		case "proto3": return vd;
+		case "proto2": return bd;
+		case "proto3": return xd;
 		case "editions":
-			if (e.edition === yd) return Id;
-			if (e.edition in Ld) return e.edition;
+			if (e.edition === Sd) return zd;
+			if (e.edition in Bd) return e.edition;
 			throw Error(`${e.name}: unsupported edition`);
 		default: throw Error(`${e.name}: unsupported syntax "${e.syntax}"`);
 	}
 }
-function Jd(e, t) {
+function Zd(e, t) {
 	return e.dependency.map((n) => {
 		let r = t.getFile(n);
 		if (!r) throw Error(`Cannot find ${n}, imported by ${e.name}`);
 		return r;
 	});
 }
-function Yd(e, t) {
-	let n = Zd(e) + "_";
+function Qd(e, t) {
+	let n = ef(e) + "_";
 	for (let e of t) {
 		if (!e.name.toLowerCase().startsWith(n)) return;
 		let t = e.name.substring(n.length);
@@ -8332,11 +8333,11 @@ function Yd(e, t) {
 	}
 	return n;
 }
-function Xd(e) {
+function $d(e) {
 	let t;
 	for (let n of e.options?.$unknown ?? []) {
 		if (n.no !== 998 || n.wireType !== B.LengthDelimited) continue;
-		let e = new cu(new cu(n.data).bytes());
+		let e = new du(new du(n.data).bytes());
 		for (; e.pos < e.len;) {
 			let [n, r] = e.tag();
 			n === 1 && r === B.LengthDelimited ? t = e.string() : e.skip(r, n);
@@ -8344,93 +8345,93 @@ function Xd(e) {
 	}
 	return t;
 }
-function Zd(e) {
+function ef(e) {
 	return (e.substring(0, 1) + e.substring(1).replace(/[A-Z]/g, (e) => "_" + e)).toLowerCase();
 }
-function Qd(e, t, n) {
+function tf(e, t, n) {
 	let r;
 	return r = t ? `${t.typeName}.${e.name}` : n.proto.package.length > 0 ? `${n.proto.package}.${e.name}` : `${e.name}`, r;
 }
-function $d(e) {
+function nf(e) {
 	return e.startsWith(".") ? e.substring(1) : e;
 }
-function ef(e, t) {
-	if (!vl(e, "oneofIndex") || e.proto3Optional) return;
+function rf(e, t) {
+	if (!xl(e, "oneofIndex") || e.proto3Optional) return;
 	let n = t[e.oneofIndex];
-	return lf(n, `invalid FieldDescriptorProto: oneof #${e.oneofIndex} for field #${e.number} not found`), n;
+	return ff(n, `invalid FieldDescriptorProto: oneof #${e.oneofIndex} for field #${e.number} not found`), n;
 }
-function tf(e, t, n, r) {
-	if (e.label == Ed) return jd;
-	if (e.label == Td) return Ad;
-	if (t || e.proto3Optional || n) return kd;
-	let i = cf("fieldPresence", {
+function af(e, t, n, r) {
+	if (e.label == kd) return Pd;
+	if (e.label == Od) return Nd;
+	if (t || e.proto3Optional || n) return Md;
+	let i = df("fieldPresence", {
 		proto: e,
 		parent: r
 	});
-	return i == Ad && (e.type == Sd || e.type == xd) ? kd : i;
+	return i == Nd && (e.type == Td || e.type == wd) ? Md : i;
 }
-function nf(e, t) {
-	if (e.label != Td) return !1;
+function of(e, t) {
+	if (e.label != Od) return !1;
 	switch (e.type) {
-		case bd:
 		case Cd:
-		case xd:
-		case Sd: return !1;
+		case Ed:
+		case wd:
+		case Td: return !1;
 	}
 	let n = e.options;
-	return n && vl(n, "packed") ? n.packed : Md == cf("repeatedFieldEncoding", {
+	return n && xl(n, "packed") ? n.packed : Fd == df("repeatedFieldEncoding", {
 		proto: e,
 		parent: t
 	});
 }
-function rf(e) {
+function sf(e) {
 	let t = e.fields.find((e) => e.number === 1), n = e.fields.find((e) => e.number === 2);
-	return lf(t && t.fieldKind == "scalar" && t.scalar != F.BYTES && t.scalar != F.FLOAT && t.scalar != F.DOUBLE && n && n.fieldKind != "list" && n.fieldKind != "map"), {
+	return ff(t && t.fieldKind == "scalar" && t.scalar != F.BYTES && t.scalar != F.FLOAT && t.scalar != F.DOUBLE && n && n.fieldKind != "list" && n.fieldKind != "map"), {
 		key: t,
 		value: n
 	};
 }
-function af(e) {
-	return Pd == cf("enumType", {
+function cf(e) {
+	return Ld == df("enumType", {
 		proto: e.proto,
 		parent: e.parent ?? e.file
 	});
 }
-function of(e, t) {
-	return e.type == xd || Nd == cf("messageEncoding", {
+function lf(e, t) {
+	return e.type == wd || Id == df("messageEncoding", {
 		proto: e,
 		parent: t
 	});
 }
-function sf(e, t) {
-	return Fd == cf("utf8Validation", {
+function uf(e, t) {
+	return Rd == df("utf8Validation", {
 		proto: e,
 		parent: t
 	});
 }
-function cf(e, t) {
+function df(e, t) {
 	let n = t.proto.options?.features;
 	if (n) {
 		let t = n[e];
 		if (t != 0) return t;
 	}
 	if ("kind" in t) {
-		if (t.kind == "message") return cf(e, t.parent ?? t.file);
-		let n = Ld[t.edition];
+		if (t.kind == "message") return df(e, t.parent ?? t.file);
+		let n = Bd[t.edition];
 		if (!n) throw Error(`feature default for edition ${t.edition} not found`);
 		return n[e];
 	}
-	return cf(e, t.parent);
+	return df(e, t.parent);
 }
-function lf(e, t) {
+function ff(e, t) {
 	if (!e) throw Error(t);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/codegenv2/boot.js
-function uf(e) {
-	let t = df(e);
-	return t.messageType.forEach(ld), md(t, () => void 0).getFile(t.name);
+function pf(e) {
+	let t = mf(e);
+	return t.messageType.forEach(fd), _d(t, () => void 0).getFile(t.name);
 }
-function df(e) {
+function mf(e) {
 	return Object.assign(Object.create({
 		syntax: "",
 		edition: 0
@@ -8443,25 +8444,25 @@ function df(e) {
 		service: [],
 		extension: []
 	}, e), {
-		messageType: e.messageType.map(ff),
-		enumType: e.enumType.map(hf)
+		messageType: e.messageType.map(hf),
+		enumType: e.enumType.map(vf)
 	}));
 }
-function ff(e) {
+function hf(e) {
 	return Object.assign(Object.create({ visibility: 0 }), {
 		$typeName: "google.protobuf.DescriptorProto",
 		name: e.name,
-		field: e.field?.map(pf) ?? [],
+		field: e.field?.map(gf) ?? [],
 		extension: [],
-		nestedType: e.nestedType?.map(ff) ?? [],
-		enumType: e.enumType?.map(hf) ?? [],
+		nestedType: e.nestedType?.map(hf) ?? [],
+		enumType: e.enumType?.map(vf) ?? [],
 		extensionRange: e.extensionRange?.map((e) => Object.assign({ $typeName: "google.protobuf.DescriptorProto.ExtensionRange" }, e)) ?? [],
 		oneofDecl: [],
 		reservedRange: [],
 		reservedName: []
 	});
 }
-function pf(e) {
+function gf(e) {
 	return Object.assign(Object.create({
 		label: 1,
 		typeName: "",
@@ -8470,9 +8471,9 @@ function pf(e) {
 		oneofIndex: 0,
 		jsonName: "",
 		proto3Optional: !1
-	}), Object.assign(Object.assign({ $typeName: "google.protobuf.FieldDescriptorProto" }, e), { options: e.options ? mf(e.options) : void 0 }));
+	}), Object.assign(Object.assign({ $typeName: "google.protobuf.FieldDescriptorProto" }, e), { options: e.options ? _f(e.options) : void 0 }));
 }
-function mf(e) {
+function _f(e) {
 	return Object.assign(Object.create({
 		ctype: 0,
 		packed: !1,
@@ -8489,7 +8490,7 @@ function mf(e) {
 		uninterpretedOption: []
 	}));
 }
-function hf(e) {
+function vf(e) {
 	return Object.assign(Object.create({ visibility: 0 }), {
 		$typeName: "google.protobuf.EnumDescriptorProto",
 		name: e.name,
@@ -8499,10 +8500,10 @@ function hf(e) {
 	});
 }
 // node_modules/@bufbuild/protobuf/dist/esm/codegenv2/message.js
-function gf(e, t, ...n) {
+function yf(e, t, ...n) {
 	return n.reduce((e, t) => e.nestedMessages[t], e.messages[t]);
 }
-var _f = /*@__PURE__*/ gf(/* @__PURE__ */ uf({
+var bf = /*@__PURE__*/ yf(/* @__PURE__ */ pf({
 	name: "google/protobuf/descriptor.proto",
 	package: "google.protobuf",
 	messageType: [
@@ -10554,116 +10555,116 @@ var _f = /*@__PURE__*/ gf(/* @__PURE__ */ uf({
 			}
 		]
 	}]
-}), 1), vf;
+}), 1), xf;
 (function(e) {
 	e[e.DECLARATION = 0] = "DECLARATION", e[e.UNVERIFIED = 1] = "UNVERIFIED";
-})(vf ||= {});
-var yf;
-(function(e) {
-	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.GROUP = 10] = "GROUP", e[e.MESSAGE = 11] = "MESSAGE", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.ENUM = 14] = "ENUM", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
-})(yf ||= {});
-var bf;
-(function(e) {
-	e[e.OPTIONAL = 1] = "OPTIONAL", e[e.REPEATED = 3] = "REPEATED", e[e.REQUIRED = 2] = "REQUIRED";
-})(bf ||= {});
-var xf;
-(function(e) {
-	e[e.SPEED = 1] = "SPEED", e[e.CODE_SIZE = 2] = "CODE_SIZE", e[e.LITE_RUNTIME = 3] = "LITE_RUNTIME";
 })(xf ||= {});
 var Sf;
 (function(e) {
-	e[e.STRING = 0] = "STRING", e[e.CORD = 1] = "CORD", e[e.STRING_PIECE = 2] = "STRING_PIECE";
+	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.GROUP = 10] = "GROUP", e[e.MESSAGE = 11] = "MESSAGE", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.ENUM = 14] = "ENUM", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
 })(Sf ||= {});
 var Cf;
 (function(e) {
-	e[e.JS_NORMAL = 0] = "JS_NORMAL", e[e.JS_STRING = 1] = "JS_STRING", e[e.JS_NUMBER = 2] = "JS_NUMBER";
+	e[e.OPTIONAL = 1] = "OPTIONAL", e[e.REPEATED = 3] = "REPEATED", e[e.REQUIRED = 2] = "REQUIRED";
 })(Cf ||= {});
 var wf;
 (function(e) {
-	e[e.RETENTION_UNKNOWN = 0] = "RETENTION_UNKNOWN", e[e.RETENTION_RUNTIME = 1] = "RETENTION_RUNTIME", e[e.RETENTION_SOURCE = 2] = "RETENTION_SOURCE";
+	e[e.SPEED = 1] = "SPEED", e[e.CODE_SIZE = 2] = "CODE_SIZE", e[e.LITE_RUNTIME = 3] = "LITE_RUNTIME";
 })(wf ||= {});
 var Tf;
 (function(e) {
-	e[e.TARGET_TYPE_UNKNOWN = 0] = "TARGET_TYPE_UNKNOWN", e[e.TARGET_TYPE_FILE = 1] = "TARGET_TYPE_FILE", e[e.TARGET_TYPE_EXTENSION_RANGE = 2] = "TARGET_TYPE_EXTENSION_RANGE", e[e.TARGET_TYPE_MESSAGE = 3] = "TARGET_TYPE_MESSAGE", e[e.TARGET_TYPE_FIELD = 4] = "TARGET_TYPE_FIELD", e[e.TARGET_TYPE_ONEOF = 5] = "TARGET_TYPE_ONEOF", e[e.TARGET_TYPE_ENUM = 6] = "TARGET_TYPE_ENUM", e[e.TARGET_TYPE_ENUM_ENTRY = 7] = "TARGET_TYPE_ENUM_ENTRY", e[e.TARGET_TYPE_SERVICE = 8] = "TARGET_TYPE_SERVICE", e[e.TARGET_TYPE_METHOD = 9] = "TARGET_TYPE_METHOD";
+	e[e.STRING = 0] = "STRING", e[e.CORD = 1] = "CORD", e[e.STRING_PIECE = 2] = "STRING_PIECE";
 })(Tf ||= {});
 var Ef;
 (function(e) {
-	e[e.IDEMPOTENCY_UNKNOWN = 0] = "IDEMPOTENCY_UNKNOWN", e[e.NO_SIDE_EFFECTS = 1] = "NO_SIDE_EFFECTS", e[e.IDEMPOTENT = 2] = "IDEMPOTENT";
+	e[e.JS_NORMAL = 0] = "JS_NORMAL", e[e.JS_STRING = 1] = "JS_STRING", e[e.JS_NUMBER = 2] = "JS_NUMBER";
 })(Ef ||= {});
 var Df;
 (function(e) {
-	e[e.DEFAULT_SYMBOL_VISIBILITY_UNKNOWN = 0] = "DEFAULT_SYMBOL_VISIBILITY_UNKNOWN", e[e.EXPORT_ALL = 1] = "EXPORT_ALL", e[e.EXPORT_TOP_LEVEL = 2] = "EXPORT_TOP_LEVEL", e[e.LOCAL_ALL = 3] = "LOCAL_ALL", e[e.STRICT = 4] = "STRICT";
+	e[e.RETENTION_UNKNOWN = 0] = "RETENTION_UNKNOWN", e[e.RETENTION_RUNTIME = 1] = "RETENTION_RUNTIME", e[e.RETENTION_SOURCE = 2] = "RETENTION_SOURCE";
 })(Df ||= {});
 var Of;
 (function(e) {
-	e[e.PROTO_LIMITS_UNKNOWN = 0] = "PROTO_LIMITS_UNKNOWN", e[e.LEGACY_NO_EXPLICIT_LIMITS = 1] = "LEGACY_NO_EXPLICIT_LIMITS", e[e.PROTO_LIMITS2026 = 2] = "PROTO_LIMITS2026";
+	e[e.TARGET_TYPE_UNKNOWN = 0] = "TARGET_TYPE_UNKNOWN", e[e.TARGET_TYPE_FILE = 1] = "TARGET_TYPE_FILE", e[e.TARGET_TYPE_EXTENSION_RANGE = 2] = "TARGET_TYPE_EXTENSION_RANGE", e[e.TARGET_TYPE_MESSAGE = 3] = "TARGET_TYPE_MESSAGE", e[e.TARGET_TYPE_FIELD = 4] = "TARGET_TYPE_FIELD", e[e.TARGET_TYPE_ONEOF = 5] = "TARGET_TYPE_ONEOF", e[e.TARGET_TYPE_ENUM = 6] = "TARGET_TYPE_ENUM", e[e.TARGET_TYPE_ENUM_ENTRY = 7] = "TARGET_TYPE_ENUM_ENTRY", e[e.TARGET_TYPE_SERVICE = 8] = "TARGET_TYPE_SERVICE", e[e.TARGET_TYPE_METHOD = 9] = "TARGET_TYPE_METHOD";
 })(Of ||= {});
 var kf;
 (function(e) {
-	e[e.FIELD_PRESENCE_UNKNOWN = 0] = "FIELD_PRESENCE_UNKNOWN", e[e.EXPLICIT = 1] = "EXPLICIT", e[e.IMPLICIT = 2] = "IMPLICIT", e[e.LEGACY_REQUIRED = 3] = "LEGACY_REQUIRED";
+	e[e.IDEMPOTENCY_UNKNOWN = 0] = "IDEMPOTENCY_UNKNOWN", e[e.NO_SIDE_EFFECTS = 1] = "NO_SIDE_EFFECTS", e[e.IDEMPOTENT = 2] = "IDEMPOTENT";
 })(kf ||= {});
 var Af;
 (function(e) {
-	e[e.ENUM_TYPE_UNKNOWN = 0] = "ENUM_TYPE_UNKNOWN", e[e.OPEN = 1] = "OPEN", e[e.CLOSED = 2] = "CLOSED";
+	e[e.DEFAULT_SYMBOL_VISIBILITY_UNKNOWN = 0] = "DEFAULT_SYMBOL_VISIBILITY_UNKNOWN", e[e.EXPORT_ALL = 1] = "EXPORT_ALL", e[e.EXPORT_TOP_LEVEL = 2] = "EXPORT_TOP_LEVEL", e[e.LOCAL_ALL = 3] = "LOCAL_ALL", e[e.STRICT = 4] = "STRICT";
 })(Af ||= {});
 var jf;
 (function(e) {
-	e[e.REPEATED_FIELD_ENCODING_UNKNOWN = 0] = "REPEATED_FIELD_ENCODING_UNKNOWN", e[e.PACKED = 1] = "PACKED", e[e.EXPANDED = 2] = "EXPANDED";
+	e[e.PROTO_LIMITS_UNKNOWN = 0] = "PROTO_LIMITS_UNKNOWN", e[e.LEGACY_NO_EXPLICIT_LIMITS = 1] = "LEGACY_NO_EXPLICIT_LIMITS", e[e.PROTO_LIMITS2026 = 2] = "PROTO_LIMITS2026";
 })(jf ||= {});
 var Mf;
 (function(e) {
-	e[e.UTF8_VALIDATION_UNKNOWN = 0] = "UTF8_VALIDATION_UNKNOWN", e[e.VERIFY = 2] = "VERIFY", e[e.NONE = 3] = "NONE";
+	e[e.FIELD_PRESENCE_UNKNOWN = 0] = "FIELD_PRESENCE_UNKNOWN", e[e.EXPLICIT = 1] = "EXPLICIT", e[e.IMPLICIT = 2] = "IMPLICIT", e[e.LEGACY_REQUIRED = 3] = "LEGACY_REQUIRED";
 })(Mf ||= {});
 var Nf;
 (function(e) {
-	e[e.MESSAGE_ENCODING_UNKNOWN = 0] = "MESSAGE_ENCODING_UNKNOWN", e[e.LENGTH_PREFIXED = 1] = "LENGTH_PREFIXED", e[e.DELIMITED = 2] = "DELIMITED";
+	e[e.ENUM_TYPE_UNKNOWN = 0] = "ENUM_TYPE_UNKNOWN", e[e.OPEN = 1] = "OPEN", e[e.CLOSED = 2] = "CLOSED";
 })(Nf ||= {});
 var Pf;
 (function(e) {
-	e[e.JSON_FORMAT_UNKNOWN = 0] = "JSON_FORMAT_UNKNOWN", e[e.ALLOW = 1] = "ALLOW", e[e.LEGACY_BEST_EFFORT = 2] = "LEGACY_BEST_EFFORT";
+	e[e.REPEATED_FIELD_ENCODING_UNKNOWN = 0] = "REPEATED_FIELD_ENCODING_UNKNOWN", e[e.PACKED = 1] = "PACKED", e[e.EXPANDED = 2] = "EXPANDED";
 })(Pf ||= {});
 var Ff;
 (function(e) {
-	e[e.ENFORCE_NAMING_STYLE_UNKNOWN = 0] = "ENFORCE_NAMING_STYLE_UNKNOWN", e[e.STYLE2024 = 1] = "STYLE2024", e[e.STYLE_LEGACY = 2] = "STYLE_LEGACY", e[e.STYLE2026 = 3] = "STYLE2026";
+	e[e.UTF8_VALIDATION_UNKNOWN = 0] = "UTF8_VALIDATION_UNKNOWN", e[e.VERIFY = 2] = "VERIFY", e[e.NONE = 3] = "NONE";
 })(Ff ||= {});
 var If;
 (function(e) {
-	e[e.NONE = 0] = "NONE", e[e.SET = 1] = "SET", e[e.ALIAS = 2] = "ALIAS";
+	e[e.MESSAGE_ENCODING_UNKNOWN = 0] = "MESSAGE_ENCODING_UNKNOWN", e[e.LENGTH_PREFIXED = 1] = "LENGTH_PREFIXED", e[e.DELIMITED = 2] = "DELIMITED";
 })(If ||= {});
 var Lf;
 (function(e) {
-	e[e.EDITION_UNKNOWN = 0] = "EDITION_UNKNOWN", e[e.EDITION_LEGACY = 900] = "EDITION_LEGACY", e[e.EDITION_PROTO2 = 998] = "EDITION_PROTO2", e[e.EDITION_PROTO3 = 999] = "EDITION_PROTO3", e[e.EDITION_2023 = 1e3] = "EDITION_2023", e[e.EDITION_2024 = 1001] = "EDITION_2024", e[e.EDITION_2026 = 1002] = "EDITION_2026", e[e.EDITION_UNSTABLE = 9999] = "EDITION_UNSTABLE", e[e.EDITION_1_TEST_ONLY = 1] = "EDITION_1_TEST_ONLY", e[e.EDITION_2_TEST_ONLY = 2] = "EDITION_2_TEST_ONLY", e[e.EDITION_99997_TEST_ONLY = 99997] = "EDITION_99997_TEST_ONLY", e[e.EDITION_99998_TEST_ONLY = 99998] = "EDITION_99998_TEST_ONLY", e[e.EDITION_99999_TEST_ONLY = 99999] = "EDITION_99999_TEST_ONLY", e[e.EDITION_MAX = 0x7fffffff] = "EDITION_MAX";
+	e[e.JSON_FORMAT_UNKNOWN = 0] = "JSON_FORMAT_UNKNOWN", e[e.ALLOW = 1] = "ALLOW", e[e.LEGACY_BEST_EFFORT = 2] = "LEGACY_BEST_EFFORT";
 })(Lf ||= {});
 var Rf;
 (function(e) {
-	e[e.VISIBILITY_UNSET = 0] = "VISIBILITY_UNSET", e[e.VISIBILITY_LOCAL = 1] = "VISIBILITY_LOCAL", e[e.VISIBILITY_EXPORT = 2] = "VISIBILITY_EXPORT";
+	e[e.ENFORCE_NAMING_STYLE_UNKNOWN = 0] = "ENFORCE_NAMING_STYLE_UNKNOWN", e[e.STYLE2024 = 1] = "STYLE2024", e[e.STYLE_LEGACY = 2] = "STYLE_LEGACY", e[e.STYLE2026 = 3] = "STYLE2026";
 })(Rf ||= {});
+var zf;
+(function(e) {
+	e[e.NONE = 0] = "NONE", e[e.SET = 1] = "SET", e[e.ALIAS = 2] = "ALIAS";
+})(zf ||= {});
+var Bf;
+(function(e) {
+	e[e.EDITION_UNKNOWN = 0] = "EDITION_UNKNOWN", e[e.EDITION_LEGACY = 900] = "EDITION_LEGACY", e[e.EDITION_PROTO2 = 998] = "EDITION_PROTO2", e[e.EDITION_PROTO3 = 999] = "EDITION_PROTO3", e[e.EDITION_2023 = 1e3] = "EDITION_2023", e[e.EDITION_2024 = 1001] = "EDITION_2024", e[e.EDITION_2026 = 1002] = "EDITION_2026", e[e.EDITION_UNSTABLE = 9999] = "EDITION_UNSTABLE", e[e.EDITION_1_TEST_ONLY = 1] = "EDITION_1_TEST_ONLY", e[e.EDITION_2_TEST_ONLY = 2] = "EDITION_2_TEST_ONLY", e[e.EDITION_99997_TEST_ONLY = 99997] = "EDITION_99997_TEST_ONLY", e[e.EDITION_99998_TEST_ONLY = 99998] = "EDITION_99998_TEST_ONLY", e[e.EDITION_99999_TEST_ONLY = 99999] = "EDITION_99999_TEST_ONLY", e[e.EDITION_MAX = 0x7fffffff] = "EDITION_MAX";
+})(Bf ||= {});
+var Vf;
+(function(e) {
+	e[e.VISIBILITY_UNSET = 0] = "VISIBILITY_UNSET", e[e.VISIBILITY_LOCAL = 1] = "VISIBILITY_LOCAL", e[e.VISIBILITY_EXPORT = 2] = "VISIBILITY_EXPORT";
+})(Vf ||= {});
 // node_modules/@bufbuild/protobuf/dist/esm/from-binary.js
-function zf(e) {
+function Hf(e) {
 	return Object.assign(Object.assign({
 		readUnknownFields: !0,
 		recursionLimit: 100
 	}, e), { depth: 0 });
 }
-function Bf(e, t, n) {
+function Uf(e, t, n) {
 	let r = R(e);
-	return Hf(e).read(r, new cu(t), zf(n), t.byteLength), r;
+	return Gf(e).read(r, new du(t), Hf(n), t.byteLength), r;
 }
-var Vf = /* @__PURE__ */ new WeakMap();
-function Hf(e) {
-	let t = Vf.get(e);
-	return t === void 0 && (t = Uf(e)), t;
+var Wf = /* @__PURE__ */ new WeakMap();
+function Gf(e) {
+	let t = Wf.get(e);
+	return t === void 0 && (t = Kf(e)), t;
 }
-function Uf(e) {
+function Kf(e) {
 	let t = String(e), n = /* @__PURE__ */ new Map(), r = {
-		read: Wf(t, n),
-		readGroup: Gf(t, n)
+		read: qf(t, n),
+		readGroup: Jf(t, n)
 	};
-	Vf.set(e, r);
-	for (let t of e.fields) n.set(t.number, qf(t));
+	Wf.set(e, r);
+	for (let t of e.fields) n.set(t.number, Xf(t));
 	return r;
 }
-function Wf(e, t) {
+function qf(e, t) {
 	return (n, r, i, a) => {
 		if (++i.depth > i.recursionLimit) throw Error(`cannot decode ${e} from binary: maximum recursion depth of ${i.recursionLimit} reached`);
 		let o = r.pos + a, s = n.$unknown ?? [];
@@ -10681,7 +10682,7 @@ function Wf(e, t) {
 		s.length > 0 && (n.$unknown = s), i.depth--;
 	};
 }
-function Gf(e, t) {
+function Jf(e, t) {
 	return (n, r, i, a) => {
 		if (++i.depth > i.recursionLimit) throw Error(`cannot decode ${e} from binary: maximum recursion depth of ${i.recursionLimit} reached`);
 		let o, s, c = n.$unknown ?? [];
@@ -10700,20 +10701,20 @@ function Gf(e, t) {
 		c.length > 0 && (n.$unknown = c), i.depth--;
 	};
 }
-function Kf(e, t, n, r, i) {
-	qf(n)(e[L], t, i, r);
+function Yf(e, t, n, r, i) {
+	Xf(n)(e[L], t, i, r);
 }
-function qf(e) {
+function Xf(e) {
 	switch (e.fieldKind) {
-		case "scalar": return Jf(e);
-		case "enum": return Yf(e);
-		case "message": return Xf(e);
-		case "list": return Qf(e);
-		case "map": return $f(e);
+		case "scalar": return Zf(e);
+		case "enum": return Qf(e);
+		case "message": return $f(e);
+		case "list": return tp(e);
+		case "map": return np(e);
 	}
 }
-function Jf(e) {
-	let t = ep(e.scalar, e.utf8Validation, e.longAsString), n = e.localName;
+function Zf(e) {
+	let t = rp(e.scalar, e.utf8Validation, e.longAsString), n = e.localName;
 	if (e.oneof) {
 		let r = e.oneof.localName;
 		return (e, i) => {
@@ -10727,7 +10728,7 @@ function Jf(e) {
 		e[n] = t(r);
 	};
 }
-function Yf(e) {
+function Qf(e) {
 	let t = e.localName, n = e.oneof?.localName;
 	if (e.enum.open) return n === void 0 ? (e, n) => {
 		e[t] = n.int32();
@@ -10746,7 +10747,7 @@ function Yf(e) {
 		};
 		else if (o.readUnknownFields) {
 			let t = [];
-			cl(c, t);
+			dl(c, t);
 			let n = e.$unknown ?? [];
 			n.push({
 				no: i,
@@ -10756,8 +10757,8 @@ function Yf(e) {
 		}
 	};
 }
-function Xf(e) {
-	let t = e.localName, { toMessage: n, toLocal: r } = Cu(e), i = Zf(e);
+function $f(e) {
+	let t = e.localName, { toMessage: n, toLocal: r } = Eu(e), i = ep(e);
 	if (e.oneof) {
 		let a = e.oneof.localName;
 		return (e, o, s) => {
@@ -10773,24 +10774,24 @@ function Xf(e) {
 		i(s, a, o), e[t] = r(s);
 	};
 }
-function Zf(e) {
-	let t = Hf(e.message);
+function ep(e) {
+	let t = Gf(e.message);
 	if (e.delimitedEncoding) {
 		let n = e.number;
 		return (e, r, i) => t.readGroup(e, r, i, n);
 	}
 	return (e, n, r) => t.read(e, n, r, n.uint32());
 }
-function Qf(e) {
+function tp(e) {
 	let t = e.localName;
 	if (e.listKind == "message") {
-		let { toMessage: n, toLocal: r } = Cu(e), i = Zf(e);
+		let { toMessage: n, toLocal: r } = Eu(e), i = ep(e);
 		return (e, a, o) => {
 			let s = n(void 0);
 			i(s, a, o), e[t].push(r(s));
 		};
 	}
-	let n = e.listKind == "enum" ? F.INT32 : e.scalar, r = e.listKind == "scalar" && e.longAsString, i = ep(n, e.utf8Validation, r), a = n != F.STRING && n != F.BYTES;
+	let n = e.listKind == "enum" ? F.INT32 : e.scalar, r = e.listKind == "scalar" && e.longAsString, i = rp(n, e.utf8Validation, r), a = n != F.STRING && n != F.BYTES;
 	return (e, n, r, o) => {
 		let s = e[t];
 		if (o == B.LengthDelimited && a) {
@@ -10799,14 +10800,14 @@ function Qf(e) {
 		} else s.push(i(n));
 	};
 }
-function $f(e) {
-	let t = e.localName, n = ep(e.mapKey, e.utf8Validation, !1), r = pl(e.mapKey, !1), i, a;
+function np(e) {
+	let t = e.localName, n = rp(e.mapKey, e.utf8Validation, !1), r = gl(e.mapKey, !1), i, a;
 	switch (e.mapKind) {
 		case "scalar": {
-			let t = e.scalar, n = ep(t, e.utf8Validation, !1);
+			let t = e.scalar, n = rp(t, e.utf8Validation, !1);
 			if (i = (e) => n(e), t == F.BYTES) a = () => /* @__PURE__ */ new Uint8Array();
 			else {
-				let e = pl(t, !1);
+				let e = gl(t, !1);
 				a = () => e;
 			}
 			break;
@@ -10817,7 +10818,7 @@ function $f(e) {
 			break;
 		}
 		case "message": {
-			let { toMessage: t, toLocal: n } = Cu(e), r = Hf(e.message).read;
+			let { toMessage: t, toLocal: n } = Eu(e), r = Gf(e.message).read;
 			i = (e, i, a) => {
 				let o = t(a);
 				return r(o, e, i, e.uint32()), n(o);
@@ -10839,10 +10840,10 @@ function $f(e) {
 				default: o.skip(t, e, s.recursionLimit - s.depth);
 			}
 		}
-		l === void 0 && (l = r), u === void 0 && (u = a()), xl(c, l, u);
+		l === void 0 && (l = r), u === void 0 && (u = a()), wl(c, l, u);
 	};
 }
-function ep(e, t, n) {
+function rp(e, t, n) {
 	switch (e) {
 		case F.STRING: return (e) => e.string(t);
 		case F.BOOL: return (e) => e.bool();
@@ -10862,24 +10863,24 @@ function ep(e, t, n) {
 	}
 }
 // node_modules/@bufbuild/protobuf/dist/esm/codegenv2/file.js
-function tp(e, t) {
-	let n = Bf(_f, Yu(e));
-	return n.messageType.forEach(ld), n.dependency = t?.map((e) => e.proto.name) ?? [], md(n, (e) => t?.find((t) => t.proto.name === e)).getFile(n.name);
+function ip(e, t) {
+	let n = Uf(bf, Qu(e));
+	return n.messageType.forEach(fd), n.dependency = t?.map((e) => e.proto.name) ?? [], _d(n, (e) => t?.find((t) => t.proto.name === e)).getFile(n.name);
 }
-var np = /*@__PURE__*/ gf(/* @__PURE__ */ tp("Chlnb29nbGUvcHJvdG9idWYvYW55LnByb3RvEg9nb29nbGUucHJvdG9idWYiJgoDQW55EhAKCHR5cGVfdXJsGAEgASgJEg0KBXZhbHVlGAIgASgMQnYKE2NvbS5nb29nbGUucHJvdG9idWZCCEFueVByb3RvUAFaLGdvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL2FueXBiogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM"), 0), rp = 2, ip = 3, ap = { writeUnknownFields: !0 };
-function op(e) {
-	return e ? Object.assign(Object.assign({}, ap), e) : ap;
-}
-function sp(e, t, n) {
-	let r = new tu();
-	return lp(e)(r, op(n), t), r.finish();
-}
-var cp = /* @__PURE__ */ new WeakMap();
+var ap = /*@__PURE__*/ yf(/* @__PURE__ */ ip("Chlnb29nbGUvcHJvdG9idWYvYW55LnByb3RvEg9nb29nbGUucHJvdG9idWYiJgoDQW55EhAKCHR5cGVfdXJsGAEgASgJEg0KBXZhbHVlGAIgASgMQnYKE2NvbS5nb29nbGUucHJvdG9idWZCCEFueVByb3RvUAFaLGdvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL2FueXBiogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM"), 0), op = 2, sp = 3, cp = { writeUnknownFields: !0 };
 function lp(e) {
-	let t = cp.get(e);
-	return t === void 0 && (t = up(e)), t;
+	return e ? Object.assign(Object.assign({}, cp), e) : cp;
 }
-function up(e) {
+function up(e, t, n) {
+	let r = new iu();
+	return fp(e)(r, lp(n), t), r.finish();
+}
+var dp = /* @__PURE__ */ new WeakMap();
+function fp(e) {
+	let t = dp.get(e);
+	return t === void 0 && (t = pp(e)), t;
+}
+function pp(e) {
 	let t = e.typeName, n = e.fields.concat().sort((e, t) => e.number - t.number), r = n[0], i = [], a = (e, n, a) => {
 		if (a.$typeName !== t && r !== void 0) throw new z(r, `cannot use ${r} with message ${a.$typeName}`, "ForeignFieldError");
 		for (let t = 0; t < i.length; t++) i[t](e, n, a);
@@ -10889,21 +10890,21 @@ function up(e) {
 			e.tag(n, r).raw(i);
 		}
 	};
-	cp.set(e, a);
-	for (let e of n) i.push(dp(e));
+	dp.set(e, a);
+	for (let e of n) i.push(mp(e));
 	return a;
 }
-function dp(e) {
+function mp(e) {
 	switch (e.fieldKind) {
 		case "message":
 		case "scalar":
-		case "enum": return fp(e);
-		case "list": return mp(e);
-		case "map": return hp(e);
+		case "enum": return hp(e);
+		case "list": return _p(e);
+		case "map": return vp(e);
 	}
 }
-function fp(e) {
-	let t = pp(e), n = e.localName;
+function hp(e) {
+	let t = gp(e), n = e.localName;
 	if (e.oneof) {
 		let r = e.oneof.localName;
 		return (e, i, a) => {
@@ -10911,8 +10912,8 @@ function fp(e) {
 			o.case === n && t(e, i, o.value);
 		};
 	}
-	if (e.presence != rp) {
-		let r = e.presence == ip ? `cannot encode ${e} to binary: required field not set` : void 0;
+	if (e.presence != op) {
+		let r = e.presence == sp ? `cannot encode ${e} to binary: required field not set` : void 0;
 		return (e, i, a) => {
 			let o = a[n];
 			if (o !== void 0 && Object.prototype.hasOwnProperty.call(a, n)) t(e, i, o);
@@ -10950,28 +10951,28 @@ function fp(e) {
 		};
 	}
 }
-function pp(e) {
+function gp(e) {
 	switch (e.fieldKind) {
 		case "message": {
-			let { toMessage: t } = Cu(e), n = xp(e);
+			let { toMessage: t } = Eu(e), n = wp(e);
 			return (e, r, i) => {
 				n(e, r, t(i));
 			};
 		}
 		case "scalar":
 		case "enum": {
-			let t = e.fieldKind == "enum" ? F.INT32 : e.scalar, n = e.number, r = Sp(t), i = vp(t, e.parent.typeName, e.name);
+			let t = e.fieldKind == "enum" ? F.INT32 : e.scalar, n = e.number, r = Tp(t), i = xp(t, e.parent.typeName, e.name);
 			return (e, t, a) => {
 				e.tag(n, r), i(e, a);
 			};
 		}
 	}
 }
-function mp(e) {
+function _p(e) {
 	let t = e.localName, n = e.number;
 	switch (e.listKind) {
 		case "message": {
-			let { toMessage: n } = Cu(e), r = xp(e);
+			let { toMessage: n } = Eu(e), r = wp(e);
 			return (e, i, a) => {
 				let o = a[t];
 				for (let t = 0; t < o.length; t++) r(e, i, n(o[t]));
@@ -10979,7 +10980,7 @@ function mp(e) {
 		}
 		case "scalar":
 		case "enum": {
-			let r = e.listKind == "enum" ? F.INT32 : e.scalar, i = vp(r, e.parent.typeName, e.name);
+			let r = e.listKind == "enum" ? F.INT32 : e.scalar, i = xp(r, e.parent.typeName, e.name);
 			if (e.packed) return (e, r, a) => {
 				let o = a[t];
 				if (o.length != 0) {
@@ -10988,7 +10989,7 @@ function mp(e) {
 					e.join();
 				}
 			};
-			let a = Sp(r);
+			let a = Tp(r);
 			return (e, r, o) => {
 				let s = o[t];
 				for (let t = 0; t < s.length; t++) e.tag(n, a), i(e, s[t]);
@@ -10996,10 +10997,10 @@ function mp(e) {
 		}
 	}
 }
-function hp(e) {
-	let t = e.localName, n = e.number, r = gp(e);
+function vp(e) {
+	let t = e.localName, n = e.number, r = yp(e);
 	if (e.mapKind == "message") {
-		let { toMessage: i } = Cu(e), a = lp(e.message);
+		let { toMessage: i } = Eu(e), a = fp(e.message);
 		return (e, o, s) => {
 			let c = s[t], l = Object.keys(c);
 			for (let t = 0; t < l.length; t++) {
@@ -11008,7 +11009,7 @@ function hp(e) {
 			}
 		};
 	}
-	let i = e.mapKind == "enum" ? F.INT32 : e.scalar, a = Sp(i), o = vp(i, e.parent.typeName, e.name);
+	let i = e.mapKind == "enum" ? F.INT32 : e.scalar, a = Tp(i), o = xp(i, e.parent.typeName, e.name);
 	return (e, i, s) => {
 		let c = s[t], l = Object.keys(c);
 		for (let t = 0; t < l.length; t++) {
@@ -11017,13 +11018,13 @@ function hp(e) {
 		}
 	};
 }
-function gp(e) {
-	let t = Sp(e.mapKey), n = vp(e.mapKey, e.parent.typeName, e.name), r = _p(e.mapKey);
+function yp(e) {
+	let t = Tp(e.mapKey), n = xp(e.mapKey, e.parent.typeName, e.name), r = bp(e.mapKey);
 	return (e, i) => {
 		e.tag(1, t), n(e, r(i));
 	};
 }
-function _p(e) {
+function bp(e) {
 	switch (e) {
 		case F.STRING: return (e) => e;
 		case F.BOOL: return (e) => e === "true" || e !== "false" && e;
@@ -11050,8 +11051,8 @@ function _p(e) {
 		};
 	}
 }
-function vp(e, t, n) {
-	let r = yp(e);
+function xp(e, t, n) {
+	let r = Sp(e);
 	return (e, i) => {
 		try {
 			r(e, i);
@@ -11060,7 +11061,7 @@ function vp(e, t, n) {
 		}
 	};
 }
-function yp(e) {
+function Sp(e) {
 	switch (e) {
 		case F.STRING: return (e, t) => e.string(t);
 		case F.BOOL: return (e, t) => e.bool(t);
@@ -11079,18 +11080,18 @@ function yp(e) {
 		case F.SINT32: return (e, t) => e.sint32(t);
 	}
 }
-function bp(e, t, n, r) {
-	dp(r)(e, t, n[L]);
+function Cp(e, t, n, r) {
+	mp(r)(e, t, n[L]);
 }
-function xp(e) {
-	let t = e.number, n = lp(e.message);
+function wp(e) {
+	let t = e.number, n = fp(e.message);
 	return e.delimitedEncoding ? (e, r, i) => {
 		e.tag(t, B.StartGroup), n(e, r, i), e.tag(t, B.EndGroup);
 	} : (e, r, i) => {
 		e.tag(t, B.LengthDelimited).fork(), n(e, r, i), e.join();
 	};
 }
-function Sp(e) {
+function Tp(e) {
 	switch (e) {
 		case F.BYTES:
 		case F.STRING: return B.LengthDelimited;
@@ -11104,43 +11105,43 @@ function Sp(e) {
 	}
 }
 // node_modules/@bufbuild/protobuf/dist/esm/wkt/any.js
-function Cp(e, t, n) {
+function Ep(e, t, n) {
 	let r = !1;
-	return n || (n = R(np), r = !0), n.value = sp(e, t), n.typeUrl = Ep(t.$typeName), r ? n : void 0;
+	return n || (n = R(ap), r = !0), n.value = up(e, t), n.typeUrl = kp(t.$typeName), r ? n : void 0;
 }
-function wp(e, t) {
-	return e.typeUrl !== "" && (typeof t == "string" ? t : t.typeName) === Dp(e.typeUrl);
+function Dp(e, t) {
+	return e.typeUrl !== "" && (typeof t == "string" ? t : t.typeName) === Ap(e.typeUrl);
 }
-function Tp(e, t) {
+function Op(e, t) {
 	if (e.typeUrl === "") return;
-	let n = t.kind == "message" ? t : t.getMessage(Dp(e.typeUrl));
-	if (n && wp(e, n)) return Bf(n, e.value);
+	let n = t.kind == "message" ? t : t.getMessage(Ap(e.typeUrl));
+	if (n && Dp(e, n)) return Uf(n, e.value);
 }
-function Ep(e) {
+function kp(e) {
 	return `type.googleapis.com/${e}`;
 }
-function Dp(e) {
+function Ap(e) {
 	let t = e.lastIndexOf("/"), n = t >= 0 ? e.substring(t + 1) : e;
 	if (!n.length) throw Error(`invalid type url: ${e}`);
 	return n;
 }
 // node_modules/@bufbuild/protobuf/dist/esm/wkt/google/protobuf/struct_pb.js
-var Op = /*@__PURE__*/ tp("Chxnb29nbGUvcHJvdG9idWYvc3RydWN0LnByb3RvEg9nb29nbGUucHJvdG9idWYihAEKBlN0cnVjdBIzCgZmaWVsZHMYASADKAsyIy5nb29nbGUucHJvdG9idWYuU3RydWN0LkZpZWxkc0VudHJ5GkUKC0ZpZWxkc0VudHJ5EgsKA2tleRgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZToCOAEi6gEKBVZhbHVlEjAKCm51bGxfdmFsdWUYASABKA4yGi5nb29nbGUucHJvdG9idWYuTnVsbFZhbHVlSAASFgoMbnVtYmVyX3ZhbHVlGAIgASgBSAASFgoMc3RyaW5nX3ZhbHVlGAMgASgJSAASFAoKYm9vbF92YWx1ZRgEIAEoCEgAEi8KDHN0cnVjdF92YWx1ZRgFIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RIABIwCgpsaXN0X3ZhbHVlGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLkxpc3RWYWx1ZUgAQgYKBGtpbmQiMwoJTGlzdFZhbHVlEiYKBnZhbHVlcxgBIAMoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZSobCglOdWxsVmFsdWUSDgoKTlVMTF9WQUxVRRAAQn8KE2NvbS5nb29nbGUucHJvdG9idWZCC1N0cnVjdFByb3RvUAFaL2dvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL3N0cnVjdHBi+AEBogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM"), kp = /*@__PURE__*/ gf(Op, 0), Ap = /*@__PURE__*/ gf(Op, 1), jp = /*@__PURE__*/ gf(Op, 2), Mp;
+var jp = /*@__PURE__*/ ip("Chxnb29nbGUvcHJvdG9idWYvc3RydWN0LnByb3RvEg9nb29nbGUucHJvdG9idWYihAEKBlN0cnVjdBIzCgZmaWVsZHMYASADKAsyIy5nb29nbGUucHJvdG9idWYuU3RydWN0LkZpZWxkc0VudHJ5GkUKC0ZpZWxkc0VudHJ5EgsKA2tleRgBIAEoCRIlCgV2YWx1ZRgCIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZToCOAEi6gEKBVZhbHVlEjAKCm51bGxfdmFsdWUYASABKA4yGi5nb29nbGUucHJvdG9idWYuTnVsbFZhbHVlSAASFgoMbnVtYmVyX3ZhbHVlGAIgASgBSAASFgoMc3RyaW5nX3ZhbHVlGAMgASgJSAASFAoKYm9vbF92YWx1ZRgEIAEoCEgAEi8KDHN0cnVjdF92YWx1ZRgFIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RIABIwCgpsaXN0X3ZhbHVlGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLkxpc3RWYWx1ZUgAQgYKBGtpbmQiMwoJTGlzdFZhbHVlEiYKBnZhbHVlcxgBIAMoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZSobCglOdWxsVmFsdWUSDgoKTlVMTF9WQUxVRRAAQn8KE2NvbS5nb29nbGUucHJvdG9idWZCC1N0cnVjdFByb3RvUAFaL2dvb2dsZS5nb2xhbmcub3JnL3Byb3RvYnVmL3R5cGVzL2tub3duL3N0cnVjdHBi+AEBogIDR1BCqgIeR29vZ2xlLlByb3RvYnVmLldlbGxLbm93blR5cGVzYgZwcm90bzM"), Mp = /*@__PURE__*/ yf(jp, 0), Np = /*@__PURE__*/ yf(jp, 1), Pp = /*@__PURE__*/ yf(jp, 2), Fp;
 (function(e) {
 	e[e.NULL_VALUE = 0] = "NULL_VALUE";
-})(Mp ||= {});
+})(Fp ||= {});
 // node_modules/@bufbuild/protobuf/dist/esm/extensions.js
-function Np(e, t, n) {
-	Lp(t, e);
-	let r = Fp(e.$unknown, t), [i, a, o] = Ip(t), s = zf(n);
-	for (let e of r) Kf(i, new cu(e.data), a, e.wireType, s);
+function Ip(e, t, n) {
+	Bp(t, e);
+	let r = Rp(e.$unknown, t), [i, a, o] = zp(t), s = Hf(n);
+	for (let e of r) Yf(i, new du(e.data), a, e.wireType, s);
 	return o();
 }
-function Pp(e, t, n) {
-	Lp(t, e);
-	let r = (e.$unknown ?? []).filter((e) => e.no !== t.number), [i, a] = Ip(t, n), o = new tu();
-	bp(o, { writeUnknownFields: !0 }, i, a);
-	let s = new cu(o.finish());
+function Lp(e, t, n) {
+	Bp(t, e);
+	let r = (e.$unknown ?? []).filter((e) => e.no !== t.number), [i, a] = zp(t, n), o = new iu();
+	Cp(o, { writeUnknownFields: !0 }, i, a);
+	let s = new du(o.finish());
 	for (; s.pos < s.len;) {
 		let [e, t] = s.tag(), n = s.skip(t, e);
 		r.push({
@@ -11151,7 +11152,7 @@ function Pp(e, t, n) {
 	}
 	e.$unknown = r;
 }
-function Fp(e, t) {
+function Rp(e, t) {
 	if (e === void 0) return [];
 	if (t.fieldKind === "enum" || t.fieldKind === "scalar") {
 		for (let n = e.length - 1; n >= 0; --n) if (e[n].no == t.number) return [e[n]];
@@ -11159,7 +11160,7 @@ function Fp(e, t) {
 	}
 	return e.filter((e) => e.no === t.number);
 }
-function Ip(e, t) {
+function zp(e, t) {
 	let n = e.typeName, r = Object.assign(Object.assign({}, e), {
 		kind: "field",
 		parent: e.extendee,
@@ -11170,79 +11171,79 @@ function Ip(e, t) {
 		oneofs: []
 	}), a = R(i, t === void 0 ? void 0 : { [n]: t });
 	return [
-		ku(i, a),
+		Mu(i, a),
 		r,
 		() => {
 			let t = a[n];
 			if (t === void 0) {
 				let t = e.message;
-				return kl(t) ? pl(t.fields[0].scalar, t.fields[0].longAsString) : R(t);
+				return Ml(t) ? gl(t.fields[0].scalar, t.fields[0].longAsString) : R(t);
 			}
 			return t;
 		}
 	];
 }
-function Lp(e, t) {
+function Bp(e, t) {
 	if (e.extendee.typeName != t.$typeName) throw Error(`extension ${e.typeName} can only be applied to message ${e.extendee.typeName}`);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/wkt/json.js
-var Rp = /*@__PURE__*/ Date.parse("0001-01-01T00:00:00Z"), zp = /*@__PURE__*/ Date.parse("9999-12-31T23:59:59Z"), Bp = 3, Vp = 2, Hp = {
+var Vp = /*@__PURE__*/ Date.parse("0001-01-01T00:00:00Z"), Hp = /*@__PURE__*/ Date.parse("9999-12-31T23:59:59Z"), Up = 3, Wp = 2, Gp = {
 	alwaysEmitImplicit: !1,
 	enumAsInteger: !1,
 	useProtoFieldName: !1
 };
-function Up(e) {
-	return e ? Object.assign(Object.assign({}, Hp), e) : Hp;
-}
-function Wp(e, t, n) {
-	return Kp(e)(Up(n), t);
-}
-var Gp = /* @__PURE__ */ new WeakMap();
 function Kp(e) {
-	let t = Gp.get(e);
-	return t === void 0 && (t = qp(e)), t;
+	return e ? Object.assign(Object.assign({}, Gp), e) : Gp;
 }
-function qp(e) {
-	let t = e.typeName, n = Yp(e);
+function qp(e, t, n) {
+	return Yp(e)(Kp(n), t);
+}
+var Jp = /* @__PURE__ */ new WeakMap();
+function Yp(e) {
+	let t = Jp.get(e);
+	return t === void 0 && (t = Xp(e)), t;
+}
+function Xp(e) {
+	let t = e.typeName, n = Qp(e);
 	if (n !== void 0) {
 		let r = e.fields[0], i = (e, i) => {
 			if (i.$typeName !== t && r !== void 0) throw new z(r, `cannot use ${r} with message ${i.$typeName}`, "ForeignFieldError");
 			return n(e, i);
 		};
-		return Gp.set(e, i), i;
+		return Jp.set(e, i), i;
 	}
 	let r = e.fields.concat().sort((e, t) => e.number - t.number), i = r[0], a = [], o = (n, r) => {
 		if (r.$typeName !== t && i !== void 0) throw new z(i, `cannot use ${i} with message ${r.$typeName}`, "ForeignFieldError");
 		let o = {};
 		for (let e = 0; e < a.length; e++) a[e](n, r, o);
-		return n.registry && lm(o, n, n.registry, r, e), o;
+		return n.registry && fm(o, n, n.registry, r, e), o;
 	};
-	Gp.set(e, o);
+	Jp.set(e, o);
 	for (let e of r) {
-		let t = Xp(e);
-		a.push(e.jsonName === "__proto__" || e.name === "__proto__" ? Jp(t) : t);
+		let t = $p(e);
+		a.push(e.jsonName === "__proto__" || e.name === "__proto__" ? Zp(t) : t);
 	}
 	return o;
 }
-function Jp(e) {
+function Zp(e) {
 	return (t, n, r) => {
 		let i = Object.create(null);
 		e(t, n, i);
-		for (let e of Object.keys(i)) xl(r, e, i[e]);
+		for (let e of Object.keys(i)) wl(r, e, i[e]);
 	};
 }
-function Yp(e) {
+function Qp(e) {
 	if (e.typeName.startsWith("google.protobuf.")) switch (e.typeName) {
-		case "google.protobuf.Any": return (e, t) => um(t, e);
-		case "google.protobuf.Timestamp": return (e, t) => gm(t);
-		case "google.protobuf.Duration": return (e, t) => dm(t);
-		case "google.protobuf.FieldMask": return (e, t) => fm(t);
-		case "google.protobuf.Struct": return (e, t) => pm(t);
-		case "google.protobuf.Value": return (e, t) => mm(t);
-		case "google.protobuf.ListValue": return (e, t) => hm(t);
+		case "google.protobuf.Any": return (e, t) => pm(t, e);
+		case "google.protobuf.Timestamp": return (e, t) => ym(t);
+		case "google.protobuf.Duration": return (e, t) => mm(t);
+		case "google.protobuf.FieldMask": return (e, t) => hm(t);
+		case "google.protobuf.Struct": return (e, t) => gm(t);
+		case "google.protobuf.Value": return (e, t) => _m(t);
+		case "google.protobuf.ListValue": return (e, t) => vm(t);
 		default:
-			if (kl(e)) {
-				let t = e.fields[0], n = t.localName, r = pl(t.scalar, !1), i = sm(t);
+			if (Ml(e)) {
+				let t = e.fields[0], n = t.localName, r = gl(t.scalar, !1), i = um(t);
 				return (e, t) => {
 					let a = t[n];
 					return i(e, a === void 0 ? r : a);
@@ -11251,14 +11252,14 @@ function Yp(e) {
 			return;
 	}
 }
-function Xp(e) {
+function $p(e) {
 	switch (e.fieldKind) {
 		case "scalar":
 		case "enum":
-		case "message": return Zp(e);
+		case "message": return em(e);
 		case "list":
 		case "map": {
-			let t = e.fieldKind == "list" ? tm(e) : rm(e), n = e.name, r = e.jsonName, i = e.localName;
+			let t = e.fieldKind == "list" ? im(e) : om(e), n = e.name, r = e.jsonName, i = e.localName;
 			return (e, a, o) => {
 				let s = t(e, a[i]);
 				s !== void 0 && (o[e.useProtoFieldName ? n : r] = s);
@@ -11266,8 +11267,8 @@ function Xp(e) {
 		}
 	}
 }
-function Zp(e) {
-	let t = $p(e), n = e.name, r = e.jsonName, i = e.localName;
+function em(e) {
+	let t = nm(e), n = e.name, r = e.jsonName, i = e.localName;
 	if (e.oneof) {
 		let a = e.oneof.localName;
 		return (e, o, s) => {
@@ -11275,8 +11276,8 @@ function Zp(e) {
 			c.case === i && (s[e.useProtoFieldName ? n : r] = t(e, c.value));
 		};
 	}
-	if (e.presence != Vp) {
-		let a = e.presence == Bp ? `cannot encode ${e} to JSON: required field not set` : void 0;
+	if (e.presence != Wp) {
+		let a = e.presence == Up ? `cannot encode ${e} to JSON: required field not set` : void 0;
 		return (e, o, s) => {
 			let c = o[i];
 			if (c !== void 0 && Object.prototype.hasOwnProperty.call(o, i)) s[e.useProtoFieldName ? n : r] = t(e, c);
@@ -11314,28 +11315,28 @@ function Zp(e) {
 		};
 	}
 }
-function Qp(e) {
+function tm(e) {
 	switch (e.fieldKind) {
 		case "scalar":
 		case "enum":
-		case "message": return $p(e);
-		case "list": return tm(e);
-		case "map": return rm(e);
+		case "message": return nm(e);
+		case "list": return im(e);
+		case "map": return om(e);
 	}
 }
-function $p(e) {
+function nm(e) {
 	switch (e.fieldKind) {
-		case "scalar": return sm(e);
-		case "enum": return am(e);
-		case "message": return em(e);
+		case "scalar": return um(e);
+		case "enum": return cm(e);
+		case "message": return rm(e);
 	}
 }
-function em(e) {
-	let { toMessage: t } = Cu(e), n = Kp(e.message);
+function rm(e) {
+	let { toMessage: t } = Eu(e), n = Yp(e.message);
 	return (e, r) => n(e, t(r));
 }
-function tm(e) {
-	let t = nm(e);
+function im(e) {
+	let t = am(e);
 	return (e, n) => {
 		let r = n;
 		if (r.length == 0 && !e.alwaysEmitImplicit) return;
@@ -11344,67 +11345,67 @@ function tm(e) {
 		return i;
 	};
 }
-function nm(e) {
+function am(e) {
 	switch (e.listKind) {
-		case "scalar": return sm(e);
-		case "enum": return am(e);
-		case "message": return em(e);
+		case "scalar": return um(e);
+		case "enum": return cm(e);
+		case "message": return rm(e);
 	}
 }
-function rm(e) {
-	let t = im(e);
+function om(e) {
+	let t = sm(e);
 	return (e, n) => {
 		let r = n, i = Object.keys(r);
 		if (i.length == 0 && !e.alwaysEmitImplicit) return;
 		let a = {};
 		for (let n = 0; n < i.length; n++) {
 			let o = i[n];
-			xl(a, o, t(e, r[o]));
+			wl(a, o, t(e, r[o]));
 		}
 		return a;
 	};
 }
-function im(e) {
+function sm(e) {
 	switch (e.mapKind) {
-		case "scalar": return sm(e);
-		case "enum": return am(e);
-		case "message": return em(e);
+		case "scalar": return um(e);
+		case "enum": return cm(e);
+		case "message": return rm(e);
 	}
 }
-function am(e) {
+function cm(e) {
 	let t = e.enum;
 	return t.typeName == "google.protobuf.NullValue" ? (e, n) => {
-		if (typeof n != "number") throw om(t, n);
+		if (typeof n != "number") throw lm(t, n);
 		return null;
 	} : (e, n) => {
-		if (typeof n != "number") throw om(t, n);
+		if (typeof n != "number") throw lm(t, n);
 		return e.enumAsInteger ? n : t.value[n]?.jsonName ?? n;
 	};
 }
-function om(e, t) {
+function lm(e, t) {
 	return /* @__PURE__ */ Error(`cannot encode ${e} to JSON: expected number, got ${V(t)}`);
 }
-function sm(e) {
+function um(e) {
 	switch (e.scalar) {
 		case F.INT32:
 		case F.SFIXED32:
 		case F.SINT32:
 		case F.FIXED32:
 		case F.UINT32: return (t, n) => {
-			if (typeof n != "number") throw cm(e, n);
+			if (typeof n != "number") throw dm(e, n);
 			return n;
 		};
 		case F.FLOAT:
 		case F.DOUBLE: return (t, n) => {
-			if (typeof n != "number") throw cm(e, n);
+			if (typeof n != "number") throw dm(e, n);
 			return Number.isNaN(n) ? "NaN" : n === 1e400 ? "Infinity" : n === -1e400 ? "-Infinity" : n;
 		};
 		case F.STRING: return (t, n) => {
-			if (typeof n != "string") throw cm(e, n);
+			if (typeof n != "string") throw dm(e, n);
 			return n;
 		};
 		case F.BOOL: return (t, n) => {
-			if (typeof n != "boolean") throw cm(e, n);
+			if (typeof n != "boolean") throw dm(e, n);
 			return n;
 		};
 		case F.UINT64:
@@ -11413,18 +11414,18 @@ function sm(e) {
 		case F.SFIXED64:
 		case F.SINT64: return (t, n) => {
 			if (typeof n == "bigint" || typeof n == "string" || typeof n == "number" && Number.isInteger(n)) return n.toString();
-			throw cm(e, n);
+			throw dm(e, n);
 		};
 		case F.BYTES: return (t, n) => {
-			if (n instanceof Uint8Array) return $u(n);
-			throw cm(e, n);
+			if (n instanceof Uint8Array) return nd(n);
+			throw dm(e, n);
 		};
 	}
 }
-function cm(e, t) {
-	return /* @__PURE__ */ Error(`cannot encode ${e} to JSON: ${fu(e, t)?.message}`);
+function dm(e, t) {
+	return /* @__PURE__ */ Error(`cannot encode ${e} to JSON: ${hu(e, t)?.message}`);
 }
-function lm(e, t, n, r, i) {
+function fm(e, t, n, r, i) {
 	let a = r.$unknown;
 	if (a === void 0) return;
 	let o = /* @__PURE__ */ new Set();
@@ -11434,19 +11435,19 @@ function lm(e, t, n, r, i) {
 			o.add(c);
 			let a = n.getExtensionFor(i, c);
 			if (!a) continue;
-			let [s, l] = Ip(a, Np(r, a)), u = s[L], d = Qp(l)(t, u[l.localName]);
+			let [s, l] = zp(a, Ip(r, a)), u = s[L], d = tm(l)(t, u[l.localName]);
 			d !== void 0 && (e[a.jsonName] = d);
 		}
 	}
 }
-function um(e, t) {
+function pm(e, t) {
 	if (e.typeUrl === "") return {};
 	let { registry: n } = t, r, i;
-	if (n && (r = Tp(e, n), r && (i = n.getMessage(r.$typeName))), !i || !r) throw Error(`cannot encode message ${e.$typeName} to JSON: "${e.typeUrl}" is not in the type registry`);
-	let a = Al(i) ? { value: Kp(i)(t, r) } : Kp(i)(t, r);
+	if (n && (r = Op(e, n), r && (i = n.getMessage(r.$typeName))), !i || !r) throw Error(`cannot encode message ${e.$typeName} to JSON: "${e.typeUrl}" is not in the type registry`);
+	let a = Nl(i) ? { value: Yp(i)(t, r) } : Yp(i)(t, r);
 	return a["@type"] = e.typeUrl, a;
 }
-function dm(e) {
+function mm(e) {
 	let t = Number(e.seconds), n = e.nanos;
 	if (t > 315576e6 || t < -315576e6) throw Error(`cannot encode message ${e.$typeName} to JSON: value out of range`);
 	if (t > 0 && n < 0 || t < 0 && n > 0) throw Error(`cannot encode message ${e.$typeName} to JSON: nanos sign must match seconds sign`);
@@ -11457,21 +11458,21 @@ function dm(e) {
 	}
 	return r + "s";
 }
-function fm(e) {
+function hm(e) {
 	return e.paths.map((t) => {
-		if (od(ad(t)) !== t) throw Error(`cannot encode message ${e.$typeName} to JSON: lowerCamelCase of path name "${t}" is irreversible`);
-		return ad(t);
+		if (ld(cd(t)) !== t) throw Error(`cannot encode message ${e.$typeName} to JSON: lowerCamelCase of path name "${t}" is irreversible`);
+		return cd(t);
 	}).join(",");
 }
-function pm(e) {
+function gm(e) {
 	let t = {}, n = Object.keys(e.fields);
 	for (let r = 0; r < n.length; r++) {
 		let i = n[r];
-		xl(t, i, mm(e.fields[i]));
+		wl(t, i, _m(e.fields[i]));
 	}
 	return t;
 }
-function mm(e) {
+function _m(e) {
 	switch (e.kind.case) {
 		case "nullValue": return null;
 		case "numberValue":
@@ -11479,17 +11480,17 @@ function mm(e) {
 			return e.kind.value;
 		case "boolValue":
 		case "stringValue": return e.kind.value;
-		case "structValue": return pm(e.kind.value);
-		case "listValue": return hm(e.kind.value);
+		case "structValue": return gm(e.kind.value);
+		case "listValue": return vm(e.kind.value);
 		default: throw Error(`${e.$typeName} must have a value`);
 	}
 }
-function hm(e) {
-	return e.values.map(mm);
+function vm(e) {
+	return e.values.map(_m);
 }
-function gm(e) {
+function ym(e) {
 	let t = Number(e.seconds) * 1e3;
-	if (t < Rp || t > zp) throw Error(`cannot encode message ${e.$typeName} to JSON: must be from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z inclusive`);
+	if (t < Vp || t > Hp) throw Error(`cannot encode message ${e.$typeName} to JSON: must be from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z inclusive`);
 	if (e.nanos < 0) throw Error(`cannot encode message ${e.$typeName} to JSON: nanos must not be negative`);
 	if (e.nanos > 999999999) throw Error(`cannot encode message ${e.$typeName} to JSON: nanos must not be greater than 999999999`);
 	let n = "Z";
@@ -11500,37 +11501,37 @@ function gm(e) {
 	return new Date(t).toISOString().replace(".000Z", n);
 }
 // node_modules/@bufbuild/protobuf/dist/esm/from-json.js
-var _m = 2;
-function vm(e) {
+var bm = 2;
+function xm(e) {
 	return Object.assign(Object.assign({
 		ignoreUnknownFields: !1,
 		recursionLimit: 100
 	}, e), { depth: 0 });
 }
-function ym(e, t, n) {
+function Sm(e, t, n) {
 	let r = R(e);
-	return bm(e, r, t, n), r;
+	return Cm(e, r, t, n), r;
 }
-function bm(e, t, n, r) {
+function Cm(e, t, n, r) {
 	try {
-		Sm(e)(t, n, vm(r));
+		Tm(e)(t, n, xm(r));
 	} catch (e) {
-		throw Xl(e) ? Error(`cannot decode ${e.field()} from JSON: ${e.message}`, { cause: e }) : e;
+		throw $l(e) ? Error(`cannot decode ${e.field()} from JSON: ${e.message}`, { cause: e }) : e;
 	}
 }
-var xm = /* @__PURE__ */ new WeakMap();
-function Sm(e) {
-	let t = xm.get(e);
-	return t === void 0 && (t = Cm(e)), t;
+var wm = /* @__PURE__ */ new WeakMap();
+function Tm(e) {
+	let t = wm.get(e);
+	return t === void 0 && (t = Em(e)), t;
 }
-function Cm(e) {
-	let t = String(e), n = wm(e);
+function Em(e) {
+	let t = String(e), n = Dm(e);
 	if (n !== void 0) {
 		let r = (e, r, i) => {
 			if (++i.depth > i.recursionLimit) throw Error(`cannot decode ${t} from JSON: maximum recursion depth of ${i.recursionLimit} reached`);
 			n(e, r, i), i.depth--;
 		};
-		return xm.set(e, r), r;
+		return wm.set(e, r), r;
 	}
 	let r = e.typeName, i = /* @__PURE__ */ new Map(), a = (e, n, a) => {
 		if (++a.depth > a.recursionLimit) throw Error(`cannot decode ${t} from JSON: maximum recursion depth of ${a.recursionLimit} reached`);
@@ -11551,18 +11552,18 @@ function Cm(e) {
 			} else {
 				let n = u.startsWith("[") && u.endsWith("]") ? a.registry?.getExtension(u.substring(1, u.length - 1)) : void 0;
 				if (n?.extendee.typeName == r) {
-					let [t, r, i] = Ip(n);
-					Tm(r)(t[L], d, a), Pp(e, n, i());
+					let [t, r, i] = zp(n);
+					Om(r)(t[L], d, a), Lp(e, n, i());
 				}
 				if (n === void 0 && !a.ignoreUnknownFields) throw Error(`cannot decode ${t} from JSON: key "${u}" is unknown`);
 			}
 		}
 		a.depth--;
 	};
-	xm.set(e, a);
+	wm.set(e, a);
 	for (let t of e.fields) {
 		let e = {
-			read: Tm(t),
+			read: Om(t),
 			field: t,
 			oneof: t.oneof,
 			oneofScalarNullSkip: t.oneof !== void 0 && t.fieldKind == "scalar"
@@ -11571,36 +11572,36 @@ function Cm(e) {
 	}
 	return a;
 }
-function wm(e) {
+function Dm(e) {
 	if (e.typeName.startsWith("google.protobuf.")) switch (e.typeName) {
-		case "google.protobuf.Any": return (e, t, n) => Vm(e, t, n);
-		case "google.protobuf.Timestamp": return (e, t) => Hm(e, t);
-		case "google.protobuf.Duration": return (e, t) => Um(e, t);
-		case "google.protobuf.FieldMask": return (e, t) => Wm(e, t);
-		case "google.protobuf.Struct": return (e, t, n) => Gm(e, t, n);
-		case "google.protobuf.Value": return (e, t, n) => Km(e, t, n);
-		case "google.protobuf.ListValue": return (e, t, n) => qm(e, t, n);
+		case "google.protobuf.Any": return (e, t, n) => Wm(e, t, n);
+		case "google.protobuf.Timestamp": return (e, t) => Gm(e, t);
+		case "google.protobuf.Duration": return (e, t) => Km(e, t);
+		case "google.protobuf.FieldMask": return (e, t) => qm(e, t);
+		case "google.protobuf.Struct": return (e, t, n) => Jm(e, t, n);
+		case "google.protobuf.Value": return (e, t, n) => Ym(e, t, n);
+		case "google.protobuf.ListValue": return (e, t, n) => Xm(e, t, n);
 		default:
-			if (kl(e)) {
-				let t = e.fields[0], n = t.localName, r = t.scalar, i = t.longAsString, a = Im(t);
+			if (Ml(e)) {
+				let t = e.fields[0], n = t.localName, r = t.scalar, i = t.longAsString, a = zm(t);
 				return (e, t) => {
-					t === null ? e[n] = pl(r, i) : e[n] = a(t);
+					t === null ? e[n] = gl(r, i) : e[n] = a(t);
 				};
 			}
 			return;
 	}
 }
-function Tm(e) {
+function Om(e) {
 	switch (e.fieldKind) {
-		case "scalar": return Em(e);
-		case "enum": return Om(e);
-		case "message": return km(e);
-		case "list": return Am(e);
-		case "map": return Mm(e);
+		case "scalar": return km(e);
+		case "enum": return jm(e);
+		case "message": return Mm(e);
+		case "list": return Nm(e);
+		case "map": return Fm(e);
 	}
 }
-function Em(e) {
-	let t = Im(e), n = e.localName;
+function km(e) {
+	let t = zm(e), n = e.localName;
 	if (e.oneof) {
 		let r = e.oneof.localName;
 		return (e, i) => {
@@ -11610,14 +11611,14 @@ function Em(e) {
 			};
 		};
 	}
-	let r = Dm(e);
+	let r = Am(e);
 	return (e, i) => {
 		i === null ? r(e) : e[n] = t(i);
 	};
 }
-function Dm(e) {
+function Am(e) {
 	let t = e.localName;
-	if (e.presence != _m) return (e) => {
+	if (e.presence != bm) return (e) => {
 		delete e[t];
 	};
 	if (e.fieldKind == "enum") {
@@ -11628,11 +11629,11 @@ function Dm(e) {
 	}
 	let n = e.scalar, r = e.longAsString;
 	return (e) => {
-		e[t] = pl(n, r);
+		e[t] = gl(n, r);
 	};
 }
-function Om(e) {
-	let t = Pm(e.enum), n = Fm(e.enum), r = e.localName, i = e.enum.typeName != "google.protobuf.NullValue";
+function jm(e) {
+	let t = Lm(e.enum), n = Rm(e.enum), r = e.localName, i = e.enum.typeName != "google.protobuf.NullValue";
 	if (e.oneof) {
 		let a = e.oneof.localName;
 		return (o, s, c) => {
@@ -11641,30 +11642,30 @@ function Om(e) {
 				return;
 			}
 			let l = t(s, c.ignoreUnknownFields);
-			if (l === Nm) return;
+			if (l === Im) return;
 			let u = n(l);
-			if (u !== !0) throw new z(e, _u(e, l, u));
+			if (u !== !0) throw new z(e, bu(e, l, u));
 			o[a] = {
 				case: r,
 				value: l
 			};
 		};
 	}
-	let a = Dm(e);
+	let a = Am(e);
 	return (o, s, c) => {
 		if (s === null && i) {
 			a(o);
 			return;
 		}
 		let l = t(s, c.ignoreUnknownFields);
-		if (l === Nm) return;
+		if (l === Im) return;
 		let u = n(l);
-		if (u !== !0) throw new z(e, _u(e, l, u));
+		if (u !== !0) throw new z(e, bu(e, l, u));
 		o[r] = l;
 	};
 }
-function km(e) {
-	let t = e.localName, { toMessage: n, toLocal: r } = Cu(e), i = Sm(e.message), a = e.message.typeName != "google.protobuf.Value";
+function Mm(e) {
+	let t = e.localName, { toMessage: n, toLocal: r } = Eu(e), i = Tm(e.message), a = e.message.typeName != "google.protobuf.Value";
 	if (e.oneof) {
 		let o = e.oneof.localName;
 		return (e, s, c) => {
@@ -11689,42 +11690,42 @@ function km(e) {
 		i(c, o, s), e[t] = r(c);
 	};
 }
-function Am(e) {
-	let t = e.localName, n = jm(e);
+function Nm(e) {
+	let t = e.localName, n = Pm(e);
 	return (r, i, a) => {
 		if (i === null) return;
 		if (!Array.isArray(i)) throw new z(e, "expected Array, got " + V(i));
 		let o = r[t];
 		for (let e = 0; e < i.length; e++) {
 			let t = n(i[e], a, o.length);
-			t !== Nm && o.push(t);
+			t !== Im && o.push(t);
 		}
 	};
 }
-function jm(e) {
+function Pm(e) {
 	switch (e.listKind) {
 		case "scalar": {
-			let t = Lm(e), n = gu(e.scalar), r = Rm(e);
+			let t = Bm(e), n = yu(e.scalar), r = Vm(e);
 			return (i, a, o) => {
 				if (i === null) throw new z(e, "list item must not be null");
 				let s = t(i), c = n(s);
-				if (c !== !0) throw new z(e, `list item #${o + 1}: ${_u(e, s, c)}`);
+				if (c !== !0) throw new z(e, `list item #${o + 1}: ${bu(e, s, c)}`);
 				return r(s);
 			};
 		}
 		case "enum": {
-			let t = Pm(e.enum), n = Fm(e.enum), r = e.enum.typeName != "google.protobuf.NullValue";
+			let t = Lm(e.enum), n = Rm(e.enum), r = e.enum.typeName != "google.protobuf.NullValue";
 			return (i, a, o) => {
 				if (i === null && r) throw new z(e, "list item must not be null");
 				let s = t(i, a.ignoreUnknownFields);
-				if (s === Nm) return s;
+				if (s === Im) return s;
 				let c = n(s);
-				if (c !== !0) throw new z(e, `list item #${o + 1}: ${_u(e, s, c)}`);
+				if (c !== !0) throw new z(e, `list item #${o + 1}: ${bu(e, s, c)}`);
 				return s;
 			};
 		}
 		case "message": {
-			let { toMessage: t, toLocal: n } = Cu(e), r = Sm(e.message), i = e.message.typeName != "google.protobuf.Value";
+			let { toMessage: t, toLocal: n } = Eu(e), r = Tm(e.message), i = e.message.typeName != "google.protobuf.Value";
 			return (a, o) => {
 				if (a === null && i) throw new z(e, "list item must not be null");
 				let s = t(void 0);
@@ -11733,19 +11734,19 @@ function jm(e) {
 		}
 	}
 }
-function Mm(e) {
-	let t = e.localName, n = e.mapKey, r = zm(n), i = gu(n), a, o, s = (e) => e, c = !0;
+function Fm(e) {
+	let t = e.localName, n = e.mapKey, r = Hm(n), i = yu(n), a, o, s = (e) => e, c = !0;
 	switch (e.mapKind) {
 		case "scalar":
-			a = Lm(e), o = gu(e.scalar), s = Rm(e);
+			a = Bm(e), o = yu(e.scalar), s = Vm(e);
 			break;
 		case "enum": {
-			let t = Pm(e.enum);
-			a = (e, n) => t(e, n.ignoreUnknownFields), o = Fm(e.enum), c = e.enum.typeName != "google.protobuf.NullValue";
+			let t = Lm(e.enum);
+			a = (e, n) => t(e, n.ignoreUnknownFields), o = Rm(e.enum), c = e.enum.typeName != "google.protobuf.NullValue";
 			break;
 		}
 		case "message": {
-			let { toMessage: t, toLocal: n } = Cu(e), r = Sm(e.message);
+			let { toMessage: t, toLocal: n } = Eu(e), r = Tm(e.message);
 			c = e.message.typeName != "google.protobuf.Value", a = (e, i) => {
 				let a = t(void 0);
 				return r(a, e, i), n(a);
@@ -11762,19 +11763,19 @@ function Mm(e) {
 			if (ee.has(re)) throw new z(e, `duplicate map key "${l}"`);
 			if (ee.add(re), ne === null && c) throw new z(e, "map value must not be null");
 			let ie = a(ne, d);
-			if (ie === Nm) continue;
+			if (ie === Im) continue;
 			let p = i(re);
-			if (p !== !0) throw new z(e, `invalid map key: ${_u({ scalar: n }, re, p)}`);
+			if (p !== !0) throw new z(e, `invalid map key: ${bu({ scalar: n }, re, p)}`);
 			if (o !== void 0) {
 				let t = o(ie);
-				if (t !== !0) throw new z(e, `map entry ${V(re)}: ${_u(e, ie, t)}`);
+				if (t !== !0) throw new z(e, `map entry ${V(re)}: ${bu(e, ie, t)}`);
 			}
-			xl(f, re, s(ie));
+			wl(f, re, s(ie));
 		}
 	};
 }
-var Nm = Symbol();
-function Pm(e) {
+var Im = Symbol();
+function Lm(e) {
 	let t = e.values[0].number, n = /* @__PURE__ */ new Map();
 	for (let t of e.values) n.set(t.jsonName, t.number);
 	for (let t of e.values) n.set(t.name, t.number);
@@ -11787,27 +11788,27 @@ function Pm(e) {
 			case "string": {
 				let e = n.get(r);
 				if (e !== void 0) return e;
-				if (i) return Nm;
+				if (i) return Im;
 				break;
 			}
 		}
 		throw Error(`cannot decode ${e} from JSON: ${V(r)}`);
 	};
 }
-function Fm(e) {
-	if (e.open) return gu(F.INT32);
+function Rm(e) {
+	if (e.open) return yu(F.INT32);
 	let t = e.values;
 	return (e) => t.some((t) => t.number === e);
 }
-function Im(e) {
-	let t = Lm(e), n = gu(e.scalar), r = Rm(e);
+function zm(e) {
+	let t = Bm(e), n = yu(e.scalar), r = Vm(e);
 	return (i) => {
 		let a = t(i), o = n(a);
-		if (o !== !0) throw new z(e, _u(e, a, o));
+		if (o !== !0) throw new z(e, bu(e, a, o));
 		return r(a);
 	};
 }
-function Lm(e) {
+function Bm(e) {
 	switch (e.scalar) {
 		case F.DOUBLE:
 		case F.FLOAT: return (t) => {
@@ -11830,12 +11831,12 @@ function Lm(e) {
 		case F.FIXED32:
 		case F.SFIXED32:
 		case F.SINT32:
-		case F.UINT32: return Bm;
+		case F.UINT32: return Um;
 		case F.BYTES: return (t) => {
 			if (typeof t == "string") {
 				if (t === "") return /* @__PURE__ */ new Uint8Array();
 				try {
-					return Yu(t);
+					return Qu(t);
 				} catch (t) {
 					throw new z(e, t instanceof Error ? t.message : String(t));
 				}
@@ -11845,7 +11846,7 @@ function Lm(e) {
 		default: return (e) => e;
 	}
 }
-function Rm(e) {
+function Vm(e) {
 	let t = e.fieldKind !== "map" && e.longAsString;
 	switch (e.scalar) {
 		case F.INT64:
@@ -11856,7 +11857,7 @@ function Rm(e) {
 		default: return (e) => e;
 	}
 }
-function zm(e) {
+function Hm(e) {
 	switch (e) {
 		case F.BOOL: return (e) => {
 			switch (e) {
@@ -11869,7 +11870,7 @@ function zm(e) {
 		case F.FIXED32:
 		case F.UINT32:
 		case F.SFIXED32:
-		case F.SINT32: return Bm;
+		case F.SINT32: return Um;
 		case F.INT64:
 		case F.SINT64:
 		case F.SFIXED64:
@@ -11878,7 +11879,7 @@ function zm(e) {
 		default: return (e) => e;
 	}
 }
-function Bm(e) {
+function Um(e) {
 	if (typeof e == "string") {
 		if (e === "" || e.trim().length !== e.length) return e;
 		let t = Number(e);
@@ -11886,7 +11887,7 @@ function Bm(e) {
 	}
 	return e;
 }
-function Vm(e, t, n) {
+function Wm(e, t, n) {
 	if (t === null || Array.isArray(t) || typeof t != "object") throw Error(`cannot decode message ${e.$typeName} from JSON: expected object but got ${V(t)}`);
 	if (Object.keys(t).length == 0) return;
 	let r = t["@type"];
@@ -11896,24 +11897,24 @@ function Vm(e, t, n) {
 	let a = n.registry?.getMessage(i);
 	if (!a) throw Error(`cannot decode message ${e.$typeName} from JSON: ${r} is not in the type registry`);
 	let o = R(a);
-	if (Al(a) && Object.prototype.hasOwnProperty.call(t, "value")) Sm(a)(o, t.value, n);
+	if (Nl(a) && Object.prototype.hasOwnProperty.call(t, "value")) Tm(a)(o, t.value, n);
 	else {
 		let e = {};
-		for (let n of Object.keys(t)) n !== "@type" && xl(e, n, t[n]);
-		Sm(a)(o, e, n);
+		for (let n of Object.keys(t)) n !== "@type" && wl(e, n, t[n]);
+		Tm(a)(o, e, n);
 	}
-	Cp(a, o, e);
+	Ep(a, o, e);
 }
-function Hm(e, t) {
+function Gm(e, t) {
 	if (typeof t != "string") throw Error(`cannot decode message ${e.$typeName} from JSON: ${V(t)}`);
 	let n = t.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.([0-9]{1,9}))?(?:Z|([+-][0-9][0-9]:[0-9][0-9]))$/);
 	if (!n) throw Error(`cannot decode message ${e.$typeName} from JSON: invalid RFC 3339 string`);
 	let r = Date.parse(n[1] + "-" + n[2] + "-" + n[3] + "T" + n[4] + ":" + n[5] + ":" + n[6] + (n[8] ? n[8] : "Z"));
 	if (Number.isNaN(r)) throw Error(`cannot decode message ${e.$typeName} from JSON: invalid RFC 3339 string`);
-	if (r < Rp || r > zp) throw Error(`cannot decode message ${e.$typeName} from JSON: must be from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z inclusive`);
+	if (r < Vp || r > Hp) throw Error(`cannot decode message ${e.$typeName} from JSON: must be from 0001-01-01T00:00:00Z to 9999-12-31T23:59:59Z inclusive`);
 	e.seconds = I.parse(r / 1e3), e.nanos = 0, n[7] && (e.nanos = parseInt("1" + n[7] + "0".repeat(9 - n[7].length)) - 1e9);
 }
-function Um(e, t) {
+function Km(e, t) {
 	if (typeof t != "string") throw Error(`cannot decode message ${e.$typeName} from JSON: ${V(t)}`);
 	let n = t.match(/^(-?[0-9]+)(?:\.([0-9]+))?s/);
 	if (n === null) throw Error(`cannot decode message ${e.$typeName} from JSON: ${V(t)}`);
@@ -11923,22 +11924,22 @@ function Um(e, t) {
 	let i = n[2] + "0".repeat(9 - n[2].length);
 	e.nanos = parseInt(i), (r < 0 || Object.is(r, -0)) && (e.nanos = -e.nanos);
 }
-function Wm(e, t) {
+function qm(e, t) {
 	if (typeof t != "string") throw Error(`cannot decode message ${e.$typeName} from JSON: ${V(t)}`);
 	t !== "" && (e.paths = t.split(",").map((t) => {
 		if (t.includes("_")) throw Error(`cannot decode message ${e.$typeName} from JSON: path names must be lowerCamelCase`);
-		return od(t);
+		return ld(t);
 	}));
 }
-function Gm(e, t, n) {
+function Jm(e, t, n) {
 	if (typeof t != "object" || !t || Array.isArray(t)) throw Error(`cannot decode message ${e.$typeName} from JSON ${V(t)}`);
 	let r = Object.keys(t);
 	for (let i = 0; i < r.length; i++) {
-		let a = r[i], o = R(Ap);
-		Km(o, t[a], n), xl(e.fields, a, o);
+		let a = r[i], o = R(Np);
+		Ym(o, t[a], n), wl(e.fields, a, o);
 	}
 }
-function Km(e, t, n) {
+function Ym(e, t, n) {
 	if (++n.depth > n.recursionLimit) throw Error(`cannot decode ${e.$typeName} from JSON: maximum recursion depth of ${n.recursionLimit} reached`);
 	switch (typeof t) {
 		case "number":
@@ -11962,17 +11963,17 @@ function Km(e, t, n) {
 		case "object":
 			if (t === null) e.kind = {
 				case: "nullValue",
-				value: Mp.NULL_VALUE
+				value: Fp.NULL_VALUE
 			};
 			else if (Array.isArray(t)) {
-				let r = R(jp);
-				qm(r, t, n), e.kind = {
+				let r = R(Pp);
+				Xm(r, t, n), e.kind = {
 					case: "listValue",
 					value: r
 				};
 			} else {
-				let r = R(kp);
-				Gm(r, t, n), e.kind = {
+				let r = R(Mp);
+				Jm(r, t, n), e.kind = {
 					case: "structValue",
 					value: r
 				};
@@ -11982,15 +11983,15 @@ function Km(e, t, n) {
 	}
 	return n.depth--, e;
 }
-function qm(e, t, n) {
+function Xm(e, t, n) {
 	if (!Array.isArray(t)) throw Error(`cannot decode message ${e.$typeName} from JSON ${V(t)}`);
 	for (let r = 0; r < t.length; r++) {
-		let i = R(Ap);
-		Km(i, t[r], n), e.values.push(i);
+		let i = R(Np);
+		Ym(i, t[r], n), e.values.push(i);
 	}
 }
 // src/labels.js
-var Jm = {
+var Zm = {
 	device: "Gerät",
 	position: "Position & GPS",
 	power: "Energie",
@@ -12016,7 +12017,7 @@ var Jm = {
 	trafficManagement: "Verkehrssteuerung",
 	tak: "TAK",
 	meshBeacon: "Mesh-Bake"
-}, Ym = {
+}, Qm = {
 	role: "Rolle",
 	rebroadcastMode: "Weiterleiten",
 	nodeInfoBroadcastSecs: "Knoten-Info senden alle (s)",
@@ -12236,18 +12237,18 @@ var Jm = {
 	isClientMuted: "Stumm (Client)",
 	hwModel: "Hardware"
 };
-function Xm(e) {
-	if (Ym[e]) return Ym[e];
+function $m(e) {
+	if (Qm[e]) return Qm[e];
 	let t = e.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/_/g, " ");
 	return t.charAt(0).toUpperCase() + t.slice(1);
 }
-function Zm(e) {
-	if (Qm[e.name]) return Qm[e.name];
+function eh(e) {
+	if (th[e.name]) return th[e.name];
 	if (/\d/.test(e.name) || /^[A-Z]{2,3}$/.test(e.name)) return e.name.replace(/^BAUD_/, "").replace(/_/g, " ");
 	let t = e.name.replace(/_/g, " ").toLowerCase();
 	return t.charAt(0).toUpperCase() + t.slice(1);
 }
-var Qm = {
+var th = {
 	CLIENT: "Teilnehmer (Standard)",
 	CLIENT_MUTE: "Teilnehmer stumm (leitet nicht weiter)",
 	ROUTER: "Router",
@@ -12355,28 +12356,28 @@ var Qm = {
 	EITHER_EDGE_ACTIVE_HIGH: "Beide Flanken (aktiv HIGH)",
 	PRIMARY: "Primär",
 	SECONDARY: "Sekundär"
-}, $m = /* @__PURE__ */ new Set([
+}, nh = /* @__PURE__ */ new Set([
 	F.INT64,
 	F.UINT64,
 	F.FIXED64,
 	F.SFIXED64,
 	F.SINT64
-]), eh = /* @__PURE__ */ new Set([F.FLOAT, F.DOUBLE]), th = /psk|password|privateKey/i, H = (e, t = {}, ...n) => {
+]), rh = /* @__PURE__ */ new Set([F.FLOAT, F.DOUBLE]), ih = /psk|password|privateKey/i, H = (e, t = {}, ...n) => {
 	let r = document.createElement(e);
 	for (let [e, n] of Object.entries(t)) e === "class" ? r.className = n : e.startsWith("on") ? r.addEventListener(e.slice(2), n) : n != null && r.setAttribute(e, n);
 	for (let e of n) e != null && r.append(e);
 	return r;
 };
-function nh(e) {
+function ah(e) {
 	let t = "";
 	for (let n of e ?? []) t += String.fromCharCode(n);
 	return btoa(t);
 }
-function rh(e) {
+function oh(e) {
 	let t = atob(e.trim());
 	return Uint8Array.from(t, (e) => e.charCodeAt(0));
 }
-function ih(e, t, n, r) {
+function sh(e, t, n, r) {
 	let i = "tk-" + Math.random().toString(36).slice(2), a;
 	return t === F.BOOL ? (a = H("input", {
 		type: "checkbox",
@@ -12384,17 +12385,17 @@ function ih(e, t, n, r) {
 		class: "form-check-input",
 		role: "switch"
 	}), a.checked = !!n(), a.addEventListener("change", () => r(a.checked))) : t === F.STRING ? (a = H("input", {
-		type: th.test(e.localName) ? "password" : "text",
+		type: ih.test(e.localName) ? "password" : "text",
 		id: i,
 		class: "form-control form-control-sm"
 	}), a.value = n() ?? "", a.addEventListener("input", () => r(a.value))) : t === F.BYTES ? (a = H("input", {
-		type: th.test(e.localName) ? "password" : "text",
+		type: ih.test(e.localName) ? "password" : "text",
 		id: i,
 		class: "form-control form-control-sm",
 		placeholder: "Schlüssel (Base64)"
-	}), a.value = nh(n()), a.addEventListener("change", () => {
+	}), a.value = ah(n()), a.addEventListener("change", () => {
 		try {
-			r(rh(a.value)), a.classList.remove("is-invalid");
+			r(oh(a.value)), a.classList.remove("is-invalid");
 		} catch {
 			a.classList.add("is-invalid");
 		}
@@ -12402,21 +12403,21 @@ function ih(e, t, n, r) {
 		type: "number",
 		id: i,
 		class: "form-control form-control-sm",
-		step: eh.has(t) ? "any" : "1"
+		step: rh.has(t) ? "any" : "1"
 	}), a.value = String(n() ?? 0), a.addEventListener("input", () => {
-		a.value !== "" && ($m.has(t) ? r(BigInt(a.value)) : r(eh.has(t) ? parseFloat(a.value) : parseInt(a.value, 10)));
+		a.value !== "" && (nh.has(t) ? r(BigInt(a.value)) : r(rh.has(t) ? parseFloat(a.value) : parseInt(a.value, 10)));
 	})), {
 		input: a,
 		id: i
 	};
 }
-function ah(e, t, n) {
+function ch(e, t, n) {
 	let r = "tk-" + Math.random().toString(36).slice(2), i = H("select", {
 		id: r,
 		class: "form-select form-select-sm"
 	});
 	for (let t of e.values) {
-		let e = H("option", { value: String(t.number) }, Zm(t));
+		let e = H("option", { value: String(t.number) }, eh(t));
 		i.append(e);
 	}
 	return i.value = String(t() ?? 0), i.addEventListener("change", () => n(parseInt(i.value, 10))), {
@@ -12424,7 +12425,7 @@ function ah(e, t, n) {
 		id: r
 	};
 }
-function oh(e, t, n, r) {
+function lh(e, t, n, r) {
 	return t.type === "checkbox" ? H("div", { class: "form-check form-switch mb-2" }, t, H("label", {
 		class: "form-check-label",
 		for: n
@@ -12436,28 +12437,28 @@ function oh(e, t, n, r) {
 function U(e, ...t) {
 	return H("fieldset", { class: "border rounded p-3 h-100" }, H("legend", { class: "float-none w-auto px-1 fs-6 fw-bold" }, e), ...t);
 }
-function sh(e, t, n = {}) {
+function uh(e, t, n = {}) {
 	let r = H("div");
 	for (let i of e.fields) {
 		if (i.deprecated || n.skip?.includes(i.localName)) continue;
-		let e = Xm(i.localName), a = () => t[i.localName], o = (e) => {
+		let e = $m(i.localName), a = () => t[i.localName], o = (e) => {
 			t[i.localName] = e, n.onChange?.();
 		};
 		if (!i.oneof) switch (i.fieldKind) {
 			case "scalar": {
-				let t = n.custom?.[i.localName], { input: s, id: c } = t ? t(a, o) : ih(i, i.scalar, a, o);
-				r.append(oh(e, s, c));
+				let t = n.custom?.[i.localName], { input: s, id: c } = t ? t(a, o) : sh(i, i.scalar, a, o);
+				r.append(lh(e, s, c));
 				break;
 			}
 			case "enum": {
-				let { input: t, id: n } = ah(i.enum, a, o);
-				r.append(oh(e, t, n));
+				let { input: t, id: n } = ch(i.enum, a, o);
+				r.append(lh(e, t, n));
 				break;
 			}
 			case "message": {
 				t[i.localName] || (t[i.localName] = R(i.message));
 				let a = H("fieldset", { class: "border rounded p-2 mb-2" }, H("legend", { class: "float-none w-auto px-1 fs-6 fw-bold" }, e));
-				a.append(sh(i.message, t[i.localName], n)), r.append(a);
+				a.append(uh(i.message, t[i.localName], n)), r.append(a);
 				break;
 			}
 			case "list": {
@@ -12468,40 +12469,40 @@ function sh(e, t, n = {}) {
 					class: "form-control form-control-sm",
 					placeholder: "ein Wert pro Zeile"
 				});
-				n.value = (a() ?? []).map((e) => i.scalar === F.BYTES ? nh(e) : String(e)).join("\n"), n.addEventListener("change", () => {
+				n.value = (a() ?? []).map((e) => i.scalar === F.BYTES ? ah(e) : String(e)).join("\n"), n.addEventListener("change", () => {
 					let e = n.value.split("\n").map((e) => e.trim()).filter(Boolean), t;
-					t = i.listKind === "enum" ? e.map((e) => parseInt(e, 10)) : i.scalar === F.BYTES ? e.map(rh) : i.scalar === F.STRING ? e : $m.has(i.scalar) ? e.map((e) => BigInt(e)) : e.map(Number), o(t);
-				}), r.append(oh(e, n, t, "ein Wert pro Zeile"));
+					t = i.listKind === "enum" ? e.map((e) => parseInt(e, 10)) : i.scalar === F.BYTES ? e.map(oh) : i.scalar === F.STRING ? e : nh.has(i.scalar) ? e.map((e) => BigInt(e)) : e.map(Number), o(t);
+				}), r.append(lh(e, n, t, "ein Wert pro Zeile"));
 				break;
 			}
 		}
 	}
 	return r;
 }
-var ch = (e) => Object.assign(Error(e), { de: !0 });
-function lh(e) {
+var dh = (e) => Object.assign(Error(e), { de: !0 });
+function fh(e) {
 	if (e?.de) return e.message;
 	let t = e?.name ?? "", n = String(e?.message ?? e ?? "");
 	return t === "NotFoundError" || /No port selected|User cancelled/i.test(n) ? "Kein Gerät ausgewählt." : t === "SecurityError" ? "Der Browser hat den Zugriff verweigert. Seite über https öffnen und erneut versuchen." : t === "NetworkError" || /Failed to open serial port|already open/i.test(n) ? "Der USB-Anschluss ist belegt. Andere Programme oder Browser-Tabs mit dem Gerät schließen und neu verbinden." : t === "InvalidStateError" ? "Die Verbindung ist schon offen. Erst trennen, dann neu verbinden." : /timeout|timed out/i.test(n) ? "Zeitüberschreitung: Das Gerät antwortet nicht. Kabel prüfen und neu verbinden." : /Bluetooth|GATT/i.test(n) ? "Bluetooth-Verbindung fehlgeschlagen. Gerät in der Nähe? Bluetooth am Gerät an?" : /Failed to connect|Couldn't sync|Invalid head of packet|Failed to read/i.test(n) ? "Keine Verbindung zum Bootloader. Kabel neu stecken; falls nötig die Taste beim Einstecken gedrückt halten." : "Unerwarteter Fehler (" + n + ").";
 }
 // src/live.js
-var uh = (e) => String(e ?? "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""), dh = "local";
-async function fh(e, t = {}) {
+var ph = (e) => String(e ?? "").trim().replace(/^https?:\/\//, "").replace(/\/.*$/, ""), mh = "local";
+async function hh(e, t = {}) {
 	if (!e.startsWith("http:")) return fetch(e, t);
 	try {
 		return await fetch(e, {
 			...t,
-			targetAddressSpace: dh
+			targetAddressSpace: mh
 		});
 	} catch (n) {
-		if (n instanceof TypeError && dh === "local" && /targetAddressSpace|enum/i.test(n.message)) return dh = "private", fetch(e, {
+		if (n instanceof TypeError && mh === "local" && /targetAddressSpace|enum/i.test(n.message)) return mh = "private", fetch(e, {
 			...t,
-			targetAddressSpace: dh
+			targetAddressSpace: mh
 		});
 		throw n;
 	}
 }
-var ph = class extends Zc {
+var gh = class extends el {
 	async readFromRadio() {
 		let e = /* @__PURE__ */ new ArrayBuffer(1);
 		for (; e.byteLength > 0;) {
@@ -12509,7 +12510,7 @@ var ph = class extends Zc {
 			this.inflightReadController = t;
 			let n = AbortSignal.any([t.signal, AbortSignal.timeout(7e3)]);
 			try {
-				let t = await fh(`${this.url}/api/v1/fromradio?all=${this.receiveBatchRequests ? "true" : "false"}`, {
+				let t = await hh(`${this.url}/api/v1/fromradio?all=${this.receiveBatchRequests ? "true" : "false"}`, {
 					method: "GET",
 					headers: { Accept: "application/x-protobuf" },
 					signal: n
@@ -12526,7 +12527,7 @@ var ph = class extends Zc {
 	}
 	async writeToRadio(e) {
 		try {
-			let t = await fh(`${this.url}/api/v1/toradio`, {
+			let t = await hh(`${this.url}/api/v1/toradio`, {
 				method: "PUT",
 				headers: { "Content-Type": "application/x-protobuf" },
 				body: e.slice().buffer,
@@ -12539,21 +12540,21 @@ var ph = class extends Zc {
 		}
 	}
 };
-async function mh(e) {
-	if (e = uh(e), !e) throw ch("Bitte die Adresse des Geräts eingeben (steht auf dem Gerät unter Menü → WLAN & Web).");
+async function _h(e) {
+	if (e = ph(e), !e) throw dh("Bitte die Adresse des Geräts eingeben (steht auf dem Gerät unter Menü → WLAN & Web).");
 	let t;
 	try {
-		let n = await fh(`http://${e}/api/v1/toradio`, {
+		let n = await hh(`http://${e}/api/v1/toradio`, {
 			method: "OPTIONS",
 			signal: AbortSignal.timeout(3e4)
 		});
 		if (!n.ok) throw Error("toradio " + n.status);
-		t = new ph(`http://${e}`);
+		t = new gh(`http://${e}`);
 	} catch {
 		try {
-			t = await Zc.create(e, !0);
+			t = await el.create(e, !0);
 		} catch {
-			throw Object.assign(ch(`Das Gerät unter ${e} ist nicht erreichbar.`), { unreachable: !0 });
+			throw Object.assign(dh(`Das Gerät unter ${e} ist nicht erreichbar.`), { unreachable: !0 });
 		}
 	}
 	t.interval && clearInterval(t.interval), t.interval = setInterval(() => void t.safePoll(), 400);
@@ -12562,8 +12563,8 @@ async function mh(e) {
 		await n(e), setTimeout(() => void t.safePoll(), 30);
 	}, t;
 }
-var hh = (e, t = 3e3) => Promise.race([Promise.resolve(e), new Promise((e) => setTimeout(e, t))]);
-function gh(e, t, n, r) {
+var vh = (e, t = 3e3) => Promise.race([Promise.resolve(e), new Promise((e) => setTimeout(e, t))]);
+function yh(e, t, n, r) {
 	let i = Date.now();
 	e.events.onFromRadio.subscribe(() => i = Date.now());
 	let a = setInterval(() => {
@@ -12574,7 +12575,7 @@ function gh(e, t, n, r) {
 	return () => clearInterval(a);
 }
 // src/menu-model.js
-var _h = {
+var bh = {
 	"pos.send": ["Position senden", "Position senden"],
 	"light.toggle": ["Licht: immer an ↔ bei Taste", "Licht: bei Taste"],
 	"light.cycle": ["Licht: aus / bei Taste / immer", "Licht: bei Taste"],
@@ -12630,7 +12631,7 @@ var _h = {
 	"sys.off": ["Ausschalten", "sys.off"],
 	home: ["Zur Startseite", "Zur Startseite"],
 	sos: ["SOS auslösen", "SOS auslösen"]
-}, vh = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.track|\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.track|\nP5\nIsys.update|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n", yh = {
+}, xh = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.track|\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.track|\nP5\nIsys.update|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n", Sh = {
 	"nav.route": "0.7.7",
 	"map.follow": "0.7.8",
 	"nav.pause": "0.7.9",
@@ -12639,14 +12640,14 @@ var _h = {
 	"page.nav": "0.7.9",
 	"page.map": "0.7.9",
 	"page.compass": "0.7.9"
-}, bh = (e, t) => {
+}, Ch = (e, t) => {
 	let n = String(e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
 };
-function xh(e, t) {
+function wh(e, t) {
 	if (!t) return e;
-	let n = (e) => !yh[e] || bh(t, yh[e]), r = (e) => {
+	let n = (e) => !Sh[e] || Ch(t, Sh[e]), r = (e) => {
 		let t = [];
 		for (let i of e) {
 			if (i.sub) {
@@ -12667,7 +12668,7 @@ function xh(e, t) {
 	};
 	return e.map(r);
 }
-function Sh(e) {
+function Th(e) {
 	let t = [
 		[],
 		[],
@@ -12690,30 +12691,30 @@ function Sh(e) {
 				action: e < 0 ? s : s.slice(0, e),
 				label: e < 0 ? "" : s.slice(e + 1)
 			};
-			_h[i.action] || c("unbekannte Aktion " + i.action), (r ? r.sub : t[n]).push(i);
+			bh[i.action] || c("unbekannte Aktion " + i.action), (r ? r.sub : t[n]).push(i);
 		} else o === "S" ? (r && c("höchstens 2 Menü-Ebenen"), r = {
 			label: s || "Untermenü",
 			sub: []
 		}, t[n].push(r)) : o === "E" ? r = null : c("unbekannter Zeilentyp");
 	}), !t[5].length) throw Error("Das Menü der Einstellungen darf nicht leer sein.");
-	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.track|\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.track|\nP5\nIsys.update|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = Sh(vh)[6]), t;
+	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.track|\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nInav.track|\nP5\nIsys.update|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIpages|Seiten ein/aus\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = Th(xh)[6]), t;
 }
-var Ch = (e) => String(e ?? "").replace(/[\n\r|]/g, "").trim();
-function wh(e, t = 7) {
+var Eh = (e) => String(e ?? "").replace(/[\n\r|]/g, "").trim();
+function Dh(e, t = 7) {
 	let n = "";
 	return e.slice(0, t).forEach((e, t) => {
 		n += "P" + t + "\n";
 		for (let t of e) if (t.sub) {
-			n += "S" + (Ch(t.label) || "Untermenü") + "\n";
-			for (let e of t.sub) n += "I" + e.action + "|" + (Ch(e.label) || (_h[e.action][1] === e.action ? _h[e.action][0] : "")) + "\n";
+			n += "S" + (Eh(t.label) || "Untermenü") + "\n";
+			for (let e of t.sub) n += "I" + e.action + "|" + (Eh(e.label) || (bh[e.action][1] === e.action ? bh[e.action][0] : "")) + "\n";
 			n += "E\n";
-		} else n += "I" + t.action + "|" + (Ch(t.label) || (_h[t.action][1] === t.action ? _h[t.action][0] : "")) + "\n";
+		} else n += "I" + t.action + "|" + (Eh(t.label) || (bh[t.action][1] === t.action ? bh[t.action][0] : "")) + "\n";
 	}), n;
 }
-var Th = (e) => e.map((e) => e.map((e) => e.sub ? {
+var Oh = (e) => e.map((e) => e.map((e) => e.sub ? {
 	label: e.label,
 	sub: e.sub.map((e) => ({ ...e }))
-} : { ...e })), Eh = "nmphosxx", Dh = {
+} : { ...e })), kh = "nmphosxx", Ah = {
 	n: "Weiter / nächster Eintrag",
 	p: "Zurück / eine Ebene zurück",
 	m: "Menü öffnen / auswählen",
@@ -12726,22 +12727,22 @@ var Th = (e) => e.map((e) => e.map((e) => e.sub ? {
 	w: "Wegpunkt hier speichern",
 	x: "nichts"
 };
-function Oh(e, t) {
+function jh(e, t) {
 	return t ? [...e.slice(0, 6)].map((e, t) => t < 4 && !"nmphlx".includes(e) ? "x" : e).join("") : e;
 }
-var kh = (e) => typeof e == "string" && e.length === 6 ? e + "xx" : e, Ah = {
+var Mh = (e) => typeof e == "string" && e.length === 6 ? e + "xx" : e, Nh = {
 	o: "Ausschalten",
 	s: "SOS (5 s Countdown)",
 	x: "nichts"
 };
-function jh(e) {
-	return typeof e != "string" || e.length !== 6 && e.length !== 8 || [...e].some((e, t) => !(t === 4 || t === 5 ? Ah[e] : Dh[e])) ? "Tastenbelegung ungültig." : e.slice(0, 4).includes("m") ? e.slice(0, 4).includes("n") ? null : "„Weiter / nächster Eintrag“ muss auf einer Taste liegen." : "„Menü öffnen / auswählen“ muss auf einer Taste liegen.";
+function Ph(e) {
+	return typeof e != "string" || e.length !== 6 && e.length !== 8 || [...e].some((e, t) => !(t === 4 || t === 5 ? Nh[e] : Ah[e])) ? "Tastenbelegung ungültig." : e.slice(0, 4).includes("m") ? e.slice(0, 4).includes("n") ? null : "„Weiter / nächster Eintrag“ muss auf einer Taste liegen." : "„Menü öffnen / auswählen“ muss auf einer Taste liegen.";
 }
 // src/designer.js
-function Mh(e) {
+function Fh(e) {
 	return e = String(e ?? ""), e.length === 6 && [...e].sort().join("") === "012345" ? e + "6" : e.length === 7 && [...e].sort().join("") === "0123456" ? e : null;
 }
-var Nh = {
+var Ih = {
 	c: "Uhr (groß)",
 	b: "Akku",
 	t: "Ziel und Entfernung",
@@ -12752,7 +12753,7 @@ var Nh = {
 	m: "Funkmodus",
 	p: "Position (Koordinaten)",
 	e: "Umweltsensor (Temperatur, Feuchte, Druck)"
-}, Ph = {
+}, Lh = {
 	n: "Seitenname",
 	f: "Schriftzug „ThinkKira“",
 	c: "Uhrzeit",
@@ -12764,11 +12765,11 @@ var Nh = {
 	m: "Ungelesene Nachrichten (Brief)",
 	k: "Knoten online",
 	r: "Funkmodus (M/K)"
-}, Fh = "n|mgwlcB", Ih = 15;
-function Lh(e) {
-	return typeof e != "string" || e.length > Ih || e.split("|").length > 2 || [...e.replace("|", "")].some((e) => !Ph[e]) ? "Die Statuszeile ist ungültig." : null;
+}, Rh = "n|mgwlcB", zh = 15;
+function Bh(e) {
+	return typeof e != "string" || e.length > zh || e.split("|").length > 2 || [...e.replace("|", "")].some((e) => !Lh[e]) ? "Die Statuszeile ist ungültig." : null;
 }
-var Rh = 169, zh = {
+var Vh = 169, Hh = {
 	order: "0126345",
 	pages: 127,
 	start: "cbgspt",
@@ -12782,9 +12783,9 @@ var Rh = 169, zh = {
 		"Wo bist du?",
 		"Brauche Hilfe"
 	],
-	keys: Eh,
-	bar: Fh,
-	menus: Sh(vh),
+	keys: kh,
+	bar: Rh,
+	menus: Th(xh),
 	tips: [],
 	saver: {
 		timeout: 0,
@@ -12794,21 +12795,21 @@ var Rh = 169, zh = {
 		image: "",
 		logo: 1
 	}
-}, Bh = (e) => ({
+}, Uh = (e) => ({
 	timeout: Math.min(4, Math.max(0, +e?.timeout || 0)),
 	style: Math.min(5, Math.max(0, +e?.style || 0)),
 	refresh: Math.min(3, Math.max(0, e?.refresh === void 0 ? 0 : +e.refresh || 0)),
 	text: String(e?.text ?? "").replace(/[|\n\r]/g, " ").slice(0, 63),
 	image: typeof e?.image == "string" ? e.image : "",
 	logo: (+e?.logo || +(e?.logo === void 0)) & 19
-}), Vh = 2e3, Hh = (e) => ({
+}), Wh = 2e3, Gh = (e) => ({
 	title: String(e?.title ?? "").replace(/[\r\n]/g, " ").trim(),
 	text: String(e?.text ?? "").replace(/\r/g, "").trim()
 });
-function Uh(e) {
+function Kh(e) {
 	return e.map((e) => "T" + e.title + "\n" + (e.text ? e.text.split("\n").map((e) => "L" + e + "\n").join("") : "")).join("");
 }
-function Wh(e) {
+function qh(e) {
 	let t = [];
 	for (let n of e.split("\n")) n[0] === "T" ? t.push({
 		title: n.slice(1),
@@ -12816,7 +12817,7 @@ function Wh(e) {
 	}) : n[0] === "L" && t.length && (t.at(-1).text += (t.at(-1).text ? "\n" : "") + n.slice(1));
 	return t;
 }
-function Gh(e) {
+function Jh(e) {
 	if (!Array.isArray(e)) return "Die Tipps sind ungültig.";
 	if (e.length > 8) return "Höchstens 8 Tipps.";
 	for (let [t, n] of e.entries()) {
@@ -12824,25 +12825,25 @@ function Gh(e) {
 		if (n.title.length > 40) return `Die Überschrift von Tipp ${t + 1} ist zu lang (höchstens 40 Zeichen).`;
 		if (n.text.length > 300) return `Der Text von Tipp ${t + 1} ist zu lang (höchstens 300 Zeichen).`;
 	}
-	return new TextEncoder().encode(Uh(e)).length > Vh ? "Die Tipps sind zusammen zu lang. Bitte kürzen." : null;
+	return new TextEncoder().encode(Kh(e)).length > Wh ? "Die Tipps sind zusammen zu lang. Bitte kürzen." : null;
 }
-function Kh(e) {
-	let t = Uh(e.map(Hh)), n = ["tb"];
+function Yh(e) {
+	let t = Kh(e.map(Gh)), n = ["tb"];
 	for (let e = 0; e < t.length; e += 70) n.push("tl|" + t.slice(e, e + 70));
 	return n.push("te"), n;
 }
-function qh(e) {
+function Xh(e) {
 	let [t, n, r, i, a, o] = e, s = String(t ?? "").length === 6;
 	return {
-		order: Mh(t) ?? zh.order,
+		order: Fh(t) ?? Hh.order,
 		pages: n & 127 | (s ? 64 : 0),
 		start: r ?? "",
 		replies: (i ?? "").split(";").filter(Boolean),
-		keys: kh(a || "nmphosxx"),
+		keys: Mh(a || "nmphosxx"),
 		bar: o || "n|mgwlcB"
 	};
 }
-function Jh(e, t = !1, n = t) {
+function Zh(e, t = !1, n = t) {
 	let r = t ? e.order.replace("6", "") : e.order, i = (t ? e.pages & 63 : e.pages & 127) | 33;
 	return [
 		"ui",
@@ -12850,31 +12851,31 @@ function Jh(e, t = !1, n = t) {
 		String(i),
 		e.start,
 		e.replies.join(";"),
-		Oh(e.keys, n),
+		jh(e.keys, n),
 		e.bar ?? "n|mgwlcB"
 	].join("|");
 }
-function Yh(e, t = !1) {
-	let n = wh(e, t ? 6 : 7), r = ["mb"];
+function Qh(e, t = !1) {
+	let n = Dh(e, t ? 6 : 7), r = ["mb"];
 	for (let e = 0; e < n.length; e += 200) r.push("ml|" + n.slice(e, e + 200));
 	return r.push("me"), r;
 }
-var Xh = (e) => ({
+var $h = (e) => ({
 	order: e.order,
 	pages: e.pages,
 	start: e.start,
 	replies: [...e.replies],
-	keys: kh(e.keys ?? "nmphosxx"),
+	keys: Mh(e.keys ?? "nmphosxx"),
 	bar: e.bar ?? "n|mgwlcB",
-	menus: Th(e.menus ?? zh.menus),
+	menus: Oh(e.menus ?? Hh.menus),
 	tips: (e.tips ?? []).map((e) => ({
 		title: e.title,
 		text: e.text
 	})),
-	saver: Bh(e.saver ?? zh.saver)
+	saver: Uh(e.saver ?? Hh.saver)
 });
-function Zh(e) {
-	let t = Xh(e);
+function eg(e) {
+	let t = $h(e);
 	return {
 		format: "thinkkira-design",
 		version: 5,
@@ -12884,19 +12885,19 @@ function Zh(e) {
 		replies: t.replies,
 		keys: t.keys,
 		bar: t.bar,
-		menu: wh(t.menus).split("\n").filter(Boolean),
-		tips: t.tips.map(Hh),
+		menu: Dh(t.menus).split("\n").filter(Boolean),
+		tips: t.tips.map(Gh),
 		saver: t.saver
 	};
 }
-function Qh(e, t = "thinkkira-design.json") {
-	let n = JSON.stringify(Zh(e), null, 2), r = H("a", {
+function tg(e, t = "thinkkira-design.json") {
+	let n = JSON.stringify(eg(e), null, 2), r = H("a", {
 		href: URL.createObjectURL(new Blob([n], { type: "application/json" })),
 		download: t
 	});
 	r.click(), setTimeout(() => URL.revokeObjectURL(r.href), 1e3);
 }
-function $h(e) {
+function ng(e) {
 	let t;
 	try {
 		t = JSON.parse(e);
@@ -12904,22 +12905,22 @@ function $h(e) {
 		throw Error("Die Datei ist keine gültige Design-Datei (kein JSON).");
 	}
 	if (t?.format !== "thinkkira-design") throw Error("Das ist keine ThinkKira-Design-Datei.");
-	let n = Mh(t.order);
+	let n = Fh(t.order);
 	if (!n) throw Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
 	let r = String(t.order).length === 6, i = String(t.start ?? "");
-	if (i.length > 11 || [...i].some((e) => !Nh[e])) throw Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
+	if (i.length > 11 || [...i].some((e) => !Ih[e])) throw Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
 	let a = (Array.isArray(t.replies) ? t.replies : []).map((e) => String(e).replace(/[;|\n]/g, "").trim()).filter(Boolean);
-	if (!a.length || a.join(";").length > Rh) throw Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
-	let o = kh(t.keys ?? "nmphosxx"), s = jh(o);
+	if (!a.length || a.join(";").length > Vh) throw Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
+	let o = Mh(t.keys ?? "nmphosxx"), s = Ph(o);
 	if (s) throw Error(s);
-	let c = t.menu ? Sh(Array.isArray(t.menu) ? t.menu.join("\n") : t.menu) : Sh(vh), l = t.bar ?? "n|mgwlcB", u = Lh(l);
+	let c = t.menu ? Th(Array.isArray(t.menu) ? t.menu.join("\n") : t.menu) : Th(xh), l = t.bar ?? "n|mgwlcB", u = Bh(l);
 	if (u) throw Error(u);
-	let d = Array.isArray(t.tips) ? t.tips.map(Hh) : void 0;
+	let d = Array.isArray(t.tips) ? t.tips.map(Gh) : void 0;
 	if (d) {
-		let e = Gh(d);
+		let e = Jh(d);
 		if (e) throw Error(e);
 	}
-	let f = t.saver ? Bh(t.saver) : void 0;
+	let f = t.saver ? Uh(t.saver) : void 0;
 	if (f?.image && atob(f.image).length !== 5e3) throw Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
 	return {
 		order: n,
@@ -12933,7 +12934,7 @@ function $h(e) {
 		saver: f
 	};
 }
-function eg(e = ".json,application/json") {
+function rg(e = ".json,application/json") {
 	return new Promise((t) => {
 		let n = H("input", {
 			type: "file",
@@ -12943,7 +12944,7 @@ function eg(e = ".json,application/json") {
 	});
 }
 // src/main.js
-var W = zr, tg = 7, G = {
+var W = zr, ig = 7, G = {
 	device: null,
 	status: "getrennt",
 	myNodeNum: 0,
@@ -12963,20 +12964,20 @@ var W = zr, tg = 7, G = {
 	kiraPending: null,
 	page: "device",
 	dirty: !1
-}, ng;
-async function rg(e) {
-	G.wlanHost = uh(e), localStorage.setItem("tk-wlan-host", G.wlanHost);
+}, ag;
+async function og(e) {
+	G.wlanHost = ph(e), localStorage.setItem("tk-wlan-host", G.wlanHost);
 	try {
-		let e = await mh(G.wlanHost);
+		let e = await _h(G.wlanHost);
 		return G.wlanHelp = !1, e;
 	} catch (e) {
-		throw e.unreachable ? (G.wlanHelp = !0, ch(e.message + " Siehe Hinweis unten.")) : e;
+		throw e.unreachable ? (G.wlanHelp = !0, dh(e.message + " Siehe Hinweis unten.")) : e;
 	}
 }
-async function ig(e, t = null) {
+async function sg(e, t = null) {
 	try {
-		lg("verbinde …");
-		let n = e === "serial" ? t ? await Wc.createFromPort(t, 115200) : await Wc.create(115200) : e === "wlan" ? await rg(G.wlanHost) : await Kc.create();
+		fg("verbinde …");
+		let n = e === "serial" ? t ? await qc.createFromPort(t, 115200) : await qc.create(115200) : e === "wlan" ? await og(G.wlanHost) : await Yc.create();
 		G.kind = e, G.lastFrame = Date.now();
 		let r = new Uc(n);
 		G.device = r, G.transport = n, G.transportKind = {
@@ -12984,9 +12985,9 @@ async function ig(e, t = null) {
 			wlan: "WLAN",
 			ble: "Bluetooth"
 		}[e], G.config = {}, G.moduleConfig = {}, G.channels = [], G.nodes.clear(), G.kira = null, G.energy = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.boot = null, G.kiraStats = null, G.kiraStatsAsked = !1, G.wifiNets = null, G.wifi = null, G.ui = null, G.menuText = G.menuBuf = null, G.tips = G.tipsBuf = null, G.devWps = G.wpBuf = null, G.wpAsked = !1, G.mapInfo = void 0, G.mapAsked = !1, G.bootLog = G.bootLogBuf = null, r.events.onDeviceStatus.subscribe((e) => {
-			e === tg ? (G.stopWatch?.(), G.stopWatch = gh(r, J, () => Zg("0.7.7"), () => {
-				G.device === r && (ag(r, n), sg("Verbindung verloren (Gerät neu gestartet?)"));
-			}), lg("verbunden"), J(`time|${Math.floor(Date.now() / 1e3)}`), J("get"), J("ui"), J("mg"), J("tg")) : e === 2 && G.device === r && !G.closing ? (ag(r, n), sg("Verbindung verloren")) : e === 6 && lg("lese Einstellungen …");
+			e === ig ? (G.stopWatch?.(), G.stopWatch = yh(r, J, () => e_("0.7.7"), () => {
+				G.device === r && (cg(r, n), ug("Verbindung verloren (Gerät neu gestartet?)"));
+			}), fg("verbunden"), J(`time|${Math.floor(Date.now() / 1e3)}`), J("get"), J("ui"), J("mg"), J("tg")) : e === 2 && G.device === r && !G.closing ? (cg(r, n), ug("Verbindung verloren")) : e === 6 && fg("lese Einstellungen …");
 		}), r.events.onMyNodeInfo.subscribe((e) => G.myNodeNum = e.myNodeNum), r.events.onDeviceMetadataPacket.subscribe((e) => {
 			G.metadata = e.data, $();
 		}), r.events.onConfigPacket.subscribe((e) => {
@@ -12997,7 +12998,7 @@ async function ig(e, t = null) {
 			G.channels[e.index] = e, K();
 		}), r.events.onNodeInfoPacket.subscribe((e) => {
 			G.nodes.set(e.num, e), K();
-		}), r.events.onMeshPacket.subscribe(Lg), G.diag = {
+		}), r.events.onMeshPacket.subscribe(Bg), G.diag = {
 			frames: 0,
 			packets: 0,
 			kira: 0,
@@ -13011,51 +13012,51 @@ async function ig(e, t = null) {
 				...e.data,
 				from: e.from
 			}), K();
-		}), await r.configure(), lg("verbunden");
+		}), await r.configure(), fg("verbunden");
 	} catch (e) {
-		console.error(e), G.device && await ag(G.device, G.transport), sg("Fehler: " + lh(e));
+		console.error(e), G.device && await cg(G.device, G.transport), ug("Fehler: " + fh(e));
 	}
 }
-async function ag(e, t) {
+async function cg(e, t) {
 	try {
 		e?.complete?.();
 	} catch {}
 	try {
-		await hh(e?.transport?.toDevice?.close());
+		await vh(e?.transport?.toDevice?.close());
 	} catch {}
 	try {
-		await hh(t?.disconnect());
+		await vh(t?.disconnect());
 	} catch {}
 }
-async function og(e) {
+async function lg(e) {
 	let t = Date.now();
 	for (; Date.now() - t < 15e3;) {
 		if (G.device !== e) return;
 		if (J("get"), await new Promise((e) => setTimeout(e, 2e3)), G.device === e && Date.now() - G.lastFrame > 6e3) {
-			await ag(e, G.transport), sg("Gerät startet neu. Verbindung getrennt. Bitte danach neu verbinden.");
+			await cg(e, G.transport), ug("Gerät startet neu. Verbindung getrennt. Bitte danach neu verbinden.");
 			return;
 		}
 	}
 }
-function sg(e) {
-	G.stopWatch?.(), G.stopWatch = null, G.device = null, G.transport = null, G.dirty = !1, G.kira = null, G.energy = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.kiraStats = null, G.wifiNets = null, G.wifiScanning = !1, G.ui = null, G.menuText = G.menuBuf = null, G.tips = G.tipsBuf = null, lg(e);
+function ug(e) {
+	G.stopWatch?.(), G.stopWatch = null, G.device = null, G.transport = null, G.dirty = !1, G.kira = null, G.energy = null, G.sos = null, G.alarms = null, G.alarmsDraft = null, G.kiraStats = null, G.wifiNets = null, G.wifiScanning = !1, G.ui = null, G.menuText = G.menuBuf = null, G.tips = G.tipsBuf = null, fg(e);
 }
-async function cg() {
-	G.device && (!G.dirty || confirm("Es gibt ungespeicherte Änderungen. Trotzdem trennen und verwerfen?")) && (G.closing = !0, lg("trenne …"), await ag(G.device, G.transport), G.closing = !1, sg("getrennt – das Gerät kann jetzt abgezogen werden"));
+async function dg() {
+	G.device && (!G.dirty || confirm("Es gibt ungespeicherte Änderungen. Trotzdem trennen und verwerfen?")) && (G.closing = !0, fg("trenne …"), await cg(G.device, G.transport), G.closing = !1, ug("getrennt – das Gerät kann jetzt abgezogen werden"));
 }
 window.addEventListener("beforeunload", (e) => {
 	G.device && G.dirty && e.preventDefault();
 }), window.addEventListener("pagehide", () => {
-	G.device && ag(G.device, G.transport);
+	G.device && cg(G.device, G.transport);
 });
-function lg(e) {
+function fg(e) {
 	G.status = e, $();
 }
-var ug;
+var pg;
 function K() {
-	clearTimeout(ug), ug = setTimeout($, 150);
+	clearTimeout(pg), pg = setTimeout($, 150);
 }
-async function dg(e) {
+async function mg(e) {
 	let t = G.device;
 	if (!t) return Q("Bitte zuerst das Gerät verbinden.", !0);
 	let n = document.activeElement?.tagName === "BUTTON" ? document.activeElement : null, r = n?.innerHTML;
@@ -13068,26 +13069,26 @@ async function dg(e) {
 		r(t.beginEditSettings?.()), r(e(t)), r(t.commitEditSettings());
 		let i = Date.now();
 		for (; t.queue?.queue?.some((e) => !e.sent);) {
-			if (Date.now() - i > 15e3) throw ch("Das Gerät nimmt keine Daten an.");
+			if (Date.now() - i > 15e3) throw dh("Das Gerät nimmt keine Daten an.");
 			await new Promise((e) => setTimeout(e, 100));
 		}
-		Q("Gespeichert und ans Gerät übertragen. Es übernimmt die Einstellungen (startet ggf. neu)."), G.dirty = !1, og(t), n && (n.replaceChildren(Vg("fa-check"), "Gespeichert"), n.classList.add("btn-success"));
+		Q("Gespeichert und ans Gerät übertragen. Es übernimmt die Einstellungen (startet ggf. neu)."), G.dirty = !1, lg(t), n && (n.replaceChildren(Wg("fa-check"), "Gespeichert"), n.classList.add("btn-success"));
 	} catch (e) {
-		console.error(e), Q("Fehler beim Speichern: " + lh(e), !0), n && n.replaceChildren(Vg("fa-exclamation-triangle"), "Fehler");
+		console.error(e), Q("Fehler beim Speichern: " + fh(e), !0), n && n.replaceChildren(Wg("fa-exclamation-triangle"), "Fehler");
 	} finally {
 		n && setTimeout(() => {
 			n.disabled = !1, n.classList.remove("btn-success"), n.innerHTML = r;
 		}, 3e3);
 	}
 }
-var fg = (e) => dg((t) => t.setConfig(R(W.Config.ConfigSchema, { payloadVariant: {
+var hg = (e) => mg((t) => t.setConfig(R(W.Config.ConfigSchema, { payloadVariant: {
 	case: e,
 	value: G.config[e]
-} }))), pg = (e) => dg((t) => t.setModuleConfig(R(W.ModuleConfig.ModuleConfigSchema, { payloadVariant: {
+} }))), gg = (e) => mg((t) => t.setModuleConfig(R(W.ModuleConfig.ModuleConfigSchema, { payloadVariant: {
 	case: e,
 	value: G.moduleConfig[e]
 } })));
-function mg() {
+function _g() {
 	let e = {
 		thinkkira: 1,
 		created: (/* @__PURE__ */ new Date()).toISOString(),
@@ -13096,37 +13097,37 @@ function mg() {
 		channels: [],
 		owner: null
 	};
-	for (let [t, n] of Object.entries(G.config)) e.config[t] = Wp(W.Config.ConfigSchema, R(W.Config.ConfigSchema, { payloadVariant: {
+	for (let [t, n] of Object.entries(G.config)) e.config[t] = qp(W.Config.ConfigSchema, R(W.Config.ConfigSchema, { payloadVariant: {
 		case: t,
 		value: n
 	} }));
-	for (let [t, n] of Object.entries(G.moduleConfig)) e.moduleConfig[t] = Wp(W.ModuleConfig.ModuleConfigSchema, R(W.ModuleConfig.ModuleConfigSchema, { payloadVariant: {
+	for (let [t, n] of Object.entries(G.moduleConfig)) e.moduleConfig[t] = qp(W.ModuleConfig.ModuleConfigSchema, R(W.ModuleConfig.ModuleConfigSchema, { payloadVariant: {
 		case: t,
 		value: n
 	} }));
-	for (let t of G.channels) t && e.channels.push(Wp(W.Channel.ChannelSchema, t));
+	for (let t of G.channels) t && e.channels.push(qp(W.Channel.ChannelSchema, t));
 	let t = G.nodes.get(G.myNodeNum);
-	return t?.user && (e.owner = Wp(W.Mesh.UserSchema, t.user)), e;
+	return t?.user && (e.owner = qp(W.Mesh.UserSchema, t.user)), e;
 }
-function hg() {
-	let e = new Blob([JSON.stringify(mg(), null, 2)], { type: "application/json" });
+function vg() {
+	let e = new Blob([JSON.stringify(_g(), null, 2)], { type: "application/json" });
 	H("a", {
 		href: URL.createObjectURL(e),
 		download: `thinkkira-backup-${(/* @__PURE__ */ new Date()).toISOString().slice(0, 10)}.json`
 	}).click();
 }
-async function gg(e) {
+async function yg(e) {
 	let t = JSON.parse(await e.text());
 	if (!t.config) return Q("Keine gültige Sicherung", !0);
-	await dg((e) => {
+	await mg((e) => {
 		let n = [];
-		for (let r of Object.values(t.config)) n.push(e.setConfig(ym(W.Config.ConfigSchema, r)));
-		for (let r of Object.values(t.moduleConfig ?? {})) n.push(e.setModuleConfig(ym(W.ModuleConfig.ModuleConfigSchema, r)));
-		for (let r of t.channels ?? []) n.push(e.setChannel(ym(W.Channel.ChannelSchema, r)));
-		return t.owner && n.push(e.setOwner(ym(W.Mesh.UserSchema, t.owner))), Promise.all(n);
+		for (let r of Object.values(t.config)) n.push(e.setConfig(Sm(W.Config.ConfigSchema, r)));
+		for (let r of Object.values(t.moduleConfig ?? {})) n.push(e.setModuleConfig(Sm(W.ModuleConfig.ModuleConfigSchema, r)));
+		for (let r of t.channels ?? []) n.push(e.setChannel(Sm(W.Channel.ChannelSchema, r)));
+		return t.owner && n.push(e.setOwner(Sm(W.Mesh.UserSchema, t.owner))), Promise.all(n);
 	});
 }
-function _g(e) {
+function bg(e) {
 	return [...new DOMParser().parseFromString(e, "application/xml").querySelectorAll("wpt")].map((e) => ({
 		lat: parseFloat(e.getAttribute("lat")),
 		lon: parseFloat(e.getAttribute("lon")),
@@ -13134,7 +13135,7 @@ function _g(e) {
 		description: e.querySelector("desc")?.textContent ?? ""
 	}));
 }
-function vg(e) {
+function xg(e) {
 	let t = (e) => String(e).replace(/[<>&"]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
@@ -13143,7 +13144,7 @@ function vg(e) {
 	})[e]);
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n${e.map((e) => `  <wpt lat="${(e.latitudeI * 1e-7).toFixed(7)}" lon="${(e.longitudeI * 1e-7).toFixed(7)}"><name>${t(e.name)}</name><desc>${t(e.description ?? "")}</desc></wpt>`).join("\n")}\n</gpx>\n`;
 }
-var yg = [{
+var Sg = [{
 	name: "potsdam-ludwigsfelde",
 	title: "Potsdam – Ludwigsfelde",
 	kind: "region",
@@ -13154,20 +13155,20 @@ var yg = [{
 		13.32
 	]
 }];
-function bg() {
-	G.mapList === void 0 && (G.mapList = null, fetch(Eg() + "?maps=1").then((e) => e.ok ? e.json() : Promise.reject()).then((e) => {
+function Cg() {
+	G.mapList === void 0 && (G.mapList = null, fetch(kg() + "?maps=1").then((e) => e.ok ? e.json() : Promise.reject()).then((e) => {
 		G.mapList = Array.isArray(e.maps) && e.maps.length ? e.maps : null, K();
 	}).catch(() => {}));
 }
-function xg(e) {
+function wg(e) {
 	let t = G.nodes.get(G.myNodeNum)?.position;
 	if (!t?.latitudeI) return null;
 	let n = t.latitudeI * 1e-7, r = t.longitudeI * 1e-7, i = e.filter((e) => n >= e.bbox[0] && n <= e.bbox[2] && r >= e.bbox[1] && r <= e.bbox[3]);
 	return i.sort((e, t) => (e.kind !== "region") - (t.kind !== "region") || (e.bbox[2] - e.bbox[0]) * (e.bbox[3] - e.bbox[1]) - (t.bbox[2] - t.bbox[0]) * (t.bbox[3] - t.bbox[1])), i[0] ?? null;
 }
-function Sg() {
-	bg();
-	let e = G.mapList || yg, t = xg(e);
+function Tg() {
+	Cg();
+	let e = G.mapList || Sg, t = wg(e);
 	G.mapPick && e.some((e) => e.name === G.mapPick) || (G.mapPick = (t ?? e[0]).name);
 	let n = H("select", {
 		class: "form-select form-select-sm mb-2",
@@ -13182,16 +13183,16 @@ function Sg() {
 	}
 	return n.value = G.mapPick, H("div", {}, n, t ? H("div", { class: "small text-muted mb-2" }, "📍 = passt zur aktuellen Position des Geräts") : null);
 }
-var Cg = null;
-function wg(e, t, n = () => !0) {
+var Eg = null;
+function Dg(e, t, n = () => !0) {
 	return new Promise((r, i) => {
-		Cg = {
+		Eg = {
 			resolve: (e) => n(e) && r(e),
 			reject: i
 		}, setTimeout(() => i(Error(t)), e);
-	}).finally(() => Cg = null);
+	}).finally(() => Eg = null);
 }
-async function Tg(e) {
+async function Og(e) {
 	let t = G.device, n = t.queue, r = Date.now();
 	for (; n?.lock && Date.now() - r < 15e3;) await new Promise((e) => setTimeout(e, 20));
 	n && (n.lock = !0);
@@ -13204,7 +13205,7 @@ async function Tg(e) {
 					case: "decoded",
 					value: {
 						payload: new TextEncoder().encode(t),
-						portnum: Fg
+						portnum: Rg
 					}
 				},
 				from: G.myNodeNum,
@@ -13212,7 +13213,7 @@ async function Tg(e) {
 				id: Math.floor(Math.random() * 0x7fffffff) + 1,
 				wantAck: !1
 			});
-			await i.write(sp(W.Mesh.ToRadioSchema, R(W.Mesh.ToRadioSchema, { payloadVariant: {
+			await i.write(up(W.Mesh.ToRadioSchema, R(W.Mesh.ToRadioSchema, { payloadVariant: {
 				case: "packet",
 				value: e
 			} })));
@@ -13221,17 +13222,17 @@ async function Tg(e) {
 		i?.releaseLock(), n && (n.lock = !1, n.queue?.some((e) => !e.sent) && n.processQueue(t.transport.toDevice).catch((e) => console.warn(e)));
 	}
 }
-var Eg = () => ng?.dataset.firmware || "/_scripts/php/keylink/thinkkira/firmware.php", Dg = [], Og = 0;
+var kg = () => ag?.dataset.firmware || "/_scripts/php/keylink/thinkkira/firmware.php", Ag = [], jg = 0;
 function q(...e) {
-	Dg.push(((Date.now() - Og) / 1e3).toFixed(1) + " s  " + e.join(" ")), Dg.length > 300 && Dg.splice(1, 1);
+	Ag.push(((Date.now() - jg) / 1e3).toFixed(1) + " s  " + e.join(" ")), Ag.length > 300 && Ag.splice(1, 1);
 }
-function kg() {
+function Mg() {
 	let e = G.diag;
 	return e ? `Empfangen: ${e.frames} Datenblöcke, ${e.packets} Pakete, ${e.kira} ThinkKira-Antworten (zuletzt: ${e.lastKira ?? "–"})` + (e.logs.length ? "\nGeräte-Log:\n" + e.logs.join("\n") : "") : "keine Diagnose";
 }
-async function Ag() {
-	let e = wg(4e3, "keine Quittung", (e) => typeof e == "object");
-	await Tg(["mapq"]);
+async function Ng() {
+	let e = Dg(4e3, "keine Quittung", (e) => typeof e == "object");
+	await Og(["mapq"]);
 	try {
 		let t = await e;
 		return typeof t == "object" ? t : {
@@ -13243,15 +13244,15 @@ async function Ag() {
 		return null;
 	}
 }
-async function jg(e, t) {
+async function Pg(e, t) {
 	if (!G.device) return Q("Bitte zuerst das Gerät verbinden.", !0);
 	if (G.status !== "verbunden") return Q("Das Gerät verbindet sich noch. Bitte warten, bis oben „verbunden“ steht.", !0);
 	if (!G.kira) {
-		await Tg(["get"]).catch(() => {});
+		await Og(["get"]).catch(() => {});
 		for (let e = 0; e < 25 && !G.kira; e++) await new Promise((e) => setTimeout(e, 200));
 		if (!G.kira) {
 			let e = G.device.queue;
-			return G.mapLogText = `ThinkKira antwortet nicht (get). Status ${G.status}, über ${G.transportKind ?? "?"}, Warteschlange ${e?.queue?.length ?? "?"}, gesperrt ${e?.lock ?? "?"}\n${kg()}`, $(), Q("ThinkKira im Gerät antwortet nicht. Bitte Gerät neu starten (Taste lang drücken oder USB kurz trennen), neu verbinden und 10 Sekunden warten.", !0);
+			return G.mapLogText = `ThinkKira antwortet nicht (get). Status ${G.status}, über ${G.transportKind ?? "?"}, Warteschlange ${e?.queue?.length ?? "?"}, gesperrt ${e?.lock ?? "?"}\n${Mg()}`, $(), Q("ThinkKira im Gerät antwortet nicht. Bitte Gerät neu starten (Taste lang drücken oder USB kurz trennen), neu verbinden und 10 Sekunden warten.", !0);
 		}
 	}
 	if (e.length < 40 || new TextDecoder().decode(e.subarray(0, 4)) !== "TKM1") return Q("Das ist keine ThinkKira-Kartendatei (.tkm).", !0);
@@ -13262,14 +13263,14 @@ async function jg(e, t) {
 		sent: 0,
 		label: t,
 		cancel: !1
-	}, G.mapLogText = null, Dg.length = 0, Og = Date.now(), q("Start", t, e.length, "Byte, Gerät", G.kira?.version ?? "?", "über", G.transportKind ?? "?", "Warteschlange", G.device.queue?.queue?.length ?? "?", "gesperrt", G.device.queue?.lock ?? "?"), $();
+	}, G.mapLogText = null, Ag.length = 0, jg = Date.now(), q("Start", t, e.length, "Byte, Gerät", G.kira?.version ?? "?", "über", G.transportKind ?? "?", "Warteschlange", G.device.queue?.queue?.length ?? "?", "gesperrt", G.device.queue?.lock ?? "?"), $();
 	let r = (e) => Math.round(e / 1024);
 	try {
-		let n = 0, i = await Ag();
+		let n = 0, i = await Ng();
 		if (q("Stand im Gerät:", i ? `${i.got}/${i.expected} läuft=${i.up} ${i.diag ?? ""}` : "keine Antwort"), i?.up && i.expected === e.length && i.got > 0 && i.got < e.length && G.mapResume === t) n = i.got, q("Setze fort bei", n);
 		else for (let t = 0;; t++) {
-			let n = wg(1e4, "Das Gerät antwortet nicht auf den Kartenstart. Bitte Gerät neu starten und erneut verbinden.", (e) => e === "ready");
-			await Tg(["mapb|" + e.length]);
+			let n = Dg(1e4, "Das Gerät antwortet nicht auf den Kartenstart. Bitte Gerät neu starten und erneut verbinden.", (e) => e === "ready");
+			await Og(["mapb|" + e.length]);
 			try {
 				await n, q("Gerät bereit");
 				break;
@@ -13280,20 +13281,20 @@ async function jg(e, t) {
 		G.mapResume = t;
 		let a = 0;
 		for (; n < e.length;) {
-			if (G.mapUp.cancel) throw ch("Abgebrochen.");
+			if (G.mapUp.cancel) throw dh("Abgebrochen.");
 			let t = "";
 			for (let r of e.subarray(n, n + 162)) t += String.fromCharCode(r);
-			let i = wg(2500, "keine Quittung", (e) => typeof e == "number" && e > n);
-			await Tg(["mapd|" + n + "|" + btoa(t)]);
+			let i = Dg(2500, "keine Quittung", (e) => typeof e == "number" && e > n);
+			await Og(["mapd|" + n + "|" + btoa(t)]);
 			let o;
 			try {
 				o = await i;
 			} catch (t) {
 				if (q("keine Quittung bei", n, "Versuch", a + 1), t.message !== "keine Quittung") throw t;
-				if (++a > 36) throw ch(`Das Gerät quittiert seit 90 Sekunden nicht mehr (bei ${r(n)} von ${r(e.length)} KB). Gerät neu starten, neu verbinden und nochmal „Karte laden“ drücken – die Übertragung macht dann an dieser Stelle weiter.`);
+				if (++a > 36) throw dh(`Das Gerät quittiert seit 90 Sekunden nicht mehr (bei ${r(n)} von ${r(e.length)} KB). Gerät neu starten, neu verbinden und nochmal „Karte laden“ drücken – die Übertragung macht dann an dieser Stelle weiter.`);
 				if (a % 3 == 0) {
-					let e = await Ag();
-					if (q("Stand im Gerät:", e ? `${e.got}/${e.expected} läuft=${e.up} ${e.diag ?? ""}` : "keine Antwort"), e && !e.up) throw ch("Das Gerät hat den Kartenempfang abgebrochen. Bitte nochmal „Karte laden“ drücken.");
+					let e = await Ng();
+					if (q("Stand im Gerät:", e ? `${e.got}/${e.expected} läuft=${e.up} ${e.diag ?? ""}` : "keine Antwort"), e && !e.up) throw dh("Das Gerät hat den Kartenempfang abgebrochen. Bitte nochmal „Karte laden“ drücken.");
 					e && (n = e.got);
 				}
 				continue;
@@ -13303,8 +13304,8 @@ async function jg(e, t) {
 		q("alle Daten übertragen");
 		let o = !1;
 		for (let e = 0; e < 4 && !o; e++) {
-			let t = wg(15e3, "Das Gerät hat das Ende nicht bestätigt.", (e) => e === "ok");
-			await Tg(["mape"]);
+			let t = Dg(15e3, "Das Gerät hat das Ende nicht bestätigt.", (e) => e === "ok");
+			await Og(["mape"]);
 			try {
 				await t, o = !0;
 			} catch (t) {
@@ -13312,22 +13313,22 @@ async function jg(e, t) {
 			}
 		}
 		if (!o) {
-			let t = await Ag();
+			let t = await Ng();
 			q("Stand nach Abschluss:", t ? `${t.got}/${t.expected} läuft=${t.up} ${t.diag ?? ""}` : "keine Antwort"), o = !!t && !t.up && t.got === e.length && t.expected === e.length;
 		}
-		if (G.mapResume = null, J("mapi"), !o) throw ch("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Meist ist die Karte trotzdem fertig: Gerät trennen, neu verbinden und unter „Offline-Karte“ nachsehen.");
+		if (G.mapResume = null, J("mapi"), !o) throw dh("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Meist ist die Karte trotzdem fertig: Gerät trennen, neu verbinden und unter „Offline-Karte“ nachsehen.");
 		q("fertig"), Q("Karte „" + t + "“ übertragen (" + r(e.length) + " KB).");
 	} catch (e) {
-		q("Fehler:", e.message), q(kg()), G.mapLogText = Dg.join("\n"), Q("Karte: " + lh(e), !0);
+		q("Fehler:", e.message), q(Mg()), G.mapLogText = Ag.join("\n"), Q("Karte: " + fh(e), !0);
 	} finally {
 		G.mapUp = null, $();
 	}
 }
-function Mg(e) {
+function Fg(e) {
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>ThinkKira Track</name><trkseg>\n${e.map(([e, t, n]) => `    <trkpt lat="${(e * 1e-7).toFixed(7)}" lon="${(t * 1e-7).toFixed(7)}">${n ? `<time>${(/* @__PURE__ */ new Date(n * 1e3)).toISOString()}</time>` : ""}</trkpt>`).join("\n")}\n</trkseg></trk>\n</gpx>\n`;
 }
-var Ng = (e) => String(e).replace(/[|\n\r]/g, " ").trim().slice(0, 19) || "WP";
-async function Pg(e) {
+var Ig = (e) => String(e).replace(/[|\n\r]/g, " ").trim().slice(0, 19) || "WP";
+async function Lg(e) {
 	let t = R(W.Mesh.WaypointSchema, {
 		id: Math.floor(Math.random() * 0x7fffffff),
 		name: e.name.slice(0, 29),
@@ -13342,10 +13343,10 @@ async function Pg(e) {
 		from: G.myNodeNum
 	});
 }
-var Fg = 287, Ig;
-function Lg(e) {
+var Rg = 287, zg;
+function Bg(e) {
 	let t = e?.payloadVariant?.case === "decoded" ? e.payloadVariant.value : null;
-	if (!t || t.portnum !== Fg) return;
+	if (!t || t.portnum !== Rg) return;
 	let n = new TextDecoder().decode(t.payload);
 	G.diag && (G.diag.kira++, G.diag.lastKira = n.slice(0, 30));
 	let [r, i, a, ...o] = n.split("|");
@@ -13359,7 +13360,7 @@ function Lg(e) {
 		return;
 	}
 	if (r === "A") {
-		G.alarms = t_(n.slice(2)), K();
+		G.alarms = i_(n.slice(2)), K();
 		return;
 	}
 	if (r === "E") {
@@ -13405,7 +13406,7 @@ function Lg(e) {
 		G.kira = {
 			mode: i,
 			version: a
-		}, Zg("0.7.2") && !G.bootLog && J("bl"), K();
+		}, e_("0.7.2") && !G.bootLog && J("bl"), K();
 		return;
 	}
 	if (r === "k") {
@@ -13413,7 +13414,7 @@ function Lg(e) {
 			size: +a,
 			level: +o[0],
 			bbox: o.slice(1, 5).map((e) => e * 1e-7)
-		} : i === "none" ? G.mapInfo = !1 : i === "ready" ? Cg?.resolve("ready") : i === "ok" ? (Cg?.resolve("ok"), J("mapi")) : i === "a" && Cg?.resolve(o.length >= 2 ? {
+		} : i === "none" ? G.mapInfo = !1 : i === "ready" ? Eg?.resolve("ready") : i === "ok" ? (Eg?.resolve("ok"), J("mapi")) : i === "a" && Eg?.resolve(o.length >= 2 ? {
 			got: +a,
 			expected: +o[0],
 			up: o[1] === "1",
@@ -13441,7 +13442,7 @@ function Lg(e) {
 		if (e.startsWith("end|")) {
 			let e = (G.trackBuf ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number));
 			if (G.trackBuf = null, !e.length) return Q("Der Track im Gerät ist leer.", !0);
-			let t = new Blob([Mg(e)], { type: "application/gpx+xml" });
+			let t = new Blob([Fg(e)], { type: "application/gpx+xml" });
 			H("a", {
 				href: URL.createObjectURL(t),
 				download: "thinkkira-track.gpx"
@@ -13470,11 +13471,11 @@ function Lg(e) {
 	}
 	if (r === "T") {
 		let e = n.slice(2);
-		e === "end" ? (G.tips = Wh(G.tipsBuf ?? ""), G.tipsBuf = "", K()) : /^ok\|\d+$/.test(e) ? (Q(+e.slice(3) ? `${e.slice(3)} Tipps gespeichert.` : "Keine Tipps mehr im Gerät."), J("tg")) : G.tipsBuf = (G.tipsBuf ?? "") + e;
+		e === "end" ? (G.tips = qh(G.tipsBuf ?? ""), G.tipsBuf = "", K()) : /^ok\|\d+$/.test(e) ? (Q(+e.slice(3) ? `${e.slice(3)} Tipps gespeichert.` : "Keine Tipps mehr im Gerät."), J("tg")) : G.tipsBuf = (G.tipsBuf ?? "") + e;
 		return;
 	}
 	if (r === "u") {
-		G.ui = qh([
+		G.ui = Xh([
 			i,
 			a,
 			...o
@@ -13524,7 +13525,7 @@ function Lg(e) {
 			counters: null,
 			heard: [],
 			range: []
-		}, G.kiraStats.range.unshift(e), $(), Q("Antwort von " + Rg(a) + ": " + e.rssiUs + " dBm"));
+		}, G.kiraStats.range.unshift(e), $(), Q("Antwort von " + Vg(a) + ": " + e.rssiUs + " dBm"));
 		return;
 	}
 	if (r === "s" && i === "end") {
@@ -13532,12 +13533,12 @@ function Lg(e) {
 		return;
 	}
 	if (r === "err") {
-		i.startsWith("Karte") && (q("Gerät meldet:", i), Cg?.reject(Error(i))), Q("Gerät meldet: " + i, !0);
+		i.startsWith("Karte") && (q("Gerät meldet:", i), Eg?.reject(Error(i))), Q("Gerät meldet: " + i, !0);
 		return;
 	}
 	if (r !== "w") return;
 	if (i === "end") {
-		clearTimeout(Ig), G.wifiScanning = !1, G.wifiNets.sort((e, t) => t.rssi - e.rssi), $(), a === "-1" ? Q("Diese Firmware kann keine WLAN-Suche.", !0) : Q(G.wifiNets.length ? G.wifiNets.length + " WLAN-Netze gefunden. Bitte unten auswählen." : "Keine WLAN-Netze gefunden.");
+		clearTimeout(zg), G.wifiScanning = !1, G.wifiNets.sort((e, t) => t.rssi - e.rssi), $(), a === "-1" ? Q("Diese Firmware kann keine WLAN-Suche.", !0) : Q(G.wifiNets.length ? G.wifiNets.length + " WLAN-Netze gefunden. Bitte unten auswählen." : "Keine WLAN-Netze gefunden.");
 		return;
 	}
 	let s = o.join("|");
@@ -13550,29 +13551,29 @@ function Lg(e) {
 async function J(e) {
 	if (!G.device) return !1;
 	try {
-		return await G.device.sendPacket(new TextEncoder().encode(e), Fg, "self", 0, !1, !1), !0;
+		return await G.device.sendPacket(new TextEncoder().encode(e), Rg, "self", 0, !1, !1), !0;
 	} catch (e) {
 		return console.error(e), !1;
 	}
 }
-function Rg(e) {
+function Vg(e) {
 	let t = G.nodes.get(parseInt(e, 16));
 	return t?.user?.shortName || t?.user?.longName || "!" + e;
 }
-async function zg() {
+async function Hg() {
 	if (G.device && !G.wifiScanning) {
 		G.wifiScanning = !0, G.wifiNets = [], $();
 		try {
-			await G.device.sendPacket(new TextEncoder().encode("wifiscan"), Fg, "self", 0, !1, !1);
+			await G.device.sendPacket(new TextEncoder().encode("wifiscan"), Rg, "self", 0, !1, !1);
 		} catch (e) {
 			console.error(e);
 		}
-		clearTimeout(Ig), Ig = setTimeout(() => {
+		clearTimeout(zg), zg = setTimeout(() => {
 			G.wifiScanning && (G.wifiScanning = !1, $(), Q("Das Gerät antwortet nicht auf die WLAN-Suche. Bitte zuerst die neueste ThinkKira-Firmware über den Loader aufspielen.", !0));
 		}, 12e3);
 	}
 }
-function Bg(e, t) {
+function Ug(e, t) {
 	let n = "tk-ssid", r = "__manuell__", i = e() ?? "", a = G.wifiNets ?? [], o = H("select", {
 		id: n,
 		class: "form-select form-select-sm"
@@ -13596,18 +13597,18 @@ function Bg(e, t) {
 	let c = H("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
-		onclick: zg
-	}, G.wifiScanning ? H("span", { class: "spinner-border spinner-border-sm me-1" }) : Vg("fa-search"), G.wifiScanning ? "Suche …" : "Netze suchen");
+		onclick: Hg
+	}, G.wifiScanning ? H("span", { class: "spinner-border spinner-border-sm me-1" }) : Wg("fa-search"), G.wifiScanning ? "Suche …" : "Netze suchen");
 	return (G.wifiScanning || !G.device) && (c.disabled = !0), {
 		input: H("div", {}, H("div", { class: "input-group input-group-sm" }, o, c), s),
 		id: n
 	};
 }
-var Vg = (e) => H("i", { class: "fas " + e + " me-1" }), Y = (e, t, n = "primary", r) => H("button", {
+var Wg = (e) => H("i", { class: "fas " + e + " me-1" }), Y = (e, t, n = "primary", r) => H("button", {
 	type: "button",
 	class: "btn btn-sm btn-" + n + " me-2 mt-2",
 	onclick: t
-}, r ? Vg(r) : null, e), X = (...e) => H("div", { class: "row g-3 mb-3" }, ...e.filter(Boolean).map((e) => H("div", { class: "col-lg-6" }, e))), Z = (e) => H("div", { class: "form-text mb-2" }, e), Hg = [
+}, r ? Wg(r) : null, e), X = (...e) => H("div", { class: "row g-3 mb-3" }, ...e.filter(Boolean).map((e) => H("div", { class: "col-lg-6" }, e))), Z = (e) => H("div", { class: "form-text mb-2" }, e), Gg = [
 	{
 		id: "device",
 		title: "Gerät",
@@ -13679,32 +13680,32 @@ var Vg = (e) => H("i", { class: "fas " + e + " me-1" }), Y = (e, t, n = "primary
 		ic: "fa-cog"
 	}
 ];
-function Ug() {
+function Kg() {
 	let e = G.metadata, t = G.nodes.get(G.myNodeNum), n = (e, t) => H("div", { class: "col-6 col-md-3" }, H("div", { class: "small text-muted" }, e), H("div", { class: "fw-bold" }, t));
 	return H("div", { class: "row g-2 mb-3" }, n("Name", t?.user?.longName ?? "–"), n("Knoten-Nr.", G.myNodeNum ? "!" + G.myNodeNum.toString(16).padStart(8, "0") : "–"), n("Firmware", e?.firmwareVersion ?? "–"), n("Knoten bekannt", String(G.nodes.size)));
 }
-function Wg() {
+function qg() {
 	let e = G.nodes.get(G.myNodeNum), t = null;
 	if (e?.user) {
-		let n = Gu(W.Mesh.UserSchema, e.user);
-		t = U("Name", sh(W.Mesh.UserSchema, n, { skip: [
+		let n = Ju(W.Mesh.UserSchema, e.user);
+		t = U("Name", uh(W.Mesh.UserSchema, n, { skip: [
 			"id",
 			"macaddr",
 			"hwModel",
 			"publicKey",
 			"role"
-		] }), Y("Name speichern", () => dg((e) => e.setOwner(n)), "primary", "fa-save"));
+		] }), Y("Name speichern", () => mg((e) => e.setOwner(n)), "primary", "fa-save"));
 	}
-	let n = G.config.device ? U("Geräte-Einstellungen", sh(W.Config.Config_DeviceConfigSchema, G.config.device), Y("Speichern", () => fg("device"), "primary", "fa-save")) : null;
+	let n = G.config.device ? U("Geräte-Einstellungen", uh(W.Config.Config_DeviceConfigSchema, G.config.device), Y("Speichern", () => hg("device"), "primary", "fa-save")) : null;
 	return X(t, n);
 }
-function Gg(e) {
+function Jg(e) {
 	let t = G.config[e];
 	if (!t) return H("div", { class: "alert alert-warning" }, "Noch nicht vom Gerät geladen.");
 	let n = W.Config.ConfigSchema.fields.find((t) => t.localName === e).message;
-	return X(U(Jm[e] ?? e, e === "lora" ? Z("Für Deutschland: Region EU_868. Der eigene ThinkKira-Funkmodus kommt mit Firmware-Phase 2.") : null, e === "network" ? Z("„Netze suchen“ lässt das Gerät die WLAN-Netze in der Nähe suchen (dauert ein paar Sekunden). Ist WLAN an, ist Bluetooth aus.") : null, e === "network" && G.wifi ? Kg() : null, sh(n, t, e === "network" ? { custom: { wifiSsid: Bg } } : {}), Y("Speichern", () => fg(e), "primary", "fa-save")));
+	return X(U(Zm[e] ?? e, e === "lora" ? Z("Für Deutschland: Region EU_868. Der eigene ThinkKira-Funkmodus kommt mit Firmware-Phase 2.") : null, e === "network" ? Z("„Netze suchen“ lässt das Gerät die WLAN-Netze in der Nähe suchen (dauert ein paar Sekunden). Ist WLAN an, ist Bluetooth aus.") : null, e === "network" && G.wifi ? Yg() : null, uh(n, t, e === "network" ? { custom: { wifiSsid: Ug } } : {}), Y("Speichern", () => hg(e), "primary", "fa-save")));
 }
-function Kg() {
+function Yg() {
 	let e = G.wifi;
 	return e.on ? e.up ? H("div", { class: "small mb-2 d-flex flex-wrap align-items-center gap-2" }, `WLAN am Gerät: verbunden, Adresse ${e.ip}`, G.wlanHost === e.ip ? H("span", { class: "badge text-bg-success" }, "für „Per WLAN verbinden“ gemerkt") : H("button", {
 		type: "button",
@@ -13714,23 +13715,23 @@ function Kg() {
 		}
 	}, "Adresse für „Per WLAN verbinden“ merken")) : H("div", { class: "small mb-2" }, "WLAN am Gerät: an, aber nicht verbunden") : H("div", { class: "small mb-2" }, "WLAN am Gerät: aus");
 }
-function qg() {
+function Xg() {
 	let e = [];
 	for (let t = 0; t < 8; t++) {
 		let n = G.channels[t];
-		n && e.push(U(`Kanal ${t}${t === 0 ? " (primär)" : ""}`, sh(W.Channel.ChannelSchema, n, { skip: ["index"] }), Y(`Kanal ${t} speichern`, () => dg((e) => e.setChannel(n)), "primary", "fa-save")));
+		n && e.push(U(`Kanal ${t}${t === 0 ? " (primär)" : ""}`, uh(W.Channel.ChannelSchema, n, { skip: ["index"] }), Y(`Kanal ${t} speichern`, () => mg((e) => e.setChannel(n)), "primary", "fa-save")));
 	}
 	return X(...e);
 }
-function Jg() {
+function Zg() {
 	let e = [];
 	for (let t of W.ModuleConfig.ModuleConfigSchema.fields) {
 		let n = G.moduleConfig[t.localName];
-		n && e.push(U(Jm[t.localName] ?? t.localName, sh(t.message, n), Y("Speichern", () => pg(t.localName), "primary", "fa-save")));
+		n && e.push(U(Zm[t.localName] ?? t.localName, uh(t.message, n), Y("Speichern", () => gg(t.localName), "primary", "fa-save")));
 	}
 	return X(...e);
 }
-function Yg() {
+function Qg() {
 	let e = !!G.kira;
 	e && !G.devWps && !G.wpAsked && (G.wpAsked = !0, setTimeout(() => J("wpl"), 0));
 	let t = H("input", {
@@ -13753,7 +13754,7 @@ function Yg() {
 		class: "form-check-input",
 		id: "tk-wp-mesh"
 	}), a = () => !t.value || !n.value || !r.value ? (Q("Name, Breite und Länge ausfüllen", !0), null) : {
-		name: Ng(t.value),
+		name: Ig(t.value),
 		lat: parseFloat(n.value),
 		lon: parseFloat(r.value)
 	}, o = G.devWps ?? [], s = o.map((e) => {
@@ -13764,7 +13765,7 @@ function Yg() {
 			maxlength: "19",
 			"aria-label": "Name"
 		});
-		t.addEventListener("change", () => J("wpr|" + e.idx + "|" + Ng(t.value)));
+		t.addEventListener("change", () => J("wpr|" + e.idx + "|" + Ig(t.value)));
 		let n = (e, t, n) => H("button", {
 			type: "button",
 			class: "btn btn-sm btn-outline-secondary",
@@ -13789,8 +13790,8 @@ function Yg() {
 		accept: ".gpx,application/gpx+xml"
 	});
 	c.addEventListener("change", async () => {
-		let e = _g(await c.files[0].text()), t = 64 - o.length;
-		for (let n of e.slice(0, t)) J(`wpa|${Ng(n.name)}|${Math.round(n.lat * 1e7)}|${Math.round(n.lon * 1e7)}`);
+		let e = bg(await c.files[0].text()), t = 64 - o.length;
+		for (let n of e.slice(0, t)) J(`wpa|${Ig(n.name)}|${Math.round(n.lat * 1e7)}|${Math.round(n.lon * 1e7)}`);
 		Q(e.length > t ? `${t} von ${e.length} Wegpunkten übernommen (Gerät hat Platz für 64).` : `${e.length} Wegpunkte ins Gerät übernommen.`);
 	});
 	let l = H("input", {
@@ -13800,12 +13801,12 @@ function Yg() {
 		max: "500",
 		value: String(G.arrive ?? 20),
 		id: "tk-arrive"
-	}), u = e ? U("Wegpunkte im Gerät (" + o.length + " von 64)", G.navTarget ? H("div", { class: "alert alert-info py-1 px-2 small" }, "Aktuelles Ziel: " + G.navTarget) : null, o.length ? o_([
+	}), u = e ? U("Wegpunkte im Gerät (" + o.length + " von 64)", G.navTarget ? H("div", { class: "alert alert-info py-1 px-2 small" }, "Aktuelles Ziel: " + G.navTarget) : null, o.length ? l_([
 		"Name",
 		"Position",
 		""
 	], s) : H("p", { class: "text-muted small" }, G.devWps ? "Noch keine Wegpunkte im Gerät." : "Lese Wegpunkte …"), H("div", { class: "mb-2" }, H("label", { class: "form-label small mb-1" }, "GPX-Datei ins Gerät übernehmen"), c), Y("Als GPX exportieren", () => {
-		let e = new Blob([vg(o.map((e) => ({
+		let e = new Blob([xg(o.map((e) => ({
 			name: e.name,
 			latitudeI: e.lat * 1e7,
 			longitudeI: e.lon * 1e7
@@ -13819,10 +13820,10 @@ function Yg() {
 		for: "tk-wp-mesh"
 	}, "Auch als Meshtastic-Wegpunkt an alle senden")), e ? Y("Im Gerät speichern", async () => {
 		let e = a();
-		e && (J(`wpa|${e.name}|${Math.round(e.lat * 1e7)}|${Math.round(e.lon * 1e7)}`), i.checked && await Pg(e), Q("Wegpunkt gespeichert" + (i.checked ? " und gesendet" : "")));
+		e && (J(`wpa|${e.name}|${Math.round(e.lat * 1e7)}|${Math.round(e.lon * 1e7)}`), i.checked && await Lg(e), Q("Wegpunkt gespeichert" + (i.checked ? " und gesendet" : "")));
 	}, "primary", "fa-save") : null, Y("Nur an alle senden", async () => {
 		let e = a();
-		e && (await Pg(e), Q("Wegpunkt gesendet"), $());
+		e && (await Lg(e), Q("Wegpunkt gesendet"), $());
 	}, "outline-secondary", "fa-paper-plane")), f = e ? U("Navigation & Track", H("label", {
 		class: "form-label small mb-1",
 		for: "tk-arrive"
@@ -13853,23 +13854,23 @@ function Yg() {
 	}, "outline-secondary", "fa-route"), Z("Der Track wird als GPX-Datei gespeichert und erscheint zusätzlich im Bereich „Karte“: dort mit Start, Ende, Strecke, Dauer und Uhrzeit jedes Punkts."), Y("Track im Gerät löschen", () => confirm("Den aufgezeichneten Track im Gerät löschen?") && J("trc"), "outline-danger", "fa-trash")) : null;
 	return H("div", {}, X(u, d), X(f));
 }
-function Xg() {
+function $g() {
 	let e = H("textarea", {
 		rows: "6",
 		class: "form-control form-control-sm",
 		placeholder: "Eine Nachricht pro Zeile, z. B.\nOK\nBin unterwegs\nBrauche Hilfe"
 	});
-	return X(U("Schnellantworten", Z("Erscheinen auf dem Gerät unter Nachrichten → Antworten. Eine Nachricht pro Zeile."), e, Y("Speichern", () => dg((t) => t.setCannedMessages(R(W.CannedMessages.CannedMessageModuleConfigSchema, { messages: e.value.split("\n").map((e) => e.trim()).filter(Boolean).join("|") }))), "primary", "fa-save")));
+	return X(U("Schnellantworten", Z("Erscheinen auf dem Gerät unter Nachrichten → Antworten. Eine Nachricht pro Zeile."), e, Y("Speichern", () => mg((t) => t.setCannedMessages(R(W.CannedMessages.CannedMessageModuleConfigSchema, { messages: e.value.split("\n").map((e) => e.trim()).filter(Boolean).join("|") }))), "primary", "fa-save")));
 }
-function Zg(e) {
+function e_(e) {
 	let t = (G.kira?.version ?? "0").split(".").map(Number), n = e.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((t[e] || 0) !== n[e]) return (t[e] || 0) > n[e];
 	return !0;
 }
-function Qg() {
-	if (!Zg("0.7.2")) return null;
+function t_() {
+	if (!e_("0.7.2")) return null;
 	let e = G.bootLog, t = (e ?? []).map((e) => {
-		let t = e.up === "-" ? "?" : $g(+e.up), n = [e.thread === "-" ? "" : "Ablauf: " + e.thread, e.crumb === "-" ? "" : "bei: " + e.crumb].filter(Boolean).join(", ");
+		let t = e.up === "-" ? "?" : n_(+e.up), n = [e.thread === "-" ? "" : "Ablauf: " + e.thread, e.crumb === "-" ? "" : "bei: " + e.crumb].filter(Boolean).join(", ");
 		return H("li", {}, `${e.reason} nach ${t}` + (e.heap !== "-" && +e.heap ? ` · min. frei ${e.heap} KB` : "") + (n ? ` · ${n}` : "") + ` · ${e.version}`);
 	});
 	return H("details", { class: "small mt-2" }, H("summary", {}, "Neustart-Protokoll (für die Fehlersuche)"), e ? t.length ? H("ol", { class: "mb-1 ps-3" }, ...t) : H("div", { class: "text-muted" }, "Noch keine Einträge.") : H("div", { class: "text-muted" }, "Wird gelesen …"), H("button", {
@@ -13878,10 +13879,10 @@ function Qg() {
 		onclick: () => J("bl")
 	}, "Neu lesen"), H("div", { class: "form-text" }, "Neueste zuerst. „Ablauf“ zeigt, was im Gerät gerade lief, als es neu startete. Bei Problemen bitte diese Liste schicken."));
 }
-function $g(e) {
+function n_(e) {
 	return e < 3600 ? Math.round(e / 60) + " min" : e < 86400 ? (e / 3600).toFixed(1).replace(".", ",") + " h" : (e / 86400).toFixed(1).replace(".", ",") + " Tagen";
 }
-var e_ = [
+var r_ = [
 	"Mo",
 	"Di",
 	"Mi",
@@ -13890,7 +13891,7 @@ var e_ = [
 	"Sa",
 	"So"
 ];
-function t_(e) {
+function i_(e) {
 	return e.split(";").filter(Boolean).map((e) => {
 		let [t, n, r, ...i] = e.split(",");
 		return {
@@ -13901,8 +13902,8 @@ function t_(e) {
 		};
 	});
 }
-var n_ = (e) => e.map((e) => `${e.time.replace(":", "")},${e.days},${+!!e.on},${e.label.replace(/[;|\n]/g, " ").slice(0, 24)}`).join(";");
-function r_() {
+var a_ = (e) => e.map((e) => `${e.time.replace(":", "")},${e.days},${+!!e.on},${e.label.replace(/[;|\n]/g, " ").slice(0, 24)}`).join(";");
+function o_() {
 	let e = G.sos;
 	if (!e) return U("SOS", Z(G.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
 	let t = (e, t, n, r, i, a) => {
@@ -13934,7 +13935,7 @@ function r_() {
 		await J(`sos|${+r.value}|${+a.value}|${+s.value}|${e}`) && Q("SOS-Einstellungen gespeichert.");
 	}, "primary", "fa-save"));
 }
-function i_() {
+function s_() {
 	if (!G.alarms) return U("Wecker & Erinnerungen", Z(G.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
 	let e = G.alarmsDraft ??= G.alarms.map((e) => ({ ...e })), t = e.map((t, n) => {
 		let r = H("input", {
@@ -13958,7 +13959,7 @@ function i_() {
 			id: `tk-al-on-${n}`
 		});
 		a.checked = t.on, a.addEventListener("change", () => t.on = a.checked);
-		let o = e_.map((e, r) => {
+		let o = r_.map((e, r) => {
 			let i = H("input", {
 				type: "checkbox",
 				class: "btn-check",
@@ -13995,10 +13996,10 @@ function i_() {
 			label: "Wecker"
 		}), K();
 	}, "outline-secondary", "fa-plus") : null, Y("Wecker speichern", async () => {
-		await J("al|" + n_(e)) && (G.alarmsDraft = null, Q("Wecker gespeichert."));
+		await J("al|" + a_(e)) && (G.alarmsDraft = null, Q("Wecker gespeichert."));
 	}, "primary", "fa-save"), Z("Im Schlafmodus („Maximal sparen“) kann ein Wecker bis zu einige Minuten später klingeln."));
 }
-function a_() {
+function c_() {
 	let e = G.kira, t;
 	if (!e) t = U("Funkmodus", H("div", { class: "alert alert-warning mb-0" }, "Keine Antwort vom ThinkKira-Modul. Bitte die neueste ThinkKira-Firmware über den Loader aufspielen."));
 	else {
@@ -14012,33 +14013,33 @@ function a_() {
 		}, "Modus"), n), Z("Kira-Funk nutzt ein eigenes Sync-Word: Die Geräte hören nur noch andere ThinkKira-Geräte im Kira-Funk, nicht mehr das Meshtastic-Netz. Kanäle und Verschlüsselung bleiben gleich. Beim Wechsel startet das Gerät neu."), Y("Modus speichern", async () => {
 			if (n.value === e.mode) return Q("Der Modus ist schon eingestellt.");
 			await J("mode|" + n.value) && Q("Gespeichert. Das Gerät startet neu – danach bitte neu verbinden.");
-		}, "primary", "fa-save"), H("div", { class: "small text-muted mt-2" }, "ThinkKira " + e.version), G.boot ? H("div", { class: "small text-muted" }, `Läuft seit ${$g(G.boot.up)} · letzter Neustart: ${G.boot.reason} · frei ${G.boot.heap} KB` + (G.boot.full === void 0 ? "" : ` · Bildwechsel seit Start: ${G.boot.full} voll (Blinken), ${G.boot.fast} schnell`)) : null, Qg());
+		}, "primary", "fa-save"), H("div", { class: "small text-muted mt-2" }, "ThinkKira " + e.version), G.boot ? H("div", { class: "small text-muted" }, `Läuft seit ${n_(G.boot.up)} · letzter Neustart: ${G.boot.reason} · frei ${G.boot.heap} KB` + (G.boot.full === void 0 ? "" : ` · Bildwechsel seit Start: ${G.boot.full} voll (Blinken), ${G.boot.fast} schnell`)) : null, t_());
 	}
 	let n = G.kiraStats, r = [];
 	if (n?.counters) {
 		let e = n.counters, t = (e, t) => H("div", { class: "col-6 col-md-4" }, H("div", { class: "small text-muted" }, e), H("div", { class: "fw-bold" }, String(t)));
 		r.push(H("div", { class: "row g-2 mb-3" }, t("Empfangen", e.rxGood), t("Empfangsfehler", e.rxBad), t("Gesendet", e.tx), t("Weitergeleitet", e.relay), t("Pings", e.pings), t("Antworten", e.pongs)));
 	}
-	n?.heard?.length && (r.push(H("div", { class: "fw-bold small mb-1" }, "Zuletzt gehört")), r.push(o_([
+	n?.heard?.length && (r.push(H("div", { class: "fw-bold small mb-1" }, "Zuletzt gehört")), r.push(l_([
 		"Knoten",
 		"RSSI",
 		"SNR",
 		"vor"
 	], n.heard.map((e) => [
-		Rg(e.from),
+		Vg(e.from),
 		e.rssi + " dBm",
 		e.snr.toFixed(1) + " dB",
 		e.ago + " s"
 	])))), n || r.push(Z("Noch keine Werte geladen."));
 	let i = U("Funk-Statistik", ...r, Y("Aktualisieren", () => J("stats"), "outline-secondary", "fa-sync")), a = [Z("Sendet einen Ping an alle direkt erreichbaren ThinkKira-Geräte (ohne Weiterleitung). Jede Antwort zeigt, wie gut beide Seiten sich hören.")];
-	n?.range?.length && a.push(o_([
+	n?.range?.length && a.push(l_([
 		"#",
 		"Gerät",
 		"dort gehört",
 		"hier gehört"
 	], n.range.map((e) => [
 		String(e.seq),
-		Rg(e.from),
+		Vg(e.from),
 		e.rssiThem + " dBm / " + e.snrThem.toFixed(1) + " dB",
 		e.rssiUs + " dBm / " + e.snrUs.toFixed(1) + " dB"
 	])));
@@ -14055,15 +14056,15 @@ function a_() {
 		"Einstellungen",
 		"Kompass"
 	][+e]).join(" → ")), H("div", {}, "Schnellantworten: " + c.replies.join(", "))) : H("div", { class: "alert alert-warning py-2 mb-1" }, "Das Gerät kennt noch kein Design. Bitte ThinkKira 0.3.2 oder neuer über den Loader aufspielen."), Y("Design-Datei ans Gerät übertragen …", async () => {
-		let e = await eg();
+		let e = await rg();
 		if (e) try {
-			let t = $h(await e.text());
+			let t = ng(await e.text());
 			if (!G.device) return Q("Bitte zuerst das Gerät verbinden.", !0);
-			let n = !Zg("0.7.2");
+			let n = !e_("0.7.2");
 			for (let e of [
-				Jh(t, n, !Zg("0.7.4")),
-				...Yh(xh(t.menus, G.kira?.version), n),
-				...t.tips ? Kh(t.tips) : []
+				Zh(t, n, !e_("0.7.4")),
+				...Qh(wh(t.menus, G.kira?.version), n),
+				...t.tips ? Yh(t.tips) : []
 			]) J(e);
 			Q("Design „" + e.name + "“ wird übertragen …");
 		} catch (e) {
@@ -14072,9 +14073,9 @@ function a_() {
 	}, "primary", "fa-upload"), c ? Y("Design vom Gerät herunterladen", () => {
 		let e = null;
 		try {
-			e = G.menuText ? Sh(G.menuText) : null;
+			e = G.menuText ? Th(G.menuText) : null;
 		} catch {}
-		Qh({
+		tg({
 			...c,
 			...e && e[5]?.length ? { menus: e } : {},
 			tips: G.tips ?? []
@@ -14088,19 +14089,19 @@ function a_() {
 	}, H("div", {
 		class: "progress-bar",
 		style: `width:${Math.round(100 * d.sent / d.total)}%`
-	})), Y("Abbrechen", () => d.cancel = !0, "outline-danger", "fa-times")) : H("div", {}, Sg(), Y("Karte laden", async () => {
-		let e = (G.mapList || yg).find((e) => e.name === G.mapPick) ?? yg[0];
+	})), Y("Abbrechen", () => d.cancel = !0, "outline-danger", "fa-times")) : H("div", {}, Tg(), Y("Karte laden", async () => {
+		let e = (G.mapList || Sg).find((e) => e.name === G.mapPick) ?? Sg[0];
 		try {
 			Q("Lade Karte „" + e.title + "“ …");
-			let t = await fetch(Eg() + "?map=" + encodeURIComponent(e.name));
-			if (!t.ok) throw ch("Karte nicht erreichbar (" + t.status + ").");
-			await jg(new Uint8Array(await t.arrayBuffer()), e.title);
+			let t = await fetch(kg() + "?map=" + encodeURIComponent(e.name));
+			if (!t.ok) throw dh("Karte nicht erreichbar (" + t.status + ").");
+			await Pg(new Uint8Array(await t.arrayBuffer()), e.title);
 		} catch (e) {
-			Q(lh(e), !0);
+			Q(fh(e), !0);
 		}
 	}, "primary", "fa-map"), Y("Kartendatei wählen …", async () => {
-		let e = await eg(".tkm");
-		e && await jg(new Uint8Array(await e.arrayBuffer()), e.name);
+		let e = await rg(".tkm");
+		e && await Pg(new Uint8Array(await e.arrayBuffer()), e.name);
 	}, "outline-secondary", "fa-folder-open"), u ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, G.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(G.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Detailkarten zeigen auch Wege und Pfade, die groben Karten nur Hauptstraßen, Flüsse und Orte. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), ee = G.energy, te;
 	if (e && ee) {
 		let e = [
@@ -14121,31 +14122,31 @@ function a_() {
 			await J("prof|" + t.value) && Q("Gespeichert. Falls nötig startet das Gerät neu – dann bitte neu verbinden.");
 		}, "primary", "fa-leaf"));
 	} else te = U("Energiesparen", Z(e ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
-	return H("div", {}, X(t, i), X(o, l), X(f, te), X(r_(), i_()), X(s));
+	return H("div", {}, X(t, i), X(o, l), X(f, te), X(o_(), s_()), X(s));
 }
-function o_(e, t) {
+function l_(e, t) {
 	return H("div", { class: "table-responsive" }, H("table", { class: "table table-sm table-striped mb-2" }, H("thead", {}, H("tr", {}, ...e.map((e) => H("th", {}, e)))), H("tbody", {}, ...t.map((e) => H("tr", {}, ...e.map((e) => H("td", {}, e)))))));
 }
-function s_() {
+function u_() {
 	let e = H("input", {
 		type: "file",
 		class: "form-control form-control-sm",
 		accept: "application/json,.json"
 	});
-	return e.addEventListener("change", () => gg(e.files[0])), X(U("Sicherung", Z("Alle Einstellungen, Kanäle und den Namen als Datei sichern oder zurückspielen."), Y("Alle Einstellungen sichern", hg, "primary", "fa-download"), H("div", { class: "mt-3" }, H("label", { class: "form-label small mb-1" }, "Sicherung wiederherstellen"), e)), U("Gerät", Y("Neustart", () => G.device?.reboot(2), "outline-secondary", "fa-redo"), Y("Werkseinstellungen", () => {
+	return e.addEventListener("change", () => yg(e.files[0])), X(U("Sicherung", Z("Alle Einstellungen, Kanäle und den Namen als Datei sichern oder zurückspielen."), Y("Alle Einstellungen sichern", vg, "primary", "fa-download"), H("div", { class: "mt-3" }, H("label", { class: "form-label small mb-1" }, "Sicherung wiederherstellen"), e)), U("Gerät", Y("Neustart", () => G.device?.reboot(2), "outline-secondary", "fa-redo"), Y("Werkseinstellungen", () => {
 		confirm("Alle Einstellungen auf Werkseinstellungen zurücksetzen?") && G.device?.factoryResetConfig();
 	}, "outline-danger", "fa-exclamation-triangle")));
 }
-function c_() {
+function d_() {
 	let e = G.page;
-	return e === "device" ? Wg() : e === "channels" ? qg() : e.startsWith("cfg:") ? Gg(e.slice(4)) : e === "modules" ? Jg() : e === "waypoints" ? Yg() : e === "canned" ? Xg() : e === "thinkkira" ? a_() : s_();
+	return e === "device" ? qg() : e === "channels" ? Xg() : e.startsWith("cfg:") ? Jg(e.slice(4)) : e === "modules" ? Zg() : e === "waypoints" ? Qg() : e === "canned" ? $g() : e === "thinkkira" ? c_() : u_();
 }
-var l_;
+var f_;
 function Q(e, t = !1) {
-	let n = ng.querySelector(".tk-msg");
-	n && (n.replaceChildren(H("div", { class: "alert shadow py-2 mb-0 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(l_), l_ = setTimeout(() => n.replaceChildren(), 5e3));
+	let n = ag.querySelector(".tk-msg");
+	n && (n.replaceChildren(H("div", { class: "alert shadow py-2 mb-0 " + (t ? "alert-danger" : "alert-success") }, e)), clearTimeout(f_), f_ = setTimeout(() => n.replaceChildren(), 5e3));
 }
-function u_() {
+function p_() {
 	let e = H("input", {
 		type: "text",
 		class: "form-control",
@@ -14154,13 +14155,13 @@ function u_() {
 		"aria-label": "Adresse des Geräts im WLAN",
 		inputmode: "url"
 	});
-	return e.addEventListener("input", () => G.wlanHost = e.value), e.addEventListener("keydown", (e) => e.key === "Enter" && ig("wlan")), H("div", { class: "input-group w-auto" }, e, H("button", {
+	return e.addEventListener("input", () => G.wlanHost = e.value), e.addEventListener("keydown", (e) => e.key === "Enter" && sg("wlan")), H("div", { class: "input-group w-auto" }, e, H("button", {
 		type: "button",
 		class: "btn btn-primary",
-		onclick: () => ig("wlan")
-	}, Vg("fa-wifi"), "Per WLAN verbinden"));
+		onclick: () => sg("wlan")
+	}, Wg("fa-wifi"), "Per WLAN verbinden"));
 }
-function d_() {
+function m_() {
 	let e = "https://" + G.wlanHost;
 	return H("div", { class: "alert alert-info" }, H("div", { class: "fw-bold mb-1" }, "So klappt die Verbindung per WLAN:"), H("ol", { class: "mb-0" }, H("li", {}, "Gerät und Computer sind im selben WLAN. WLAN ist am Gerät eingeschaltet (Konfigurator → Einstellungen → WLAN). Bluetooth ist dann aus."), H("li", {}, "Die Adresse steht auf dem Gerät unter Menü → WLAN & Web."), H("li", {}, "„Per WLAN verbinden“ drücken. Fragt der Browser nach Zugriff auf „Geräte im lokalen Netzwerk“: Zulassen. Das gilt dauerhaft für diese Seite."), H("li", {}, "Wurde es abgelehnt: Schloss-Symbol links neben der Adresszeile → „Lokales Netzwerk“ → Zulassen, Seite neu laden."), H("li", {}, "Nur falls es so nicht klappt (älterer Browser): einmal ", H("a", {
 		href: e,
@@ -14169,43 +14170,43 @@ function d_() {
 	}, e + " öffnen"), " und die Zertifikats-Warnung bestätigen (Erweitert → Weiter zu …).")));
 }
 function $() {
-	if (!ng) return;
+	if (!ag) return;
 	let e = !!G.device, t = "serial" in navigator, n = "bluetooth" in navigator, r = G.status === "verbunden", i = [H("div", { class: "d-flex flex-wrap gap-2 align-items-center mb-3" }, e ? null : H("button", {
 		type: "button",
 		class: "btn btn-primary",
 		disabled: t ? null : "",
-		onclick: () => ig("serial")
-	}, Vg("fa-plug"), "Per USB verbinden"), e ? null : H("button", {
+		onclick: () => sg("serial")
+	}, Wg("fa-plug"), "Per USB verbinden"), e ? null : H("button", {
 		type: "button",
 		class: "btn btn-primary",
 		disabled: n ? null : "",
-		onclick: () => ig("ble")
-	}, Vg("fa-plug"), "Per Bluetooth verbinden"), e ? null : u_(), e ? H("button", {
+		onclick: () => sg("ble")
+	}, Wg("fa-plug"), "Per Bluetooth verbinden"), e ? null : p_(), e ? H("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: cg
-	}, Vg("fa-times"), "Trennen") : null, H("span", { class: "badge " + (r ? "text-bg-success" : "text-bg-secondary") }, e ? G.status : G.status === "getrennt" ? "nicht verbunden" : G.status)), ng.querySelector(".tk-msg") ?? H("div", {
+		onclick: dg
+	}, Wg("fa-times"), "Trennen") : null, H("span", { class: "badge " + (r ? "text-bg-success" : "text-bg-secondary") }, e ? G.status : G.status === "getrennt" ? "nicht verbunden" : G.status)), ag.querySelector(".tk-msg") ?? H("div", {
 		class: "tk-msg position-fixed bottom-0 end-0 p-3 z-3",
 		role: "status",
 		"aria-live": "polite"
 	})];
-	if (!e && G.wlanHelp && i.push(d_()), !t && !n && i.push(H("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden.")), !e) i.push(H("p", { class: "text-muted" }, "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
+	if (!e && G.wlanHelp && i.push(m_()), !t && !n && i.push(H("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden.")), !e) i.push(H("p", { class: "text-muted" }, "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
 	else {
-		i.push(Ug());
+		i.push(Kg());
 		let e = H("ul", { class: "nav nav-pills flex-wrap gap-1 mb-3" });
-		for (let t of Hg) e.append(H("li", { class: "nav-item" }, H("button", {
+		for (let t of Gg) e.append(H("li", { class: "nav-item" }, H("button", {
 			type: "button",
 			class: "nav-link py-1 px-2" + (G.page === t.id ? " active" : ""),
 			onclick: () => {
 				G.page = t.id, $();
 			}
-		}, Vg(t.ic), t.title)));
-		i.push(e, c_());
+		}, Wg(t.ic), t.title)));
+		i.push(e, d_());
 	}
-	ng.replaceChildren(...i.filter(Boolean));
+	ag.replaceChildren(...i.filter(Boolean));
 }
-function f_(e = "#tk-config") {
-	ng = typeof e == "string" ? document.querySelector(e) : e, ng && $();
+function h_(e = "#tk-config") {
+	ag = typeof e == "string" ? document.querySelector(e) : e, ag && $();
 }
-typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => f_()) : f_());
-export { f_ as mount };
+typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => h_()) : h_());
+export { h_ as mount };
