@@ -822,7 +822,7 @@ function onRouteText(f) {
     if (done) {
       const what = routeSent > 1 ? `${routeSent} Routen` : `„${done.name}“`;
       const onDev = f[3] ? ` Auf dem Gerät: ${nRoutes(f[3])}.` : "";
-      msg(`${what} aufs Gerät geladen.${onDev} Am Gerät: Navigation → Menü → „Route navigieren“.`);
+      msg(`${what} aufs Gerät geladen.${onDev} Am Gerät: Navigation → Menü → „Navigation zu …“ → „Route …“.`);
     } else if (f[2] === "0") msg(`Route auf dem Gerät gelöscht. Noch ${nRoutes(f[3] ?? 0)}.`);
   } else if (f[1] === "end") {
     if (routeBuf === null) return;
@@ -971,70 +971,107 @@ function routePicker() {
     el("div", { class: "input-group input-group-sm mt-1" }, el("span", { class: "input-group-text" }, "Name"), name),
   );
 }
+// kleine Knopfleiste (zusammengehörige Aktionen nebeneinander)
+const btnGroup = (label, ...btns) => el("div", { class: "btn-group btn-group-sm mt-2 me-2 flex-wrap", role: "group", "aria-label": label }, ...btns.filter(Boolean));
+const gBtn = (text, ic, kind, onclick, disabled = false, title = "") =>
+  el("button", { type: "button", class: "btn btn-" + kind, onclick, disabled: disabled ? "" : null, title: title || text }, el("i", { class: "fas " + ic + (text ? " me-1" : "") }), text);
+// selten gebrauchte Aktionen hinter „Mehr“ (ohne Bootstrap-JS: <details>)
+const moreMenu = (...items) =>
+  el(
+    "details",
+    { class: "d-inline-block mt-2 tk-more" },
+    el("summary", { class: "btn btn-sm btn-outline-secondary" }, el("i", { class: "fas fa-ellipsis-h me-1" }), "Mehr"),
+    el("div", { class: "list-group position-absolute shadow z-3", style: "min-width:14rem" }, ...items.filter(Boolean)),
+  );
+const moreItem = (text, ic, onclick, disabled = false, danger = false) =>
+  el(
+    "button",
+    {
+      type: "button",
+      class: "list-group-item list-group-item-action py-1 small" + (danger ? " text-danger" : ""),
+      disabled: disabled ? "" : null,
+      onclick: (e) => {
+        e.target.closest("details")?.removeAttribute("open");
+        onclick();
+      },
+    },
+    el("i", { class: "fas " + ic + " me-2" }),
+    text,
+  );
+
 function routeBox() {
   const connected = link.connected;
   const canDev = connected && versionAtLeast(live.version, "0.7.7");
+  const multi = canDev && multiRoutes();
   return card(
     "route",
     "fa-map-signs",
     "Route planen",
     route.length ? el("span", { class: "badge", style: "background:#6f42c1" }, `${route.length} · ${fmtKm(routeLen())}`) : null,
     routePicker(),
+    // Planen
     el(
       "div",
-      { class: "form-check form-switch mt-1" },
-      el("input", {
-        type: "checkbox",
-        class: "form-check-input",
-        id: "tk-route-plan",
-        checked: routePlan ? "" : null,
-        onchange: (e) => {
-          routePlan = e.target.checked;
-          renderSide();
-        },
-      }),
-      el("label", { class: "form-check-label small", for: "tk-route-plan" }, "Klick auf die Karte setzt Routenpunkte"),
+      { class: "d-flex align-items-center gap-2 mt-2" },
+      el(
+        "div",
+        { class: "form-check form-switch mb-0" },
+        el("input", {
+          type: "checkbox",
+          class: "form-check-input",
+          id: "tk-route-plan",
+          checked: routePlan ? "" : null,
+          onchange: (e) => {
+            routePlan = e.target.checked;
+            renderSide();
+          },
+        }),
+        el("label", { class: "form-check-label small", for: "tk-route-plan" }, "Punkte auf der Karte setzen"),
+      ),
+      el("i", { class: "fas fa-info-circle text-muted", title: "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Punkte deshalb an Abzweigungen setzen." }),
     ),
-    el("div", { class: "form-text mt-0" }, "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Setze die Punkte deshalb an Abzweigungen."),
-    button("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
-      for (const w of wps) if (route.length < ROUTE_MAX) route.push({ name: w.name, lat: w.lat, lon: w.lon });
-      saveRoute();
-      drawRoute();
-      renderSide();
-    }, !wps.length),
-    route.length ? button("Zeigen", "fa-expand", "outline-secondary", fitRoute) : null,
-    route.length ? button("Als GPX speichern", "fa-save", "outline-primary", saveRouteGpx) : null,
-    route.length
-      ? button("Punkte leeren", "fa-eraser", "outline-danger", () => {
+    routePlan ? el("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null,
+    el(
+      "div",
+      { class: "d-flex flex-wrap align-items-start" },
+      route.length ? btnGroup("Ansicht", gBtn("Zeigen", "fa-expand", "outline-secondary", fitRoute)) : null,
+      connected
+        ? btnGroup(
+            "Gerät",
+            gBtn(routeBusy ? "Lädt …" : "Aufs Gerät", "fa-upload", "primary", () => routeUpload(false), !canDev || routeBusy || route.length < 1, "Diese Route aufs Gerät laden"),
+            gBtn("", "fa-download", "outline-primary", () => {
+              routeBuf = [];
+              link.send("rtl");
+            }, !canDev || routeBusy, "Routen vom Gerät holen"),
+          )
+        : null,
+      moreMenu(
+        moreItem("Wegpunkte übernehmen", "fa-plus", () => {
+          for (const w of wps) if (route.length < ROUTE_MAX) route.push({ name: w.name, lat: w.lat, lon: w.lon });
+          saveRoute();
+          drawRoute();
+          renderSide();
+        }, !wps.length),
+        moreItem("Als GPX speichern", "fa-save", saveRouteGpx, !route.length),
+        multi && routes.filter((r) => r.pts.length).length > 1 ? moreItem("Alle Routen aufs Gerät", "fa-upload", () => routeUpload(true), routeBusy) : null,
+        multi
+          ? moreItem("Auf dem Gerät löschen", "fa-trash", () => {
+              if (!confirm(`Route „${routes[routeSel].name}“ auf dem Gerät löschen? Hier im Browser bleibt sie erhalten.`)) return;
+              link.send(`rtd|${rName(routes[routeSel].name)}`);
+            }, routeBusy, true)
+          : null,
+        moreItem("Punkte leeren", "fa-eraser", () => {
+          if (!confirm(`Alle Punkte der Route „${routes[routeSel].name}“ hier im Browser entfernen?`)) return;
           route.length = 0;
           saveRoute();
           drawRoute();
           renderSide();
-        })
-      : null,
-    connected
-      ? el(
-          "div",
-          {},
-          button(routeBusy ? "Lädt …" : "Diese aufs Gerät", "fa-upload", "primary", () => routeUpload(false), !canDev || routeBusy || route.length < 1),
-          canDev && multiRoutes() && routes.filter((r) => r.pts.length).length > 1
-            ? button("Alle aufs Gerät", "fa-upload", "outline-primary", () => routeUpload(true), routeBusy)
-            : null,
-          button("Vom Gerät holen", "fa-download", "outline-secondary", () => {
-            routeBuf = [];
-            link.send("rtl");
-          }, !canDev || routeBusy),
-          canDev && multiRoutes()
-            ? button("Auf dem Gerät löschen", "fa-trash", "outline-danger", () => {
-                if (!confirm(`Route „${routes[routeSel].name}“ auf dem Gerät löschen? Hier im Browser bleibt sie erhalten.`)) return;
-                link.send(`rtd|${rName(routes[routeSel].name)}`);
-              }, routeBusy)
-            : null,
-          canDev ? null : el("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren."),
-          canDev && !multiRoutes() ? el("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null,
-        )
-      : null,
-    route.length ? el("ul", { class: "list-group mt-2", style: "max-height:40vh;overflow:auto" }, ...route.map(routeRow)) : el("div", { class: "form-text" }, "Schalter oben einschalten und nacheinander auf die Karte klicken."),
+        }, !route.length, true),
+      ),
+    ),
+    connected && !canDev ? el("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.") : null,
+    canDev && !multiRoutes() ? el("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null,
+    route.length ? el("ul", { class: "list-group mt-2", style: "max-height:40vh;overflow:auto" }, ...route.map(routeRow)) : el("div", { class: "form-text" }, "Schalter „Punkte auf der Karte setzen“ einschalten und nacheinander auf die Karte klicken."),
   );
 }
 
@@ -1205,11 +1242,46 @@ function renderSide() {
   );
   const lg = side.querySelector(".list-group");
   if (lg) lg.scrollTop = keep;
+  updateAim();
 }
 
+// Klick auf die Karte bzw. „Punkt hier setzen“ (Fadenkreuz): Kartengebiet, Routenpunkt oder Wegpunkt
+function mapAction(ll) {
+  if (areaClick(ll)) return;
+  if (routeClick(ll)) return;
+  const w = { id: newId(), name: nextName(), lat: +ll.lat.toFixed(7), lon: +ll.lng.toFixed(7) };
+  wps.push(w);
+  save();
+  select(w.id);
+}
+// Fadenkreuz in der Kartenmitte (für Touch und genaues Setzen), sichtbar beim Planen und beim Gebiet wählen
+function aimText() {
+  if (off.area?.pick) return off.corners.length ? "Ecke 2 hier setzen" : "Ecke 1 hier setzen";
+  if (routePlan) return "Routenpunkt hier setzen";
+  return null;
+}
+function updateAim() {
+  const box = root?.querySelector(".tk-mapbox");
+  if (!box) return;
+  const t = aimText();
+  box.classList.toggle("tk-aim", !!t);
+  const b = box.querySelector(".tk-aim-btn");
+  if (b) b.lastChild.textContent = t ?? "";
+}
+const MAP_CSS = `
+.tk-mapbox{position:relative}
+.tk-mapbox .leaflet-container,.tk-mapbox .leaflet-grab{cursor:crosshair}
+.tk-mapbox .leaflet-dragging .leaflet-grab{cursor:grabbing}
+.tk-mapbox .tk-cross,.tk-mapbox .tk-aim-btn{display:none}
+.tk-mapbox.tk-aim .tk-cross{display:block;position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;z-index:500;pointer-events:none;
+ background:linear-gradient(#dc3545,#dc3545) center/2px 100% no-repeat,linear-gradient(#dc3545,#dc3545) center/100% 2px no-repeat;
+ border:2px solid #dc3545;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.tk-mapbox.tk-aim .tk-aim-btn{display:inline-block;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500}
+.tk-more{position:relative}.tk-more>summary{list-style:none}.tk-more>summary::-webkit-details-marker{display:none}
+`;
 function mount(r) {
   root = r;
-  if (!document.getElementById("tk-leaflet-css")) document.head.append(el("style", { id: "tk-leaflet-css" }, leafletCss));
+  if (!document.getElementById("tk-leaflet-css")) document.head.append(el("style", { id: "tk-leaflet-css" }, leafletCss + MAP_CSS));
   const q = el("input", { type: "search", class: "form-control form-control-sm", placeholder: "Ort suchen, z. B. Potsdam", "aria-label": "Ort suchen" });
   q.addEventListener("keydown", (e) => e.key === "Enter" && search(q.value));
   const mapDiv = el("div", { class: "border rounded", style: "height:70vh;min-height:380px" });
@@ -1222,8 +1294,14 @@ function mount(r) {
         "div",
         { class: "col-lg-8" },
         el("div", { class: "input-group input-group-sm mb-2" }, q, el("button", { type: "button", class: "btn btn-outline-secondary", onclick: () => search(q.value) }, el("i", { class: "fas fa-search me-1" }), "Suchen")),
-        mapDiv,
-        el("div", { class: "form-text" }, "Klick auf die Karte setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert."),
+        el(
+          "div",
+          { class: "tk-mapbox" },
+          mapDiv,
+          el("div", { class: "tk-cross", "aria-hidden": "true" }),
+          el("button", { type: "button", class: "btn btn-danger btn-sm shadow tk-aim-btn", onclick: () => map && mapAction(map.getCenter()) }, el("i", { class: "fas fa-crosshairs me-1" }), ""),
+        ),
+        el("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert."),
       ),
       el("div", { class: "col-lg-4 tk-side" }),
     ),
@@ -1234,14 +1312,7 @@ function mount(r) {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
   layer = L.layerGroup().addTo(map);
-  map.on("click", (e) => {
-    if (areaClick(e.latlng)) return;
-    if (routeClick(e.latlng)) return;
-    const w = { id: newId(), name: nextName(), lat: +e.latlng.lat.toFixed(7), lon: +e.latlng.lng.toFixed(7) };
-    wps.push(w);
-    save();
-    select(w.id);
-  });
+  map.on("click", (e) => mapAction(e.latlng));
   drawMarkers();
   drawRoute();
   if (track) drawTrack(true);
