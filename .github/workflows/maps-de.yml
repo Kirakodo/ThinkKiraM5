@@ -27,7 +27,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
       - name: OSM-Daten Deutschland laden und filtern
         run: |
-          curl -fsSL --retry 5 -o germany.osm.pbf https://download.geofabrik.de/europe/germany-latest.osm.pbf
+          curl -fsSL --retry 10 --retry-delay 120 --retry-all-errors -o germany.osm.pbf https://download.geofabrik.de/europe/germany-latest.osm.pbf
           ls -lh germany.osm.pbf
           osmium tags-filter germany.osm.pbf \
             w/highway w/railway=rail,light_rail,subway,tram w/waterway=river,canal,stream nwr/natural=water \
