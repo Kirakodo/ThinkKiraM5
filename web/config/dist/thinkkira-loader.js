@@ -31,6 +31,11 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var d = {
+	"Ausgewählten im Gerät löschen": "Delete selected on device",
+	"Alle im Gerät löschen": "Delete all on device",
+	"Alle Tracks im Gerät gelöscht.": "All tracks deleted on the device.",
+	"Alle Tracks im Gerät löschen (": "Delete all tracks on the device (",
+	")? Das lässt sich nicht rückgängig machen. Hier im Browser bleiben sie erhalten.": ")? This cannot be undone. They stay here in the browser.",
 	"Alle Tracks herunterladen": "Download all tracks",
 	"Diesen holen und anzeigen": "Fetch and show this one",
 	"Tracks hier im Browser (": "Tracks here in the browser (",

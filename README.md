@@ -158,7 +158,7 @@ Läuft mit oder ohne Gerät, der Entwurf bleibt im Browser gespeichert.
 Deutschland-Karte (OpenStreetMap) im Browser.
 - **Wegpunkte** per Klick setzen, als GPX speichern/laden und mit dem Gerät austauschen (USB, Bluetooth, WLAN)
 - **Routen planen:** mehrere Routen mit Namen anlegen, Punkte per Klick oder Fadenkreuz („Punkt hier setzen“) setzen, verschieben, umsortieren; „Aufs Gerät“ lädt immer alle Routen hoch, „Vom Gerät“ holt immer alle, auf dem Gerät löschen, als GPX speichern
-- **Track** vom Gerät oder aus einer GPX-Datei anzeigen: Start, Ende, Strecke, Dauer, Uhrzeit jedes Punkts, mit Regler; geschätztes Tempo je Punkt, Bewegungszeit, Ø- und Höchsttempo; ab 0.8.3 Liste der Tracks im Gerät, einzeln holen oder löschen; ab 0.8.5 „Alle Tracks herunterladen“, mehrere Tracks im Browser (wechseln, ein-/ausblenden, löschen)
+- **Track** vom Gerät oder aus einer GPX-Datei anzeigen: Start, Ende, Strecke, Dauer, Uhrzeit jedes Punkts, mit Regler; geschätztes Tempo je Punkt, Bewegungszeit, Ø- und Höchsttempo; ab 0.8.3 Liste der Tracks im Gerät, einzeln holen oder löschen; ab 0.8.5 „Alle Tracks herunterladen“, „Alle im Gerät löschen“, mehrere Tracks im Browser (wechseln, ein-/ausblenden, löschen)
 - **Eigene Offline-Karte:** Ecke 1 und Ecke 2 anklicken, Ecken und Seiten verschieben (höchstens etwa 80 × 90 km), „Karte bauen“ (höchstens 700 KB), Datei speichern und im Konfigurator aufs Gerät laden
 
 ## Roadmap

@@ -680,7 +680,10 @@ function setTrack(pts, name = "ThinkKira Track", key = trackKeyOf(pts)) {
 }
 
 function onTrackChunk(chunk) {
-  if (chunk === "cleared") return report("trc", "Track im Gerät gelöscht.");
+  if (chunk === "cleared") {
+    if (multiTracks()) requestTrackList(); // Liste im Gerät neu holen (jetzt leer)
+    return report("trc", multiTracks() ? "Alle Tracks im Gerät gelöscht." : "Track im Gerät gelöscht.");
+  }
   // nur auswerten, wenn hier angefragt (beim Verbinden können alte Antworten aus der Warteschlange des Geräts kommen)
   if (trackBuf === null) return;
   if (!chunk.startsWith("end|")) {
@@ -867,9 +870,12 @@ function deviceTracksBox() {
     sel,
     button("Alle Tracks herunterladen", "fa-download", "primary", fetchAllDeviceTracks, trackBuf !== null),
     button("Diesen holen und anzeigen", "fa-download", "outline-primary", () => fetchDeviceTrack(devTrackPick), trackBuf !== null),
-    button("Im Gerät löschen", "fa-trash", "outline-danger", () => {
+    button("Ausgewählten im Gerät löschen", "fa-trash", "outline-danger", () => {
       const t = devTracks.find((x) => x.id === devTrackPick);
       if (t && confirm(`Track „${trackLabel(t)}“ im Gerät löschen?`)) link.send("trc|" + t.id);
+    }),
+    button("Alle im Gerät löschen", "fa-trash", "outline-danger", () => {
+      if (confirm(`Alle Tracks im Gerät löschen (${devTracks.length})? Das lässt sich nicht rückgängig machen. Hier im Browser bleiben sie erhalten.`)) link.send("trc");
     }),
   );
 }

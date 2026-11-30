@@ -32,6 +32,11 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var l = {
+	"Ausgewählten im Gerät löschen": "Delete selected on device",
+	"Alle im Gerät löschen": "Delete all on device",
+	"Alle Tracks im Gerät gelöscht.": "All tracks deleted on the device.",
+	"Alle Tracks im Gerät löschen (": "Delete all tracks on the device (",
+	")? Das lässt sich nicht rückgängig machen. Hier im Browser bleiben sie erhalten.": ")? This cannot be undone. They stay here in the browser.",
 	"Alle Tracks herunterladen": "Download all tracks",
 	"Diesen holen und anzeigen": "Fetch and show this one",
 	"Tracks hier im Browser (": "Tracks here in the browser (",
@@ -14437,7 +14442,7 @@ function fp(e, t = "ThinkKira Track", n = Jf(e)) {
 	r >= 0 ? Yf.list[r] = i : Yf.list.push(i), up(n);
 }
 function pp(e) {
-	if (e === "cleared") return cf("trc", "Track im Gerät gelöscht.");
+	if (e === "cleared") return Np() && Pp(), cf("trc", Np() ? "Alle Tracks im Gerät gelöscht." : "Track im Gerät gelöscht.");
 	if (Qf === null) return;
 	if (!e.startsWith("end|")) {
 		Qf = (Qf ?? "") + e, op();
@@ -14605,9 +14610,11 @@ function Ip() {
 		onchange: (e) => jp = +e.target.value
 	});
 	for (let t of kp) e.append(x("option", { value: String(t.id) }, Fp(t)));
-	return e.value = String(jp), x("div", { class: "mt-2" }, x("div", { class: "small fw-semibold mb-1" }, `Tracks im Gerät (${kp.length} von 5)`), e, Q("Alle Tracks herunterladen", "fa-download", "primary", hp, Qf !== null), Q("Diesen holen und anzeigen", "fa-download", "outline-primary", () => mp(jp), Qf !== null), Q("Im Gerät löschen", "fa-trash", "outline-danger", () => {
+	return e.value = String(jp), x("div", { class: "mt-2" }, x("div", { class: "small fw-semibold mb-1" }, `Tracks im Gerät (${kp.length} von 5)`), e, Q("Alle Tracks herunterladen", "fa-download", "primary", hp, Qf !== null), Q("Diesen holen und anzeigen", "fa-download", "outline-primary", () => mp(jp), Qf !== null), Q("Ausgewählten im Gerät löschen", "fa-trash", "outline-danger", () => {
 		let e = kp.find((e) => e.id === jp);
 		e && confirm(`Track „${Fp(e)}“ im Gerät löschen?`) && K.send("trc|" + e.id);
+	}), Q("Alle im Gerät löschen", "fa-trash", "outline-danger", () => {
+		confirm(`Alle Tracks im Gerät löschen (${kp.length})? Das lässt sich nicht rückgängig machen. Hier im Browser bleiben sie erhalten.`) && K.send("trc");
 	}));
 }
 function Lp() {
