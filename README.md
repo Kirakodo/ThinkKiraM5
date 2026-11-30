@@ -61,7 +61,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 - Navigation **pausieren** und **stoppen** (nur sichtbar, wenn eine läuft)
 - Während Navigation, Track und auf Navigation/Kompass/Karte misst das GPS alle 2 s
 - Zwischen zwei Messungen bleibt das GPS im Standby (nicht stromlos): Der nächste Fix kommt nach wenigen Sekunden statt nach ~20 s. Nicht genutzte Meshtastic-Module (Audio, Paxcounter, Reichweitentest, Store & Forward, ATAK, Fern-GPIO u. a.) sind nicht eingebaut (ab 0.8.0). Ab 0.8.1 verwirft das Gerät ungenaue Fixe (HDOP > 5 oder unter 5 Satelliten, bis 60 s lang) und unplausible Sprünge (> 500 m, schneller als 250 km/h).
-- Wegpunkte aus dem Mesh übernehmen, Track-Aufzeichnung (Punkt alle ≥ 10 s und ≥ 10 m)
+- Wegpunkte aus dem Mesh übernehmen, Track-Aufzeichnung (Punkt alle ≥ 10 s und ≥ 10 m). Ab 0.8.3 startet jede Aufzeichnung einen neuen Track; bis zu 5 Tracks bleiben gespeichert (der älteste fällt weg). Menü „Track“: Track starten/stoppen und Tracks verwalten (Liste, Track löschen)
 - **Abgesicherter Start:** Zweittaste beim Einschalten halten → Ziel, Routen und Track werden gelöscht (falls das Gerät wegen dieser Daten nicht startet)
 
 ### Offline-Karten
@@ -108,11 +108,11 @@ Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen S
 
 1. **Start**: Standard: Uhr groß, Akku, GPS-Status, letztes Signal, Position, Ziel und Entfernung (im Designer änderbar; weitere Bausteine: Knoten online, Nachrichten, Funkmodus, Umweltsensor)
 2. **Nachrichten**: Antworten mit Schnellantworten, neue Nachricht, Chats
-3. **Navigation**: „Navigation zu …“ (Wegpunkt, Knoten, Route), pausieren, stoppen, Wegpunkt speichern, Wegpunkte verwalten, Track starten/stoppen
+3. **Navigation**: „Navigation zu …“ (Wegpunkt, Knoten, Route), pausieren, stoppen, Wegpunkt speichern, Wegpunkte verwalten, Track (starten/stoppen, Tracks verwalten)
 4. **Karte**: Zoom, Verschieben, Wegpunkt setzen, Ausrichtung, Karte folgt
 5. **Knoten**: Nachricht senden, als Ziel wählen, Favorit, Trace Route, Signal-Info
 6. **Einstellungen**: Update (ganz oben), Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Neustart, Ausschalten)
-7. **Kompass**: großer Kompass mit Ziel; Menü: Wegpunkt hier speichern, Wegpunkte verwalten, Track starten/stoppen
+7. **Kompass**: großer Kompass mit Ziel; Menü: Wegpunkt hier speichern, Wegpunkte verwalten, Track (starten/stoppen, Tracks verwalten)
 
 ## Webseite: Loader, Konfigurator, Designer, Karte
 
@@ -154,7 +154,7 @@ Läuft mit oder ohne Gerät, der Entwurf bleibt im Browser gespeichert.
 Deutschland-Karte (OpenStreetMap) im Browser.
 - **Wegpunkte** per Klick setzen, als GPX speichern/laden und mit dem Gerät austauschen (USB, Bluetooth, WLAN)
 - **Routen planen:** mehrere Routen mit Namen anlegen, Punkte per Klick oder Fadenkreuz („Punkt hier setzen“) setzen, verschieben, umsortieren; „Aufs Gerät“ lädt immer alle Routen hoch, „Vom Gerät“ holt immer alle, auf dem Gerät löschen, als GPX speichern
-- **Track** vom Gerät oder aus einer GPX-Datei anzeigen: Start, Ende, Strecke, Dauer, Uhrzeit jedes Punkts, mit Regler; geschätztes Tempo je Punkt, Bewegungszeit, Ø- und Höchsttempo; Track im Gerät löschen
+- **Track** vom Gerät oder aus einer GPX-Datei anzeigen: Start, Ende, Strecke, Dauer, Uhrzeit jedes Punkts, mit Regler; geschätztes Tempo je Punkt, Bewegungszeit, Ø- und Höchsttempo; ab 0.8.3 Liste der Tracks im Gerät, einzeln holen oder löschen
 - **Eigene Offline-Karte:** Ecke 1 und Ecke 2 anklicken, Ecken und Seiten verschieben (höchstens etwa 80 × 90 km), „Karte bauen“ (höchstens 700 KB), Datei speichern und im Konfigurator aufs Gerät laden
 
 ## Roadmap

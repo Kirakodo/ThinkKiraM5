@@ -52,7 +52,8 @@ class KiraModule : public SinglePortModule
     void sendTips();
     void sendWaypoints();
     void waypointCommand(char *cmd);
-    void sendTrack();
+    void sendTrack(int id = -1);
+    void sendTrackList();
     void mapCommand(char *cmd);
     std::string menuUpload; // Designer-Menü wird in Stücken übertragen
     std::string tipsUpload; // eigene Start-Tipps, ebenso

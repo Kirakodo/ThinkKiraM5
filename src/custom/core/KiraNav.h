@@ -68,11 +68,22 @@ class KiraNav : private concurrency::OSThread
     bool sendWaypointToMesh(size_t i);
     std::vector<size_t> waypointsByDistance();
 
+    // Tracks (ab 0.8.3): jede Aufzeichnung ist ein eigener Track /kira/trk<id>.txt, höchstens MAX_TRACKS (älteste fällt weg)
+    static constexpr size_t MAX_TRACKS = 5;
+    struct TrackInfo {
+        uint16_t id;
+        uint32_t start;  // Ortszeit (Epoche) des ersten Punkts bzw. des Starts, 0 = unbekannt
+        uint32_t points;
+    };
     bool tracking() const { return trackOn; }
-    void setTracking(bool on);
-    uint32_t trackPoints() const { return trackCount; }
-    bool clearTrack();
-    std::string trackChunk(size_t offset, size_t len); // Teil von /kira/track.txt (leer = Ende)
+    void setTracking(bool on);                     // an = immer neuer Track
+    uint32_t trackPoints() const;                  // des laufenden bzw. neuesten Tracks
+    const std::vector<TrackInfo> &tracks() const { return trks; }
+    int latestTrack() const;                       // id des laufenden bzw. neuesten Tracks, -1 = keiner
+    int runningTrack() const { return trackOn ? trackId : -1; }
+    bool deleteTrack(uint16_t id);
+    bool clearTrack();                             // alle Tracks löschen
+    std::string trackChunk(size_t offset, size_t len, int id = -1); // Teil der Track-Datei (leer = Ende), -1 = neuester
 
     // Routen (aus der Karte, mit Namen): Punkte nacheinander in Luftlinie ansteuern, am Punkt automatisch weiter
     const std::vector<Route> &routes();
@@ -110,8 +121,10 @@ class KiraNav : private concurrency::OSThread
     bool wpLoaded = false;
     int32_t lastLat = 0, lastLon = 0;
     uint32_t lastFixMs = 0;
+    void loadTracks();
     bool trackOn = false;
-    uint32_t trackCount = 0;
+    uint16_t trackId = 0;
+    std::vector<TrackInfo> trks;
     int32_t trackLat = 0, trackLon = 0;
     uint32_t trackMs = 0;
     std::vector<Waypoint> rte; // Punkte der laufenden Route

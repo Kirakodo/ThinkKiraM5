@@ -52,6 +52,7 @@ function onDeviceText(text) {
     }
   } else if (f[0] === "p") live.buf.push({ name: f[2], lat: +f[3] * 1e-7, lon: +f[4] * 1e-7 });
   else if (f[0] === "t") return onTrackChunk(text.slice(2));
+  else if (f[0] === "tk") return onTrackList(f);
   else if (f[0] === "P") return onPos(f);
   else if (f[0] === "k") {
     mapper.onText(text);
@@ -766,6 +767,51 @@ function saveTrackGpx() {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
+// Tracks im Gerät (ab 0.8.3 bis zu 5): tk|id|start|punkte|läuft … tk|end
+let devTracks = null, devTrackBuf = [], devTrackPick = null;
+function onTrackList(f) {
+  if (f[1] !== "end") return void devTrackBuf.push({ id: +f[1], start: +f[2], points: +f[3], running: f[4] === "1" });
+  devTracks = devTrackBuf.reverse(); // neuester oben
+  devTrackBuf = [];
+  if (!devTracks.some((t) => t.id === devTrackPick)) devTrackPick = devTracks[0]?.id ?? null;
+  renderSide();
+}
+const multiTracks = () => link.connected && versionAtLeast(live.version, "0.8.3");
+function requestTrackList() {
+  if (!multiTracks()) return;
+  devTrackBuf = [];
+  link.send("tls");
+}
+// Startzeit vom Gerät ist schon Ortszeit → als UTC formatieren
+const trackLabel = (t) =>
+  (t.start ? new Date(t.start * 1000).toLocaleString("de-DE", { timeZone: "UTC", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "Track " + t.id) +
+  ` · ${t.points} Punkte` + (t.running ? " · läuft" : "");
+function deviceTracksBox() {
+  if (!multiTracks()) return null;
+  if (!devTracks) return el("div", { class: "mt-2" }, button("Tracks im Gerät anzeigen", "fa-list", "outline-primary", requestTrackList));
+  if (!devTracks.length) return el("div", { class: "form-text mt-2" }, "Im Gerät sind keine Tracks gespeichert.");
+  const sel = el("select", { class: "form-select form-select-sm", "aria-label": "Track im Gerät", onchange: (e) => (devTrackPick = +e.target.value) });
+  for (const t of devTracks) sel.append(el("option", { value: String(t.id) }, trackLabel(t)));
+  sel.value = String(devTrackPick);
+  return el(
+    "div",
+    { class: "mt-2" },
+    el("div", { class: "small fw-semibold mb-1" }, `Tracks im Gerät (${devTracks.length} von 5)`),
+    sel,
+    button("Holen und anzeigen", "fa-download", "primary", () => {
+      trackBuf = "";
+      trackTry = 0;
+      link.send("trk|" + devTrackPick);
+      armTrackTimeout();
+      renderSide();
+    }),
+    button("Im Gerät löschen", "fa-trash", "outline-danger", () => {
+      const t = devTracks.find((x) => x.id === devTrackPick);
+      if (t && confirm(`Track „${trackLabel(t)}“ im Gerät löschen?`)) link.send("trc|" + t.id);
+    }),
+  );
+}
+
 function trackBox() {
   if (!track)
     return card(
@@ -774,6 +820,7 @@ function trackBox() {
       "Track (aufgezeichneter Weg)",
       null,
       el("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: oben „Alles herunterladen (vom Gerät)“. Oder eine GPX-Datei mit Track über „Wegpunkte importieren“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."),
+      deviceTracksBox(),
     );
   const pts = track.pts, n = pts.length, cd = track.cum ?? cumDist(pts);
   const t0 = pts[0][2], t1 = pts[n - 1][2];
@@ -814,6 +861,7 @@ function trackBox() {
         renderSide();
       }),
     ),
+    deviceTracksBox(),
   );
 }
 
@@ -1220,6 +1268,7 @@ function downloadAll() {
   trackTry = 0;
   link.send("trk");
   armTrackTimeout();
+  requestTrackList();
   renderSide();
 }
 // Alles aufs Gerät: Wegpunkte, dann Routen

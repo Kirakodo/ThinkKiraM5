@@ -26,6 +26,7 @@ export const ACTIONS = {
   "page.map": ["Zur Seite Karte (ab 0.7.9)", "Zur Karte"],
   "page.compass": ["Zur Seite Kompass (ab 0.7.9)", "Zum Kompass"],
   "nav.track": ["Track starten/stoppen", "Track starten"],
+  "track.manage": ["Tracks verwalten (ab 0.8.3)", "Tracks verwalten"],
   "track.clear": ["Track löschen", "track.clear"],
   "map.offline": ["Karten-Info", "map.offline"],
   "map.move": ["Karte verschieben (Tasten-Modus)", "map.move"],
@@ -80,7 +81,10 @@ Inav.pause|
 Inav.stop|
 Inav.wpsave|Wegpunkt hier speichern
 Iwp.manage|Wegpunkte verwalten
+STrack
 Inav.track|
+Itrack.manage|Tracks verwalten
+E
 P3
 Imap.move|Karte verschieben
 Imap.zoomin|Hineinzoomen
@@ -97,7 +101,10 @@ Iping|Reichweitentest (Ping)
 P6
 Inav.wpsave|Wegpunkt hier speichern
 Iwp.manage|Wegpunkte verwalten
+STrack
 Inav.track|
+Itrack.manage|Tracks verwalten
+E
 P5
 Isys.update|
 SFunk
@@ -134,7 +141,7 @@ E
 export const MENU_MAX_TEXT = 3000;
 
 // Ab welcher Firmware eine Aktion bekannt ist (ältere Geräte lehnen das ganze Menü sonst ab)
-export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9" };
+export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3" };
 const atLeast = (v, min) => {
   const a = String(v ?? "0").split(".").map(Number),
     b = min.split(".").map(Number);

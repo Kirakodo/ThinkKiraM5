@@ -99,6 +99,10 @@ void KiraModule::handleLocal(char *cmd)
     }
     else if (!strcmp(cmd, "trk"))
         sendTrack();
+    else if (!strncmp(cmd, "trk|", 4)) // bestimmter Track (ab 0.8.3)
+        sendTrack(atoi(cmd + 4));
+    else if (!strcmp(cmd, "tls")) // Track-Liste (ab 0.8.3)
+        sendTrackList();
     // Routen mit Namen: rtb|Name, rta|punkt|lat_i|lon_i …, rte → R|ok|punkte|routen;
     // rtl → je Route R|#|Name, dann R|punkt|lat_i|lon_i …, zuletzt R|end|routen|aktiveRoute|aktiverPunkt; rtd|Name ("" = alle)
     else if (!strcmp(cmd, "rtb") || !strncmp(cmd, "rtb|", 4)) {
@@ -149,10 +153,14 @@ void KiraModule::handleLocal(char *cmd)
         }
         reply("b|end");
     }
-    else if (!strcmp(cmd, "trc")) {
+    else if (!strcmp(cmd, "trc")) { // alle Tracks löschen
         if (kiraNav)
             kiraNav->clearTrack();
         reply("t|cleared");
+    } else if (!strncmp(cmd, "trc|", 4)) { // einen Track löschen (ab 0.8.3), Antwort: Liste
+        if (kiraNav)
+            kiraNav->deleteTrack((uint16_t)atoi(cmd + 4));
+        sendTrackList();
     } else if (!strncmp(cmd, "mapfollow|", 10)) {
         settings().mapFollow = (uint8_t)(atoi(cmd + 10) % 3);
         saveSettings();
@@ -427,18 +435,37 @@ void KiraModule::mapCommand(char *cmd)
     }
 }
 
-// t|<stück> … t|end|punkte — Inhalt: lat_i,lon_i,zeit je Zeile
-void KiraModule::sendTrack()
+// t|<stück> … t|end|punkte — Inhalt: lat_i,lon_i,zeit je Zeile; id -1 = laufender bzw. neuester Track
+void KiraModule::sendTrack(int id)
 {
     if (!kiraNav)
         return reply("err|Navigation nicht verfügbar");
-    for (size_t off = 0, n = 0; n < 380; off += 200, n++) { // Warteschlange fasst 400: Ende-Meldung muss noch hinein
-        std::string c = kiraNav->trackChunk(off, 200);
+    if (id < 0)
+        id = kiraNav->latestTrack();
+    uint32_t pts = 0;
+    for (const auto &t : kiraNav->tracks())
+        if (t.id == id)
+            pts = t.points;
+    for (size_t off = 0, n = 0; id >= 0 && n < 380; off += 200, n++) { // Warteschlange fasst 400: Ende-Meldung muss noch hinein
+        std::string c = kiraNav->trackChunk(off, 200, id);
         if (c.empty())
             break;
         reply(("t|" + c).c_str());
     }
-    reply(("t|end|" + std::to_string(kiraNav->trackPoints())).c_str());
+    reply(("t|end|" + std::to_string(pts)).c_str());
+}
+
+// tk|id|start (Ortszeit, Epoche)|punkte|läuft … tk|end
+void KiraModule::sendTrackList()
+{
+    if (kiraNav)
+        for (const auto &t : kiraNav->tracks()) {
+            char b[64];
+            snprintf(b, sizeof(b), "tk|%u|%lu|%lu|%d", (unsigned)t.id, (unsigned long)t.start, (unsigned long)t.points,
+                     kiraNav->runningTrack() == t.id ? 1 : 0);
+            reply(b);
+        }
+    reply("tk|end");
 }
 
 void KiraModule::sendMenu()

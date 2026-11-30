@@ -17,7 +17,7 @@ static const char *const ACTIONS[] = {
     "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
     "map.wphere", "map.gohere", "nav.route", "map.follow", "nav.pause", "nav.towp", "nav.tonode", "page.nav", "page.map",
-    "page.compass"};
+    "page.compass", "track.manage"};
 
 const char *const DEFAULT_MENU = "P0\n"
                                  "Ipos.send|Position senden\n"
@@ -39,7 +39,10 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Inav.stop|\n"
                                  "Inav.wpsave|Wegpunkt hier speichern\n"
                                  "Iwp.manage|Wegpunkte verwalten\n"
+                                 "STrack\n"
                                  "Inav.track|\n"
+                                 "Itrack.manage|Tracks verwalten\n"
+                                 "E\n"
                                  "P3\n"
                                  "Imap.move|Karte verschieben\n"
                                  "Imap.zoomin|Hineinzoomen\n"
@@ -56,7 +59,10 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "P6\n"
                                  "Inav.wpsave|Wegpunkt hier speichern\n"
                                  "Iwp.manage|Wegpunkte verwalten\n"
+                                 "STrack\n"
                                  "Inav.track|\n"
+                                 "Itrack.manage|Tracks verwalten\n"
+                                 "E\n"
                                  "P5\n"
                                  "Isys.update|\n"
                                  "SFunk\n"
@@ -115,6 +121,8 @@ static const char *const OLD_DEFAULTS[] = {
     "6:nav.goto,nav.wpsave,nav.stop",
     "6:nav.goto,nav.route,nav.wpsave,nav.stop",
     "6:S,nav.towp,nav.tonode,nav.route,E,nav.pause,nav.stop,page.nav,page.map,nav.wpsave",
+    "2:S,nav.towp,nav.tonode,nav.route,E,nav.pause,nav.stop,nav.wpsave,wp.manage,nav.track",
+    "6:nav.wpsave,wp.manage,nav.track",
 };
 
 static std::string signature(const std::vector<MenuEntry> &list)

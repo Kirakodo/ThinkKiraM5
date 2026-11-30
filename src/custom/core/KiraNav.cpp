@@ -17,6 +17,7 @@
 #include "main.h"
 #include "mesh/mesh-pb-constants.h"
 #include <algorithm>
+#include <ctype.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,7 +42,11 @@ bool gpsFast()
 
 static const char *WP_PATH = "/kira/wp.txt";
 static const char *TARGET_PATH = "/kira/target.txt";
-static const char *TRACK_PATH = "/kira/track.txt";
+static const char *TRACK_PATH = "/kira/track.txt"; // bis 0.8.2: ein Track; wird beim Start zu /kira/trk1.txt
+static std::string trackPath(uint16_t id)
+{
+    return "/kira/trk" + std::to_string(id) + ".txt";
+}
 static const char *ROUTE_PATH = "/kira/route.txt";        // bis 0.7.8: eine Route, name|lat_i|lon_i je Zeile
 static const char *ROUTES_PATH = "/kira/routes.txt";      // ab 0.7.9: #Name, dann Punkte
 static const char *ROUTE_POS_PATH = "/kira/routepos.txt"; // Index des angesteuerten Punkts, leer = keine Route
@@ -115,17 +120,14 @@ KiraNav::KiraNav() : OSThread("KiraNav")
         FSCom.remove(ROUTE_PATH);
         FSCom.remove(ROUTES_PATH);
         FSCom.remove(TRACK_PATH);
+        for (uint16_t id = 0; id < 300; id++)
+            FSCom.remove(trackPath(id).c_str());
         safeStart = true;
     }
 #endif
     loadTarget();
     loadRoute();
-    for (size_t off = 0; off < 4u * 1024 * 1024; off += 512) { // Punkte zählen, ohne die ganze Datei zu laden
-        std::string t = trackChunk(off, 512);
-        if (t.empty())
-            break;
-        trackCount += std::count(t.begin(), t.end(), '\n');
-    }
+    loadTracks();
     setIntervalFromNow(5000);
 }
 
@@ -583,34 +585,120 @@ void KiraNav::saveRoutePos()
 
 // ---------------------------------------------------------------- Track
 
+// Tracks suchen: /kira/trk<id>.txt (alte /kira/track.txt wird Track 1), Punkte zählen, Startzeit aus der ersten Zeile
+void KiraNav::loadTracks()
+{
+    trks.clear();
+#ifdef FSCom
+    {
+        concurrency::LockGuard g(spiLock);
+        if (FSCom.exists(TRACK_PATH) && !FSCom.exists(trackPath(1).c_str()))
+            FSCom.rename(TRACK_PATH, trackPath(1).c_str());
+        File dir = FSCom.open("/kira", FILE_O_READ);
+        if (dir) {
+            for (File f = dir.openNextFile(); f; f = dir.openNextFile()) {
+                const char *n = strrchr(f.name(), '/');
+                n = n ? n + 1 : f.name();
+                if (!strncmp(n, "trk", 3) && strstr(n, ".txt") && isdigit((unsigned char)n[3]))
+                    trks.push_back({(uint16_t)atoi(n + 3), 0, 0});
+                f.close();
+            }
+            dir.close();
+        }
+    }
+#endif
+    std::sort(trks.begin(), trks.end(), [](const TrackInfo &a, const TrackInfo &b) { return a.id < b.id; });
+    // Startzeit der Datei (UTC) in Ortszeit umrechnen: Abstand wie jetzt
+    int32_t tzOff = (int32_t)getValidTime(RTCQualityDevice, true) - (int32_t)getValidTime(RTCQualityDevice);
+    for (TrackInfo &t : trks) {
+        for (size_t off = 0; off < 4u * 1024 * 1024; off += 512) { // Punkte zählen, ohne die ganze Datei zu laden
+            std::string c = trackChunk(off, 512, t.id);
+            if (c.empty())
+                break;
+            if (!off) {
+                size_t c2 = c.find(',', c.find(',') + 1), nl = c.find('\n');
+                uint32_t utc = c2 < nl ? strtoul(c.c_str() + c2 + 1, nullptr, 10) : 0;
+                t.start = utc ? utc + tzOff : 0;
+            }
+            t.points += std::count(c.begin(), c.end(), '\n');
+        }
+    }
+    while (trks.size() > MAX_TRACKS)
+        deleteTrack(trks.front().id);
+}
+
+int KiraNav::latestTrack() const
+{
+    if (trackOn)
+        return trackId;
+    return trks.empty() ? -1 : trks.back().id;
+}
+
+uint32_t KiraNav::trackPoints() const
+{
+    int id = latestTrack();
+    for (const TrackInfo &t : trks)
+        if (t.id == id)
+            return t.points;
+    return 0;
+}
+
 void KiraNav::setTracking(bool on)
 {
+    if (on && !trackOn) { // immer ein neuer Track; der älteste fällt weg, wenn schon MAX_TRACKS da sind
+        while (trks.size() >= MAX_TRACKS)
+            deleteTrack(trks.front().id);
+        trackId = trks.empty() ? 1 : trks.back().id + 1;
+        trks.push_back({trackId, getValidTime(RTCQualityDevice, true), 0});
+        trackLat = trackLon = 0;
+    } else if (!on && trackOn) {
+        trackOn = false;
+        int id = trackId;
+        auto it = std::find_if(trks.begin(), trks.end(), [id](const TrackInfo &t) { return t.id == id; });
+        if (it != trks.end() && it->points == 0) // leer: nicht behalten
+            deleteTrack(id);
+    }
     trackOn = on;
     trackMs = 0;
     rev++;
 }
 
-bool KiraNav::clearTrack()
+bool KiraNav::deleteTrack(uint16_t id)
 {
+    if (trackOn && trackId == id)
+        trackOn = false;
 #ifdef FSCom
     {
         concurrency::LockGuard g(spiLock);
-        FSCom.remove(TRACK_PATH);
+        FSCom.remove(trackPath(id).c_str());
     }
 #endif
-    trackCount = 0;
+    trks.erase(std::remove_if(trks.begin(), trks.end(), [id](const TrackInfo &t) { return t.id == id; }), trks.end());
     rev++;
     return true;
 }
 
-std::string KiraNav::trackChunk(size_t offset, size_t len)
+bool KiraNav::clearTrack()
+{
+    while (!trks.empty())
+        deleteTrack(trks.front().id);
+    trackOn = false;
+    rev++;
+    return true;
+}
+
+std::string KiraNav::trackChunk(size_t offset, size_t len, int id)
 {
     // Nur innerhalb der Dateigröße lesen: hinter dem Ende meldet available() einen negativen Wert (= „wahr“) und
     // read() liefert -1. Das ergab früher endlos Datenmüll (Track-Abruf hing, Gerät startete nicht mehr).
     std::string t;
+    if (id < 0)
+        id = latestTrack();
+    if (id < 0)
+        return t;
 #ifdef FSCom
     concurrency::LockGuard g(spiLock);
-    File f = FSCom.open(TRACK_PATH, FILE_O_READ);
+    File f = FSCom.open(trackPath(id).c_str(), FILE_O_READ);
     if (f) {
         size_t size = f.size();
         if (offset < size && f.seek(offset)) {
@@ -681,8 +769,10 @@ int32_t KiraNav::runOnce()
                 char b[48];
                 snprintf(b, sizeof(b), "%ld,%ld,%lu\n", (long)localPosition.latitude_i, (long)localPosition.longitude_i,
                          (unsigned long)getValidTime(RTCQualityDevice));
-                if (writeFile(TRACK_PATH, b, true)) {
-                    trackCount++;
+                if (writeFile(trackPath(trackId).c_str(), b, true)) {
+                    for (TrackInfo &t : trks)
+                        if (t.id == trackId)
+                            t.points++;
                     trackLat = localPosition.latitude_i;
                     trackLon = localPosition.longitude_i;
                 }

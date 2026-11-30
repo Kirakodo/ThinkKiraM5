@@ -867,6 +867,8 @@ bool Shell::runAction(const std::string &id)
         toast("Navigation beendet");
     } else if (id == "wp.manage") {
         pushMenu(menuWaypoints(true));
+    } else if (id == "track.manage") {
+        pushMenu(menuTracks());
     } else if (id == "track.clear") {
         if (kiraNav)
             kiraNav->clearTrack();
@@ -1107,6 +1109,42 @@ void Shell::startRouteNo(size_t no)
     }
     page = P_NAV;
     toast(std::string(kiraNav->routes()[no].name) + ": " + std::to_string(kiraNav->routes()[no].pts.size()) + " Punkte");
+}
+
+// Tracks verwalten: Liste (neuester oben), Auswahl → „Track löschen“, danach zurück in die Liste
+Shell::Menu Shell::menuTracks()
+{
+    Menu m{"Tracks", {}};
+    if (!kiraNav)
+        return m;
+    const auto &t = kiraNav->tracks();
+    for (size_t k = t.size(); k-- > 0;) {
+        char b[48];
+        uint16_t id = t[k].id;
+        if (t[k].start) {
+            time_t tt = t[k].start;
+            struct tm lt;
+            gmtime_r(&tt, &lt); // schon Ortszeit
+            snprintf(b, sizeof(b), "%02d.%02d. %02d:%02d  %lu P.", lt.tm_mday, lt.tm_mon + 1, lt.tm_hour, lt.tm_min,
+                     (unsigned long)t[k].points);
+        } else
+            snprintf(b, sizeof(b), "Track %u  %lu P.", (unsigned)id, (unsigned long)t[k].points);
+        std::string label = std::string(kiraNav->runningTrack() == id ? "\xe2\x97\x8f " : "") + b; // ● = läuft
+        m.items.push_back({label, [this, id, label]() {
+                               Menu a{label, {}};
+                               a.items.push_back({"Track löschen", [this, id]() {
+                                                      kiraNav->deleteTrack(id);
+                                                      stack.pop_back(); // Auswahl zu
+                                                      if (!stack.empty())
+                                                          stack.back() = menuTracks(); // Liste neu
+                                                      toast("Track gelöscht");
+                                                  }});
+                               pushMenu(a);
+                           }});
+    }
+    if (m.items.empty())
+        m.items.push_back({"Noch keine Tracks", nullptr});
+    return m;
 }
 
 Shell::Menu Shell::menuWaypoints(bool manage)
