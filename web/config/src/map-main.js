@@ -584,10 +584,14 @@ function offlineBox() {
 }
 
 // ---------- Track (aufgezeichneter Weg) ----------
-// gespeichert unter TRACK_KEY als { name, pts: [[lat, lon, zeit_s], …] }; der Konfigurator legt ihn dort ebenfalls ab
+// Mehrere Tracks im Browser (ab 0.8.5): TRACKS_KEY = { list: [{ key, name, pts: [[lat, lon, zeit_s], …] }], active, hidden }.
+// Früher gab es nur einen Track unter TRACK_KEY – er wird beim ersten Laden übernommen.
 const TRACK_KEY = "thinkkira-track";
-let track = loadTrack();
-let trackLayer, trackPos, trackBuf = null, trackIdx = 0, trackTimer;
+const TRACKS_KEY = "thinkkira-tracks";
+const trackKeyOf = (pts) => `t${pts[0][2] || 0}-${pts.length}`;
+let tracks = loadTracks(); // { list, active, hidden }
+let track = activeTrack();
+let trackLayer, trackPos, trackBuf = null, trackIdx = 0, trackTimer, trackCmd = "trk", trackCur = null, trackQueue = null;
 // Kommt 15 s lang nichts vom Gerät, aufgeben statt ewig „Wird gelesen …“ zu zeigen
 let trackTry = 0, lastDeviceText = 0;
 function armTrackTimeout() {
@@ -595,7 +599,7 @@ function armTrackTimeout() {
   trackTimer = setTimeout(() => {
     if (trackBuf === null) return;
     if (trackBuf === "" && trackTry++ < 1) {
-      link.send("trk"); // einmal nachfragen
+      link.send(trackCmd); // einmal nachfragen
       return armTrackTimeout();
     }
     const got = trackBuf.length;
@@ -610,17 +614,50 @@ function armTrackTimeout() {
           : "Vom Gerät kommt gerade gar keine Antwort. Bitte trennen, neu verbinden und nochmal versuchen.",
       true,
     );
+    trackQueue = null;
     renderSide();
   }, 10000);
 }
 
-function loadTrack() {
+function loadTracks() {
+  let t = null;
   try {
-    const t = JSON.parse(localStorage.getItem(TRACK_KEY) ?? "null");
-    return t && Array.isArray(t.pts) && t.pts.length >= 2 ? t : null;
+    t = JSON.parse(localStorage.getItem(TRACKS_KEY) ?? "null");
+  } catch {}
+  if (!t || !Array.isArray(t.list)) t = { list: [], active: null, hidden: false };
+  t.list = t.list.filter((x) => x && Array.isArray(x.pts) && x.pts.length >= 2);
+  try {
+    const old = JSON.parse(localStorage.getItem(TRACK_KEY) ?? "null");
+    if (old && Array.isArray(old.pts) && old.pts.length >= 2) {
+      const key = trackKeyOf(old.pts);
+      if (!t.list.some((x) => x.key === key)) t.list.push({ key, name: old.name || "Track", pts: old.pts });
+      t.active ??= key;
+      localStorage.removeItem(TRACK_KEY);
+      localStorage.setItem(TRACKS_KEY, JSON.stringify(t));
+    }
+  } catch {}
+  if (!t.list.some((x) => x.key === t.active)) t.active = t.list.at(-1)?.key ?? null;
+  return t;
+}
+function activeTrack() {
+  return tracks.list.find((x) => x.key === tracks.active) ?? null;
+}
+function saveTracks() {
+  try {
+    localStorage.setItem(TRACKS_KEY, JSON.stringify({ ...tracks, list: tracks.list.map(({ key, name, pts }) => ({ key, name, pts })) }));
   } catch {
-    return null;
+    msg("Der Track ist zu groß, um ihn im Browser zu behalten. Er wird nur bis zum Neuladen angezeigt.", true);
   }
+}
+// Track wählen (anzeigen) – null = keiner
+function selectTrack(key, fit = true) {
+  tracks.active = key;
+  tracks.hidden = false;
+  track = activeTrack();
+  trackIdx = 0;
+  saveTracks();
+  drawTrack(fit);
+  renderSide();
 }
 
 function parseTrack(text) {
@@ -633,16 +670,13 @@ function parseTrack(text) {
     .filter(([a, b]) => isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 && (a || b));
 }
 
-function setTrack(pts, name = "ThinkKira Track") {
-  track = { name, pts };
-  trackIdx = 0;
-  try {
-    localStorage.setItem(TRACK_KEY, JSON.stringify(track));
-  } catch {
-    msg("Der Track ist zu groß, um ihn im Browser zu behalten. Er wird nur bis zum Neuladen angezeigt.", true);
-  }
-  drawTrack(true);
-  renderSide();
+// Track in die Liste aufnehmen (gleicher Schlüssel = ersetzen) und anzeigen
+function setTrack(pts, name = "ThinkKira Track", key = trackKeyOf(pts)) {
+  const i = tracks.list.findIndex((x) => x.key === key);
+  const t = { key, name, pts };
+  if (i >= 0) tracks.list[i] = t;
+  else tracks.list.push(t);
+  selectTrack(key);
 }
 
 function onTrackChunk(chunk) {
@@ -655,6 +689,8 @@ function onTrackChunk(chunk) {
     return;
   }
   clearTimeout(trackTimer);
+  const cur = trackCur;
+  trackCur = null;
   const pts = (trackBuf ?? "")
     .split("\n")
     .filter(Boolean)
@@ -662,12 +698,41 @@ function onTrackChunk(chunk) {
     .filter((p) => p.length >= 2 && (p[0] || p[1]))
     .map(([a, b, t]) => [a * 1e-7, b * 1e-7, t || 0]);
   trackBuf = null;
+  if (pts.length >= 2) {
+    const lab = cur ? trackLabel(cur).split(" · ")[0] : "";
+    const name = cur ? (cur.start ? "Track " + lab : lab) : "ThinkKira Track " + new Date((pts[0][2] || Date.now() / 1000) * 1000).toLocaleDateString("de-DE");
+    setTrack(pts, name, cur ? `dev-${cur.id}-${cur.start}` : trackKeyOf(pts));
+  }
+  if (trackQueue) {
+    if (pts.length >= 2) trackQueue.got++;
+    if (trackQueue.ids.length) return fetchDeviceTrack(trackQueue.ids.shift());
+    const n = trackQueue.got;
+    trackQueue = null;
+    report("tr", n ? `${n} Tracks vom Gerät geholt.` : "Kein Track im Gerät.");
+    return renderSide();
+  }
   if (pts.length < 2) {
     report("tr", pts.length ? "Im Track ist erst ein Punkt." : "Kein Track im Gerät.", !bulk);
     return renderSide();
   }
-  setTrack(pts, "ThinkKira Track " + new Date((pts[0][2] || Date.now() / 1000) * 1000).toLocaleDateString("de-DE"));
   report("tr", `${pts.length} Track-Punkte vom Gerät geholt.`);
+}
+
+// einen Track des Geräts holen (ab 0.8.3)
+function fetchDeviceTrack(id) {
+  trackCur = devTracks?.find((t) => t.id === id) ?? null;
+  trackBuf = "";
+  trackTry = 0;
+  trackCmd = "trk|" + id;
+  link.send(trackCmd);
+  armTrackTimeout();
+  renderSide();
+}
+// alle Tracks des Geräts holen, ältester zuerst (der neueste ist danach gewählt)
+function fetchAllDeviceTracks() {
+  if (!devTracks?.length) return;
+  trackQueue = { ids: devTracks.map((t) => t.id).reverse(), got: 0 };
+  fetchDeviceTrack(trackQueue.ids.shift());
 }
 
 const dist = (a, b) => {
@@ -721,7 +786,7 @@ function drawTrack(fit = false) {
   trackLayer?.remove();
   trackLayer = null;
   trackPos = null;
-  if (!track || !map) return;
+  if (!track || tracks.hidden || !map) return;
   track.cum = cumDist(track.pts);
   const ll = track.pts.map((p) => [p[0], p[1]]);
   trackLayer = L.layerGroup().addTo(map);
@@ -761,7 +826,8 @@ function saveTrackGpx() {
   const seg = track.pts.map(([a, b, t]) => `    <trkpt lat="${a.toFixed(7)}" lon="${b.toFixed(7)}">${t ? `<time>${new Date(t * 1000).toISOString()}</time>` : ""}</trkpt>`).join("\n");
   const esc = (x) => String(x).replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]);
   const gpx = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(track.name)}</name><trkseg>\n${seg}\n</trkseg></trk>\n</gpx>\n`;
-  const a = el("a", { href: URL.createObjectURL(new Blob([gpx], { type: "application/gpx+xml" })), download: "thinkkira-track.gpx" });
+  const file = "thinkkira-" + String(track.name).replace(/[^\w.-]+/g, "-").replace(/-+/g, "-").toLowerCase() + ".gpx";
+  const a = el("a", { href: URL.createObjectURL(new Blob([gpx], { type: "application/gpx+xml" })), download: file });
   document.body.append(a);
   a.click();
   a.remove();
@@ -799,16 +865,37 @@ function deviceTracksBox() {
     { class: "mt-2" },
     el("div", { class: "small fw-semibold mb-1" }, `Tracks im Gerät (${devTracks.length} von 5)`),
     sel,
-    button("Holen und anzeigen", "fa-download", "primary", () => {
-      trackBuf = "";
-      trackTry = 0;
-      link.send("trk|" + devTrackPick);
-      armTrackTimeout();
-      renderSide();
-    }),
+    button("Alle Tracks herunterladen", "fa-download", "primary", fetchAllDeviceTracks, trackBuf !== null),
+    button("Diesen holen und anzeigen", "fa-download", "outline-primary", () => fetchDeviceTrack(devTrackPick), trackBuf !== null),
     button("Im Gerät löschen", "fa-trash", "outline-danger", () => {
       const t = devTracks.find((x) => x.id === devTrackPick);
       if (t && confirm(`Track „${trackLabel(t)}“ im Gerät löschen?`)) link.send("trc|" + t.id);
+    }),
+  );
+}
+
+// Auswahl der Tracks im Browser: wechseln, ein-/ausblenden, löschen
+function trackPicker() {
+  const sel = el("select", { class: "form-select form-select-sm", "aria-label": "Track wählen", onchange: (e) => selectTrack(e.target.value) });
+  for (const t of [...tracks.list].reverse()) sel.append(el("option", { value: t.key }, `${t.name} · ${t.pts.length} Punkte`));
+  sel.value = tracks.active ?? "";
+  return el(
+    "div",
+    { class: "mb-2" },
+    el("div", { class: "small fw-semibold mb-1" }, `Tracks hier im Browser (${tracks.list.length})`),
+    sel,
+    tracks.hidden
+      ? button("Einblenden", "fa-eye", "outline-secondary", () => selectTrack(tracks.active))
+      : button("Ausblenden", "fa-eye-slash", "outline-secondary", () => {
+          tracks.hidden = true;
+          saveTracks();
+          drawTrack();
+          renderSide();
+        }),
+    button("Track löschen", "fa-trash", "outline-danger", () => {
+      if (!track || !confirm(`Track „${track.name}“ hier im Browser löschen? Im Gerät bleibt er erhalten.`)) return;
+      tracks.list = tracks.list.filter((x) => x.key !== track.key);
+      selectTrack(tracks.list.at(-1)?.key ?? null, false);
     }),
   );
 }
@@ -820,7 +907,7 @@ function trackBox() {
       "fa-route",
       "Track (aufgezeichneter Weg)",
       null,
-      el("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: oben „Alles herunterladen (vom Gerät)“. Oder eine GPX-Datei mit Track über „Wegpunkte importieren“ öffnen. Ein im Konfigurator geladener Track erscheint hier automatisch."),
+      el("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: unten „Alle Tracks herunterladen“ oder oben „Alles herunterladen (vom Gerät)“. Oder eine GPX-Datei mit Track über „Wegpunkte importieren“ öffnen."),
       deviceTracksBox(),
     );
   const pts = track.pts, n = pts.length, cd = track.cum ?? cumDist(pts);
@@ -835,8 +922,8 @@ function trackBox() {
     "track",
     "fa-route",
     "Track (aufgezeichneter Weg)",
-    el("span", { class: "badge text-bg-primary" }, n + " Punkte"),
-    el("div", { class: "small" }, el("b", {}, track.name)),
+    el("span", { class: "badge text-bg-primary" }, tracks.list.length > 1 ? tracks.list.length + " Tracks" : n + " Punkte"),
+    trackPicker(),
     el(
       "div",
       { class: "small text-muted" },
@@ -853,14 +940,8 @@ function trackBox() {
     el(
       "div",
       {},
-      button("Zeigen", "fa-expand", "outline-secondary", () => drawTrack(true)),
+      button("Auf der Karte zeigen", "fa-expand", "outline-secondary", () => selectTrack(tracks.active)),
       button("Als GPX speichern", "fa-save", "outline-primary", saveTrackGpx),
-      button("Von der Karte nehmen", "fa-eye-slash", "outline-danger", () => {
-        track = null;
-        localStorage.removeItem(TRACK_KEY);
-        drawTrack();
-        renderSide();
-      }),
     ),
     deviceTracksBox(),
   );
@@ -1267,6 +1348,9 @@ function downloadAll() {
   }
   trackBuf = "";
   trackTry = 0;
+  trackCmd = "trk";
+  trackCur = null;
+  trackQueue = null;
   link.send("trk");
   armTrackTimeout();
   requestTrackList();
@@ -1576,14 +1660,15 @@ function mount(r) {
   map.on("click", (e) => mapAction(e.latlng));
   drawMarkers();
   drawRoute();
-  if (track) drawTrack(true);
+  if (track && !tracks.hidden) drawTrack(true);
   else if (wps.length) fitAll();
   renderSide();
   if (track && trackIdx) showTrackPoint(trackIdx);
   // Track aus dem Konfigurator (anderer Tab) sofort übernehmen
   window.addEventListener("storage", (e) => {
-    if (e.key !== TRACK_KEY) return;
-    track = loadTrack();
+    if (e.key !== TRACK_KEY && e.key !== TRACKS_KEY) return;
+    tracks = loadTracks();
+    track = activeTrack();
     trackIdx = 0;
     drawTrack(true);
     renderSide();

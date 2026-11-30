@@ -220,6 +220,16 @@ class FakePort {
         }
         return void this.send(kiraPacket(`R|end|${this.routes.length}|-1|-1`));
       }
+      if (cmd === "tls") {
+        ["tk|1|1764300000|40|0", "tk|2|1764390000|40|0", "tk|end"].forEach((t) => this.send(kiraPacket(t)));
+        return;
+      }
+      if (cmd.startsWith("trk|")) {
+        const id = +cmd.slice(4);
+        const rows = Array.from({ length: 40 }, (_, i) => `${Math.round(523906000 + 40000 * id * Math.sin(i / 6.4))},${Math.round(130645000 + 60000 * (1 - Math.cos(i / 6.4)))},${1764300000 + 90000 * (id - 1) + 30 * i}\n`).join("");
+        for (let o = 0; o < rows.length; o += 200) this.send(kiraPacket("t|" + rows.slice(o, o + 200)));
+        return void this.send(kiraPacket("t|end|40"));
+      }
       const replies = {
         mg: ["M|" + (this.menu ?? "P5\nIsys.info|Info\n"), "M|end"],
         me: ["M|ok"],

@@ -2,6 +2,16 @@
 // und die Gerätevorschau. Teile von Sätzen sind erlaubt: i18n.js ersetzt an Wortgrenzen, der längste Ausdruck gewinnt.
 // SPDX-License-Identifier: GPL-3.0-only
 export default {
+  "Alle Tracks herunterladen": "Download all tracks",
+  "Diesen holen und anzeigen": "Fetch and show this one",
+  "Tracks hier im Browser (": "Tracks here in the browser (",
+  "Track wählen": "Choose track",
+  "Einblenden": "Show",
+  "Ausblenden": "Hide",
+  "“ hier im Browser löschen? Im Gerät bleibt er erhalten.": "” here in the browser? It stays on the device.",
+  "Tracks vom Gerät geholt.": "tracks fetched from the device.",
+  "Tracks": "Tracks",
+  "Noch kein Track. Vom Gerät holen: unten „Alle Tracks herunterladen“ oder oben „Alles herunterladen (vom Gerät)“. Oder eine GPX-Datei mit Track über „Wegpunkte importieren“ öffnen.": "No track yet. Fetch from the device: below “Download all tracks” or above “Download everything (from device)”. Or open a GPX file with a track via “Import waypoints”.",
   "Uhrzeit (sobald gestellt)": "Time (once set)",
   "Akku-Symbol (Strich = USB angeschlossen)": "Battery icon (stroke = USB connected)",
   "GPS-Symbol (voll = Position, hohl = sucht, GPS aus = kein Symbol)": "GPS icon (filled = position, hollow = searching, GPS off = no icon)",
