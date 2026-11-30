@@ -168,7 +168,7 @@ Deutschland-Karte (OpenStreetMap) im Browser.
 - Aufklappbarer Bereich „Geräte“: Name, letzter Standort, gesendet am/um, neuer Standort erwartet am/um (rot, wenn überfällig)
 - „Route anzeigen“: Weg der letzten 24 Stunden
 - `k` trennt Gruppen: Wer die gleiche Adresse (mit gleichem `k`) nutzt, erscheint auf derselben Karte. Ein schwer zu ratender Name hält die Karte privat.
-- Datei: `web/live/live.php` (POST JSON vom Gerät, `?data=1` liefert die Daten als JSON)
+- `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an, `?data=1` liefert sie als JSON). Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
 
 ## Roadmap
 
