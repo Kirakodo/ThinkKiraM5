@@ -3,6 +3,7 @@
 // Einbettung: <div id="tk-loader" data-firmware="/pfad/zu/firmware.php"></div> + dieses Modul + CSS.
 // SPDX-License-Identifier: GPL-3.0-only
 import "./shim.js";
+import { getLang, setLang } from "./i18n.js";
 import "./loader.css";
 import { ESPLoader, Transport } from "esptool-js";
 import { el, fehlerText, deFehler } from "./form.js";
@@ -350,6 +351,12 @@ function install() {
     await release(conn); // Gerät startet neu: Anschluss sofort freigeben
     keep(null);
     resetView();
+    if (src.startsWith("tk:")) {
+      // Sprache am Gerät wie hier gewählt (ab 0.8.3; ältere Versionen ignorieren den Befehl)
+      setStatus("Sprache am Gerät wird eingestellt …");
+      const rt = await readRuntimeInfo(conn.port, () => {}, 9000, ["lang|" + getLang()]).catch(() => null);
+      if (rt) showInfo(rt);
+    }
     setStatus("Fertig! " + name + " ist installiert. Das Gerät startet neu, die Verbindung ist getrennt. Für aktuelle Geräte-Infos „Gerät auslesen“.", "ok");
   });
 }
@@ -556,8 +563,22 @@ export function mount(target = "#tk-loader") {
   ui.progress = el("div", { class: "progress mt-3 d-none", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": "0" }, ui.bar);
 
   ui.bar0 = el("div");
+  ui.lang = el(
+    "select",
+    { id: "tk-lang", class: "form-select form-select-sm w-auto d-inline-block ms-2", "data-no-tr": "", onchange: () => setLang(ui.lang.value) },
+    el("option", { value: "de" }, "Deutsch"),
+    el("option", { value: "en" }, "English"),
+  );
+  ui.lang.value = getLang();
   const kids = [
     ui.bar0,
+    el(
+      "div",
+      { class: "mb-2" },
+      el("label", { for: "tk-lang", class: "form-label mb-0", "data-no-tr": "" }, "Sprache / Language"),
+      ui.lang,
+      el("div", { class: "form-text" }, "Gilt für alle ThinkKira-Seiten und wird beim Installieren aufs Gerät übernommen. Die Sprache am Gerät stellst du jederzeit unter Menü → System → Sprache um."),
+    ),
     !("serial" in navigator)
       ? el("div", { class: "alert alert-warning" }, icon("exclamation-triangle"), "Dieser Browser kann keine USB-Geräte ansprechen. Bitte Chrome oder Edge am PC nutzen.")
       : null,

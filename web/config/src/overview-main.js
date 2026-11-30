@@ -1,6 +1,7 @@
 // ThinkKira Übersicht – was die Firmware kann, Bildschirme, kurze Anleitung, aktuelle Version.
 // Einbettung: <div id="tk-overview" data-firmware="/pfad/zu/firmware.php"></div> + dieses Modul.
 // SPDX-License-Identifier: GPL-3.0-only
+import "./i18n.js";
 import { el } from "./form.js";
 import { DEFAULT_UI, PAGES, drawPreview, copy } from "./designer.js";
 
@@ -8,7 +9,7 @@ const icon = (n) => el("i", { class: "fas " + n + " me-2 text-primary" });
 
 const FEATURES = [
   ["fa-broadcast-tower", "Funk", "Meshtastic-kompatibel. Dazu „Kira-Funk“: ein eigenes Netz nur für ThinkKira-Geräte. Funk-Statistik und Reichweitentest."],
-  ["fa-tv", "Eigene Oberfläche", "Gut lesbare E-Ink-Seiten: Start, Nachrichten, Navigation, Kompass, Karte, Knoten, Einstellungen. Alles auf Deutsch, frei gestaltbar im Designer."],
+  ["fa-tv", "Eigene Oberfläche", "Gut lesbare E-Ink-Seiten: Start, Nachrichten, Navigation, Kompass, Karte, Knoten, Einstellungen. Auf Deutsch oder Englisch, frei gestaltbar im Designer."],
   ["fa-location-arrow", "Navigation", "Zu Wegpunkten und Knoten navigieren, Routen mit mehreren Punkten, Kompass, aufgezeichneter Track."],
   ["fa-map", "Offline-Karten", "Karten für ganz Deutschland, ohne Internet auf dem Gerät. Eigene Gebiete baust du dir auf der Seite „Karte“."],
   ["fa-life-ring", "SOS & Wecker", "SOS mit Position an alle (Taste lange drücken), Wecker und Erinnerungen."],

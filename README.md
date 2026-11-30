@@ -14,7 +14,8 @@ Das ThinkNode M5 ist ein kleines LoRa-Mesh-Gerät mit GPS und E-Ink-Display. Thi
 - **Navigation zu Wegpunkten**, Knoten und **Routen** mit Richtungspfeil und Kompass,
 - **Offline-Karten** direkt im Gerät (ohne SD-Karte),
 - **Loader, Konfigurator, Designer und Karte** im Browser,
-- **Updates per WLAN** direkt am Gerät.
+- **Updates per WLAN** direkt am Gerät,
+- **Deutsch oder Englisch** (Gerät und Webseiten, ab 0.8.3).
 
 Eigene Änderungen liegen getrennt vom Meshtastic-Code (`src/custom/`, eigene PlatformIO-Umgebung `thinknode_m5_custom`), damit Updates von Meshtastic weiter übernommen werden können. Jede Zusatzfunktion lässt sich per Compile-Flag abschalten.
 
@@ -111,17 +112,20 @@ Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen S
 3. **Navigation**: „Navigation zu …“ (Wegpunkt, Knoten, Route), pausieren, stoppen, Wegpunkt speichern, Wegpunkte verwalten, Track (starten/stoppen, Tracks verwalten)
 4. **Karte**: Zoom, Verschieben, Wegpunkt setzen, Ausrichtung, Karte folgt
 5. **Knoten**: Nachricht senden, als Ziel wählen, Favorit, Trace Route, Signal-Info
-6. **Einstellungen**: Update (ganz oben), Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Neustart, Ausschalten)
+6. **Einstellungen**: Update (ganz oben), Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Sprache, Neustart, Ausschalten)
 7. **Kompass**: großer Kompass mit Ziel; Menü: Wegpunkt hier speichern, Wegpunkte verwalten, Track (starten/stoppen, Tracks verwalten)
 
 ## Webseite: Loader, Konfigurator, Designer, Karte
 
 Projektseite: **https://devsven.de/Key/ThinkKira** (Chrome oder Edge am PC).
 
+**Sprache:** Im Loader oben „Sprache / Language“ wählen: Deutsch (Standard) oder English. Die Wahl gilt für alle ThinkKira-Seiten (Loader, Konfigurator, Designer, Karte, Übersicht) und wird beim Installieren von ThinkKira aufs Gerät übernommen. Am Gerät lässt sie sich jederzeit unter Menü → System → Sprache umstellen (ab 0.8.3).
+
 Die Seite holt Firmware **und** ihre eigenen Web-Dateien automatisch aus dem [neuesten GitHub-Release](https://github.com/Kirakodo/ThinkKiraM5/releases/latest). Ein neues Release reicht, an der Webseite muss nichts geändert werden.
 
 ### Loader
 - **Firmware wählen:** neueste ThinkKira (empfohlen), ältere ThinkKira-Versionen, Original-Meshtastic fürs M5 (auch mit InkHUD-Anzeige) oder eine eigene `.bin` vom PC
+- **Sprache / Language:** Deutsch (Standard) oder English für alle Seiten; nach dem Installieren stellt der Loader die gleiche Sprache am Gerät ein
 - Nach dem Flashen startet das Gerät selbst in die neue Firmware, der Loader gibt den Anschluss frei und setzt seine Anzeige zurück
 - **Gerät auslesen** (Chip, Speicher, installierte Firmware)
 - **Backup erstellen** (komplettes Flash als `.bin`) und **Backup zurückspielen**
@@ -174,10 +178,11 @@ Deutschland-Karte (OpenStreetMap) im Browser.
 
 ### Flashen mit dem ThinkKira-Loader (empfohlen)
 1. In Chrome oder Edge am PC öffnen: **https://devsven.de/Key/ThinkKira** → Tab **Loader**
-2. ThinkNode M5 per USB-C anschließen.
-3. Beim ersten Wechsel auf ThinkKira „Gerät vorher komplett löschen“ angehakt lassen.
-4. **„Installieren / Aktualisieren“** klicken, Port wählen, warten bis „Fertig!“ erscheint.
-5. Einstellungen danach im Tab **Konfigurator** (USB oder Bluetooth).
+2. Oben die Sprache wählen (Deutsch oder English).
+3. ThinkNode M5 per USB-C anschließen.
+4. Beim ersten Wechsel auf ThinkKira „Gerät vorher komplett löschen“ angehakt lassen.
+5. **„Installieren / Aktualisieren“** klicken, Port wählen, warten bis „Fertig!“ erscheint.
+6. Einstellungen danach im Tab **Konfigurator** (USB oder Bluetooth).
 
 ### Firmware-Dateien direkt
 Im [neuesten Release](https://github.com/Kirakodo/ThinkKiraM5/releases/latest):

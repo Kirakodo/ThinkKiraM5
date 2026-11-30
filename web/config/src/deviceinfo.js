@@ -99,7 +99,8 @@ function timeout(ms, text) {
 
 // Verbindet sich nach dem Neustart mit der laufenden Firmware und fragt alles ab.
 // Gibt null zurück, wenn keine Meshtastic-/ThinkKira-Firmware antwortet.
-export async function readRuntimeInfo(port, onStatus = () => {}, waitMs = 9000) {
+// extra: weitere ThinkKira-Befehle (z. B. "lang|en" nach dem Aufspielen)
+export async function readRuntimeInfo(port, onStatus = () => {}, waitMs = 9000, extra = []) {
   onStatus("Warte auf den Start der Firmware …");
   await new Promise((r) => setTimeout(r, waitMs));
   onStatus("Frage die laufende Firmware ab …");
@@ -121,6 +122,7 @@ export async function readRuntimeInfo(port, onStatus = () => {}, waitMs = 9000) 
     if (f[0] === "m") d.kira = { mode: f[1], version: f[2] };
     if (f[0] === "i") d.kiraInfo = f.slice(1);
     if (f[0] === "f") d.fsTotal = +f[1];
+    if (f[0] === "lg") d.lang = f[1];
   });
   try {
     const configured = new Promise((res) => ev.onDeviceStatus.subscribe((st) => st === 7 && res()));
@@ -129,6 +131,7 @@ export async function readRuntimeInfo(port, onStatus = () => {}, waitMs = 9000) 
     const send = (t) => device.sendPacket(new TextEncoder().encode(t), KIRA_PORT, "self", 0, false, false).catch(() => {});
     send("get");
     send("info");
+    extra.forEach(send);
     await new Promise((r) => setTimeout(r, 2500));
   } catch {
     if (!d.my) {
@@ -166,6 +169,7 @@ function toSections(d) {
       k.push(["ThinkKira-Version", d.kira.version]);
       k.push(["Funkmodus", d.kira.mode === "kira" ? "Kira-Funk" : "Meshtastic"]);
     }
+    if (d.lang) k.push(["Sprache", d.lang === "en" ? "English" : "Deutsch"]);
     const i = d.kiraInfo;
     if (i) {
       const [, gps, flashKB, flashBuildKB, appKB, appSlotKB, fsUsedKB, psramEfuseMB, psramKB, heapKB, bat, mv, usb] = i;

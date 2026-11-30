@@ -3,6 +3,7 @@
 // Einbettung: <div id="tk-designer"></div> + dieses Modul.
 // SPDX-License-Identifier: GPL-3.0-only
 import "./shim.js";
+import "./i18n.js";
 import { el } from "./form.js";
 import {
   DEFAULT_UI,

@@ -3,6 +3,7 @@
 // Einbettung: <div id="tk-map"></div> + dieses Modul. Die Leaflet-Darstellung bringt das Modul selbst mit.
 // SPDX-License-Identifier: GPL-3.0-only
 import "./shim.js";
+import "./i18n.js";
 import L from "leaflet";
 import leafletCss from "leaflet/dist/leaflet.css?inline";
 import { el } from "./form.js";

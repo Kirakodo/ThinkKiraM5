@@ -4,6 +4,7 @@
 // Gerätebefehle auf Port 287: "ui" → "u|reihenfolge|seitenbits|bausteine|antwort;antwort;…", "ui|…" setzt.
 // SPDX-License-Identifier: GPL-3.0-only
 import { el, group } from "./form.js";
+import { tr } from "./i18n.js";
 import { ACTIONS, DEFAULT_KEYS, DEFAULT_MENU_TEXT, HOLD_ROLES, KEY_ROLES, KEY_SLOTS, MENU_MAX_TEXT, checkKeys, keysForDevice, normKeys, cloneMenus, menuToText, parseMenu } from "./menu-model.js";
 
 export const PAGES = ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass"];
@@ -349,6 +350,12 @@ function shownLabel(e) {
 export function drawPreview(canvas, d, pageIdx, menu) {
   const s = 2; // 200×200 doppelt groß
   const c = canvas.getContext("2d");
+  if (!c.tkTr) { // Vorschau in der Sprache der Seite (wie das Gerät)
+    const ft = c.fillText.bind(c), mt = c.measureText.bind(c);
+    c.fillText = (t, ...a) => ft(tr(String(t)), ...a);
+    c.measureText = (t) => mt(tr(String(t)));
+    c.tkTr = true;
+  }
   c.setTransform(s, 0, 0, s, 0, 0);
   c.fillStyle = "#fff";
   c.fillRect(0, 0, 200, 200);
