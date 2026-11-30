@@ -1305,7 +1305,6 @@ static bool wifiConnected()
     return false;
 #endif
 }
-static bool btOn() { return config.bluetooth.enabled; }
 static bool btConnected() { return nimbleBluetooth && nimbleBluetooth->isConnected(); }
 
 uint32_t Shell::barSig()
@@ -1388,21 +1387,18 @@ int16_t Shell::drawBarItem(char c, int16_t x, bool fromRight, const std::string 
         }
         return w;
     }
-    case 'w': { // WLAN: drei Balken; voll = verbunden, hohl = an, nicht verbunden
-        if (!wifiOn())
+    case 'w': { // WLAN: drei Balken, nur sichtbar wenn verbunden
+        if (!wifiConnected())
             return 0;
         const int16_t w = 10, l = L(w), base = cy + 5;
         for (int i = 0; i < 3; i++) {
-            int16_t bh = 4 + 3 * i, bx = l + i * 4;
-            if (wifiConnected())
-                fillRect(bx, base - bh, 2, bh, BLACK);
-            else
-                drawRect(bx, base - bh, 2, bh, BLACK);
+            int16_t bh = 4 + 3 * i;
+            fillRect(l + i * 4, base - bh, 2, bh, BLACK);
         }
         return w;
     }
-    case 'l': { // Bluetooth-Rune; Punkt darunter = verbunden
-        if (!btOn())
+    case 'l': { // Bluetooth-Rune, nur sichtbar wenn ein Gerät (App, Webseite) verbunden ist
+        if (!btConnected())
             return 0;
         const int16_t w = 7, l = L(w), t = cy - 5, m = l + 3;
         drawLine(m, t, m, t + 10, BLACK);
@@ -1410,8 +1406,6 @@ int16_t Shell::drawBarItem(char c, int16_t x, bool fromRight, const std::string 
         drawLine(m + 3, t + 3, l, t + 7, BLACK);
         drawLine(m, t + 10, m + 3, t + 7, BLACK);
         drawLine(m + 3, t + 7, l, t + 3, BLACK);
-        if (btConnected())
-            fillRect(l + 5, t + 9, 2, 2, BLACK);
         return w;
     }
     case 'k': {

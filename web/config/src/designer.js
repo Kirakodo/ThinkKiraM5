@@ -47,8 +47,8 @@ export const BAR_ITEMS = {
   B: "Akku-Symbol",
   b: "Akku in %",
   g: "GPS-Symbol (voll = Position)",
-  w: "WLAN-Symbol (voll = verbunden)",
-  l: "Bluetooth-Symbol (Punkt = verbunden)",
+  w: "WLAN-Symbol (nur wenn verbunden)",
+  l: "Bluetooth-Symbol (nur wenn verbunden)",
   m: "Ungelesene Nachrichten (Brief)",
   k: "Knoten online",
   r: "Funkmodus (M/K)",
@@ -658,7 +658,7 @@ export function designerView(v) {
   const emptyRow = el("li", { class: "list-group-item text-muted py-1" }, "leer");
   const barBox = group(
     "Statuszeile oben",
-    hint("Steht auf jeder Seite ganz oben. Symbole erscheinen nur, wenn die Funktion eingeschaltet ist (z. B. WLAN aus = kein WLAN-Symbol)."),
+    hint("Steht auf jeder Seite ganz oben. WLAN- und Bluetooth-Symbol erscheinen nur, solange eine Verbindung besteht."),
     el("div", { class: "small fw-semibold mb-1" }, "Links"),
     el("ul", { class: "list-group mb-2" }, ...(bl ? barRows(0) : [emptyRow.cloneNode(true)])),
     el("div", { class: "small fw-semibold mb-1" }, "Rechts"),
