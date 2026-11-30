@@ -25,6 +25,7 @@
 #include "custom/ui/KiraLogo.h"
 #include "custom/core/KiraGps.h"
 #include "custom/core/KiraLang.h"
+#include "custom/core/KiraLive.h"
 #include "custom/core/KiraSaver.h"
 #if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
 #include "modules/Telemetry/EnvironmentTelemetry.h"
@@ -329,6 +330,7 @@ int32_t Shell::runOnce()
         }
     }
     ThinkKira::updateAutoCheck();
+    ThinkKira::liveTick();
     static ThinkKira::UpdState lastUpd = ThinkKira::UpdState::IDLE;
     if (ThinkKira::updateInfo().state != lastUpd) {
         lastUpd = ThinkKira::updateInfo().state;
@@ -771,7 +773,9 @@ std::string Shell::actionLabel(const std::string &id)
     if (id == "display.saverlogo")
         return (s.saverLogo & 0x10) ? "Schoner dunkel" : "Schoner hell";
     if (id == "sys.lang")
-        return "Sprache: Deutsch"; // Englisch: „Language: English“ (Übersetzungstabelle)
+        return "Sprache: Deutsch";
+    if (id == "live.toggle")
+        return ThinkKira::settings().liveOn ? "Live-Standort: an" : "Live-Standort: aus"; // Englisch: „Language: English“ (Übersetzungstabelle)
     if (id == "sensor.toggle")
         return moduleConfig.telemetry.environment_measurement_enabled ? "Umweltsensor aus (Neustart)" : "Umweltsensor an (Neustart)";
     return id;
@@ -806,6 +810,23 @@ bool Shell::runAction(const std::string &id)
         return true;
     } else if (id == "sys.lang") {
         setEnglish(!english());
+        return true;
+    } else if (id == "live.toggle") {
+        s.liveOn = !s.liveOn;
+        saveSettings();
+        if (s.liveOn) {
+            std::vector<std::string> l;
+            if (!s.liveUrl[0])
+                l.push_back("Webhook-Adresse fehlt: im Konfigurator unter GPS → Live-Standort eintragen.");
+            if (!config.network.wifi_enabled)
+                l.push_back("WLAN ist aus: im Konfigurator einschalten. Unterwegs z. B. Handy-Hotspot.");
+            char b[48];
+            snprintf(b, sizeof(b), "Sendet alle %u s per WLAN.", (unsigned)s.liveEvery);
+            l.push_back(b);
+            closeMenus();
+            showInfo("Live-Standort an", l);
+            return false;
+        }
         return true;
     } else if (id == "leds.toggle") {
         s.leds = !s.leds;

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #ifdef THINKKIRA
 #include "KiraPower.h"
+#include "KiraLive.h"
 #include "KiraSettings.h"
 #include "KiraGps.h"
 #include "PowerStatus.h"
@@ -103,7 +104,17 @@ void noteActivity()
     lastActive = millis() | 1;
 }
 
+static uint32_t gpsIntervalBase(uint32_t configuredMs);
+// Live-Standort an: GPS mindestens so oft wie gesendet wird
 uint32_t gpsIntervalMs(uint32_t configuredMs)
+{
+    uint32_t ms = gpsIntervalBase(configuredMs);
+    if (liveActive() && liveIntervalMs() < ms)
+        ms = liveIntervalMs();
+    return ms;
+}
+
+static uint32_t gpsIntervalBase(uint32_t configuredMs)
 {
     if (gpsFast()) {
         state = "Navigation/Kompass/Karte: GPS alle 2 s";

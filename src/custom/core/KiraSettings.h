@@ -39,6 +39,10 @@ struct Settings {
     uint8_t profile = 0xFF; // Energiesparprofil (KiraPower.h), 0xFF = keins gewählt
     uint8_t autoMig = 0;    // 1 = Automatik-Standard (0.8.0) wurde einmal geprüft
     uint8_t lang = 0;       // Sprache der Oberfläche: 0 Deutsch, 1 Englisch (ab 0.8.3)
+    // Live-Standort (ab 0.8.6): per WLAN an eine Webhook-Adresse senden
+    uint8_t liveOn = 0;
+    uint16_t liveEvery = 60; // Sekunden, 15–3600
+    char liveUrl[160] = "";
     char keys[9] = "nmphosxx"; // Tastenbelegung, siehe KiraShell.cpp (ab 0.7.4: + Doppelklick Haupt/Zweit)
     // Statuszeile oben: links|rechts. n Seitenname, f ThinkKira, c Uhrzeit, b Akku %, B Akku-Symbol, g GPS, w WLAN,
     // l Bluetooth, k Knoten online, m ungelesene Nachrichten, r Funkmodus

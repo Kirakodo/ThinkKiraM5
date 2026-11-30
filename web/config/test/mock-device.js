@@ -118,6 +118,11 @@ class FakePort {
         this.send(kiraPacket(zLine()));
         return;
       }
+      if (f[0] === "live") {
+        if (f.length > 1) this.live = `${f[1]}|${f[2]}|noch nicht gesendet|${f.slice(3).join("|")}`;
+        this.send(kiraPacket("lv|" + (this.live ?? "0|60|noch nicht gesendet|")));
+        return;
+      }
       if (f[0] === "sos") {
         this.sos = f.slice(1).join("|");
         this.send(kiraPacket("O|" + this.sos));

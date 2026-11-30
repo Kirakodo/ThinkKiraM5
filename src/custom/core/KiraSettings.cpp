@@ -67,6 +67,12 @@ static void parseLine(char *s)
         current.profile = (uint8_t)atoi(val);
     else if (!strcmp(key, "automig"))
         current.autoMig = (uint8_t)atoi(val);
+    else if (!strcmp(key, "live"))
+        current.liveOn = atoi(val) != 0;
+    else if (!strcmp(key, "liveevery"))
+        current.liveEvery = (uint16_t)std::min(3600, std::max(15, atoi(val)));
+    else if (!strcmp(key, "liveurl") && strlen(val) < sizeof(current.liveUrl))
+        strcpy(current.liveUrl, val);
     else if (!strcmp(key, "pagemig"))
         current.pagesMig = (uint8_t)atoi(val);
     else if (!strcmp(key, "lang"))
@@ -254,6 +260,7 @@ bool saveSettings()
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);
     f.printf("mapfollow=%u\npagemig=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig);
+    f.printf("live=%u\nliveevery=%u\nliveurl=%s\n", (unsigned)current.liveOn, (unsigned)current.liveEvery, current.liveUrl);
     f.close();
     return true;
 #else

@@ -55,6 +55,7 @@ export const ACTIONS = {
   "power.profile": ["Energiesparprofil wählen", "Energiesparen"],
   "sys.time": ["Uhrzeit, Zeitzone, Sommerzeit", "Uhrzeit & Zeitzone"],
   "sys.lang": ["Sprache Deutsch/Englisch (ab 0.8.3)", "Sprache"],
+  "live.toggle": ["Live-Standort senden an/aus (ab 0.8.6)", "Live-Standort: an"],
   "sys.update": ["Update suchen und installieren", "Update"],
   "sys.reboot": ["Neustart", "sys.reboot"],
   "sys.off": ["Ausschalten", "sys.off"],
@@ -109,6 +110,7 @@ E
 P5
 Isys.update|
 Ipages|Seiten ein/aus
+Ilive.toggle|
 SFunk
 Iradio.mode|
 Iradio.stats|Statistik
@@ -143,7 +145,7 @@ E
 export const MENU_MAX_TEXT = 3000;
 
 // Ab welcher Firmware eine Aktion bekannt ist (ältere Geräte lehnen das ganze Menü sonst ab)
-export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3" };
+export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6" };
 const atLeast = (v, min) => {
   const a = String(v ?? "0").split(".").map(Number),
     b = min.split(".").map(Number);

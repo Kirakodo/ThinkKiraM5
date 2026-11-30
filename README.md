@@ -75,6 +75,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 ### WLAN & Update
 - Konfigurator und Designer verbinden sich auch per WLAN (Adresse steht am Gerät unter Menü → WLAN & Web)
 - **Update aus GitHub-Releases:** Mit WLAN prüft das Gerät kurz nach dem Verbinden und dann alle 12 h, ob es eine neue Version gibt. Installiert wird erst nach Bestätigung im Menü „Update“ (oben in den Einstellungen, dauert 2–4 Minuten). Schlägt es fehl, läuft die bisherige Firmware weiter. Während des Updates zeigt das Display weiter den alten Hinweis, die blaue LED blinkt (langsam: WLAN, schnell: Download). Mitlesen lässt es sich im Loader mit „Log mitlesen“ (ab 0.7.14).
+- **Live-Standort (ab 0.8.6):** Einstellungen → „Live-Standort“ an/aus. Das Gerät schickt seine Position per WLAN (unterwegs z. B. Handy-Hotspot) alle 15 s bis 30 min an eine Webhook-Adresse (im Konfigurator unter GPS eintragen). Dabei misst das GPS mindestens so oft, wie gesendet wird.
 - **Wichtig:** Bis einschließlich 0.7.11 brach das Update am Gerät ohne Meldung ab (das Gerät startete mit der alten Version neu). 0.7.12 deshalb einmal über den Loader installieren, danach klappt es am Gerät. Der Updater selbst wird nur über den Loader erneuert.
 
 ### Energie
@@ -160,6 +161,14 @@ Deutschland-Karte (OpenStreetMap) im Browser.
 - **Routen planen:** mehrere Routen mit Namen anlegen, Punkte per Klick oder Fadenkreuz („Punkt hier setzen“) setzen, verschieben, umsortieren; „Aufs Gerät“ lädt immer alle Routen hoch, „Vom Gerät“ holt immer alle, auf dem Gerät löschen, als GPX speichern
 - **Track** vom Gerät oder aus einer GPX-Datei anzeigen: Start, Ende, Strecke, Dauer, Uhrzeit jedes Punkts, mit Regler; geschätztes Tempo je Punkt, Bewegungszeit, Ø- und Höchsttempo; ab 0.8.3 Liste der Tracks im Gerät, einzeln holen oder löschen; ab 0.8.5 „Alle Tracks herunterladen“, „Alle im Gerät löschen“, mehrere Tracks im Browser (wechseln, ein-/ausblenden, löschen)
 - **Eigene Offline-Karte:** Ecke 1 und Ecke 2 anklicken, Ecken und Seiten verschieben (höchstens etwa 80 × 90 km), „Karte bauen“ (höchstens 700 KB), Datei speichern und im Konfigurator aufs Gerät laden
+
+### Live-Karte
+**https://example.com/live?k=NAME** ist Webhook-Adresse und Karte zugleich: Das Gerät sendet dorthin, im Browser zeigt dieselbe Adresse eine Vollbild-Karte.
+- Jedes Gerät bekommt eine eigene Farbe, der Gerätename steht über dem Punkt
+- Aufklappbarer Bereich „Geräte“: Name, letzter Standort, gesendet am/um, neuer Standort erwartet am/um (rot, wenn überfällig)
+- „Route anzeigen“: Weg der letzten 24 Stunden
+- `k` trennt Gruppen: Wer die gleiche Adresse (mit gleichem `k`) nutzt, erscheint auf derselben Karte. Ein schwer zu ratender Name hält die Karte privat.
+- Datei: `web/live/live.php` (POST JSON vom Gerät, `?data=1` liefert die Daten als JSON)
 
 ## Roadmap
 

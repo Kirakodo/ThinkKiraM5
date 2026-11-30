@@ -91,9 +91,11 @@ async function connect(kind, port = null) {
     state.kira = null;
     state.energy = null;
   state.sos = null;
+  state.live = null;
   state.alarms = null;
   state.alarmsDraft = null;
     state.sos = null;
+    state.live = null;
     state.alarms = null;
     state.alarmsDraft = null;
     state.boot = null;
@@ -231,6 +233,7 @@ function resetConnection(status) {
   state.kira = null;
   state.energy = null;
   state.sos = null;
+  state.live = null;
   state.alarms = null;
   state.alarmsDraft = null;
   state.kiraStats = null;
@@ -494,6 +497,12 @@ function onKiraPacket(p) {
     state.diag.lastKira = text.slice(0, 30);
   }
   const [kind, a, b, ...rest] = text.split("|");
+  if (kind === "lv") {
+    // Live-Standort: lv|an|sekunden|status|url
+    state.live = { on: a === "1", every: +b, status: rest[0] ?? "", url: rest.slice(1).join("|") };
+    renderSoon();
+    return;
+  }
   if (kind === "O") {
     state.sos = { delay: +a, repeat: +b, channel: +rest[0], text: rest.slice(1).join("|") };
     renderSoon();
@@ -532,6 +541,7 @@ function onKiraPacket(p) {
   if (kind === "m") {
     state.kira = { mode: a, version: b };
     if (versionAtLeastK("0.7.2") && !state.bootLog) kiraSend("bl");
+    if (versionAtLeastK("0.8.6") && !state.live) kiraSend("live");
     renderSoon();
     return;
   }
@@ -943,6 +953,37 @@ function parseAlarms(t) {
     });
 }
 const alarmsText = (list) => list.map((a) => `${a.time.replace(":", "")},${a.days},${a.on ? 1 : 0},${a.label.replace(/[;|\n]/g, " ").slice(0, 24)}`).join(";");
+
+// Live-Standort (ab 0.8.6): Gerät sendet die Position per WLAN an eine Webhook-Adresse
+function liveBox() {
+  const s = state.live;
+  if (!s) return group("Live-Standort", hint(state.kira ? "Braucht ThinkKira 0.8.6 oder neuer." : "Gerät verbinden."));
+  const on = el("input", { type: "checkbox", class: "form-check-input", id: "tk-live-on" });
+  on.checked = s.on;
+  const url = el("input", { type: "url", id: "tk-live-url", class: "form-control form-control-sm", maxlength: "159", placeholder: "https://example.com/live?k=…", value: s.url });
+  const every = el("select", { id: "tk-live-every", class: "form-select form-select-sm" });
+  for (const [v, t] of [[15, "15 s"], [30, "30 s"], [60, "1 min"], [120, "2 min"], [300, "5 min"], [600, "10 min"], [1800, "30 min"]]) every.append(el("option", { value: String(v) }, t));
+  every.value = String([15, 30, 60, 120, 300, 600, 1800].includes(s.every) ? s.every : 60);
+  return group(
+    "Live-Standort",
+    hint("Das Gerät schickt seine Position regelmäßig per WLAN an diese Adresse. Unterwegs z. B. über einen Handy-Hotspot. Am Gerät an- und ausschalten: Einstellungen → Live-Standort. Ist WLAN an, ist Bluetooth aus."),
+    el("div", { class: "form-check form-switch mb-2" }, on, el("label", { class: "form-check-label", for: "tk-live-on" }, "Live-Standort senden")),
+    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-live-url" }, "Webhook-Adresse"), url),
+    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-live-every" }, "Senden alle"), every),
+    el("div", { class: "small text-muted mb-2" }, "Letzter Versuch: " + (s.status || "–")),
+    btn(
+      "Live-Standort speichern",
+      async () => {
+        const u = url.value.trim();
+        if (u && !/^https?:\/\/[^\s|]+$/.test(u)) return toast("Bitte eine gültige Adresse eingeben (beginnt mit https://).", true);
+        if (on.checked && !u) return toast("Bitte zuerst die Webhook-Adresse eingeben.", true);
+        if (await kiraSend(`live|${on.checked ? 1 : 0}|${every.value}|${u}`)) toast("Live-Standort gespeichert.");
+      },
+      "primary",
+      "fa-save",
+    ),
+  );
+}
 
 function sosBox() {
   const s = state.sos;
@@ -1411,7 +1452,7 @@ function pageContent() {
   if (p === "nodes") return pageNodes();
   if (p === "channels") return pageChannels();
   if (p === "cfg:power") return el("div", {}, grid(kiraBoxes().energyBox), pageConfig("power"));
-  if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(navBox()));
+  if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(navBox(), liveBox()));
   if (p.startsWith("cfg:")) return pageConfig(p.slice(4));
   if (p === "modules") return el("div", {}, grid(kiraBoxes().sensorBox), pageModules());
   if (p === "canned") return pageCanned();

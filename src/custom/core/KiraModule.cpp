@@ -21,6 +21,7 @@
 #include "KiraAlarm.h"
 #include "KiraSaver.h"
 #include "KiraLang.h"
+#include "KiraLive.h"
 #include "PowerStatus.h"
 #include "MeshService.h"
 #include "NodeDB.h"
@@ -104,6 +105,23 @@ void KiraModule::handleLocal(char *cmd)
         sendTrack(atoi(cmd + 4));
     else if (!strcmp(cmd, "tls")) // Track-Liste (ab 0.8.3)
         sendTrackList();
+    else if (!strcmp(cmd, "live") || !strncmp(cmd, "live|", 5)) { // Live-Standort (ab 0.8.6): live|an|sekunden|url → lv|an|sek|status|url
+        Settings &s = settings();
+        if (cmd[4] == '|') {
+            char *on = cmd + 5, *ev = strchr(on, '|'), *url = ev ? strchr(ev + 1, '|') : nullptr;
+            if (ev && url && strlen(url + 1) < sizeof(s.liveUrl)) {
+                s.liveOn = atoi(on) != 0;
+                s.liveEvery = (uint16_t)std::min(3600, std::max(15, atoi(ev + 1)));
+                strcpy(s.liveUrl, url + 1);
+                saveSettings();
+                s.uiRev++;
+            } else
+                reply("err|Live-Standort: Angaben ungültig");
+        }
+        std::string r = std::string("lv|") + (s.liveOn ? "1" : "0") + "|" + std::to_string(s.liveEvery) + "|" + liveStatus() + "|" +
+                        s.liveUrl;
+        reply(r.c_str());
+    }
     else if (!strcmp(cmd, "lang") || !strncmp(cmd, "lang|", 5)) { // Sprache (ab 0.8.3): lang|de / lang|en, Antwort lg|de|en
         if (cmd[4] == '|' && (!strcmp(cmd + 5, "en") || !strcmp(cmd + 5, "de")) && ThinkKira::english() != !strcmp(cmd + 5, "en"))
             ThinkKira::setEnglish(!strcmp(cmd + 5, "en"));
