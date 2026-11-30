@@ -104,7 +104,8 @@ if (isset($_GET['releases'])) {
         exit('unbekannte Karte');
     }
     $asset = $map . '.tkm';
-    $release = 'download/karten';
+    // Karten „Alle Wege“ (voll-…) liegen im Release „karten-voll“ (GitHub erlaubt nur 1000 Dateien je Release)
+    $release = strncmp($map, 'voll-', 5) === 0 ? 'download/karten-voll' : 'download/karten';
     $mime = 'application/octet-stream';
 } elseif (array_key_exists($asset, TK_ASSETS)) {
     // immer die Dateien des aktuell neuesten Releases: Version und Firmware passen so garantiert zusammen

@@ -295,9 +295,10 @@ def build_split(data, bbox, budget_kb, tols=(6, 10, 15), depth=0, onlog=print):
     """Alle Straßen und Wege (Stufe 3); passt es nicht, stärker vereinfachen, dann das Gebiet in so viele
     Felder teilen, wie die Größe verlangt (nicht nur halbieren: weniger, vollere Karten).
     → Liste von (bbox, bytes, tol, elemente)"""
-    out = None
+    out = first = None
     for tol in tols:
         out = make(data, bbox, 3, tol)
+        first = first or out
         onlog(f"{'  ' * depth}{bbox}: Vereinfachung {tol} m: {len(out) / 1024:.0f} KB")
         if len(out) / 1024 <= budget_kb:
             return [(bbox, out, tol, data)]
@@ -306,7 +307,7 @@ def build_split(data, bbox, budget_kb, tols=(6, 10, 15), depth=0, onlog=print):
     s, w, n, e = bbox
     lat0 = (s + n) / 2
     hk, wk = (n - s) * 110.5, (e - w) * 111.3 * math.cos(math.radians(lat0))
-    k = max(2, math.ceil(len(out) / 1024 / (budget_kb * 0.85)))
+    k = max(2, math.ceil(len(first) / 1024 / (budget_kb * 0.9)))  # so viele Felder, dass schon 6 m meist passt
     cols = max(1, min(k, round(math.sqrt(k * wk / hk))))
     rows = max(1, math.ceil(k / cols))
     if rows * cols < 2:
