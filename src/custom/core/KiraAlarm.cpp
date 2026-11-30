@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #ifdef THINKKIRA
 #include "KiraAlarm.h"
+#include "KiraLang.h"
 #include "FSCommon.h"
 #include "SPILock.h"
 #include "configuration.h"
@@ -129,7 +130,9 @@ bool setAlarmsText(const std::string &text, std::string &error)
 
 std::string alarmDays(uint8_t d)
 {
-    static const char *const N[] = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
+    static const char *const NDE[] = {"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"};
+    static const char *const NEN[] = {"Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"};
+    const char *const *N = english() ? NEN : NDE;
     if (!d)
         return "einmalig";
     if (d == 0x7F)

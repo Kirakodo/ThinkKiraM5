@@ -14,7 +14,7 @@ namespace ThinkKira
 static const char *const ACTIONS[] = {
     "pos.send",   "light.toggle", "light.cycle", "sound.toggle", "leds.toggle", "screen.off", "msg.reply", "msg.new",
     "msg.chats",  "msg.clear",    "nav.goto",    "nav.wpsave",   "nav.track",   "map.offline", "nodes.list", "ping",
-    "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.update", "sys.reboot", "sys.off",
+    "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.lang",   "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
     "map.wphere", "map.gohere", "nav.route", "map.follow", "nav.pause", "nav.towp", "nav.tonode", "page.nav", "page.map",
     "page.compass", "track.manage"};
@@ -91,6 +91,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Isensor.toggle|\n"
                                  "Isys.info|Info\n"
                                  "Isys.time|Uhrzeit & Zeitzone\n"
+                                 "Isys.lang|\n"
                                  "Isys.reboot|Neustart\n"
                                  "Isys.off|Ausschalten\n"
                                  "E\n";
@@ -123,6 +124,9 @@ static const char *const OLD_DEFAULTS[] = {
     "6:S,nav.towp,nav.tonode,nav.route,E,nav.pause,nav.stop,page.nav,page.map,nav.wpsave",
     "2:S,nav.towp,nav.tonode,nav.route,E,nav.pause,nav.stop,nav.wpsave,wp.manage,nav.track",
     "6:nav.wpsave,wp.manage,nav.track",
+    "5:sys.update,S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,display.saver,display.saverstyle,"
+    "display.saverlogo,display.refresh,display.clean,E,S,bt.toggle,wifi,E,S,power.profile,alarm.list,sensor.toggle,sys.info,"
+    "sys.time,sys.reboot,sys.off,E",
 };
 
 static std::string signature(const std::vector<MenuEntry> &list)

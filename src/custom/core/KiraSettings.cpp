@@ -67,6 +67,8 @@ static void parseLine(char *s)
         current.profile = (uint8_t)atoi(val);
     else if (!strcmp(key, "automig"))
         current.autoMig = (uint8_t)atoi(val);
+    else if (!strcmp(key, "lang"))
+        current.lang = !strcmp(val, "en") ? 1 : 0;
 }
 
 bool setOrder(const char *o)
@@ -235,7 +237,8 @@ bool saveSettings()
     }
     f.printf("radio=%s\n", current.radioMode == RADIO_KIRA ? "kira" : "meshtastic");
     f.printf("light=%u\nleds=%u\npages=%u\n", (unsigned)current.light, current.leds ? 1u : 0u, (unsigned)current.pages);
-    f.printf("bar=%s\nprofile=%u\nautomig=%u\n", current.bar, (unsigned)current.profile, (unsigned)current.autoMig);
+    f.printf("bar=%s\nprofile=%u\nautomig=%u\nlang=%s\n", current.bar, (unsigned)current.profile, (unsigned)current.autoMig,
+             current.lang ? "en" : "de");
     f.printf("saverlogo=%u\n", (unsigned)current.saverLogo);
     f.printf("refresh=%u\nsaver=%u\nsaverstyle=%u\nsavertext=%s\n", (unsigned)current.refresh, (unsigned)current.saver,
              (unsigned)current.saverStyle, current.saverText);

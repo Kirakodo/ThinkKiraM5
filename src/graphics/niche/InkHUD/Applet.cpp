@@ -1,3 +1,6 @@
+#ifdef THINKKIRA
+#include "custom/core/KiraLang.h"
+#endif
 #include "graphics/niche/InkHUD/Tile.h"
 #include <cstdint>
 #ifdef MESHTASTIC_INCLUDE_INKHUD
@@ -288,6 +291,10 @@ uint16_t InkHUD::Applet::Y(float f)
 // Print text, specifying the position of any edge / corner of the textbox
 void InkHUD::Applet::printAt(int16_t x, int16_t y, const char *text, HorizontalAlignment ha, VerticalAlignment va)
 {
+#ifdef THINKKIRA
+    std::string kiraText = ThinkKira::tr(text); // ThinkKira: eingestellte Sprache
+    text = kiraText.c_str();
+#endif
     // We do still have to run getTextBounds to find the width
     int16_t textOffsetX, textOffsetY;
     uint16_t textWidth, textHeight;
@@ -392,6 +399,10 @@ bool InkHUD::Applet::isPrintable(const std::string &text)
 // Wrapper for getTextBounds
 uint16_t InkHUD::Applet::getTextWidth(const char *text)
 {
+#ifdef THINKKIRA
+    std::string kiraText = ThinkKira::tr(text); // ThinkKira: eingestellte Sprache
+    text = kiraText.c_str();
+#endif
     // We do still have to run getTextBounds to find the width
     int16_t textOffsetX, textOffsetY;
     uint16_t textWidth, textHeight;
@@ -449,8 +460,13 @@ std::string InkHUD::Applet::hexifyNodeNum(NodeNum num)
 
 // Print text, with word wrapping
 // Avoids splitting words in half, instead moving the entire word to a new line wherever possible
-void InkHUD::Applet::printWrapped(int16_t left, int16_t top, uint16_t width, const std::string &text)
+void InkHUD::Applet::printWrapped(int16_t left, int16_t top, uint16_t width, const std::string &textIn)
 {
+#ifdef THINKKIRA
+    const std::string text = ThinkKira::tr(textIn.c_str()); // ThinkKira: eingestellte Sprache
+#else
+    const std::string &text = textIn;
+#endif
     // Place the AdafruitGFX cursor to suit our "top" coord
     setCursor(left, top + getFont().heightAboveCursor());
 
@@ -533,8 +549,13 @@ void InkHUD::Applet::printWrapped(int16_t left, int16_t top, uint16_t width, con
 
 // Simulate running printWrapped, to determine how tall the block of text will be.
 // This is a wasteful way of handling things. Maybe some way to optimize in future?
-uint32_t InkHUD::Applet::getWrappedTextHeight(int16_t left, uint16_t width, const std::string &text)
+uint32_t InkHUD::Applet::getWrappedTextHeight(int16_t left, uint16_t width, const std::string &textIn)
 {
+#ifdef THINKKIRA
+    const std::string text = ThinkKira::tr(textIn.c_str()); // ThinkKira: eingestellte Sprache
+#else
+    const std::string &text = textIn;
+#endif
     // Cache the current crop region
     int16_t cL = cropLeft;
     int16_t cT = cropTop;

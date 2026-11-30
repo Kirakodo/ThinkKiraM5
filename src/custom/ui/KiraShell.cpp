@@ -24,6 +24,7 @@
 #include "custom/core/KiraDiag.h"
 #include "custom/ui/KiraLogo.h"
 #include "custom/core/KiraGps.h"
+#include "custom/core/KiraLang.h"
 #include "custom/core/KiraSaver.h"
 #if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
 #include "modules/Telemetry/EnvironmentTelemetry.h"
@@ -750,6 +751,8 @@ std::string Shell::actionLabel(const std::string &id)
         return "Bildschirmschoner zeigen";
     if (id == "display.saverlogo")
         return (s.saverLogo & 0x10) ? "Schoner dunkel" : "Schoner hell";
+    if (id == "sys.lang")
+        return "Sprache: Deutsch"; // Englisch: „Language: English“ (Übersetzungstabelle)
     if (id == "sensor.toggle")
         return moduleConfig.telemetry.environment_measurement_enabled ? "Umweltsensor aus (Neustart)" : "Umweltsensor an (Neustart)";
     return id;
@@ -781,6 +784,9 @@ bool Shell::runAction(const std::string &id)
         config.device.buzzer_mode =
             mute ? meshtastic_Config_DeviceConfig_BuzzerMode_ALL_ENABLED : meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED;
         nodeDB->saveToDisk(SEGMENT_CONFIG);
+        return true;
+    } else if (id == "sys.lang") {
+        setEnglish(!english());
         return true;
     } else if (id == "leds.toggle") {
         s.leds = !s.leds;
@@ -2297,7 +2303,8 @@ void Shell::showTimeMenu(int sel)
         struct tm lt;
         gmtime_r(&tt, &lt); // t ist schon Ortszeit
         static const char *const WD[] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
-        snprintf(b, sizeof(b), "%02d:%02d  %s %02d.%02d.%04d", lt.tm_hour, lt.tm_min, WD[lt.tm_wday], lt.tm_mday, lt.tm_mon + 1,
+        static const char *const WE[] = {"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"};
+        snprintf(b, sizeof(b), "%02d:%02d  %s %02d.%02d.%04d", lt.tm_hour, lt.tm_min, (english() ? WE : WD)[lt.tm_wday], lt.tm_mday, lt.tm_mon + 1,
                  lt.tm_year + 1900);
         m.items.push_back({b, nullptr});
     } else

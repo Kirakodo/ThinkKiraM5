@@ -20,6 +20,7 @@
 #include "KiraPower.h"
 #include "KiraAlarm.h"
 #include "KiraSaver.h"
+#include "KiraLang.h"
 #include "PowerStatus.h"
 #include "MeshService.h"
 #include "NodeDB.h"
@@ -103,6 +104,11 @@ void KiraModule::handleLocal(char *cmd)
         sendTrack(atoi(cmd + 4));
     else if (!strcmp(cmd, "tls")) // Track-Liste (ab 0.8.3)
         sendTrackList();
+    else if (!strcmp(cmd, "lang") || !strncmp(cmd, "lang|", 5)) { // Sprache (ab 0.8.3): lang|de / lang|en, Antwort lg|de|en
+        if (cmd[4] == '|' && (!strcmp(cmd + 5, "en") || !strcmp(cmd + 5, "de")) && ThinkKira::english() != !strcmp(cmd + 5, "en"))
+            ThinkKira::setEnglish(!strcmp(cmd + 5, "en"));
+        reply(ThinkKira::english() ? "lg|en" : "lg|de");
+    }
     // Routen mit Namen: rtb|Name, rta|punkt|lat_i|lon_i …, rte → R|ok|punkte|routen;
     // rtl → je Route R|#|Name, dann R|punkt|lat_i|lon_i …, zuletzt R|end|routen|aktiveRoute|aktiverPunkt; rtd|Name ("" = alle)
     else if (!strcmp(cmd, "rtb") || !strncmp(cmd, "rtb|", 4)) {
