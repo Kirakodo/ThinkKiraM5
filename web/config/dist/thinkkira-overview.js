@@ -1,5 +1,33 @@
 // src/i18n-en.js
 var e = {
+	"Live-Standort: an": "Live location: on",
+	"Live-Standort: aus": "Live location: off",
+	"Live-Standort an": "Live location on",
+	"Webhook-Adresse fehlt: im Konfigurator unter GPS → Live-Standort eintragen.": "Webhook address missing: enter it in the configurator under GPS → Live location.",
+	"WLAN ist aus: im Konfigurator einschalten. Unterwegs z. B. Handy-Hotspot.": "Wi-Fi is off: turn it on in the configurator. On the road e.g. a phone hotspot.",
+	"Sendet alle": "Sends every",
+	"s per WLAN.": "s via Wi-Fi.",
+	"Live-Standort senden an/aus (ab 0.8.6)": "Send live location on/off (from 0.8.6)",
+	"Live-Standort": "Live location",
+	"Live-Standort senden": "Send live location",
+	"Live-Standort speichern": "Save live location",
+	"Live-Standort gespeichert.": "Live location saved.",
+	"Braucht ThinkKira 0.8.6 oder neuer.": "Needs ThinkKira 0.8.6 or newer.",
+	"Das Gerät schickt seine Position regelmäßig per WLAN an diese Adresse. Unterwegs z. B. über einen Handy-Hotspot. Am Gerät an- und ausschalten: Einstellungen → Live-Standort. Ist WLAN an, ist Bluetooth aus.": "The device regularly sends its position via Wi-Fi to this address. On the road e.g. via a phone hotspot. Turn on and off on the device: Settings → Live location. When Wi-Fi is on, Bluetooth is off.",
+	"Webhook-Adresse": "Webhook address",
+	"Senden alle": "Send every",
+	"Letzter Versuch:": "Last attempt:",
+	"Bitte eine gültige Adresse eingeben (beginnt mit https://).": "Please enter a valid address (starts with https://).",
+	"Bitte zuerst die Webhook-Adresse eingeben.": "Please enter the webhook address first.",
+	"noch nicht gesendet": "not sent yet",
+	gesendet: "sent",
+	"Fehler HTTP": "Error HTTP",
+	"WLAN ist aus": "Wi-Fi is off",
+	"WLAN nicht verbunden": "Wi-Fi not connected",
+	"noch keine GPS-Position": "no GPS position yet",
+	"Server nicht erreichbar": "Server not reachable",
+	"Adresse ungültig": "Address invalid",
+	"zu wenig Speicher": "not enough memory",
 	"Ausgewählten im Gerät löschen": "Delete selected on device",
 	"Alle im Gerät löschen": "Delete all on device",
 	"Alle Tracks im Gerät gelöscht.": "All tracks deleted on the device.",
@@ -1608,12 +1636,13 @@ var y = (e, t = {}, ...n) => {
 	"power.profile": ["Energiesparprofil wählen", "Energiesparen"],
 	"sys.time": ["Uhrzeit, Zeitzone, Sommerzeit", "Uhrzeit & Zeitzone"],
 	"sys.lang": ["Sprache Deutsch/Englisch (ab 0.8.3)", "Sprache"],
+	"live.toggle": ["Live-Standort senden an/aus (ab 0.8.6)", "Live-Standort: an"],
 	"sys.update": ["Update suchen und installieren", "Update"],
 	"sys.reboot": ["Neustart", "sys.reboot"],
 	"sys.off": ["Ausschalten", "sys.off"],
 	home: ["Zur Startseite", "Zur Startseite"],
 	sos: ["SOS auslösen", "SOS auslösen"]
-}, x = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
+}, x = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
 function S(e) {
 	let t = [
 		[],
@@ -1643,7 +1672,7 @@ function S(e) {
 			sub: []
 		}, t[n].push(r)) : o === "E" ? r = null : c("unbekannter Zeilentyp");
 	}), !t[5].length) throw Error("Das Menü der Einstellungen darf nicht leer sein.");
-	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = S(x)[6]), t;
+	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = S(x)[6]), t;
 }
 var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 	label: e.label,
