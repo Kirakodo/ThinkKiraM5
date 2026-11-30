@@ -66,7 +66,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 - **Abgesicherter Start:** Zweittaste beim Einschalten halten → Ziel, Routen und Track werden gelöscht (falls das Gerät wegen dieser Daten nicht startet)
 
 ### Offline-Karten
-- Vektorkarte (Straßen, Wege, Gewässer, Orte) im Flash, 3 Zoomstufen, Norden oben oder Laufrichtung, Verschieben, Wegpunkte und Ziel-Linie
+- Vektorkarte (Straßen, Wege, Gewässer, Orte) im Flash, 6 Zoomstufen (Maßstab 20 m, 50 m, 100 m, 150 m, 400 m, 1 km; Hinein- und Herauszoomen stehen im Menü nur, solange es weiter geht), Norden oben oder Laufrichtung, Verschieben, Wegpunkte und Ziel-Linie
 - Pfeil zeigt die eigene Laufrichtung. „Karte folgt“ einstellbar: immer, erst am Rand oder nie (Gerät und Konfigurator)
 - Fertige Karten: Detailkarten für Großstädte und Wandergebiete (z. B. Potsdam–Ludwigsfelde, Berlin, Harz, Rügen) und eine Übersicht für ganz Deutschland (ca. 50 × 50 km je Feld), gebaut per GitHub Action aus OpenStreetMap-Daten (`tools/mapgen/`). Zusätzlich Karten „Alle Wege“ (ab 0.8.2) mit allen Straßen und Wegen (auch Feld-, Wander- und Radwege), dafür in kleinere Teilkarten geteilt. Die Auswahl ist nach Bundesland geordnet
 - Eigene Karte für ein frei gewähltes Gebiet im Browser bauen (Bereich „Karte“). Inhalte per Haken wählbar (Standard: alles), die Größe wird sofort angezeigt

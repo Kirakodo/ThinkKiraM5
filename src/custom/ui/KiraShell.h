@@ -150,7 +150,8 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     uint32_t lastNavSig = 0;
     uint32_t lastBarSig = 0;
     // Karte
-    uint8_t mapZoom = 0, mapDir = 0;
+    static constexpr uint8_t MAP_ZOOM_DEFAULT = 3; // 3 m/Pixel, Maßstab 150 m
+    uint8_t mapZoom = MAP_ZOOM_DEFAULT, mapDir = 0;
     bool mapFree = false, mapPan = false, mapCourseUp = false;
     int32_t followLat = 0, followLon = 0;   // Mitte der Karte, wenn sie nicht immer folgt
     int32_t lastMapLat = 0, lastMapLon = 0; // eigene Position beim letzten Zeichnen

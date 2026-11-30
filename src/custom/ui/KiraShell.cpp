@@ -54,8 +54,9 @@ static constexpr uint32_t SOS_HOLD_MS = 3000;        // Zweittaste halten = SOS
 // Countdown und Wiederholung kommen aus den Einstellungen (Konfigurator: ThinkKira → SOS)
 static uint32_t sosCountdownMs() { return ThinkKira::settings().sosDelay * 1000UL; }
 static uint32_t sosRepeatMs() { return ThinkKira::settings().sosRepeat * 1000UL; }
-static constexpr int MAP_ZOOMS = 3;
-static const float MAP_SCALES[MAP_ZOOMS] = {3, 8, 20}; // Meter pro Pixel
+// Meter pro Pixel; Maßstab-Strich (50 px) = 20 m, 50 m, 100 m, 150 m, 400 m, 1 km. MAP_ZOOM_DEFAULT = bisherige nächste Stufe
+static constexpr int MAP_ZOOMS = 6;
+static const float MAP_SCALES[MAP_ZOOMS] = {0.4f, 1, 2, 3, 8, 20};
 
 Shell::Shell(uint8_t mainPin, uint8_t auxPin, std::function<void(bool)> backlight)
     : OSThread("KiraShell"), mainPin(mainPin), auxPin(auxPin), backlight(backlight)
@@ -684,6 +685,9 @@ Shell::Menu Shell::buildMenu(const std::string &title, const std::vector<MenuEnt
             std::string id = e.action, custom = e.label;
             // „Navigation beenden“ nur zeigen, wenn eine läuft
             if ((id == "nav.stop" || id == "nav.pause") && !(kiraNav && kiraNav->target().kind != ThinkKira::TARGET_NONE))
+                continue;
+            // Zoom nur anbieten, solange es noch weiter geht
+            if ((id == "map.zoomin" && mapZoom == 0) || (id == "map.zoomout" && mapZoom >= MAP_ZOOMS - 1))
                 continue;
             m.items.push_back({custom.empty() ? actionLabel(id) : custom, [this, id, custom]() {
                                    size_t depth = stack.size();
@@ -1935,8 +1939,8 @@ void Shell::drawMap()
                     if (p + 4u * n > t.size())
                         break;
                     // je Zoomstufe nur passende Objekte zeigen (Wohnstraßen ab 0.8.2 in jeder Stufe)
-                    bool show = !((mapZoom >= 1 && (type == MT_PATH || type == MT_POI)) ||
-                                  (mapZoom >= 2 && (type == MT_TRACK || type == MT_SUBURB || type == MT_VILLAGE)));
+                    bool show = !((mapZoom >= MAP_ZOOM_DEFAULT + 1 && (type == MT_PATH || type == MT_POI)) ||
+                                  (mapZoom >= MAP_ZOOM_DEFAULT + 2 && (type == MT_TRACK || type == MT_SUBURB || type == MT_VILLAGE)));
                     int32_t qa = 0, qo = 0;
                     int16_t px = 0, py = 0;
                     for (uint16_t i = 0; i < n; i++, p += 4) {
@@ -1977,7 +1981,7 @@ void Shell::drawMap()
                 toScreen(w.lat * 1e-7, w.lon * 1e-7, x, y);
                 if (x > 2 && x < width() - 2 && y > top && y < height() - 2) {
                     fillRect(x - 2, y - 2, 5, 5, BLACK);
-                    if (mapZoom == 0)
+                    if (mapZoom <= MAP_ZOOM_DEFAULT)
                         printAt(x + 4, y, parse(w.name), LEFT, MIDDLE);
                 }
             }
