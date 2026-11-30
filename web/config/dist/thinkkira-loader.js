@@ -31,6 +31,12 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var d = {
+	"Uhrzeit (sobald gestellt)": "Time (once set)",
+	"Akku-Symbol (Strich = USB angeschlossen)": "Battery icon (stroke = USB connected)",
+	"GPS-Symbol (voll = Position, hohl = sucht, GPS aus = kein Symbol)": "GPS icon (filled = position, hollow = searching, GPS off = no icon)",
+	"Ungelesene Nachrichten (Brief, nur wenn ungelesen)": "Unread messages (envelope, only when unread)",
+	"Knoten online (Anzahl mit K)": "Nodes online (count with K)",
+	"Funkmodus (M = Meshtastic, K = Kira-Funk)": "Radio mode (M = Meshtastic, K = Kira radio)",
 	WLAN: "Wi-Fi",
 	primär: "primary",
 	an: "on",

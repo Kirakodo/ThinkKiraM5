@@ -6,6 +6,12 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Uhrzeit (sobald gestellt)": "Time (once set)",
+	"Akku-Symbol (Strich = USB angeschlossen)": "Battery icon (stroke = USB connected)",
+	"GPS-Symbol (voll = Position, hohl = sucht, GPS aus = kein Symbol)": "GPS icon (filled = position, hollow = searching, GPS off = no icon)",
+	"Ungelesene Nachrichten (Brief, nur wenn ungelesen)": "Unread messages (envelope, only when unread)",
+	"Knoten online (Anzahl mit K)": "Nodes online (count with K)",
+	"Funkmodus (M = Meshtastic, K = Kira-Funk)": "Radio mode (M = Meshtastic, K = Kira radio)",
 	WLAN: "Wi-Fi",
 	primär: "primary",
 	an: "on",
@@ -1739,7 +1745,7 @@ var Se = [0, 5], Ce = {
 	t: "Ziel und Entfernung",
 	g: "GPS-Status",
 	s: "Letztes Signal",
-	k: "Knoten online",
+	k: "Knoten online (Anzahl mit K)",
 	n: "Ungelesene Nachrichten",
 	m: "Funkmodus",
 	p: "Position (Koordinaten)",
@@ -1757,15 +1763,15 @@ var Se = [0, 5], Ce = {
 }, Te = {
 	n: "Seitenname",
 	f: "Schriftzug „ThinkKira“",
-	c: "Uhrzeit",
-	B: "Akku-Symbol",
+	c: "Uhrzeit (sobald gestellt)",
+	B: "Akku-Symbol (Strich = USB angeschlossen)",
 	b: "Akku in %",
-	g: "GPS-Symbol (voll = Position)",
+	g: "GPS-Symbol (voll = Position, hohl = sucht, GPS aus = kein Symbol)",
 	w: "WLAN-Symbol (nur wenn verbunden)",
 	l: "Bluetooth-Symbol (nur wenn verbunden)",
-	m: "Ungelesene Nachrichten (Brief)",
+	m: "Ungelesene Nachrichten (Brief, nur wenn ungelesen)",
 	k: "Knoten online",
-	r: "Funkmodus (M/K)"
+	r: "Funkmodus (M = Meshtastic, K = Kira-Funk)"
 }, Ee = "n|mgwlcB", De = 15, Oe = (e) => {
 	let [t, n = ""] = (e ?? "n|mgwlcB").split("|");
 	return [t, n];

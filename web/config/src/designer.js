@@ -22,7 +22,7 @@ export const WIDGETS = {
   t: "Ziel und Entfernung",
   g: "GPS-Status",
   s: "Letztes Signal",
-  k: "Knoten online",
+  k: "Knoten online (Anzahl mit K)",
   n: "Ungelesene Nachrichten",
   m: "Funkmodus",
   p: "Position (Koordinaten)",
@@ -43,15 +43,15 @@ const SAMPLE = {
 export const BAR_ITEMS = {
   n: "Seitenname",
   f: "Schriftzug „ThinkKira“",
-  c: "Uhrzeit",
-  B: "Akku-Symbol",
+  c: "Uhrzeit (sobald gestellt)",
+  B: "Akku-Symbol (Strich = USB angeschlossen)",
   b: "Akku in %",
-  g: "GPS-Symbol (voll = Position)",
+  g: "GPS-Symbol (voll = Position, hohl = sucht, GPS aus = kein Symbol)",
   w: "WLAN-Symbol (nur wenn verbunden)",
   l: "Bluetooth-Symbol (nur wenn verbunden)",
-  m: "Ungelesene Nachrichten (Brief)",
+  m: "Ungelesene Nachrichten (Brief, nur wenn ungelesen)",
   k: "Knoten online",
-  r: "Funkmodus (M/K)",
+  r: "Funkmodus (M = Meshtastic, K = Kira-Funk)",
 };
 export const DEFAULT_BAR = "n|mgwlcB";
 const MAX_BAR = 15;
