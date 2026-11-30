@@ -30,7 +30,7 @@ static void parseLine(char *s)
     else if (!strcmp(key, "leds"))
         current.leds = atoi(val) != 0;
     else if (!strcmp(key, "pages"))
-        current.pages = (uint8_t)(atoi(val) | 0x21); // Start und Einstellungen immer an
+        current.pages = (uint8_t)(atoi(val) | 0x20); // Einstellungen immer an
     else if (!strcmp(key, "order"))
         setOrder(val);
     else if (!strcmp(key, "start")) {
@@ -67,6 +67,8 @@ static void parseLine(char *s)
         current.profile = (uint8_t)atoi(val);
     else if (!strcmp(key, "automig"))
         current.autoMig = (uint8_t)atoi(val);
+    else if (!strcmp(key, "pagemig"))
+        current.pagesMig = (uint8_t)atoi(val);
     else if (!strcmp(key, "lang"))
         current.lang = !strcmp(val, "en") ? 1 : 0;
 }
@@ -221,6 +223,12 @@ Settings &settings()
         f.close();
     }
 #endif
+    // 0.8.5: Nachrichten und Knoten standardmäßig aus – gilt auch für Geräte, deren Seiten noch alle an sind (alter Standard)
+    if (!current.pagesMig) {
+        if ((current.pages & 0x7F) == 0x7F)
+            current.pages = 0x6D;
+        current.pagesMig = 1;
+    }
     LOG_INFO("[Kira] Funkmodus: %s", radioModeName(current.radioMode));
     return current;
 }
@@ -245,7 +253,7 @@ bool saveSettings()
     f.printf("sos=%u,%u,%u,%s\n", (unsigned)current.sosDelay, (unsigned)current.sosRepeat, (unsigned)current.sosChannel, current.sosText);
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);
-    f.printf("mapfollow=%u\n", (unsigned)current.mapFollow);
+    f.printf("mapfollow=%u\npagemig=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig);
     f.close();
     return true;
 #else

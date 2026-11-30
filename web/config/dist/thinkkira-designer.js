@@ -1739,7 +1739,7 @@ var be = [
 function xe(e) {
 	return e = String(e ?? ""), e.length === 6 && [...e].sort().join("") === "012345" ? e + "6" : e.length === 7 && [...e].sort().join("") === "0123456" ? e : null;
 }
-var Se = [0, 5], Ce = {
+var Se = [5], Ce = {
 	c: "Uhr (groß)",
 	b: "Akku",
 	t: "Ziel und Entfernung",
@@ -1781,7 +1781,7 @@ function ke(e) {
 }
 var Ae = 169, je = {
 	order: "0126345",
-	pages: 127,
+	pages: 109,
 	start: "cbgspt",
 	replies: [
 		"OK",
@@ -1910,7 +1910,7 @@ function Je(e) {
 	};
 }
 function Ye(e, t = !1, n = t) {
-	let r = t ? e.order.replace("6", "") : e.order, i = (t ? e.pages & 63 : e.pages & 127) | 33;
+	let r = t ? e.order.replace("6", "") : e.order, i = (t ? e.pages & 63 : e.pages & 127) | 32;
 	return [
 		"ui",
 		r,
@@ -1990,7 +1990,7 @@ function $e(e) {
 	if (f?.image && atob(f.image).length !== 5e3) throw Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
 	return {
 		order: n,
-		pages: t.pages & 127 | 33 | (r ? 64 : 0),
+		pages: t.pages & 127 | 32 | (r ? 64 : 0),
 		start: i,
 		replies: a,
 		keys: o,

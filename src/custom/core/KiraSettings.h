@@ -19,7 +19,8 @@ struct Settings {
     RadioMode radioMode = RADIO_MESHTASTIC;
     LightMode light = LIGHT_ALWAYS; // Hintergrundlicht
     bool leds = true;               // LED-Hinweise (blaue LED bei Nachricht)
-    uint8_t pages = 0x7F;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass)
+    uint8_t pages = 0x6D;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass); ab 0.8.5 Nachrichten und Knoten aus
+    uint8_t pagesMig = 0;           // 1 = Seiten-Standard 0.8.5 geprüft
     // Designer (Konfigurator): Reihenfolge der Seiten als Ziffern 0–5, Bausteine der Startseite, Schnellantworten
     char order[8] = "0126345"; // Seitenreihenfolge, Ziffern 0–6 (6 = Kompass)
     char start[12] = "cbgspt";  // c Uhr, b Akku, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus, p Position
@@ -36,8 +37,8 @@ struct Settings {
     char saverText[64] = "";    // für „Eigener Text“ (z. B. Name und Telefonnummer)
     uint8_t saverLogo = 1;      // Logo-Schoner: Bit 0–1 Zusatz (0 nichts, 1 Uhr, 2 Uhr + Datum, 3 Name + Akku), Bit 4 = hell auf dunkel
     uint8_t profile = 0xFF; // Energiesparprofil (KiraPower.h), 0xFF = keins gewählt
-    uint8_t autoMig = 0;
-    uint8_t lang = 0;       // Sprache der Oberfläche: 0 Deutsch, 1 Englisch (ab 0.8.3)    // 1 = Automatik-Standard (0.8.0) wurde einmal geprüft
+    uint8_t autoMig = 0;    // 1 = Automatik-Standard (0.8.0) wurde einmal geprüft
+    uint8_t lang = 0;       // Sprache der Oberfläche: 0 Deutsch, 1 Englisch (ab 0.8.3)
     char keys[9] = "nmphosxx"; // Tastenbelegung, siehe KiraShell.cpp (ab 0.7.4: + Doppelklick Haupt/Zweit)
     // Statuszeile oben: links|rechts. n Seitenname, f ThinkKira, c Uhrzeit, b Akku %, B Akku-Symbol, g GPS, w WLAN,
     // l Bluetooth, k Knoten online, m ungelesene Nachrichten, r Funkmodus

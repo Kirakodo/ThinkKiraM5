@@ -118,6 +118,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     uint32_t lightUntil = 0;
 
     Page page = P_START;
+    Page homePage();
     std::vector<Menu> stack; // leer = Seitenansicht; max. 2 Ebenen
     bool infoOpen = false;
     std::string infoTitle;

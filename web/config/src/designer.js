@@ -15,7 +15,7 @@ export function normOrder(o) {
   if (o.length === 7 && [...o].sort().join("") === "0123456") return o;
   return null;
 }
-const FIXED = [0, 5]; // Start und Einstellungen sind immer an
+const FIXED = [5]; // Einstellungen sind immer an (Start ab 0.8.5 ausblendbar)
 export const WIDGETS = {
   c: "Uhr (groß)",
   b: "Akku",
@@ -68,7 +68,7 @@ const MAX_REPLIES_LEN = 169;
 export const MAX_LEN = 169;
 export const DEFAULT_UI = {
   order: "0126345",
-  pages: 127,
+  pages: 109, // ab 0.8.5: Nachrichten und Knoten aus
   start: "cbgspt",
   replies: ["OK", "Ja", "Nein", "Bin unterwegs", "Komme gleich", "Alles gut", "Wo bist du?", "Brauche Hilfe"],
   keys: DEFAULT_KEYS,
@@ -224,7 +224,7 @@ export function parseUi(fields) {
 // legacyKeys = Gerät vor 0.7.4 (ohne Doppelklick)
 export function uiCommand(d, legacy = false, legacyKeys = legacy) {
   const order = legacy ? d.order.replace("6", "") : d.order;
-  const pages = (legacy ? d.pages & 63 : d.pages & 127) | 0x21;
+  const pages = (legacy ? d.pages & 63 : d.pages & 127) | 0x20;
   return ["ui", order, String(pages), d.start, d.replies.join(";"), keysForDevice(d.keys, legacyKeys), d.bar ?? DEFAULT_BAR].join("|");
 }
 
@@ -305,7 +305,7 @@ export function parseDesign(text) {
   // Bildschirmschoner gibt es erst ab Version 5
   const saver = j.saver ? cleanSaver(j.saver) : undefined;
   if (saver?.image && atob(saver.image).length !== SAVER_BYTES) throw new Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
-  return { order, pages: (+j.pages & 127) | 0x21 | (oldOrder ? 64 : 0), start, replies, keys, bar, menus, tips, saver };
+  return { order, pages: (+j.pages & 127) | 0x20 | (oldOrder ? 64 : 0), start, replies, keys, bar, menus, tips, saver };
 }
 
 export function pickFile(accept = ".json,application/json") {

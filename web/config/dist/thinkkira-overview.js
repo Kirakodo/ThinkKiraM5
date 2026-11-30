@@ -1641,7 +1641,7 @@ var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 	"Knoten",
 	"Einstellungen",
 	"Kompass"
-], D = [0, 5], O = {
+], D = [5], O = {
 	t: "→ WP03 1,2 km",
 	b: "Akku 87%",
 	g: "GPS: Fix, 9 Sat.",
@@ -1656,7 +1656,7 @@ var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 	return [t, n];
 }, j = {
 	order: "0126345",
-	pages: 127,
+	pages: 109,
 	start: "cbgspt",
 	replies: [
 		"OK",

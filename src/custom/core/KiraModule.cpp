@@ -297,7 +297,7 @@ void KiraModule::handleLocal(char *cmd)
         if (f[0] && *f[0])
             ok &= setOrder(f[0]);
         if (f[1] && *f[1])
-            s.pages = (uint8_t)(atoi(f[1]) | 0x21);
+            s.pages = (uint8_t)(atoi(f[1]) | 0x20);
         if (f[2])
             ok &= setStart(f[2]);
         if (f[3] && *f[3])

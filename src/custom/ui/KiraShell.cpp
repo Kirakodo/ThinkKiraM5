@@ -393,8 +393,11 @@ int32_t Shell::runOnce()
     if (s.uiRev != lastUiRev) {
         lastUiRev = s.uiRev;
         stack.clear(); // Menüs können neu geladen worden sein
-        if (!(s.pages & (1 << page)))
-            page = P_START;
+        if (!((s.pages | 0x20) & (1 << page)))
+            page = homePage();
+        redraw(true);
+    } else if (!((s.pages | 0x20) & (1 << page))) { // z. B. nach dem Start, wenn die Startseite ausgeblendet ist
+        page = homePage();
         redraw(true);
     }
 
@@ -499,9 +502,21 @@ static int orderPos(Shell::Page p)
     return 0;
 }
 
+// Erste Seite: Start, oder (Start ausgeblendet) die erste eingeschaltete Seite der Reihenfolge
+Shell::Page Shell::homePage()
+{
+    uint8_t mask = ThinkKira::settings().pages | 0x20;
+    if (mask & 1)
+        return P_START;
+    for (const char *o = ThinkKira::settings().order; *o; o++)
+        if (mask & (1 << (*o - '0')))
+            return (Page)(*o - '0');
+    return P_SET;
+}
+
 void Shell::changePage(int dir)
 {
-    uint8_t mask = ThinkKira::settings().pages | 0x21;
+    uint8_t mask = ThinkKira::settings().pages | 0x20;
     const char *o = ThinkKira::settings().order;
     int pos = orderPos(page);
     for (int i = 0; i < P_COUNT; i++) {
@@ -524,7 +539,7 @@ void Shell::goHome()
     }
     stack.clear();
     infoOpen = false;
-    page = P_START;
+    page = homePage();
     redraw();
 }
 
@@ -990,7 +1005,7 @@ bool Shell::runAction(const std::string &id)
         showInfo("Funk-Statistik", l);
     } else if (id == "pages") {
         Menu a{"Seiten ein/aus", {}};
-        for (int p : {(int)P_MSG, (int)P_NAV, (int)P_COMPASS, (int)P_MAP, (int)P_NODES}) {
+        for (int p : {(int)P_START, (int)P_MSG, (int)P_NAV, (int)P_COMPASS, (int)P_MAP, (int)P_NODES}) {
             auto label = [p]() {
                 return std::string(PAGE_NAMES[p]) + ((ThinkKira::settings().pages & (1 << p)) ? ": an" : ": aus");
             };
@@ -1456,7 +1471,7 @@ void Shell::drawTopBar(const std::string &title)
 
 void Shell::drawPageDots()
 {
-    uint8_t mask = ThinkKira::settings().pages | 0x21;
+    uint8_t mask = ThinkKira::settings().pages | 0x20;
     int count = 0;
     for (int p = 0; p < P_COUNT; p++)
         if (mask & (1 << p))

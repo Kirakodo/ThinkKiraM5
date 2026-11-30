@@ -105,7 +105,7 @@ Die Belegung lässt sich im Designer ändern. Im Schlafmodus weckt die Zweittast
 
 ### Seiten
 
-Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein.
+Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein. Jede Seite außer Einstellungen lässt sich ausblenden: am Gerät unter Einstellungen → Anzeige & Töne → Seiten ein/aus oder im Designer. Ab 0.8.5 sind Nachrichten und Knoten standardmäßig ausgeblendet.
 
 1. **Start**: Standard: Uhr groß, Akku, GPS-Status, letztes Signal, Position, Ziel und Entfernung (im Designer änderbar; weitere Bausteine: Knoten online, Nachrichten, Funkmodus, Umweltsensor)
 2. **Nachrichten**: Antworten mit Schnellantworten, neue Nachricht, Chats
