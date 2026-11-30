@@ -105,14 +105,14 @@ Die Belegung lässt sich im Designer ändern. Im Schlafmodus weckt die Zweittast
 
 ### Seiten
 
-Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein. Jede Seite außer Einstellungen lässt sich ausblenden: am Gerät unter Einstellungen → Anzeige & Töne → Seiten ein/aus oder im Designer. Ab 0.8.5 sind Nachrichten und Knoten standardmäßig ausgeblendet.
+Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein. Jede Seite außer Einstellungen lässt sich ausblenden: am Gerät unter Einstellungen → Seiten ein/aus oder im Designer. Ab 0.8.5 sind Nachrichten und Knoten standardmäßig ausgeblendet.
 
 1. **Start**: Standard: Uhr groß, Akku, GPS-Status, letztes Signal, Position, Ziel und Entfernung (im Designer änderbar; weitere Bausteine: Knoten online, Nachrichten, Funkmodus, Umweltsensor)
 2. **Nachrichten**: Antworten mit Schnellantworten, neue Nachricht, Chats
 3. **Navigation**: „Navigation zu …“ (Wegpunkt, Knoten, Route), pausieren, stoppen, Wegpunkt speichern, Wegpunkte verwalten, Track (starten/stoppen, Tracks verwalten)
 4. **Karte**: Zoom, Verschieben, Wegpunkt setzen, Ausrichtung, Karte folgt
 5. **Knoten**: Nachricht senden, als Ziel wählen, Favorit, Trace Route, Signal-Info
-6. **Einstellungen**: Update (ganz oben), Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Sprache, Neustart, Ausschalten)
+6. **Einstellungen**: Update und Seiten ein/aus (ganz oben), Funk (Modus, Statistik, Ping), Anzeige & Töne (Licht, LEDs, Ton, Bildschirmschoner, Auffrischen), Verbindungen (Bluetooth, WLAN & Web), System (Energiesparen, Wecker, Umweltsensor, Uhrzeit & Zeitzone, Sprache, Neustart, Ausschalten)
 7. **Kompass**: großer Kompass mit Ziel; Menü: Wegpunkt hier speichern, Wegpunkte verwalten, Track (starten/stoppen, Tracks verwalten)
 
 ## Webseite: Loader, Konfigurator, Designer, Karte

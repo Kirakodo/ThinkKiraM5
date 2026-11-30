@@ -108,6 +108,7 @@ Itrack.manage|Tracks verwalten
 E
 P5
 Isys.update|
+Ipages|Seiten ein/aus
 SFunk
 Iradio.mode|
 Iradio.stats|Statistik
@@ -117,7 +118,6 @@ SAnzeige & Töne
 Ilight.cycle|
 Ileds.toggle|
 Isound.toggle|
-Ipages|Seiten ein/aus
 Idisplay.saver|
 Idisplay.saverstyle|
 Idisplay.saverlogo|

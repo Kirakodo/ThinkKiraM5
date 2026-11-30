@@ -65,6 +65,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "E\n"
                                  "P5\n"
                                  "Isys.update|\n"
+                                 "Ipages|Seiten ein/aus\n"
                                  "SFunk\n"
                                  "Iradio.mode|\n"
                                  "Iradio.stats|Statistik\n"
@@ -74,7 +75,6 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Ilight.cycle|\n"
                                  "Ileds.toggle|\n"
                                  "Isound.toggle|\n"
-                                 "Ipages|Seiten ein/aus\n"
                                  "Idisplay.saver|\n"
                                  "Idisplay.saverstyle|\n"
                                  "Idisplay.saverlogo|\n"
@@ -127,6 +127,9 @@ static const char *const OLD_DEFAULTS[] = {
     "5:sys.update,S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,display.saver,display.saverstyle,"
     "display.saverlogo,display.refresh,display.clean,E,S,bt.toggle,wifi,E,S,power.profile,alarm.list,sensor.toggle,sys.info,"
     "sys.time,sys.reboot,sys.off,E",
+    "5:sys.update,S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,pages,display.saver,display.saverstyle,"
+    "display.saverlogo,display.refresh,display.clean,E,S,bt.toggle,wifi,E,S,power.profile,alarm.list,sensor.toggle,sys.info,"
+    "sys.time,sys.lang,sys.reboot,sys.off,E",
 };
 
 static std::string signature(const std::vector<MenuEntry> &list)
