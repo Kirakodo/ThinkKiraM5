@@ -26,6 +26,7 @@
 #include "custom/core/KiraGps.h"
 #include "custom/core/KiraLang.h"
 #include "custom/core/KiraLive.h"
+#include "custom/core/KiraWifi.h"
 #include "custom/core/KiraSaver.h"
 #if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
 #include "modules/Telemetry/EnvironmentTelemetry.h"
@@ -334,6 +335,7 @@ int32_t Shell::runOnce()
     }
     ThinkKira::updateAutoCheck();
     ThinkKira::liveTick();
+    ThinkKira::wifiTick();
     static ThinkKira::UpdState lastUpd = ThinkKira::UpdState::IDLE;
     if (ThinkKira::updateInfo().state != lastUpd) {
         lastUpd = ThinkKira::updateInfo().state;
@@ -2248,6 +2250,9 @@ void Shell::drawSettings()
     printAt(4, y, parse(config.device.buzzer_mode == meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED ? "Töne: aus" : "Töne: an"));
     y += lh;
     printAt(4, y, config.bluetooth.enabled ? "Bluetooth: an" : "Bluetooth: aus");
+    y += lh;
+    std::string ws = ThinkKira::wifiCurrent();
+    printAt(4, y, ws.size() ? "WLAN: " + ws : std::string(config.network.wifi_enabled ? "WLAN: nicht verbunden" : "WLAN: aus"));
     y += lh + 6;
     setFont(fontSmall);
     printWrapped(4, y, width() - 8, parse("Lang drücken öffnet das Menü."));

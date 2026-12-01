@@ -31,6 +31,11 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var d = {
+	"Gemerkte WLANs": "Saved Wi-Fi networks",
+	"Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe.": "Every Wi-Fi network the device has connected to is saved (up to 8). If the configured network is not found, it automatically connects to a saved one nearby.",
+	Vergessen: "Forget",
+	"Noch keine gemerkt.": "None saved yet.",
+	"Wird geladen …": "Loading …",
 	"Ausgeblendet, weil die ThinkKira-Firmware es nicht nutzt: ": "Hidden because the ThinkKira firmware does not use it: ",
 	"Ausgeblendet, weil die ThinkKira-Firmware es nicht nutzt:": "Hidden because the ThinkKira firmware does not use it:",
 	"Tasten und Töne stellst du im Designer bzw. am Gerät ein.": "Set buttons and sounds in the designer or on the device.",
@@ -1638,7 +1643,7 @@ if (typeof window < "u" && !window.__tkLang) {
 	};
 	document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", e) : e();
 }
-// node_modules/esptool-js/lib/types/error.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/types/error.js
 var O = class extends Error {
 	constructor(e) {
 		super(e), this.name = new.target.name, Object.setPrototypeOf(this, new.target.prototype);
@@ -3103,7 +3108,7 @@ var Vi = {
 	ungzip: zi,
 	constants: ht
 }, { Deflate: Hi, deflate: Ui, deflateRaw: Wi, gzip: Gi } = nr, { Inflate: Ki, inflate: qi, inflateRaw: Ji, ungzip: Yi } = Vi, Xi = Ui, Zi = Ki;
-// node_modules/esptool-js/lib/util.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/util.js
 function Qi(e, t, n = 255) {
 	let r = e.length % t;
 	if (r !== 0) {
@@ -3124,7 +3129,7 @@ function ea(e) {
 function ta(e) {
 	return new Promise((t) => setTimeout(t, e));
 }
-// node_modules/esptool-js/lib/webserial.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/webserial.js
 var na = class {
 	constructor(e, t = !1, n = !0) {
 		this.device = e, this.tracing = t, this.slipReaderEnabled = !1, this.baudrate = 0, this.traceLog = "", this.lastTraceTime = Date.now(), this.buffer = /* @__PURE__ */ new Uint8Array(), this.onDeviceLostCallback = null, this.SLIP_END = 192, this.SLIP_ESC = 219, this.SLIP_ESC_END = 220, this.SLIP_ESC_ESC = 221, this._DTR_state = !1, this.slipReaderEnabled = n;
@@ -3347,7 +3352,7 @@ var na = class {
 		this.device.readable?.locked && await this.reader?.cancel(), await this.waitForUnlock(400), await this.device.close(), this.reader = void 0;
 	}
 };
-// node_modules/esptool-js/lib/reset.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/reset.js
 function ra(e) {
 	return new Promise((t) => setTimeout(t, e));
 }
@@ -3742,7 +3747,7 @@ function Ms(e) {
 	});
 	return new Uint8Array(t);
 }
-// node_modules/esptool-js/lib/targets/rom.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/targets/rom.js
 var Ns, Ps = o((() => {
 	Ns = class {
 		constructor() {
@@ -3841,7 +3846,7 @@ var Ns, Ps = o((() => {
 		}
 	}, Is.IROM_MAP_START = 0x40200000, Is.IROM_MAP_END = 0x40300000;
 }));
-// node_modules/esptool-js/lib/image/base.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/image/base.js
 Ls();
 function Rs(e, t) {
 	return e + (t - 1 - e % t);
@@ -4107,7 +4112,7 @@ var Bs = class e {
 		return r === 0 || r === this.IROM_ALIGN ? 0 : (r -= this.SEG_HEADER_LEN, r < 0 && (r += this.IROM_ALIGN), r);
 	}
 };
-// node_modules/esptool-js/lib/image/esp8266.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/image/esp8266.js
 Ls();
 var Ws = class extends Hs {
 	constructor(e, t = null) {
@@ -4148,7 +4153,7 @@ var Ws = class extends Hs {
 	}
 };
 Gs.IMAGE_V2_MAGIC = 234, Gs.IMAGE_V2_SEGMENT = 4;
-// node_modules/esptool-js/lib/image/others.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/image/others.js
 var Ks = class extends Us {
 	constructor(e, t = null, n = !0, r = !1) {
 		super(e, t, n, r), this.ROM_LOADER = e;
@@ -4221,7 +4226,7 @@ var Ks = class extends Us {
 		super(e, t, n, r), this.ROM_LOADER = e;
 	}
 };
-// node_modules/esptool-js/lib/image/index.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/image/index.js
 async function ac(e, t) {
 	let n = t instanceof Uint8Array ? t : ea(t), r = e.CHIP_NAME.toLowerCase().replace(/[-()]/g, ""), i;
 	if (r !== "esp8266") switch (r) {
@@ -4282,7 +4287,7 @@ async function ac(e, t) {
 	}
 	return a;
 }
-// node_modules/esptool-js/lib/targets/esp32.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/targets/esp32.js
 var oc = /* @__PURE__ */ c({ ESP32ROM: () => sc }), sc, cc = o((() => {
 	Ps(), sc = class extends Ns {
 		constructor() {
@@ -5254,7 +5259,7 @@ var wc = class extends sc {
 		}
 	};
 }));
-// node_modules/esptool-js/lib/targets/esp32h21.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/targets/esp32h21.js
 Dc();
 var Oc = class extends Ec {
 	constructor() {
@@ -5304,7 +5309,7 @@ var Oc = class extends Ec {
 		t.some((e) => e === 26 || e === 27) && e.info("GPIO pins 26 and 27 are used by USB-Serial/JTAG, consider using other pins for SPI flash connection.");
 	}
 };
-// node_modules/esptool-js/lib/targets/esp32h4.js
+// ../../../ThinkKiraM5/web/config/node_modules/esptool-js/lib/targets/esp32h4.js
 dc();
 var kc = class extends uc {
 	constructor() {
@@ -6795,7 +6800,7 @@ function Jc(e) {
 	let t = e?.name ?? "", n = String(e?.message ?? e ?? "");
 	return t === "NotFoundError" || /No port selected|User cancelled/i.test(n) ? "Kein Gerät ausgewählt." : t === "SecurityError" ? "Der Browser hat den Zugriff verweigert. Seite über https öffnen und erneut versuchen." : t === "NetworkError" || /Failed to open serial port|already open/i.test(n) ? "Der USB-Anschluss ist belegt. Andere Programme oder Browser-Tabs mit dem Gerät schließen und neu verbinden." : t === "InvalidStateError" ? "Die Verbindung ist schon offen. Erst trennen, dann neu verbinden." : /timeout|timed out/i.test(n) ? "Zeitüberschreitung: Das Gerät antwortet nicht. Kabel prüfen und neu verbinden." : /Bluetooth|GATT/i.test(n) ? "Bluetooth-Verbindung fehlgeschlagen. Gerät in der Nähe? Bluetooth am Gerät an?" : /Failed to connect|Couldn't sync|Invalid head of packet|Failed to read/i.test(n) ? "Keine Verbindung zum Bootloader. Kabel neu stecken; falls nötig die Taste beim Einstecken gedrückt halten." : "Unerwarteter Fehler (" + n + ").";
 }
-// node_modules/@meshtastic/core/dist/chunk-DbKvDyjX.js
+// ../../../ThinkKiraM5/web/config/node_modules/@meshtastic/core/dist/chunk-DbKvDyjX.js
 var Yc = Object.create, Xc = Object.defineProperty, Zc = Object.getOwnPropertyDescriptor, Qc = Object.getOwnPropertyNames, $c = Object.getPrototypeOf, el = Object.prototype.hasOwnProperty, tl = (e, t) => function() {
 	return t || (0, e[Qc(e)[0]])((t = { exports: {} }).exports, t), t.exports;
 }, nl = (e) => {

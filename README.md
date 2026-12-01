@@ -138,6 +138,7 @@ Die Seite holt Firmware **und** ihre eigenen Web-Dateien automatisch aus dem [ne
 
 ### Konfigurator (USB, Bluetooth oder WLAN)
 - Meshtastic-Einstellungen: Gerät, Kanäle, Funk, GPS, Energie, WLAN (mit „Netze suchen“), Bluetooth, Anzeige, Sicherheit, Module. Bei ThinkKira-Geräten ist ausgeblendet, was die Firmware nicht nutzt oder nicht enthält (z. B. GPIO-Felder, Bildschirm-Optionen, Reichweitentest, Audio, Seriell, Speichern & Weiterleiten); ein grauer Hinweis nennt jeweils, was fehlt
+- **Gemerkte WLANs:** Das Gerät merkt sich jedes WLAN, mit dem es verbunden war (bis zu 8). Fehlt das eingestellte, verbindet es sich nach 30 s automatisch mit einem gemerkten in der Nähe. Liste und Löschen im Konfigurator unter WLAN, das verbundene WLAN steht am Gerät auf der Seite Einstellungen
 - **Per WLAN verbinden:** Adresse des Geräts eingeben, der Konfigurator merkt sie sich
 - **Speichern mit Rückmeldung:** zeigt „Gespeichert“, sobald die Einstellungen beim Gerät sind
 - **Wegpunkte** verwalten, GPX importieren/exportieren, Ankunftsradius

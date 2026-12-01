@@ -22,6 +22,7 @@
 #include "KiraSaver.h"
 #include "KiraLang.h"
 #include "KiraLive.h"
+#include "KiraWifi.h"
 #include "PowerStatus.h"
 #include "MeshService.h"
 #include "NodeDB.h"
@@ -64,6 +65,19 @@ void KiraModule::handleLocal(char *cmd)
 {
     if (!strcmp(cmd, "wifiscan"))
         wifiScan();
+    else if (!strcmp(cmd, "wifil") || !strncmp(cmd, "wifid|", 6)) {
+        // gemerkte WLANs (ab 0.8.11): wifil → Wm|nr|ssid …, Wm|end|anzahl; wifid|nr löscht eins (danach Liste)
+        if (cmd[4] == 'd')
+            wifiForget(atoi(cmd + 6));
+        std::vector<std::string> v = wifiSaved();
+        char line[64];
+        for (size_t i = 0; i < v.size(); i++) {
+            snprintf(line, sizeof(line), "Wm|%u|%s", (unsigned)i, v[i].c_str());
+            reply(line);
+        }
+        snprintf(line, sizeof(line), "Wm|end|%u", (unsigned)v.size());
+        reply(line);
+    }
     else if (!strcmp(cmd, "get"))
         sendMode();
     else if (!strcmp(cmd, "hb")) // Lebenszeichen für die Webseite (erkennt so einen Neustart des Geräts)

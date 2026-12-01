@@ -21,6 +21,11 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Gemerkte WLANs": "Saved Wi-Fi networks",
+	"Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe.": "Every Wi-Fi network the device has connected to is saved (up to 8). If the configured network is not found, it automatically connects to a saved one nearby.",
+	Vergessen: "Forget",
+	"Noch keine gemerkt.": "None saved yet.",
+	"Wird geladen …": "Loading …",
 	"Ausgeblendet, weil die ThinkKira-Firmware es nicht nutzt: ": "Hidden because the ThinkKira firmware does not use it: ",
 	"Ausgeblendet, weil die ThinkKira-Firmware es nicht nutzt:": "Hidden because the ThinkKira firmware does not use it:",
 	"Tasten und Töne stellst du im Designer bzw. am Gerät ein.": "Set buttons and sounds in the designer or on the device.",
@@ -1620,7 +1625,7 @@ if (typeof window < "u" && !window.__tkLang) {
 	};
 	document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", e) : e();
 }
-// node_modules/@bufbuild/protobuf/dist/esm/descriptors.js
+// ../../../ThinkKiraM5/web/config/node_modules/@bufbuild/protobuf/dist/esm/descriptors.js
 var p;
 (function(e) {
 	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
@@ -2495,7 +2500,7 @@ function st(e) {
 	}, "Menü")), ...e.actions ?? []);
 	return m("div", {}, m("div", { class: "row g-3 mb-3" }, m("div", { class: "col-lg-6" }, o), m("div", { class: "col-lg-6" }, Ze)), m("div", { class: "row g-3 mb-3" }, m("div", { class: "col-lg-6" }, De), m("div", { class: "col-lg-6" }, Le)), m("div", { class: "row g-3 mb-3" }, m("div", { class: "col-lg-6" }, u), m("div", { class: "col-lg-6" }, p)), m("div", { class: "row g-3 mb-3" }, m("div", { class: "col-lg-6" }, de), m("div", { class: "col-lg-6" }, ze)), m("div", { class: "row g-3 mb-3" }, m("div", { class: "col-lg-6" }, Xe)));
 }
-// node_modules/@meshtastic/core/dist/chunk-DbKvDyjX.js
+// ../../../ThinkKiraM5/web/config/node_modules/@meshtastic/core/dist/chunk-DbKvDyjX.js
 var ct = Object.create, lt = Object.defineProperty, ut = Object.getOwnPropertyDescriptor, dt = Object.getOwnPropertyNames, ft = Object.getPrototypeOf, pt = Object.prototype.hasOwnProperty, C = (e, t) => function() {
 	return t || (0, e[dt(e)[0]])((t = { exports: {} }).exports, t), t.exports;
 }, mt = (e) => {
@@ -8755,7 +8760,7 @@ var cu = class e {
 		})(), this.closed;
 	}
 };
-// node_modules/@meshtastic/transport-web-bluetooth/dist/mod.js
+// ../../../ThinkKiraM5/web/config/node_modules/@meshtastic/transport-web-bluetooth/dist/mod.js
 function lu(e) {
 	return e.buffer instanceof ArrayBuffer && e.byteOffset === 0 && e.byteLength === e.buffer.byteLength ? e.buffer : e.slice().buffer;
 }

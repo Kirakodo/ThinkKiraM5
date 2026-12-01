@@ -101,6 +101,8 @@ async function connect(kind, port = null) {
     state.kiraStatsAsked = false;
     state.wifiNets = null;
     state.wifi = null;
+    state.wifiSaved = state.wifiSavedBuf = null;
+    state.wifiSavedAsked = false;
     state.ui = null;
     state.menuText = state.menuBuf = null;
     state.tips = state.tipsBuf = null;
@@ -546,6 +548,15 @@ function onKiraPacket(p) {
     renderSoon();
     return;
   }
+  if (kind === "Wm") {
+    // gemerkte WLANs (ab 0.8.11): Wm|nr|ssid …, Wm|end|anzahl
+    if (a === "end") {
+      state.wifiSaved = state.wifiSavedBuf ?? [];
+      state.wifiSavedBuf = null;
+      renderSoon();
+    } else (state.wifiSavedBuf ??= []).push([b, ...rest].join("|"));
+    return;
+  }
   if (kind === "W") {
     state.wifi = { on: a === "1", up: b === "1", ip: rest[0] ?? "" };
     renderSoon();
@@ -834,9 +845,44 @@ function pageConfig(section) {
       tkHidden(tkHide(section), TK_HIDE_WHY[section]),
       section === "network" ? hint("„Netze suchen“ lässt das Gerät die WLAN-Netze in der Nähe suchen (dauert ein paar Sekunden). Ist WLAN an, ist Bluetooth aus.") : null,
       section === "network" && state.wifi ? wifiStatusLine() : null,
+      section === "network" ? savedWifiBox() : null,
       renderMessage(schema, msg, section === "network" ? { custom: { wifiSsid: ssidPicker }, skip: tkHide(section) } : { skip: tkHide(section) }),
       btn("Speichern", () => saveConfig(section), "primary", "fa-save"),
     ),
+  );
+}
+
+// Gemerkte WLANs (Gerät ab 0.8.11): Gerät verbindet sich automatisch mit einem davon, wenn das eingestellte fehlt
+function savedWifiBox() {
+  if (!state.kira || !versionAtLeastK("0.8.11")) return null;
+  if (!state.wifiSaved && !state.wifiSavedAsked) {
+    state.wifiSavedAsked = true;
+    setTimeout(() => kiraSend("wifil"), 0);
+  }
+  const list = state.wifiSaved ?? [];
+  return el(
+    "div",
+    { class: "mb-3" },
+    el("div", { class: "small fw-bold mb-1" }, "Gemerkte WLANs"),
+    hint("Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe."),
+    list.length
+      ? el(
+          "ul",
+          { class: "list-group list-group-flush small" },
+          ...list.map((n, i) =>
+            el(
+              "li",
+              { class: "list-group-item d-flex justify-content-between align-items-center px-0 py-1" },
+              el("span", {}, el("i", { class: "fas fa-wifi me-2 text-muted" }), n),
+              el(
+                "button",
+                { type: "button", class: "btn btn-sm btn-outline-danger", title: "Vergessen", onclick: () => confirm(`WLAN „${n}“ vergessen?`) && kiraSend("wifid|" + i) },
+                el("i", { class: "fas fa-trash" }),
+              ),
+            ),
+          ),
+        )
+      : el("div", { class: "small text-muted" }, state.wifiSaved ? "Noch keine gemerkt." : "Wird geladen …"),
   );
 }
 
