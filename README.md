@@ -136,7 +136,7 @@ Die Seite holt Firmware **und** ihre eigenen Web-Dateien automatisch aus dem [ne
 - **Backup erstellen** (komplettes Flash als `.bin`) und **Backup zurückspielen**
 
 ### Konfigurator (USB, Bluetooth oder WLAN)
-- Alle Meshtastic-Einstellungen: Gerät, Kanäle, Funk, GPS, Energie, WLAN (mit „Netze suchen“), Bluetooth, Anzeige, Sicherheit, Module
+- Meshtastic-Einstellungen: Gerät, Kanäle, Funk, GPS, Energie, WLAN (mit „Netze suchen“), Bluetooth, Anzeige, Sicherheit, Module. Bei ThinkKira-Geräten ist ausgeblendet, was die Firmware nicht nutzt oder nicht enthält (z. B. GPIO-Felder, Bildschirm-Optionen, Reichweitentest, Audio, Seriell, Speichern & Weiterleiten); ein grauer Hinweis nennt jeweils, was fehlt
 - **Per WLAN verbinden:** Adresse des Geräts eingeben, der Konfigurator merkt sie sich
 - **Speichern mit Rückmeldung:** zeigt „Gespeichert“, sobald die Einstellungen beim Gerät sind
 - **Wegpunkte** verwalten, GPX importieren/exportieren, Ankunftsradius

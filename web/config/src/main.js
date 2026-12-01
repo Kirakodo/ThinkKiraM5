@@ -11,7 +11,7 @@ import { TransportWebBluetooth } from "@meshtastic/transport-web-bluetooth";
 import { openWlan, cleanHost, watchDevice, within } from "./live.js";
 import { create, toJson, fromJson, clone } from "@bufbuild/protobuf";
 import { renderMessage, el, group, fehlerText, deFehler } from "./form.js";
-import { SECTION_LABELS } from "./labels.js";
+import { SECTION_LABELS, humanize } from "./labels.js";
 import { deviceBar, showMsg } from "./devicebar.js";
 import { MapUpload, isTkm } from "./mapupload.js";
 import { parseUi, parseTipsText, pickFile } from "./designer.js";
@@ -772,6 +772,35 @@ function infoRow() {
   );
 }
 
+// Was die ThinkKira-Firmware nicht nutzt oder nicht enthält: bei ThinkKira-Geräten ausblenden (mit Hinweis)
+const TK_HIDE = {
+  device: ["buttonGpio", "buzzerGpio", "doubleTapAsButtonPress", "disableTripleClick"],
+  position: ["rxGpio", "txGpio", "gpsEnGpio"],
+  power: ["adcMultiplierOverride", "deviceBatteryInaAddress", "powermonEnables"],
+  network: ["ethEnabled"],
+  display: ["screenOnSecs", "autoScreenCarouselSecs", "flipScreen", "oled", "headingBold", "wakeOnTapOrMotion", "compassOrientation", "useLongNodeName", "enableMessageBubbles"],
+  lora: ["paFanDisabled", "femLnaMode", "serialHalOnly"],
+};
+const TK_HIDE_MODULES = ["serial", "storeForward", "rangeTest", "audio", "remoteHardware", "detectionSensor", "paxcounter", "tak", "meshBeacon", "cannedMessage"];
+const TK_HIDE_WHY = {
+  device: "Tasten und Töne stellst du im Designer bzw. am Gerät ein.",
+  display: "Die ThinkKira-Oberfläche nutzt davon nur Einheiten, 12-Stunden-Uhr und Farbumkehr. Bildschirmschoner, Seiten und Licht stellst du am Gerät, im Designer oder unter „System“ ein.",
+  cannedMessage: "Schnellantworten: eigener Reiter.",
+};
+const tkHide = (section) => (state.kira ? TK_HIDE[section] ?? [] : []);
+function tkHidden(names, why) {
+  if (!names.length) return null;
+  return el(
+    "div",
+    { class: "alert alert-secondary small py-2 mb-2" },
+    el("i", { class: "fas fa-eye-slash me-1" }),
+    el("b", {}, "Ausgeblendet, weil die ThinkKira-Firmware es nicht nutzt: "),
+    ...names.flatMap((n, i) => [i ? ", " : "", el("span", {}, SECTION_LABELS[n] ?? humanize(n))]),
+    ". ",
+    why ? el("span", {}, why) : null,
+  );
+}
+
 function pageDevice() {
   const me = state.nodes.get(state.myNodeNum);
   let nameBox = null;
@@ -784,7 +813,12 @@ function pageDevice() {
     );
   }
   const devBox = state.config.device
-    ? group("Geräte-Einstellungen", renderMessage(P.Config.Config_DeviceConfigSchema, state.config.device), btn("Speichern", () => saveConfig("device"), "primary", "fa-save"))
+    ? group(
+        "Geräte-Einstellungen",
+        tkHidden(tkHide("device"), TK_HIDE_WHY.device),
+        renderMessage(P.Config.Config_DeviceConfigSchema, state.config.device, { skip: tkHide("device") }),
+        btn("Speichern", () => saveConfig("device"), "primary", "fa-save"),
+      )
     : null;
   return grid(nameBox, devBox);
 }
@@ -796,10 +830,11 @@ function pageConfig(section) {
   return grid(
     group(
       SECTION_LABELS[section] ?? section,
-      section === "lora" ? hint("Für Deutschland: Region EU_868. Der eigene ThinkKira-Funkmodus kommt mit Firmware-Phase 2.") : null,
+      section === "lora" ? hint(state.kira ? "Für Deutschland: Region EU_868. Zwischen Meshtastic-Netz und Kira-Funk wechselst du im Reiter „Kira-Funk“." : "Für Deutschland: Region EU_868.") : null,
+      tkHidden(tkHide(section), TK_HIDE_WHY[section]),
       section === "network" ? hint("„Netze suchen“ lässt das Gerät die WLAN-Netze in der Nähe suchen (dauert ein paar Sekunden). Ist WLAN an, ist Bluetooth aus.") : null,
       section === "network" && state.wifi ? wifiStatusLine() : null,
-      renderMessage(schema, msg, section === "network" ? { custom: { wifiSsid: ssidPicker } } : {}),
+      renderMessage(schema, msg, section === "network" ? { custom: { wifiSsid: ssidPicker }, skip: tkHide(section) } : { skip: tkHide(section) }),
       btn("Speichern", () => saveConfig(section), "primary", "fa-save"),
     ),
   );
@@ -849,12 +884,18 @@ function pageChannels() {
 
 function pageModules() {
   const boxes = [];
+  const hide = state.kira ? TK_HIDE_MODULES : [];
+  const hidden = [];
   for (const f of P.ModuleConfig.ModuleConfigSchema.fields) {
     const msg = state.moduleConfig[f.localName];
     if (!msg) continue;
+    if (hide.includes(f.localName)) {
+      hidden.push(f.localName);
+      continue;
+    }
     boxes.push(group(SECTION_LABELS[f.localName] ?? f.localName, renderMessage(f.message, msg), btn("Speichern", () => saveModule(f.localName), "primary", "fa-save")));
   }
-  return grid(...boxes);
+  return el("div", {}, tkHidden(hidden, hidden.includes("cannedMessage") ? TK_HIDE_WHY.cannedMessage : ""), grid(...boxes));
 }
 
 // Navigation (Ankunftsradius, Karte folgt) – Werte kommen mit der Wegpunktliste (p|end|…)

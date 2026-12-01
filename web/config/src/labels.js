@@ -29,6 +29,10 @@ export const SECTION_LABELS = {
 };
 
 export const FIELD_LABELS = {
+  useLongNodeName: "Lange Knotennamen",
+  enableMessageBubbles: "Nachrichten-Blasen",
+  femLnaMode: "FEM/LNA-Modus",
+  serialHalOnly: "Nur serielle HAL",
   role: "Rolle",
   rebroadcastMode: "Weiterleiten",
   nodeInfoBroadcastSecs: "Knoten-Info senden alle (s)",
