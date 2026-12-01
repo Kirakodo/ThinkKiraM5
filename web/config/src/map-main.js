@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import "./shim.js";
 import "./i18n.js";
+import { takeSharedPoint, clickMapTab } from "./shared-wp.js";
 import L from "leaflet";
 import leafletCss from "leaflet/dist/leaflet.css?inline";
 import { el } from "./form.js";
@@ -1684,8 +1685,7 @@ function mount(r) {
 
 // Geteilter Standort von der Live-Seite: ?wp=breite,länge,name → als Wegpunkt übernehmen, Karte zeigen
 function sharedPoint(root) {
-  const q = new URLSearchParams(location.search).get("wp");
-  const m = q && q.match(/^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)(?:,(.*))?$/);
+  const m = takeSharedPoint();
   if (!m) return;
   const lat = +(+m[1]).toFixed(7), lon = +(+m[2]).toFixed(7);
   if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
@@ -1699,14 +1699,21 @@ function sharedPoint(root) {
   map.setView([lat, lon], 16);
   report("wp", `Geteilter Standort „${w.name}“ als Wegpunkt übernommen. Gerät verbinden und „Alles hochladen (ins Gerät)“ wählen.`);
   renderSide();
-  // Liegt die Karte in einem (Bootstrap-)Reiter der Seite, diesen Reiter öffnen
-  const pane = root.closest(".tab-pane");
-  const tab = pane?.id && document.querySelector(`[data-bs-target="#${pane.id}"], a[href="#${pane.id}"]`);
-  if (tab && !pane.classList.contains("active")) {
-    tab.click();
-    setTimeout(() => map.invalidateSize(), 300);
+  // Liegt die Karte in einem versteckten Reiter der Seite, diesen Reiter öffnen
+  if (!root.offsetParent) {
+    const pane = root.closest(".tab-pane");
+    const tab = pane?.id && document.querySelector(`[data-bs-target="#${pane.id}"], a[href="#${pane.id}"]`);
+    if (tab) tab.click();
+    else clickMapTab();
   }
-  root.scrollIntoView({ block: "start" });
+  const show = (n) => {
+    if (root.offsetParent) {
+      map.invalidateSize();
+      map.setView([lat, lon], 16);
+      root.scrollIntoView({ block: "start" });
+    } else if (n) setTimeout(() => show(n - 1), 300);
+  };
+  setTimeout(() => show(20), 100);
 }
 
 const target = document.getElementById("tk-map");

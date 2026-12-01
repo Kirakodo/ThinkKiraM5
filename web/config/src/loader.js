@@ -3,6 +3,7 @@
 // Einbettung: <div id="tk-loader" data-firmware="/pfad/zu/firmware.php"></div> + dieses Modul + CSS.
 // SPDX-License-Identifier: GPL-3.0-only
 import "./shim.js";
+import { openSharedPoint } from "./shared-wp.js";
 import { getLang, setLang } from "./i18n.js";
 import "./loader.css";
 import { ESPLoader, Transport } from "esptool-js";
@@ -624,3 +625,5 @@ if (typeof document !== "undefined") {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mount());
   else mount();
 }
+
+openSharedPoint(); // „An Gerät“ von der Live-Seite: zum Reiter Karte

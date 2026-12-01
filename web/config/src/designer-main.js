@@ -3,6 +3,7 @@
 // Einbettung: <div id="tk-designer"></div> + dieses Modul.
 // SPDX-License-Identifier: GPL-3.0-only
 import "./shim.js";
+import { openSharedPoint } from "./shared-wp.js";
 import "./i18n.js";
 import { el } from "./form.js";
 import {
@@ -328,3 +329,5 @@ function start() {
 
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
 else start();
+
+openSharedPoint(); // „An Gerät“ von der Live-Seite: zum Reiter Karte

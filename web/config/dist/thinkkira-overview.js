@@ -1620,17 +1620,56 @@ if (typeof window < "u" && !window.__tkLang) {
 	};
 	document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", e) : e();
 }
+// src/shared-wp.js
+var v = "tk-wp-share", y = 9e5, b = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)(?:,(.*))?$/s;
+function x(e = new URLSearchParams(location.search).get("wp")) {
+	if (e && b.test(e)) try {
+		localStorage.setItem(v, JSON.stringify({
+			q: e,
+			t: Date.now()
+		}));
+	} catch {}
+}
+function S() {
+	try {
+		let e = JSON.parse(localStorage.getItem(v) || "null");
+		if (e && Date.now() - e.t < y && b.test(e.q)) return e.q;
+	} catch {}
+	return null;
+}
+var C = (e) => !!(e && (e.offsetParent || e.getClientRects().length)), w = "#tk-map, #tk-config, #tk-loader, #tk-overview, #tk-designer";
+function T(e = 20) {
+	let t = (e) => {
+		if (!C(document.getElementById("tk-map"))) {
+			for (let e of [
+				"[role=\"tab\"]",
+				"a",
+				"button",
+				"li",
+				"label"
+			]) {
+				let t = [...document.querySelectorAll(e)].find((e) => /^(Karte|Map)$/i.test(e.textContent.trim()) && !e.closest(w));
+				if (t) return t.click();
+			}
+			e > 1 && setTimeout(() => t(e - 1), 300);
+		}
+	};
+	t(e);
+}
+function E() {
+	x(), S() && setTimeout(() => T(), 0);
+}
 // node_modules/@bufbuild/protobuf/dist/esm/descriptors.js
-var v;
+var D;
 (function(e) {
 	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
-})(v ||= {}), v.INT64, v.UINT64, v.FIXED64, v.SFIXED64, v.SINT64, v.FLOAT, v.DOUBLE;
-var y = (e, t = {}, ...n) => {
+})(D ||= {}), D.INT64, D.UINT64, D.FIXED64, D.SFIXED64, D.SINT64, D.FLOAT, D.DOUBLE;
+var O = (e, t = {}, ...n) => {
 	let r = document.createElement(e);
 	for (let [e, n] of Object.entries(t)) e === "class" ? r.className = n : e.startsWith("on") ? r.addEventListener(e.slice(2), n) : n != null && r.setAttribute(e, n);
 	for (let e of n) e != null && r.append(e);
 	return r;
-}, b = {
+}, k = {
 	"pos.send": ["Position senden", "Position senden"],
 	"light.toggle": ["Licht: immer an ↔ bei Taste", "Licht: bei Taste"],
 	"light.cycle": ["Licht: aus / bei Taste / immer", "Licht: bei Taste"],
@@ -1689,8 +1728,8 @@ var y = (e, t = {}, ...n) => {
 	"sys.off": ["Ausschalten", "sys.off"],
 	home: ["Zur Startseite", "Zur Startseite"],
 	sos: ["SOS auslösen", "SOS auslösen"]
-}, x = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
-function S(e) {
+}, A = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
+function j(e) {
 	let t = [
 		[],
 		[],
@@ -1713,18 +1752,18 @@ function S(e) {
 				action: e < 0 ? s : s.slice(0, e),
 				label: e < 0 ? "" : s.slice(e + 1)
 			};
-			b[i.action] || c("unbekannte Aktion " + i.action), (r ? r.sub : t[n]).push(i);
+			k[i.action] || c("unbekannte Aktion " + i.action), (r ? r.sub : t[n]).push(i);
 		} else o === "S" ? (r && c("höchstens 2 Menü-Ebenen"), r = {
 			label: s || "Untermenü",
 			sub: []
 		}, t[n].push(r)) : o === "E" ? r = null : c("unbekannter Zeilentyp");
 	}), !t[5].length) throw Error("Das Menü der Einstellungen darf nicht leer sein.");
-	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = S(x)[6]), t;
+	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = j(A)[6]), t;
 }
-var C = (e) => e.map((e) => e.map((e) => e.sub ? {
+var M = (e) => e.map((e) => e.map((e) => e.sub ? {
 	label: e.label,
 	sub: e.sub.map((e) => ({ ...e }))
-} : { ...e })), w = "nmphosxx", T = (e) => typeof e == "string" && e.length === 6 ? e + "xx" : e, E = [
+} : { ...e })), N = "nmphosxx", P = (e) => typeof e == "string" && e.length === 6 ? e + "xx" : e, F = [
 	"Start",
 	"Nachrichten",
 	"Navigation",
@@ -1732,7 +1771,7 @@ var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 	"Knoten",
 	"Einstellungen",
 	"Kompass"
-], D = [5], O = {
+], I = [5], L = {
 	t: "→ WP03 1,2 km",
 	b: "Akku 87%",
 	g: "GPS: Fix, 9 Sat.",
@@ -1742,10 +1781,10 @@ var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 	m: "Funk: Meshtastic",
 	p: "52.3906 N  13.0645 O",
 	e: "21.4°C 48% 1013 hPa"
-}, k = "n|mgwlvcB", A = (e) => {
+}, R = "n|mgwlvcB", z = (e) => {
 	let [t, n = ""] = (e ?? "n|mgwlvcB").split("|");
 	return [t, n];
-}, j = {
+}, B = {
 	order: "0126345",
 	pages: 109,
 	start: "cbgspt",
@@ -1759,9 +1798,9 @@ var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 		"Wo bist du?",
 		"Brauche Hilfe"
 	],
-	keys: w,
-	bar: k,
-	menus: S(x),
+	keys: N,
+	bar: R,
+	menus: j(A),
 	tips: [],
 	saver: {
 		timeout: 0,
@@ -1771,31 +1810,31 @@ var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 		image: "",
 		logo: 1
 	}
-}, M = (e) => ({
+}, V = (e) => ({
 	timeout: Math.min(4, Math.max(0, +e?.timeout || 0)),
 	style: Math.min(5, Math.max(0, +e?.style || 0)),
 	refresh: Math.min(3, Math.max(0, e?.refresh === void 0 ? 0 : +e.refresh || 0)),
 	text: String(e?.text ?? "").replace(/[|\n\r]/g, " ").slice(0, 63),
 	image: typeof e?.image == "string" ? e.image : "",
 	logo: (+e?.logo || +(e?.logo === void 0)) & 19
-}), N = (e) => ({
+}), H = (e) => ({
 	order: e.order,
 	pages: e.pages,
 	start: e.start,
 	replies: [...e.replies],
-	keys: T(e.keys ?? "nmphosxx"),
+	keys: P(e.keys ?? "nmphosxx"),
 	bar: e.bar ?? "n|mgwlvcB",
-	menus: C(e.menus ?? j.menus),
+	menus: M(e.menus ?? B.menus),
 	tips: (e.tips ?? []).map((e) => ({
 		title: e.title,
 		text: e.text
 	})),
-	saver: M(e.saver ?? j.saver)
+	saver: V(e.saver ?? B.saver)
 });
-function P(e) {
-	return e.sub ? e.label || "Untermenü" : e.label || b[e.action][1];
+function U(e) {
+	return e.sub ? e.label || "Untermenü" : e.label || k[e.action][1];
 }
-function F(e, t, n, r) {
+function W(e, t, n, r) {
 	let i = e.getContext("2d");
 	if (!i.tkTr) {
 		let e = i.fillText.bind(i), t = i.measureText.bind(i);
@@ -1803,19 +1842,19 @@ function F(e, t, n, r) {
 	}
 	i.setTransform(2, 0, 0, 2, 0, 0), i.fillStyle = "#fff", i.fillRect(0, 0, 200, 200), i.fillStyle = "#000", i.strokeStyle = "#000", i.lineWidth = 1, i.textBaseline = "top";
 	let a = +t.order[n];
-	i.font = "9px sans-serif", I(i, t.bar ?? "n|mgwlvcB", a === 0 ? "ThinkKira" : E[a]), i.beginPath(), i.moveTo(0, 14.5), i.lineTo(200, 14.5), i.stroke();
+	i.font = "9px sans-serif", G(i, t.bar ?? "n|mgwlvcB", a === 0 ? "ThinkKira" : F[a]), i.beginPath(), i.moveTo(0, 14.5), i.lineTo(200, 14.5), i.stroke();
 	let o = 20;
 	if (r) {
 		let e = t.menus[a];
 		i.font = "13px sans-serif", i.textBaseline = "middle", e.slice(0, 8).forEach((e, t) => {
 			let n = 16 + t * 22;
-			t === 0 && (i.fillRect(0, n, 200, 22), i.fillStyle = "#fff"), i.fillText(P(e) + (e.sub ? "  ›" : ""), 6, n + 11), i.fillStyle = "#000";
+			t === 0 && (i.fillRect(0, n, 200, 22), i.fillStyle = "#fff"), i.fillText(U(e) + (e.sub ? "  ›" : ""), 6, n + 11), i.fillStyle = "#000";
 		}), e.length || i.fillText("(kein Menü)", 6, 30);
 		return;
 	}
 	if (a === 0) for (let e of t.start) {
 		if (o > 184) break;
-		e === "c" ? (i.font = "bold 34px sans-serif", i.textAlign = "center", i.fillText("12:34", 100, o), i.textAlign = "left", o += 42) : (i.font = "13px sans-serif", i.fillText(O[e] ?? "", 4, o), o += 18);
+		e === "c" ? (i.font = "bold 34px sans-serif", i.textAlign = "center", i.fillText("12:34", 100, o), i.textAlign = "left", o += 42) : (i.font = "13px sans-serif", i.fillText(L[e] ?? "", 4, o), o += 18);
 	}
 	else if (a === 6) {
 		i.beginPath(), i.arc(100, 92, 62, 0, Math.PI * 2), i.lineWidth = 2, i.stroke(), i.lineWidth = 1;
@@ -1832,12 +1871,12 @@ function F(e, t, n, r) {
 			let n = (t * 90 - 30) * Math.PI / 180;
 			i.font = t ? "12px sans-serif" : "bold 16px sans-serif", i.fillText(e, 100 + 42 * Math.sin(n), 92 - 42 * Math.cos(n));
 		}), i.beginPath(), i.moveTo(93, 21), i.lineTo(107, 21), i.lineTo(100, 32), i.fill(), i.font = "bold 20px sans-serif", i.fillText("30°", 100, 86), i.font = "13px sans-serif", i.fillText("NO", 100, 106), i.font = "10px sans-serif", i.fillText("4,2 km/h  ·  Richtung aus GPS", 100, 168), i.textAlign = "left", i.textBaseline = "top";
-	} else i.font = "13px sans-serif", i.textAlign = "center", i.fillText(E[a], 100, 90), i.font = "10px sans-serif", i.fillText("(Inhalt wie auf dem Gerät)", 100, 108), i.textAlign = "left";
-	let s = [...t.order].map(Number).filter((e) => t.pages & 1 << e || D.includes(e)), c = 100 - (s.length - 1) * 12 / 2;
+	} else i.font = "13px sans-serif", i.textAlign = "center", i.fillText(F[a], 100, 90), i.font = "10px sans-serif", i.fillText("(Inhalt wie auf dem Gerät)", 100, 108), i.textAlign = "left";
+	let s = [...t.order].map(Number).filter((e) => t.pages & 1 << e || I.includes(e)), c = 100 - (s.length - 1) * 12 / 2;
 	for (let e of s) i.beginPath(), i.arc(c, 194, 3, 0, Math.PI * 2), e === a ? i.fill() : i.stroke(), c += 12;
 }
-function I(e, t, n) {
-	let [r, i] = A(t), a = (t, r, i) => {
+function G(e, t, n) {
+	let [r, i] = z(t), a = (t, r, i) => {
 		let a = (e) => i ? r - e : r, o = (t) => {
 			let n = e.measureText(t).width;
 			return e.fillText(t, a(n), 3), n;
@@ -1882,7 +1921,7 @@ function I(e, t, n) {
 	for (let e of [...i].reverse()) s -= a(e, s, !0) + 4;
 }
 // src/overview-main.js
-var L = (e) => y("i", { class: "fas " + e + " me-2 text-primary" }), R = [
+var K = (e) => O("i", { class: "fas " + e + " me-2 text-primary" }), q = [
 	[
 		"fa-broadcast-tower",
 		"Funk",
@@ -1923,39 +1962,39 @@ var L = (e) => y("i", { class: "fas " + e + " me-2 text-primary" }), R = [
 		"Updates am Gerät",
 		"Neue Versionen lädt das Gerät selbst über WLAN: Menü → System → Update."
 	]
-], z = [
+], J = [
 	["Loader", "Firmware aufspielen: Gerät per USB-C anschließen, „USB“ klicken, „Installieren“. Vorher am besten ein Backup."],
 	["Konfigurator", "Name, Funk-Region (EU_868), Kanäle und WLAN einstellen. Nachrichten lesen und schreiben, Knoten ansehen."],
 	["Designer", "Seiten, Startseite, Menüs, Tasten und Bildschirmschoner gestalten. Mit Live-Modus siehst du jede Änderung sofort am Gerät."],
 	["Karte", "Wegpunkte und Routen planen, Track ansehen, eigene Offline-Karte bauen und aufs Gerät laden."]
 ];
-function B() {
-	let e = N(j);
+function Y() {
+	let e = H(B);
 	return [...e.order].map((t, n) => {
-		let r = y("canvas", {
+		let r = O("canvas", {
 			width: "400",
 			height: "400",
 			class: "border rounded w-100",
-			"aria-label": "Bildschirm " + E[+t]
+			"aria-label": "Bildschirm " + F[+t]
 		});
 		try {
-			F(r, e, n, !1);
+			W(r, e, n, !1);
 		} catch (e) {
 			console.warn(e);
 		}
-		return y("div", { class: "col-6 col-md-4 col-xl-3" }, r, y("div", { class: "small text-center text-muted mt-1" }, E[+t]));
+		return O("div", { class: "col-6 col-md-4 col-xl-3" }, r, O("div", { class: "small text-center text-muted mt-1" }, F[+t]));
 	});
 }
-function V(e) {
-	let t = e.dataset.firmware || "/_scripts/php/keylink/thinkkira/firmware.php", n = y("span", { class: "badge text-bg-primary" }, "Version wird geladen …"), r = y("a", {
+function X(e) {
+	let t = e.dataset.firmware || "/_scripts/php/keylink/thinkkira/firmware.php", n = O("span", { class: "badge text-bg-primary" }, "Version wird geladen …"), r = O("a", {
 		href: "https://github.com/Kirakodo/ThinkKiraM5/releases/latest",
 		target: "_blank",
 		rel: "noopener",
 		class: "btn btn-sm btn-outline-secondary"
-	}, y("i", { class: "fab fa-github me-1" }), "Download & Änderungen");
+	}, O("i", { class: "fab fa-github me-1" }), "Download & Änderungen");
 	fetch(t + "?asset=manifest.json", { cache: "no-store" }).then((e) => e.json()).then((e) => {
 		n.textContent = "Aktuell: ThinkKira " + e.version, e.release_url && (r.href = e.release_url);
-	}).catch(() => n.textContent = "Version gerade nicht abrufbar"), e.replaceChildren(y("div", { class: "mb-4" }, y("p", { class: "lead mb-2" }, "ThinkKira ist eine eigene Firmware für das Elecrow ThinkNode M5: ein LoRa-Funkgerät mit E-Ink-Anzeige, GPS und langer Akkulaufzeit."), y("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, n, r)), y("h5", { class: "fw-bold" }, "Was es kann"), y("div", { class: "row g-3 mb-4" }, ...R.map(([e, t, n]) => y("div", { class: "col-md-6 col-xl-3" }, y("div", { class: "card card-body h-100" }, y("div", { class: "fw-bold mb-1" }, L(e), t), y("div", { class: "small" }, n))))), y("h5", { class: "fw-bold" }, "Die Bildschirme"), y("p", { class: "small text-muted" }, "So sehen die Seiten im Standard-Design aus (Beispielwerte). Im Designer kannst du alles anpassen."), y("div", { class: "row g-3 mb-4" }, ...B()), y("h5", { class: "fw-bold" }, "So fängst du an"), y("ol", { class: "mb-4" }, ...z.map(([e, t]) => y("li", { class: "mb-1" }, y("b", {}, e + ": "), t))), y("p", { class: "small text-muted" }, "Nötig: Chrome oder Edge am Computer (für USB und Bluetooth). Lizenz GPL-3.0, Grundlage ist die Meshtastic-Firmware. Kartendaten © OpenStreetMap-Mitwirkende."));
+	}).catch(() => n.textContent = "Version gerade nicht abrufbar"), e.replaceChildren(O("div", { class: "mb-4" }, O("p", { class: "lead mb-2" }, "ThinkKira ist eine eigene Firmware für das Elecrow ThinkNode M5: ein LoRa-Funkgerät mit E-Ink-Anzeige, GPS und langer Akkulaufzeit."), O("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, n, r)), O("h5", { class: "fw-bold" }, "Was es kann"), O("div", { class: "row g-3 mb-4" }, ...q.map(([e, t, n]) => O("div", { class: "col-md-6 col-xl-3" }, O("div", { class: "card card-body h-100" }, O("div", { class: "fw-bold mb-1" }, K(e), t), O("div", { class: "small" }, n))))), O("h5", { class: "fw-bold" }, "Die Bildschirme"), O("p", { class: "small text-muted" }, "So sehen die Seiten im Standard-Design aus (Beispielwerte). Im Designer kannst du alles anpassen."), O("div", { class: "row g-3 mb-4" }, ...Y()), O("h5", { class: "fw-bold" }, "So fängst du an"), O("ol", { class: "mb-4" }, ...J.map(([e, t]) => O("li", { class: "mb-1" }, O("b", {}, e + ": "), t))), O("p", { class: "small text-muted" }, "Nötig: Chrome oder Edge am Computer (für USB und Bluetooth). Lizenz GPL-3.0, Grundlage ist die Meshtastic-Firmware. Kartendaten © OpenStreetMap-Mitwirkende."));
 }
-var H = document.getElementById("tk-overview");
-H && V(H);
+var Z = document.getElementById("tk-overview");
+Z && X(Z), E();

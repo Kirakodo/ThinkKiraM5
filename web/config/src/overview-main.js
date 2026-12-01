@@ -2,6 +2,7 @@
 // Einbettung: <div id="tk-overview" data-firmware="/pfad/zu/firmware.php"></div> + dieses Modul.
 // SPDX-License-Identifier: GPL-3.0-only
 import "./i18n.js";
+import { openSharedPoint } from "./shared-wp.js";
 import { el } from "./form.js";
 import { DEFAULT_UI, PAGES, drawPreview, copy } from "./designer.js";
 
@@ -79,3 +80,5 @@ function mount(root) {
 
 const target = document.getElementById("tk-overview");
 if (target) mount(target);
+
+openSharedPoint(); // „An Gerät“ von der Live-Seite: zum Reiter Karte

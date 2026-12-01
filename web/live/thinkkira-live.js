@@ -260,6 +260,9 @@
         row.onclick = (e) => {
           const act = e.target.closest("[data-act]");
           if (act) return toggle(id, act.dataset.act);
+          // „An Gerät“: Punkt zusätzlich merken (gleiche Domain), falls die Hauptseite ?wp= beim Reiterwechsel verliert
+          const dv = e.target.closest(".todev");
+          if (dv) try { localStorage.setItem("tk-wp-share", JSON.stringify({ q: new URL(dv.href, location.href).searchParams.get("wp"), t: Date.now() })); } catch (x) {}
           if (!e.target.closest(".acts")) map.setView(pos, Math.max(map.getZoom(), 15));
         };
         devs.append(row);

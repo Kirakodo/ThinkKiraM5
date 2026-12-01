@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import "./shim.js";
 import "./i18n.js";
+import { openSharedPoint } from "./shared-wp.js";
 import "./style.css";
 import { MeshDevice, Protobuf } from "@meshtastic/core";
 import { TransportSerial as TransportWebSerial } from "./serial.js";
@@ -1772,3 +1773,5 @@ if (typeof document !== "undefined") {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mount());
   else mount();
 }
+
+openSharedPoint(); // „An Gerät“ von der Live-Seite: zum Reiter Karte
