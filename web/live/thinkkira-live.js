@@ -51,13 +51,28 @@
     <button id="kopf" type="button"></button>
     <div id="list"><div id="devs"></div></div>
   </div>`;
-  // Favicon, Apple-Icon, Manifest und Theme-Farbe von der Hauptseite (eine Ebene höher) übernehmen
+  // Hauptseite = eine Ebene über der Live-Seite (oder data-home). Die Live-Adresse ist oft klein geschrieben
+  // (/key/thinkkira/live), die Hauptseite aber nicht: dann die übliche Schreibweise /Key/ThinkKira/ probieren.
+  let home = root.dataset.home || location.pathname.replace(/(live|index)\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, "");
+  const homeReady = (async () => {
+    const tries = [home];
+    const fixed = home.replace(/\/key\/thinkkira\//i, "/Key/ThinkKira/");
+    if (!root.dataset.home && fixed !== home) tries.push(fixed);
+    for (const t of tries) {
+      try {
+        const r = await fetch(t, { credentials: "same-origin" });
+        if (r.ok) { home = t; return { url: new URL(t, location.href), text: await r.text() }; }
+      } catch (e) {}
+    }
+    return null;
+  })();
+  // Favicon, Apple-Icon, Manifest und Theme-Farbe von der Hauptseite übernehmen
   (async () => {
     try {
-      const base = new URL(root.dataset.home || location.pathname.replace(/(live|index)\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, ""), location.href);
-      const r = await fetch(base, { credentials: "same-origin" });
-      if (!r.ok) return;
-      const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+      const h = await homeReady;
+      if (!h) return;
+      const base = h.url;
+      const doc = new DOMParser().parseFromString(h.text, "text/html");
       for (const l of doc.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"], link[rel="mask-icon"], link[rel="manifest"]')) {
         const href = l.getAttribute("href");
         if (!href || /^\s*javascript:/i.test(href)) continue;
@@ -131,7 +146,7 @@
       return t;
     }
     // Karten-Seite (Wegpunkt aufs Gerät): data-map oder eine Ebene über der Live-Seite
-    const mapPage = root.dataset.map || location.pathname.replace(/(live|index)\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, "");
+    homeReady.then(() => draw()); // Link „An Gerät“ mit der gefundenen Hauptseite neu zeichnen
     const ICON = {
       wa: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>',
       mail: '<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.4V17h16V7.4l-8 5.3-8-5.3zM5.2 7 12 11.5 18.8 7H5.2z"/></svg>',
@@ -148,7 +163,7 @@
       const gmaps = `https://www.google.com/maps/search/?api=1&query=${ll}`;
       const text = `${sos ? "SOS! " : ""}${T.loc} ${v.name}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} (${T.as} ${fmtTime(v.recv)}) ${gmaps}`;
       const name = String(v.name).replace(/[,|\n\r]/g, " ").trim().slice(0, 19);
-      const dev = `${mapPage}?wp=${ll},${encodeURIComponent(name)}${EN ? "&lang=en" : ""}`;
+      const dev = `${root.dataset.map || home}?wp=${ll},${encodeURIComponent(name)}${EN ? "&lang=en" : ""}`;
       return `<div class="acts">
         <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${ICON.wa}WhatsApp</a>
         <a class="mail" href="mailto:?subject=${encodeURIComponent(`${T.subj} ${v.name}`)}&body=${encodeURIComponent(text)}">${ICON.mail}${T.mail}</a>
