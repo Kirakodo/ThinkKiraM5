@@ -62,6 +62,7 @@ static const char *const KIRA_EN[][2] = {
     {"Knoten hat keine Position", "Node has no position"},
     {"Umbenennen fehlgeschlagen", "Rename failed"},
     {"Umweltsensor an (Neustart", "Environment sensor on (restart"},
+    {"Live-Gerät ohne Position", "Live device without position"},
     {"höchstens 2 Menü-Ebenen", "at most 2 menu levels"},
     {"Ausrichtung: Norden oben", "Orientation: north up"},
     {"Bedienen: GPS alle 2 min", "In use: GPS every 2 min"},

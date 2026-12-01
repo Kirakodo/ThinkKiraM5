@@ -2,6 +2,7 @@
 #ifdef THINKKIRA
 #include "KiraNav.h"
 #include "KiraMessages.h"
+#include "KiraLive.h"
 #include "KiraGps.h"
 #include "FSCommon.h"
 #include "KiraSettings.h"
@@ -758,6 +759,14 @@ int32_t KiraNav::runOnce()
                 tgt.lon = p.longitude_i;
             }
         }
+        if (tgt.kind == TARGET_LIVE) {
+            int32_t la2, lo2;
+            if (liveDevPos(tgt.node, la2, lo2) && (la2 || lo2)) {
+                tgt.lat = la2;
+                tgt.lon = lo2;
+            }
+        }
+        liveFollow(tgt.kind == TARGET_LIVE && !pauseOn ? tgt.node : 0);
         nav.haveTarget = tgt.kind != TARGET_NONE && (tgt.lat || tgt.lon);
         if (nav.haveTarget) {
             nav.distance = GeoCoord::latLongToMeter(la, lo, tgt.lat * 1e-7, tgt.lon * 1e-7);

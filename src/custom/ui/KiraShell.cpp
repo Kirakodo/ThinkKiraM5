@@ -354,6 +354,11 @@ int32_t Shell::runOnce()
         }
         sosInWasActive = so.active;
     }
+    // SOS eines Geräts auf der Live-Seite (per WLAN gelesen)
+    if (sos == SOS_OFF && alarmRing < 0 && ThinkKira::liveSosSeq() != liveSosSeen) {
+        liveSosSeen = ThinkKira::liveSosSeq();
+        sosAlertLive(ThinkKira::liveSosFrom());
+    }
 
     // Wecker: zur eingestellten Minute klingeln, bis eine Taste gedrückt wird (höchstens 2 min)
     int due = ThinkKira::alarmDue(getValidTime(RTCQualityDevice, true));
@@ -711,6 +716,45 @@ void Shell::sosAlert()
                            page = P_MSG;
                            redraw(true);
                        }});
+    m.items.push_back({"Schließen", [this]() { closeMenus(); }});
+    pushMenu(m);
+}
+
+void Shell::navToLive(uint32_t id, const std::string &name)
+{
+    Target t;
+    t.kind = TARGET_LIVE;
+    t.node = id;
+    strncpy(t.name, name.c_str(), sizeof(t.name) - 1);
+    if (!kiraNav || !ThinkKira::liveDevPos(id, t.lat, t.lon) || (!t.lat && !t.lon)) {
+        toast("Live-Gerät ohne Position");
+        return;
+    }
+    kiraNav->setTarget(t);
+    stack.clear();
+    page = P_NAV;
+    redraw(true);
+}
+
+void Shell::sosAlertLive(uint32_t id)
+{
+    ThinkKira::LiveDev d[ThinkKira::LIVE_DEV_MAX];
+    int n = ThinkKira::liveDevices(d, ThinkKira::LIVE_DEV_MAX);
+    std::string name;
+    for (int i = 0; i < n; i++)
+        if (d[i].id == id)
+            name = d[i].name;
+    if (name.empty())
+        return;
+    saverOn = false;
+    screenOff = false;
+    infoOpen = false;
+    stack.clear();
+    lightActivity();
+    playLongBeep();
+    Menu m;
+    m.title = "SOS (Live): " + name;
+    m.items.push_back({"Hinnavigieren", [this, id, name]() { navToLive(id, "SOS " + name); }});
     m.items.push_back({"Schließen", [this]() { closeMenus(); }});
     pushMenu(m);
 }
@@ -1339,6 +1383,14 @@ Shell::Menu Shell::menuTargets()
 Shell::Menu Shell::menuNodeList()
 {
     Menu m{"Knoten wählen", {}};
+    // zuerst Geräte von der Live-Seite (per WLAN, Ziel folgt ihrer Position)
+    ThinkKira::LiveDev ld[ThinkKira::LIVE_DEV_MAX];
+    int ln = ThinkKira::liveDevices(ld, ThinkKira::LIVE_DEV_MAX);
+    for (int i = 0; i < ln; i++) {
+        uint32_t id = ld[i].id;
+        std::string name = ld[i].name;
+        m.items.push_back({(ld[i].sos ? "SOS Live: " : "Live: ") + name, [this, id, name]() { navToLive(id, name); }});
+    }
     std::vector<meshtastic_NodeInfoLite *> list;
     for (size_t i = 0; i < nodeDB->getNumMeshNodes(); i++) {
         meshtastic_NodeInfoLite *n = nodeDB->getMeshNodeByIndex(i);

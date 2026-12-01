@@ -137,6 +137,9 @@ if (isset($_GET['data'])) {
     header('Content-Type: application/json');
     header('Cache-Control: no-store');
     $d = tidy_file($file, time());
+    if (isset($_GET['lite'])) // Geräte lesen nur die Positionen (ohne Routen)
+        foreach ($d as $id => $dev)
+            unset($d[$id]['route']);
     echo json_encode(['now' => time(), 'devices' => (object)$d]);
     exit;
 }

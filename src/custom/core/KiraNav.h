@@ -17,7 +17,7 @@ struct Waypoint {
     uint32_t time = 0;        // Unix-Zeit, 0 = unbekannt
 };
 
-enum TargetKind : uint8_t { TARGET_NONE = 0, TARGET_POINT = 1, TARGET_NODE = 2 };
+enum TargetKind : uint8_t { TARGET_NONE = 0, TARGET_POINT = 1, TARGET_NODE = 2, TARGET_LIVE = 3 }; // LIVE: Gerät auf der Live-Seite (per WLAN)
 
 struct Target {
     TargetKind kind = TARGET_NONE;

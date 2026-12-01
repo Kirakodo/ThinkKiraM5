@@ -14,7 +14,9 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #endif
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 namespace ThinkKira
@@ -23,13 +25,23 @@ static volatile bool busy = false; // Live-Meldung unterwegs
 static uint32_t lastTryMs = 0;
 static std::string status = "noch nicht gesendet";
 static bool sosOn = false;      // SOS läuft: Meldungen tragen "sos":true
-static int8_t liveBefore = -1;
-static constexpr uint32_t SOS_LIVE_MS = 10000; // Live-Abstand während SOS  // Live-Zustand vor dem SOS (-1 = SOS hat Live nicht angefasst)
+static int8_t liveBefore = -1;  // Live-Zustand vor dem SOS (-1 = SOS hat Live nicht angefasst)
+static constexpr uint32_t SOS_LIVE_MS = 10000; // Live-Abstand während SOS
+
+// Andere Live-Geräte (gelesen vom Arbeits-Task, benutzt von der Oberfläche)
+static LiveDev devs[LIVE_DEV_MAX];
+static int devCount = 0;
+static portMUX_TYPE devMux = portMUX_INITIALIZER_UNLOCKED;
+static volatile bool watchBusy = false;
+static uint32_t lastWatchMs = 0, followId = 0, sosFrom = 0;
+static uint16_t sosSeq = 0;
+static constexpr uint32_t WATCH_MS = 60000, WATCH_FAST_MS = 10000;
 
 // Eine Meldung an eine Adresse. Ein Arbeits-Task schickt sie nacheinander (TLS braucht viel Speicher, nie parallel).
 struct Job {
     std::string url, body;
-    bool live; // Ergebnis als Live-Status anzeigen
+    bool live;        // Ergebnis als Live-Status anzeigen
+    bool get = false; // Live-Seite lesen (GET ?data=1) statt melden
 };
 #if HAS_WIFI
 static QueueHandle_t jobs = nullptr;
@@ -83,6 +95,134 @@ static bool parseUrl(const char *u, Url &out)
     return !out.host.empty();
 }
 
+// Liest die JSON-Antwort der Live-Seite Zeichen für Zeichen (sie kann groß sein: Routen), merkt sich je Gerät nur
+// name, lat, lon, sos, recv. Form: {"now":…,"devices":{"!1234abcd":{"route":[…],"name":"…","lat":…,…},…}}
+struct DevParser {
+    int depth = 0;
+    bool inStr = false, esc = false, val = false;
+    std::string str, key, scalar, devKey;
+    LiveDev cur;
+    LiveDev out[LIVE_DEV_MAX];
+    int n = 0;
+    bool any = false; // "devices" gesehen
+
+    void field(const std::string &v, bool quoted)
+    {
+        if (depth != 3)
+            return;
+        if (key == "name" && quoted)
+            strncpy(cur.name, v.c_str(), sizeof(cur.name) - 1);
+        else if (key == "lat" && !quoted)
+            cur.lat = (int32_t)lround(atof(v.c_str()) * 1e7);
+        else if (key == "lon" && !quoted)
+            cur.lon = (int32_t)lround(atof(v.c_str()) * 1e7);
+        else if (key == "sos")
+            cur.sos = v == "true";
+        else if (key == "recv" && !quoted)
+            cur.recv = strtoul(v.c_str(), nullptr, 10);
+    }
+    void flush()
+    {
+        if (val && !scalar.empty())
+            field(scalar, false);
+        scalar.clear();
+    }
+    void feed(char c)
+    {
+        if (inStr) {
+            if (esc)
+                esc = false;
+            else if (c == '\\')
+                return void(esc = true);
+            else if (c == '"') {
+                inStr = false;
+                if (!val)
+                    key = str;
+                else {
+                    field(str, true);
+                    val = false;
+                }
+                return;
+            }
+            if (str.size() < 64)
+                str += c;
+            return;
+        }
+        switch (c) {
+        case '"':
+            inStr = true;
+            str.clear();
+            return;
+        case '{':
+        case '[':
+            flush();
+            if (c == '{' && depth == 1 && key == "devices")
+                any = true;
+            if (c == '{' && depth == 2) { // Gerät beginnt
+                cur = LiveDev();
+                devKey = key;
+            }
+            depth++;
+            val = false;
+            return;
+        case '}':
+        case ']':
+            flush();
+            depth--;
+            val = false;
+            if (c == '}' && depth == 2 && devKey.size() == 9 && devKey[0] == '!' && n < LIVE_DEV_MAX) {
+                cur.id = strtoul(devKey.c_str() + 1, nullptr, 16);
+                if (cur.id && cur.id != nodeDB->getNodeNum() && (cur.lat || cur.lon)) {
+                    if (!cur.name[0])
+                        strncpy(cur.name, devKey.c_str(), sizeof(cur.name) - 1);
+                    out[n++] = cur;
+                }
+            }
+            return;
+        case ':':
+            val = true;
+            return;
+        case ',':
+            flush();
+            val = false;
+            return;
+        case ' ':
+        case '\n':
+        case '\r':
+        case '\t':
+            return;
+        default:
+            if (val && scalar.size() < 24)
+                scalar += c;
+        }
+    }
+};
+
+// Neue Geräteliste übernehmen; ein Gerät, das neu "sos":true meldet, zählt als neues SOS
+static void storeDevs(const DevParser &p)
+{
+    uint32_t newSos = 0;
+    for (int i = 0; i < p.n; i++) {
+        if (!p.out[i].sos)
+            continue;
+        bool was = false;
+        for (int j = 0; j < devCount; j++)
+            if (devs[j].id == p.out[i].id)
+                was = devs[j].sos;
+        if (!was)
+            newSos = p.out[i].id;
+    }
+    portENTER_CRITICAL(&devMux);
+    memcpy(devs, p.out, sizeof(devs));
+    devCount = p.n;
+    if (newSos) {
+        sosFrom = newSos;
+        sosSeq++;
+    }
+    portEXIT_CRITICAL(&devMux);
+}
+
+// Eine Anfrage (POST melden oder GET lesen), folgt bis zu 3 Weiterleitungen
 static std::string postOne(const Job &job)
 {
     Url u;
@@ -90,7 +230,7 @@ static std::string postOne(const Job &job)
     const char *body = job.body.c_str();
     if (!parseUrl(job.url.c_str(), u))
         st = "Adresse ungültig";
-    // Weiterleitungen (z. B. /Live → /Live/) bis zu 3-mal folgen, dabei weiter per POST senden
+    // Weiterleitungen (z. B. /Live → /Live/) bis zu 3-mal folgen, dabei Methode beibehalten
     for (int hop = 0; st.empty() && hop < 4; hop++) {
         WiFiClient plain;
         WiFiClientSecure secure;
@@ -104,9 +244,13 @@ static std::string postOne(const Job &job)
             st = "Server nicht erreichbar";
             break;
         }
-        c->printf("POST %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: ThinkKira/%s\r\nContent-Type: application/json\r\n"
-                  "Content-Length: %u\r\nConnection: close\r\n\r\n%s",
-                  u.path.c_str(), u.host.c_str(), THINKKIRA_VERSION, (unsigned)strlen(body), body);
+        if (job.get) // HTTP/1.0: Antwort ohne „chunked“, Ende = Verbindungsende
+            c->printf("GET %s HTTP/1.0\r\nHost: %s\r\nUser-Agent: ThinkKira/%s\r\nConnection: close\r\n\r\n", u.path.c_str(), u.host.c_str(),
+                      THINKKIRA_VERSION);
+        else
+            c->printf("POST %s HTTP/1.1\r\nHost: %s\r\nUser-Agent: ThinkKira/%s\r\nContent-Type: application/json\r\n"
+                      "Content-Length: %u\r\nConnection: close\r\n\r\n%s",
+                      u.path.c_str(), u.host.c_str(), THINKKIRA_VERSION, (unsigned)strlen(body), body);
         uint32_t t0 = millis();
         String line, location;
         int code = 0;
@@ -129,14 +273,37 @@ static std::string postOne(const Job &job)
                 location.trim();
             }
         }
-        c->stop();
         if ((code == 301 || code == 302 || code == 303 || code == 307 || code == 308) && location.length() && hop < 3) {
+            c->stop();
             if (location.startsWith("/"))
                 u.path = location.c_str();
             else if (!parseUrl(location.c_str(), u))
                 st = "Adresse ungültig";
             continue;
         }
+        if (job.get && code == 200 && !head) {
+            DevParser *p = new DevParser();
+            uint8_t buf[256];
+            size_t total = 0;
+            t0 = millis();
+            while ((c->connected() || c->available()) && millis() - t0 < 25000 && total < 600000) {
+                int k = c->available() ? c->read(buf, sizeof(buf)) : 0;
+                if (k <= 0) {
+                    vTaskDelay(pdMS_TO_TICKS(10));
+                    continue;
+                }
+                total += k;
+                for (int i = 0; i < k; i++)
+                    p->feed((char)buf[i]);
+            }
+            c->stop();
+            if (p->any && p->depth == 0)
+                storeDevs(*p);
+            st = p->any ? "gelesen" : "Antwort unbekannt";
+            delete p;
+            break;
+        }
+        c->stop();
         char b[32];
         if (code >= 200 && code < 300) {
             uint32_t t = getValidTime(RTCQualityDevice, true);
@@ -158,8 +325,10 @@ static void worker(void *)
         if (xQueueReceive(jobs, &job, portMAX_DELAY) != pdTRUE || !job)
             continue;
         std::string st = postOne(*job);
-        LOG_INFO("[Kira] Webhook %s: %s", job->live ? "Live" : "SOS", st.c_str());
-        if (job->live) {
+        LOG_INFO("[Kira] Webhook %s: %s", job->get ? "Live lesen" : job->live ? "Live" : "SOS", st.c_str());
+        if (job->get)
+            watchBusy = false;
+        else if (job->live) {
             status = st;
             busy = false;
         }
@@ -167,7 +336,7 @@ static void worker(void *)
     }
 }
 
-static bool enqueue(const char *url, const char *body, bool live)
+static bool enqueue(const char *url, const char *body, bool live, bool get = false)
 {
     if (!jobs) {
         jobs = xQueueCreate(6, sizeof(Job *));
@@ -176,7 +345,7 @@ static bool enqueue(const char *url, const char *body, bool live)
             return false;
         }
     }
-    Job *job = new Job{url, body, live};
+    Job *job = new Job{url, body, live, get};
     if (xQueueSend(jobs, &job, 0) != pdTRUE) {
         delete job;
         return false;
@@ -185,9 +354,34 @@ static bool enqueue(const char *url, const char *body, bool live)
 }
 #endif
 
+#if HAS_WIFI
+// Live-Seite lesen: alle 60 s, beim Folgen oder bei einem SOS alle 10 s (nur mit WLAN und eingetragener Adresse)
+static void watchTick()
+{
+    const Settings &s = settings();
+    if (!s.liveUrl[0] || watchBusy || !config.network.wifi_enabled || WiFi.status() != WL_CONNECTED)
+        return;
+    bool fast = followId != 0;
+    portENTER_CRITICAL(&devMux);
+    for (int i = 0; i < devCount; i++)
+        fast |= devs[i].sos;
+    portEXIT_CRITICAL(&devMux);
+    uint32_t now = millis();
+    if (lastWatchMs && now - lastWatchMs < (fast ? WATCH_FAST_MS : WATCH_MS))
+        return;
+    lastWatchMs = now;
+    std::string url = s.liveUrl;
+    url += strchr(s.liveUrl, '?') ? "&data=1&lite=1" : "?data=1&lite=1"; // lite: ohne Routen (Server ab 0.8.10)
+    watchBusy = true;
+    if (!enqueue(url.c_str(), "", false, true))
+        watchBusy = false;
+}
+#endif
+
 void liveTick()
 {
 #if HAS_WIFI
+    watchTick();
     if (!liveActive() || busy)
         return;
     uint32_t now = millis();
@@ -268,6 +462,46 @@ void liveSos(bool on)
             s.liveOn = (uint8_t)liveBefore;
         liveBefore = -1;
     }
+}
+
+int liveDevices(LiveDev *out, int max)
+{
+    portENTER_CRITICAL(&devMux);
+    int n = devCount < max ? devCount : max;
+    memcpy(out, devs, n * sizeof(LiveDev));
+    portEXIT_CRITICAL(&devMux);
+    return n;
+}
+
+bool liveDevPos(uint32_t id, int32_t &lat, int32_t &lon)
+{
+    bool ok = false;
+    portENTER_CRITICAL(&devMux);
+    for (int i = 0; i < devCount && !ok; i++)
+        if (devs[i].id == id) {
+            lat = devs[i].lat;
+            lon = devs[i].lon;
+            ok = true;
+        }
+    portEXIT_CRITICAL(&devMux);
+    return ok;
+}
+
+void liveFollow(uint32_t id)
+{
+    if (id && id != followId)
+        lastWatchMs = 0; // gleich lesen
+    followId = id;
+}
+
+uint16_t liveSosSeq()
+{
+    return sosSeq;
+}
+
+uint32_t liveSosFrom()
+{
+    return sosFrom;
 }
 
 } // namespace ThinkKira

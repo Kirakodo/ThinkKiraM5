@@ -141,6 +141,9 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     uint16_t sosInSeen = 0; // zuletzt angezeigtes fremdes SOS
     bool sosInWasActive = false;
     void sosAlert();
+    void sosAlertLive(uint32_t id);
+    void navToLive(uint32_t id, const std::string &name);
+    uint16_t liveSosSeen = 0;
 
     uint32_t mainDownAt = 0, auxDownAt = 0;
     bool holdHandled = false;
