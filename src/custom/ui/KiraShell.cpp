@@ -26,6 +26,7 @@
 #include "custom/core/KiraGps.h"
 #include "custom/core/KiraLang.h"
 #include "custom/core/KiraLive.h"
+#include "custom/core/KiraWifi.h"
 #include "custom/core/KiraSaver.h"
 #if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
 #include "modules/Telemetry/EnvironmentTelemetry.h"
@@ -334,6 +335,7 @@ int32_t Shell::runOnce()
     }
     ThinkKira::updateAutoCheck();
     ThinkKira::liveTick();
+    ThinkKira::wifiTick();
     static ThinkKira::UpdState lastUpd = ThinkKira::UpdState::IDLE;
     if (ThinkKira::updateInfo().state != lastUpd) {
         lastUpd = ThinkKira::updateInfo().state;
@@ -1901,7 +1903,11 @@ void Shell::drawNav()
     const int16_t cx = width() / 2, cy = top + 62, r = 50;
     if (n.haveTarget) {
         setFont(fontSmall);
-        printAt(cx, top + 2, parse(std::string(kiraNav->paused() ? "Pause: " : "Ziel: ") + kiraNav->target().name), CENTER);
+        std::string src; // woher die Position eines Geräte-Ziels gerade kommt
+        if (n.src)
+            src = std::string(" (") + (n.src == 1 ? "Live" : "Funk") +
+                  (n.srcAge >= 120 ? ", " + std::to_string(n.srcAge / 60) + " min" : std::string()) + ")";
+        printAt(cx, top + 2, parse(std::string(kiraNav->paused() ? "Pause: " : "Ziel: ") + kiraNav->target().name + src), CENTER);
         // in Bewegung: relativ zur Laufrichtung; im Stand: Peilung mit Norden oben
         float ang = n.moving ? n.bearing - n.course : n.bearing;
         drawArrow(cx, cy + 6, r - 6, ang);
@@ -2248,6 +2254,9 @@ void Shell::drawSettings()
     printAt(4, y, parse(config.device.buzzer_mode == meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED ? "Töne: aus" : "Töne: an"));
     y += lh;
     printAt(4, y, config.bluetooth.enabled ? "Bluetooth: an" : "Bluetooth: aus");
+    y += lh;
+    std::string ws = ThinkKira::wifiCurrent();
+    printAt(4, y, ws.size() ? "WLAN: " + ws : std::string(config.network.wifi_enabled ? "WLAN: nicht verbunden" : "WLAN: aus"));
     y += lh + 6;
     setFont(fontSmall);
     printWrapped(4, y, width() - 8, parse("Lang drücken öffnet das Menü."));

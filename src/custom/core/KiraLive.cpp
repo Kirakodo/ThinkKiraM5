@@ -487,6 +487,19 @@ bool liveDevPos(uint32_t id, int32_t &lat, int32_t &lon)
     return ok;
 }
 
+bool liveDevGet(uint32_t id, LiveDev &out)
+{
+    bool ok = false;
+    portENTER_CRITICAL(&devMux);
+    for (int i = 0; i < devCount && !ok; i++)
+        if (devs[i].id == id) {
+            out = devs[i];
+            ok = true;
+        }
+    portEXIT_CRITICAL(&devMux);
+    return ok;
+}
+
 void liveFollow(uint32_t id)
 {
     if (id && id != followId)

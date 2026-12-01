@@ -22,6 +22,7 @@
 #include "KiraSaver.h"
 #include "KiraLang.h"
 #include "KiraLive.h"
+#include "KiraWifi.h"
 #include "PowerStatus.h"
 #include "MeshService.h"
 #include "NodeDB.h"
@@ -64,6 +65,32 @@ void KiraModule::handleLocal(char *cmd)
 {
     if (!strcmp(cmd, "wifiscan"))
         wifiScan();
+    else if (!strcmp(cmd, "wifil") || !strncmp(cmd, "wifid|", 6) || !strncmp(cmd, "wifie|", 6)) {
+        // gemerkte WLANs (ab 0.8.11): wifil → Wm|nr|ssid …, Wm|end|anzahl; wifid|nr löscht eins;
+        // wifie|nr(-1 = neu)|pw behalten(0/1)|ssid|passwort ändert/legt an (Passwörter gehen nie zurück an die Webseite)
+        if (cmd[4] == 'd')
+            wifiForget(atoi(cmd + 6));
+        else if (cmd[4] == 'e') {
+            char *f[4] = {nullptr};
+            char *p = cmd + 6;
+            for (int i = 0; i < 4 && p; i++) {
+                f[i] = p;
+                p = i < 3 ? strchr(p, '|') : nullptr; // Passwort darf | enthalten
+                if (p)
+                    *p++ = 0;
+            }
+            if (!f[3] || !wifiSet(atoi(f[0]), f[2], f[3], f[1][0] == '1'))
+                reply("err|WLAN: Name 1–32 Zeichen ohne |, Passwort leer oder 8–63 Zeichen, höchstens 8 Netze");
+        }
+        std::vector<std::string> v = wifiSaved();
+        char line[64];
+        for (size_t i = 0; i < v.size(); i++) {
+            snprintf(line, sizeof(line), "Wm|%u|%s", (unsigned)i, v[i].c_str());
+            reply(line);
+        }
+        snprintf(line, sizeof(line), "Wm|end|%u", (unsigned)v.size());
+        reply(line);
+    }
     else if (!strcmp(cmd, "get"))
         sendMode();
     else if (!strcmp(cmd, "hb")) // Lebenszeichen für die Webseite (erkennt so einen Neustart des Geräts)
