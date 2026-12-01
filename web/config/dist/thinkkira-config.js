@@ -6,6 +6,7 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Einstellungen bleiben immer ganz hinten.": "Settings always stay last.",
 	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
 	Gerätename: "Device name",
 	"Live-Standort: an": "Live location: on",
@@ -14432,7 +14433,9 @@ function Xh(e) {
 var Zh = "nmphosxx", Qh = (e) => typeof e == "string" && e.length === 6 ? e + "xx" : e;
 // src/designer.js
 function $h(e) {
-	return e = String(e ?? ""), e.length === 6 && [...e].sort().join("") === "012345" ? e + "6" : e.length === 7 && [...e].sort().join("") === "0123456" ? e : null;
+	if (e = String(e ?? ""), e.length === 6 && [...e].sort().join("") === "012345") e += "6";
+	else if (e.length !== 7 || [...e].sort().join("") !== "0123456") return null;
+	return e.replace("5", "") + "5";
 }
 var eg = {
 	order: "0126345",

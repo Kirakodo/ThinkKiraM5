@@ -31,6 +31,7 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var d = {
+	"Einstellungen bleiben immer ganz hinten.": "Settings always stay last.",
 	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
 	Gerätename: "Device name",
 	"Live-Standort: an": "Live location: on",

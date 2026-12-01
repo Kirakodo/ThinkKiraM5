@@ -5,6 +5,7 @@
 #include "KiraStatusApplet.h"
 #include "GPSStatus.h"
 #include "PowerStatus.h"
+#include "custom/core/KiraPower.h"
 #include "custom/core/KiraSystem.h"
 #include "custom/features.h"
 #include "mesh/NodeDB.h"
@@ -30,7 +31,7 @@ void StatusApplet::onBackground()
 
 int32_t StatusApplet::runOnce()
 {
-    uint8_t pct = powerStatus ? powerStatus->getBatteryChargePercent() : 0;
+    uint8_t pct = powerStatus ? ThinkKira::batteryShown() : 0;
     bool lock = gpsStatus && gpsStatus->getHasLock();
     uint32_t nodes = nodeDB ? nodeDB->getNumOnlineMeshNodes() : 0;
     if (isForeground() && (pct != renderedPercent || lock != renderedLock || nodes != renderedNodes))
@@ -43,7 +44,7 @@ void StatusApplet::onRender(bool)
     SystemInfo i;
     collectSystemInfo(i);
 
-    renderedPercent = powerStatus ? powerStatus->getBatteryChargePercent() : 0;
+    renderedPercent = powerStatus ? ThinkKira::batteryShown() : 0;
     renderedLock = gpsStatus && gpsStatus->getHasLock();
     renderedNodes = nodeDB ? nodeDB->getNumOnlineMeshNodes() : 0;
 

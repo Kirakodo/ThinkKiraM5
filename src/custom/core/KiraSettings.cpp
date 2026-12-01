@@ -99,6 +99,10 @@ bool setOrder(const char *o)
         current.pages |= 0x40; // neu dazugekommen: erst einmal an
     }
     current.order[7] = 0;
+    // Einstellungen (5) immer ganz hinten (ab 0.8.7)
+    char *five = strchr(current.order, '5');
+    memmove(five, five + 1, strlen(five + 1));
+    current.order[6] = '5';
     return true;
 }
 
@@ -232,10 +236,10 @@ Settings &settings()
     }
 #endif
     // 0.8.5: Nachrichten und Knoten standardmäßig aus – gilt auch für Geräte, deren Seiten noch alle an sind (alter Standard)
-    if (!current.pagesMig) {
-        if ((current.pages & 0x7F) == 0x7F)
-            current.pages = 0x6D;
-        current.pagesMig = 1;
+    // 0.8.7: einmalig für alle auf den Standard (nur Nachrichten und Knoten aus), Sven 1.12.
+    if (current.pagesMig < 2) {
+        current.pages = 0x6D;
+        current.pagesMig = 2;
     }
     LOG_INFO("[Kira] Funkmodus: %s", radioModeName(current.radioMode));
     return current;

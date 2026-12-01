@@ -21,6 +21,7 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Einstellungen bleiben immer ganz hinten.": "Settings always stay last.",
 	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
 	Gerätename: "Device name",
 	"Live-Standort: an": "Live location: on",
@@ -1799,7 +1800,9 @@ var be = [
 	"Kompass"
 ];
 function xe(e) {
-	return e = String(e ?? ""), e.length === 6 && [...e].sort().join("") === "012345" ? e + "6" : e.length === 7 && [...e].sort().join("") === "0123456" ? e : null;
+	if (e = String(e ?? ""), e.length === 6 && [...e].sort().join("") === "012345") e += "6";
+	else if (e.length !== 7 || [...e].sort().join("") !== "0123456") return null;
+	return e.replace("5", "") + "5";
 }
 var Se = [5], Ce = {
 	c: "Uhr (groß)",
@@ -2192,10 +2195,10 @@ function st(e) {
 			for: "tk-pg" + o
 		}, be[o] + " "), m("span", { class: "badge " + (s || t.pages & 1 << o ? "text-bg-success" : "text-bg-secondary") }, s ? "immer an" : t.pages & 1 << o ? "an" : "aus")), x("fa-eye", "Vorschau", () => e.setPreview(a)), x("fa-arrow-up", "Nach oben", () => {
 			t.order = b([...t.order], a, -1).join(""), n();
-		}, a === 0), x("fa-arrow-down", "Nach unten", () => {
+		}, a === 0 || o === 5), x("fa-arrow-down", "Nach unten", () => {
 			t.order = b([...t.order], a, 1).join(""), n();
-		}, a === t.order.length - 1));
-	}), o = h("Seiten & Reihenfolge", r("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus."), m("ul", { class: "list-group mb-0" }, ...a)), s = [...t.start].map((e, r) => m("li", { class: "list-group-item d-flex align-items-center gap-2 py-1" }, m("span", { class: "flex-grow-1" }, Ce[e]), x("fa-arrow-up", "Nach oben", () => {
+		}, a >= t.order.length - 2 || o === 5));
+	}), o = h("Seiten & Reihenfolge", r("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus. Einstellungen bleiben immer ganz hinten."), m("ul", { class: "list-group mb-0" }, ...a)), s = [...t.start].map((e, r) => m("li", { class: "list-group-item d-flex align-items-center gap-2 py-1" }, m("span", { class: "flex-grow-1" }, Ce[e]), x("fa-arrow-up", "Nach oben", () => {
 		t.start = b([...t.start], r, -1).join(""), n();
 	}, r === 0), x("fa-arrow-down", "Nach unten", () => {
 		t.start = b([...t.start], r, 1).join(""), n();

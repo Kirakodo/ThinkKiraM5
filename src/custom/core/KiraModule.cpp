@@ -686,7 +686,7 @@ void KiraModule::sendMode()
     sendAlarms();
     sendSaver();
     // Energie: E|profil (255 = eigene)|akku %|lädt
-    snprintf(out, sizeof(out), "E|%u|%d|%d", (unsigned)currentProfile(), powerStatus ? powerStatus->getBatteryChargePercent() : -1,
+    snprintf(out, sizeof(out), "E|%u|%d|%d", (unsigned)currentProfile(), powerStatus ? ThinkKira::batteryShown() : -1,
              powerStatus && powerStatus->getIsCharging() ? 1 : 0);
     reply(out);
     // Laufzeit und Grund des letzten Neustarts: B|grund|sekunden|freier Speicher (KB)
@@ -738,7 +738,7 @@ void KiraModule::sendInfo()
              (unsigned long)(i.flashPhysical / 1024), (unsigned long)(i.flashConfigured / 1024), (unsigned long)(i.appUsed / 1024),
              (unsigned long)(i.appSlot / 1024), (unsigned long)(i.fsUsed / 1024), (unsigned)i.psramEfuseMB,
              (unsigned long)(i.psramUsable / 1024), (unsigned long)(i.heapFree / 1024),
-             powerStatus ? (int)powerStatus->getBatteryChargePercent() : -1, powerStatus ? powerStatus->getBatteryVoltageMv() : -1,
+             powerStatus ? (int)ThinkKira::batteryShown() : -1, powerStatus ? powerStatus->getBatteryVoltageMv() : -1,
              powerStatus && powerStatus->getHasUSB() ? 1 : 0);
     reply(out);
     snprintf(out, sizeof(out), "f|%lu", (unsigned long)(i.fsTotal / 1024));

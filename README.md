@@ -87,6 +87,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
   - **Maximal sparen:** GPS, Bluetooth und WLAN aus, Schlafmodus (Funk und Tasten wecken)
 - Profil am Gerät oder im Konfigurator wählen; nur wenn sich Bluetooth oder Schlafmodus ändern, startet das Gerät neu
 - Beim Update auf 0.8.0 wechseln Geräte mit Wandern, Basis oder ohne Profil einmalig auf Automatik
+- **Akku-Anzeige** (ab 0.8.7): Ein voll geladener Akku zeigt 100 % (vorher je nach Messung nur 90–94 %). Am USB springt die Anzeige auf 100 %, sobald die Spannung 10 Minuten nicht mehr steigt.
 
 ### SOS, Wecker, Sensor
 - **SOS** (Zweittaste 3 s): sendet Text mit Position und OSM-Link, wiederholt bis zum Abbruch. Countdown, Wiederholung, Kanal und Text im Konfigurator einstellbar (Vorgabe: 5 s, alle 60 s, „SOS! Notfall“)
@@ -106,7 +107,7 @@ Die Belegung lässt sich im Designer ändern. Im Schlafmodus weckt die Zweittast
 
 ### Seiten
 
-Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein. Jede Seite außer Einstellungen lässt sich ausblenden: am Gerät unter Einstellungen → Seiten ein/aus oder im Designer. Ab 0.8.5 sind Nachrichten und Knoten standardmäßig ausgeblendet.
+Die 7 Seiten laufen im Kreis. Langes Drücken öffnet das Menü der jeweiligen Seite. Reihenfolge und Startseite stellt der Designer ein. Jede Seite außer Einstellungen lässt sich ausblenden: am Gerät unter Einstellungen → Seiten ein/aus oder im Designer. Standard: nur Nachrichten und Knoten ausgeblendet (0.8.7 setzt das einmalig für alle Geräte). Einstellungen sind immer die letzte Seite.
 
 1. **Start**: Standard: Uhr groß, Akku, GPS-Status, letztes Signal, Position, Ziel und Entfernung (im Designer änderbar; weitere Bausteine: Knoten online, Nachrichten, Funkmodus, Umweltsensor)
 2. **Nachrichten**: Antworten mit Schnellantworten, neue Nachricht, Chats

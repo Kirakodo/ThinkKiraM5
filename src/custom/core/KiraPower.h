@@ -17,5 +17,7 @@ uint8_t currentProfile();            // gespeichertes Profil, PROF_CUSTOM wenn d
 bool applyProfile(uint8_t p);        // speichert; true = Neustart nötig
 void autoProfileDefault();           // einmalig: Automatik als Standard (nicht bei Maximal sparen / eigenen Einstellungen)
 const char *autoState();             // Automatik: was gerade gilt, z. B. "Kompass/Navigation: GPS alle 2 s"
+int batteryPercent();                // Akku für die Anzeige: oben gestreckt, am USB nach Ladeende 100 %; -1 = kein Akku
+inline uint8_t batteryShown() { int p = batteryPercent(); return p < 0 ? 0 : (uint8_t)p; } // wie getBatteryChargePercent(), aber Anzeige-Wert
 } // namespace ThinkKira
 #endif

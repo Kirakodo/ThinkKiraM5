@@ -11,9 +11,9 @@ export const PAGES = ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "
 // Reihenfolge auf 7 Seiten bringen: ältere Angaben (6 Ziffern, vor dem Kompass) bekommen den Kompass hinten angehängt
 export function normOrder(o) {
   o = String(o ?? "");
-  if (o.length === 6 && [...o].sort().join("") === "012345") return o + "6";
-  if (o.length === 7 && [...o].sort().join("") === "0123456") return o;
-  return null;
+  if (o.length === 6 && [...o].sort().join("") === "012345") o += "6";
+  else if (!(o.length === 7 && [...o].sort().join("") === "0123456")) return null;
+  return o.replace("5", "") + "5"; // Einstellungen immer ganz hinten (ab 0.8.7)
 }
 const FIXED = [5]; // Einstellungen sind immer an (Start ab 0.8.5 ausblendbar)
 export const WIDGETS = {
@@ -574,16 +574,16 @@ export function designerView(v) {
       smallBtn("fa-arrow-up", "Nach oben", () => {
         d.order = move([...d.order], i, -1).join("");
         changed();
-      }, i === 0),
+      }, i === 0 || p === 5),
       smallBtn("fa-arrow-down", "Nach unten", () => {
         d.order = move([...d.order], i, 1).join("");
         changed();
-      }, i === d.order.length - 1),
+      }, i >= d.order.length - 2 || p === 5),
     );
   });
   const pagesBox = group(
     "Seiten & Reihenfolge",
-    hint("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus."),
+    hint("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus. Einstellungen bleiben immer ganz hinten."),
     el("ul", { class: "list-group mb-0" }, ...pageRows),
   );
 

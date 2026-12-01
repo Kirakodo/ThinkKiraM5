@@ -7,6 +7,8 @@
 #include "PowerStatus.h"
 #include "NodeDB.h"
 #include "configuration.h"
+#include <algorithm>
+#include "mesh/Throttle.h"
 
 namespace ThinkKira
 {
@@ -102,6 +104,35 @@ static const char *state = "Ruhe: GPS alle 15 min";
 void noteActivity()
 {
     lastActive = millis() | 1;
+}
+
+// Akku-Anzeige (ab 0.8.7). Die Meshtastic-Tabelle setzt 100 % erst bei 4,20 V; ein voll geladener Akku
+// liegt nach Ladeende (und mit der ADC-Toleranz) eher bei 4,08–4,15 V und zeigte dann nur 90–94 %.
+// Oberhalb von 80 % wird die Skala deshalb gestreckt (90 % roh → 100 %). Am USB gilt der Akku als voll,
+// wenn die Spannung über 4,0 V 10 Minuten lang nicht mehr steigt (Lader in der Endphase oder fertig).
+int batteryPercent()
+{
+    if (!powerStatus || !powerStatus->getHasBattery())
+        return -1;
+    int raw = powerStatus->getBatteryChargePercent();
+    int pct = raw > 80 ? std::min(100, 80 + (raw - 80) * 2) : raw;
+    static uint32_t sinceMs = 0;
+    static int peakMv = 0;
+    static bool full = false;
+    int mv = powerStatus->getBatteryVoltageMv();
+    if (!powerStatus->getHasUSB() || mv < 4000) {
+        full = false;
+        sinceMs = 0;
+        peakMv = 0;
+    } else if (!full) {
+        if (!sinceMs || mv > peakMv + 10) { // steigt noch: Messfenster neu starten
+            sinceMs = millis() | 1;
+            peakMv = std::max(peakMv, mv);
+        } else if (Throttle::hasElapsed(sinceMs, 10 * 60 * 1000)) {
+            full = true;
+        }
+    }
+    return full ? 100 : pct;
 }
 
 static uint32_t gpsIntervalBase(uint32_t configuredMs);

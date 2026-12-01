@@ -2,6 +2,7 @@
 // und die Gerätevorschau. Teile von Sätzen sind erlaubt: i18n.js ersetzt an Wortgrenzen, der längste Ausdruck gewinnt.
 // SPDX-License-Identifier: GPL-3.0-only
 export default {
+  "Einstellungen bleiben immer ganz hinten.": "Settings always stay last.",
   "Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
   "Gerätename": "Device name",
   "Live-Standort: an": "Live location: on",

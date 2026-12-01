@@ -20,7 +20,7 @@ struct Settings {
     LightMode light = LIGHT_ALWAYS; // Hintergrundlicht
     bool leds = true;               // LED-Hinweise (blaue LED bei Nachricht)
     uint8_t pages = 0x6D;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass); ab 0.8.5 Nachrichten und Knoten aus
-    uint8_t pagesMig = 0;           // 1 = Seiten-Standard 0.8.5 geprüft
+    uint8_t pagesMig = 0;           // 2 = Seiten-Standard 0.8.7 gesetzt
     // Designer (Konfigurator): Reihenfolge der Seiten als Ziffern 0–5, Bausteine der Startseite, Schnellantworten
     char order[8] = "0126345"; // Seitenreihenfolge, Ziffern 0–6 (6 = Kompass)
     char start[12] = "cbgspt";  // c Uhr, b Akku, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus, p Position

@@ -1356,7 +1356,7 @@ uint32_t Shell::barSig()
     // Akku und GPS schwanken (Messrauschen, Fix kommt und geht): erst bei deutlicher bzw. stabiler Änderung neu zeichnen
     static int battShown = -100;
     if (powerStatus && (strchr(b, 'b') || strchr(b, 'B'))) {
-        int pct = powerStatus->getBatteryChargePercent();
+        int pct = ThinkKira::batteryShown();
         if (abs(pct - battShown) >= 4 || (pct == 100 && battShown != 100))
             battShown = pct;
         sig ^= ((uint32_t)(battShown & 0x7F) << 20) ^ ((uint32_t)powerStatus->getHasUSB() << 27);
@@ -1398,7 +1398,7 @@ int16_t Shell::drawBarItem(char c, int16_t x, bool fromRight, const std::string 
     case 'b':
         if (!powerStatus)
             return 0;
-        snprintf(b, sizeof(b), "%u%%", powerStatus->getBatteryChargePercent());
+        snprintf(b, sizeof(b), "%u%%", ThinkKira::batteryShown());
         return text(b);
     case 'B': { // Akku-Symbol, gefüllt nach Ladestand; Blitz-Strich bei USB
         if (!powerStatus)
@@ -1406,7 +1406,7 @@ int16_t Shell::drawBarItem(char c, int16_t x, bool fromRight, const std::string 
         const int16_t w = 16, hh = 8, l = L(w), t = cy - hh / 2;
         drawRect(l, t, w - 2, hh, BLACK);
         fillRect(l + w - 2, t + 2, 2, hh - 4, BLACK);
-        int fill = (w - 6) * powerStatus->getBatteryChargePercent() / 100;
+        int fill = (w - 6) * ThinkKira::batteryShown() / 100;
         fillRect(l + 2, t + 2, fill, hh - 4, BLACK);
         if (powerStatus->getHasUSB()) // weißer Strich als „lädt“-Zeichen
             drawLine(l + 4, t + hh - 2, l + w - 7, t + 1, fill > 6 ? WHITE : BLACK);
@@ -1609,7 +1609,7 @@ void Shell::drawStart()
         case 'b':
             if (!powerStatus)
                 continue;
-            snprintf(b, sizeof(b), "Akku %u%%%s", powerStatus->getBatteryChargePercent(), powerStatus->getHasUSB() ? " (USB)" : "");
+            snprintf(b, sizeof(b), "Akku %u%%%s", ThinkKira::batteryShown(), powerStatus->getHasUSB() ? " (USB)" : "");
             break;
         case 'g':
             if (!gpsStatus)
@@ -2300,7 +2300,7 @@ void Shell::showProfileMenu()
     Menu m{"Energie", {}};
     char b[40];
     if (powerStatus && powerStatus->getHasBattery()) {
-        snprintf(b, sizeof(b), "Akku %d %%%s", powerStatus->getBatteryChargePercent(), powerStatus->getIsCharging() ? ", lädt" : "");
+        snprintf(b, sizeof(b), "Akku %d %%%s", ThinkKira::batteryShown(), powerStatus->getIsCharging() ? ", lädt" : "");
         m.items.push_back({b, nullptr});
     }
     for (uint8_t p : PROFILE_ORDER) {
@@ -2452,7 +2452,7 @@ void Shell::drawSaver()
             setFont(fontSmall);
             std::string sub;
             if (powerStatus && powerStatus->getHasBattery())
-                sub = "Akku " + std::to_string(powerStatus->getBatteryChargePercent()) + " %";
+                sub = "Akku " + std::to_string(ThinkKira::batteryShown()) + " %";
             if (unread)
                 sub += (sub.empty() ? "" : "  ·  ") + std::to_string(unread) + " neu";
             printAt(cx, y + fontSmall.lineHeight() / 2, parse(sub), CENTER, MIDDLE);
@@ -2486,7 +2486,7 @@ void Shell::drawSaver()
             y += fontSmall.lineHeight() + 4;
         };
         if (powerStatus && powerStatus->getHasBattery())
-            line("Akku: " + std::to_string(powerStatus->getBatteryChargePercent()) + " %" + (powerStatus->getIsCharging() ? " (lädt)" : ""));
+            line("Akku: " + std::to_string(ThinkKira::batteryShown()) + " %" + (powerStatus->getIsCharging() ? " (lädt)" : ""));
         line(unread ? "Neue Nachrichten: " + std::to_string(unread) : "Keine neuen Nachrichten");
         line("Knoten online: " + std::to_string(nodeDB->getNumOnlineMeshNodes()));
         if (gpsStatus)
