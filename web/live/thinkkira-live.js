@@ -24,8 +24,8 @@
   .tk-name.sos { background: #c00; color: #fff; }
   .dev.sos { background: #fde8e8; margin: 0 -12px; padding: 8px 12px; }
   .dev .sosline { color: #c00; font-weight: 700; }
-  #route { width: 100%; margin-top: 8px; padding: 6px; font: inherit; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; cursor: pointer; }
-  #route.an { background: #1f6feb; color: #fff; border-color: #1f6feb; }
+  #route, #track { width: 100%; margin-top: 8px; padding: 6px; font: inherit; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; cursor: pointer; }
+  #route.an, #track.an { background: #1f6feb; color: #fff; border-color: #1f6feb; }
   #leer { color: #666; padding-top: 6px; }
   .share { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
   .share a { flex: 1; text-align: center; padding: 4px 6px; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; color: #222; text-decoration: none; white-space: nowrap; }
@@ -42,7 +42,7 @@
   <div id="map"></div>
   <div id="panel" class="zu">
     <button id="kopf" type="button"></button>
-    <div id="list"><div id="devs"></div><button id="route" type="button"></button></div>
+    <div id="list"><div id="devs"></div><button id="track" type="button"></button><button id="route" type="button"></button></div>
   </div>`;
   const ls = document.createElement("script");
   ls.src = LEAFLET + "leaflet.js";
@@ -53,10 +53,12 @@
     const EN = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("tk-lang") || "de") === "en";
     const T = EN
       ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", sos: "SOS active", moving: "Moving", min: "min",
-          bat: "Battery", show: "Show route", hide: "Hide route", at: "at",
+          bat: "Battery", show: "Show route", hide: "Hide route", at: "at", tShow: "Show track", tHide: "Hide track",
+          pt: "Point", of: "of", after: "after", fromStart: "from start", speed: "Speed here approx.", prev: "from previous point", inn: "in",
           mail: "E-mail", toDev: "To device", toDevTip: "Opens the map page: connect the device there and upload the waypoint", loc: "Location", as: "as of", subj: "Location of" }
       : { dev: "Geräte", none: "Noch kein Gerät hat seinen Standort gesendet.", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
-          late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um",
+          late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um", tShow: "Track anzeigen", tHide: "Track ausblenden",
+          pt: "Punkt", of: "von", after: "nach", fromStart: "ab Start", speed: "Tempo hier ca.", prev: "vom vorigen Punkt", inn: "in",
           mail: "E-Mail", toDev: "An Gerät", toDevTip: "Öffnet die Karten-Seite: dort Gerät verbinden und den Wegpunkt aufs Gerät laden", loc: "Standort", as: "Stand", subj: "Standort von" };
     if (EN) document.documentElement.lang = "en";
     const COLORS = ["#1f6feb", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#8c564b", "#e377c2", "#bcbd22", "#7f7f7f", "#000075"]; // kein Rot: Rot heißt SOS
@@ -64,12 +66,15 @@
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
     const k = new URLSearchParams(location.search).get("k") || "";
     const url = (root.dataset.api || location.pathname) + "?data=1" + (k ? "&k=" + encodeURIComponent(k) : "");
-    const panel = document.getElementById("panel"), kopf = document.getElementById("kopf"), devs = document.getElementById("devs"), routeBtn = document.getElementById("route");
+    const panel = document.getElementById("panel"), kopf = document.getElementById("kopf"), devs = document.getElementById("devs"), routeBtn = document.getElementById("route"), trackBtn = document.getElementById("track");
     const marks = {}, lines = {}, colorOf = {};
+    const dotsLayer = L.layerGroup().addTo(map), canvas = L.canvas({ padding: 0.5 });
+    let showTrack = false, dotsSig = "";
     let sosShown = false, showRoute = false, fitted = false, last = { now: 0, devices: {} }, skew = 0;
 
     kopf.onclick = () => panel.classList.toggle("zu");
     routeBtn.onclick = () => { showRoute = !showRoute; draw(); };
+    trackBtn.onclick = () => { showTrack = !showTrack; draw(); };
     const pad = (n) => String(n).padStart(2, "0");
     const fmt = (s) => { const d = new Date(s * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${T.at} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
     const fmtTime = (s) => { const d = new Date(s * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -98,6 +103,34 @@
         <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a>
         <a href="mailto:?subject=${encodeURIComponent(`${T.subj} ${v.name}`)}&body=${encodeURIComponent(text)}">${T.mail}</a>
         <a target="_blank" rel="noopener" title="${esc(T.toDevTip)}" href="${esc(dev)}">${T.toDev}</a></div>`;
+    }
+    // Abstand in Metern (genau genug für kurze Strecken)
+    function dist(a, b) {
+      const k = Math.cos(((a[0] + b[0]) / 2) * Math.PI / 180), dy = (a[0] - b[0]) * 111320, dx = (a[1] - b[1]) * 111320 * k;
+      return Math.sqrt(dx * dx + dy * dy);
+    }
+    const fmtDay = (s) => { const d = new Date(s * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}., ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+    const fmtDur = (s) => (s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`);
+    const fmtDist = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace(".", EN ? "." : ",")} km`);
+    // GPS-Punkte der Route als kleine Kreise; Hover zeigt die Daten des Punkts
+    function drawDots(d, ids) {
+      const sig = showTrack ? ids.map((id) => id + ":" + (d[id].route || []).length + ":" + ((d[id].route || []).at(-1)?.[2] || 0)).join("|") : "";
+      if (sig === dotsSig) return;
+      dotsSig = sig;
+      dotsLayer.clearLayers();
+      if (!showTrack) return;
+      for (const id of ids) {
+        const r = d[id].route || [], c = d[id].sos === true ? "#c00" : color(id, ids);
+        let km = 0;
+        r.forEach((p, i) => {
+          const q = r[i - 1], step = q ? dist(q, p) : 0, dt = q ? p[2] - q[2] : 0;
+          km += step;
+          const lines = [`<b>${esc(d[id].name)}</b>`, `${T.pt} ${i + 1} ${T.of} ${r.length}`, `${fmtDay(p[2])} · ${T.after} ${fmtDur(p[2] - r[0][2])}`, `${fmtDist(km)} ${T.fromStart}`];
+          if (q && dt > 0) lines.push(`${T.speed} ${((step / dt) * 3.6).toFixed(1).replace(".", EN ? "." : ",")} km/h`, `${T.prev}: ${fmtDist(step)} ${T.inn} ${fmtDur(dt)}`);
+          L.circleMarker([p[0], p[1]], { renderer: canvas, radius: 4, weight: 1, color: "#fff", fillColor: c, fillOpacity: 1 })
+            .bindTooltip(lines.join("<br>"), { direction: "top", offset: [0, -4] }).addTo(dotsLayer);
+        });
+      }
     }
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -149,6 +182,10 @@
       }
       kopf.textContent = `▾ ${T.dev} (${ids.length})`;
       if (panel.classList.contains("zu")) kopf.textContent = `▸ ${T.dev} (${ids.length})`;
+      drawDots(d, ids);
+      trackBtn.textContent = showTrack ? T.tHide : T.tShow;
+      trackBtn.classList.toggle("an", showTrack);
+      trackBtn.style.display = ids.length ? "" : "none";
       routeBtn.textContent = showRoute ? T.hide : T.show;
       routeBtn.classList.toggle("an", showRoute);
       routeBtn.style.display = ids.length ? "" : "none";
