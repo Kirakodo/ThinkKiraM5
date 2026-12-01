@@ -24,12 +24,19 @@
   .tk-name.sos { background: #c00; color: #fff; }
   .dev.sos { background: #fde8e8; margin: 0 -12px; padding: 8px 12px; }
   .dev .sosline { color: #c00; font-weight: 700; }
-  #route, #track { width: 100%; margin-top: 8px; padding: 6px; font: inherit; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; cursor: pointer; }
-  #route.an, #track.an { background: #1f6feb; color: #fff; border-color: #1f6feb; }
   #leer { color: #666; padding-top: 6px; }
-  .share { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
-  .share a { flex: 1; text-align: center; padding: 4px 6px; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; color: #222; text-decoration: none; white-space: nowrap; }
-  .share a.wa { border-color: #25d366; }
+  .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .acts a, .acts button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 4px 8px;
+    font: 600 13px/1 system-ui, sans-serif; border-radius: 999px; border: 1px solid #c9d1d9; background: #fff; color: #24292f; text-decoration: none;
+    white-space: nowrap; cursor: pointer; transition: background .15s, box-shadow .15s; }
+  .acts a:hover, .acts button:hover { box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+  .acts svg { width: 15px; height: 15px; flex: none; fill: currentColor; }
+  .acts .wa { background: #25d366; border-color: #25d366; color: #fff; }
+  .acts .wa:hover { background: #1ebe5b; }
+  .acts .mail { color: #1f6feb; border-color: #1f6feb; }
+  .acts .todev { color: #24292f; border-color: #57606a; }
+  .acts button.an { background: #1f6feb; border-color: #1f6feb; color: #fff; }
+  .dev.sos .acts button:not(.an), .dev.sos .acts .mail, .dev.sos .acts .todev { background: #fff; }
 `;
   document.head.append(css);
   const lc = document.createElement("link");
@@ -42,7 +49,7 @@
   <div id="map"></div>
   <div id="panel" class="zu">
     <button id="kopf" type="button"></button>
-    <div id="list"><div id="devs"></div><button id="track" type="button"></button><button id="route" type="button"></button></div>
+    <div id="list"><div id="devs"></div></div>
   </div>`;
   const ls = document.createElement("script");
   ls.src = LEAFLET + "leaflet.js";
@@ -53,11 +60,11 @@
     const EN = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("tk-lang") || "de") === "en";
     const T = EN
       ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", sos: "SOS active", moving: "Moving", min: "min",
-          bat: "Battery", show: "Show route", hide: "Hide route", at: "at", tShow: "Show track", tHide: "Hide track",
+          bat: "Battery", at: "at", route: "Route", track: "Track",
           pt: "Point", of: "of", after: "after", fromStart: "from start", speed: "Speed here approx.", prev: "from previous point", inn: "in",
           mail: "E-mail", toDev: "To device", toDevTip: "Opens the map page: connect the device there and upload the waypoint", loc: "Location", as: "as of", subj: "Location of" }
       : { dev: "Geräte", none: "Noch kein Gerät hat seinen Standort gesendet.", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
-          late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um", tShow: "Track anzeigen", tHide: "Track ausblenden",
+          late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", at: "um", route: "Route", track: "Track",
           pt: "Punkt", of: "von", after: "nach", fromStart: "ab Start", speed: "Tempo hier ca.", prev: "vom vorigen Punkt", inn: "in",
           mail: "E-Mail", toDev: "An Gerät", toDevTip: "Öffnet die Karten-Seite: dort Gerät verbinden und den Wegpunkt aufs Gerät laden", loc: "Standort", as: "Stand", subj: "Standort von" };
     if (EN) document.documentElement.lang = "en";
@@ -66,15 +73,23 @@
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
     const k = new URLSearchParams(location.search).get("k") || "";
     const url = (root.dataset.api || location.pathname) + "?data=1" + (k ? "&k=" + encodeURIComponent(k) : "");
-    const panel = document.getElementById("panel"), kopf = document.getElementById("kopf"), devs = document.getElementById("devs"), routeBtn = document.getElementById("route"), trackBtn = document.getElementById("track");
+    const panel = document.getElementById("panel"), kopf = document.getElementById("kopf"), devs = document.getElementById("devs");
     const marks = {}, lines = {}, colorOf = {};
     const dotsLayer = L.layerGroup().addTo(map), canvas = L.canvas({ padding: 0.5 });
-    let showTrack = false, dotsSig = "";
-    let sosShown = false, showRoute = false, fitted = false, last = { now: 0, devices: {} }, skew = 0;
+    // Route und Track pro Gerät ein/aus, bleibt im Browser gespeichert
+    const VIEW_KEY = "tk-live-view";
+    let view = {};
+    try { view = JSON.parse(localStorage.getItem(VIEW_KEY) || "{}") || {}; } catch (e) {}
+    const isOn = (id, what) => !!view[id]?.[what];
+    function toggle(id, what) {
+      view[id] = { ...view[id], [what]: !isOn(id, what) };
+      try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)); } catch (e) {}
+      draw();
+    }
+    let dotsSig = "";
+    let sosShown = false, fitted = false, last = { now: 0, devices: {} }, skew = 0;
 
     kopf.onclick = () => panel.classList.toggle("zu");
-    routeBtn.onclick = () => { showRoute = !showRoute; draw(); };
-    trackBtn.onclick = () => { showTrack = !showTrack; draw(); };
     const pad = (n) => String(n).padStart(2, "0");
     const fmt = (s) => { const d = new Date(s * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${T.at} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
     const fmtTime = (s) => { const d = new Date(s * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -93,16 +108,27 @@
     }
     // Karten-Seite (Wegpunkt aufs Gerät): data-map oder eine Ebene über der Live-Seite
     const mapPage = root.dataset.map || location.pathname.replace(/live\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, "");
+    const ICON = {
+      wa: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>',
+      mail: '<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.4V17h16V7.4l-8 5.3-8-5.3zM5.2 7 12 11.5 18.8 7H5.2z"/></svg>',
+      dev: '<svg viewBox="0 0 24 24"><path d="M2.5 11.2 21 3.2l-8 18.5-2.2-7.5-8.3-3zm5.3.2 4.4 1.6 1.2 4 4-9.3-9.6 3.7z"/></svg>',
+      route: '<svg viewBox="0 0 24 24"><path d="M6 3a3 3 0 0 1 1 5.8V11h7a4 4 0 0 1 0 8H9.8a3 3 0 1 1 0-2H14a2 2 0 0 0 0-4H7a2 2 0 0 1-2-2V8.8A3 3 0 0 1 6 3zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm1 12a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>',
+      track: '<svg viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="9.5" cy="12.5" r="2.2"/><circle cx="14.5" cy="10" r="2.2"/><circle cx="19" cy="5" r="2.2"/></svg>',
+    };
+    function viewButtons(id) {
+      const b = (what, label) => `<button type="button" data-act="${what}" class="${isOn(id, what) ? "an" : ""}" aria-pressed="${isOn(id, what)}">${ICON[what]}${label}</button>`;
+      return `<div class="acts">${b("route", T.route)}${b("track", T.track)}</div>`;
+    }
     function shareLinks(v, sos) {
       const ll = `${v.lat.toFixed(5)},${v.lon.toFixed(5)}`;
       const gmaps = `https://www.google.com/maps/search/?api=1&query=${ll}`;
       const text = `${sos ? "SOS! " : ""}${T.loc} ${v.name}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} (${T.as} ${fmtTime(v.recv)}) ${gmaps}`;
       const name = String(v.name).replace(/[,|\n\r]/g, " ").trim().slice(0, 19);
       const dev = `${mapPage}?wp=${ll},${encodeURIComponent(name)}${EN ? "&lang=en" : ""}`;
-      return `<div class="share">
-        <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a>
-        <a href="mailto:?subject=${encodeURIComponent(`${T.subj} ${v.name}`)}&body=${encodeURIComponent(text)}">${T.mail}</a>
-        <a target="_blank" rel="noopener" title="${esc(T.toDevTip)}" href="${esc(dev)}">${T.toDev}</a></div>`;
+      return `<div class="acts">
+        <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">${ICON.wa}WhatsApp</a>
+        <a class="mail" href="mailto:?subject=${encodeURIComponent(`${T.subj} ${v.name}`)}&body=${encodeURIComponent(text)}">${ICON.mail}${T.mail}</a>
+        <a class="todev" target="_blank" rel="noopener" title="${esc(T.toDevTip)}" href="${esc(dev)}">${ICON.dev}${T.toDev}</a></div>`;
     }
     // Abstand in Metern (genau genug für kurze Strecken)
     function dist(a, b) {
@@ -114,12 +140,12 @@
     const fmtDist = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace(".", EN ? "." : ",")} km`);
     // GPS-Punkte der Route als kleine Kreise; Hover zeigt die Daten des Punkts
     function drawDots(d, ids) {
-      const sig = showTrack ? ids.map((id) => id + ":" + (d[id].route || []).length + ":" + ((d[id].route || []).at(-1)?.[2] || 0)).join("|") : "";
+      const on = ids.filter((id) => isOn(id, "track"));
+      const sig = on.map((id) => id + ":" + (d[id].route || []).length + ":" + ((d[id].route || []).at(-1)?.[2] || 0) + ":" + (d[id].sos === true)).join("|");
       if (sig === dotsSig) return;
       dotsSig = sig;
       dotsLayer.clearLayers();
-      if (!showTrack) return;
-      for (const id of ids) {
+      for (const id of on) {
         const r = d[id].route || [], c = d[id].sos === true ? "#c00" : color(id, ids);
         let km = 0;
         r.forEach((p, i) => {
@@ -145,7 +171,7 @@
     function draw() {
       const d = last.devices, ids = Object.keys(d).sort(), now = Date.now() / 1000 - skew;
       for (const id of Object.keys(marks)) if (!d[id]) { marks[id].remove(); delete marks[id]; }
-      for (const id of Object.keys(lines)) if (!d[id] || !showRoute) { lines[id].remove(); delete lines[id]; }
+      for (const id of Object.keys(lines)) if (!d[id] || !isOn(id, "route")) { lines[id].remove(); delete lines[id]; }
       devs.innerHTML = ids.length ? "" : `<div id="leer">${T.none}</div>`;
       for (const id of ids) {
         const v = d[id], c = color(id, ids), pos = [v.lat, v.lon];
@@ -158,7 +184,7 @@
         marks[id].setStyle({ fillColor: sos ? "#c00" : c, color: sos ? "#000" : "#fff", radius: sos ? 12 : 9 });
         const tip = marks[id].getTooltip()?.getElement();
         if (tip) tip.classList.toggle("sos", sos);
-        if (showRoute && v.route && v.route.length > 1) {
+        if (isOn(id, "route") && v.route && v.route.length > 1) {
           const pts = v.route.map((p) => [p[0], p[1]]);
           if (lines[id]) lines[id].setLatLngs(pts);
           else lines[id] = L.polyline(pts, { color: c, weight: 4, opacity: 0.8 }).addTo(map);
@@ -172,26 +198,24 @@
         row.className = "dev" + (sos ? " sos" : "");
         row.innerHTML = `<b><span class="dot" style="background:${sos ? "#c00" : c}"></span>${esc(v.name)}</b>
           ${sos ? `<div class="sosline">${T.sos}${v.sostext ? ": " + esc(v.sostext) : ""}</div>` : ""}
-          <div>${T.last}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}${v.bat >= 0 && v.bat <= 100 ? ` · ${T.bat} ${v.bat} %` : ""}</div>
+          <div>${T.last}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}${v.bat >= 0 && v.bat <= 100 ? ` · ${T.bat}&nbsp;${v.bat}&nbsp;%` : ""}</div>
           <div>${state}</div>
           <div>${T.sent} ${fmt(v.recv)}</div>
           <div class="${late ? "spaet" : ""}">${T.next} ${fmt(next)}${late ? ` (${T.late})` : ""}</div>
+          ${viewButtons(id)}
           ${shareLinks(v, sos)}`;
-        row.onclick = (e) => !e.target.closest(".share") && map.setView(pos, Math.max(map.getZoom(), 15));
+        row.onclick = (e) => {
+          const act = e.target.closest("[data-act]");
+          if (act) return toggle(id, act.dataset.act);
+          if (!e.target.closest(".acts")) map.setView(pos, Math.max(map.getZoom(), 15));
+        };
         devs.append(row);
       }
-      kopf.textContent = `▾ ${T.dev} (${ids.length})`;
-      if (panel.classList.contains("zu")) kopf.textContent = `▸ ${T.dev} (${ids.length})`;
       drawDots(d, ids);
-      trackBtn.textContent = showTrack ? T.tHide : T.tShow;
-      trackBtn.classList.toggle("an", showTrack);
-      trackBtn.style.display = ids.length ? "" : "none";
-      routeBtn.textContent = showRoute ? T.hide : T.show;
-      routeBtn.classList.toggle("an", showRoute);
-      routeBtn.style.display = ids.length ? "" : "none";
       // neues SOS: Liste einmal aufklappen
       const anySos = ids.some((id) => d[id].sos === true);
       if (anySos && !sosShown) panel.classList.remove("zu");
+      kopf.textContent = `${panel.classList.contains("zu") ? "▸" : "▾"} ${T.dev} (${ids.length})`;
       sosShown = anySos;
       if (!fitted && ids.length) {
         fitted = true;
