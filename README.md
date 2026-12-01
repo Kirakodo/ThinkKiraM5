@@ -168,6 +168,7 @@ Die Adresse der Live-Seite (Beispiel: **https://example.com/live**) ist Webhook-
 - Jedes Gerät bekommt eine eigene Farbe, über dem Punkt steht der Gerätename oder ein eigener Name (Konfigurator → GPS → Live-Standort)
 - Alle Geräte, die an diese Adresse senden, erscheinen auf derselben Karte. Wer den Link kennt, sieht sie.
 - Aufklappbarer Bereich „Geräte“: Name, letzter Standort, gesendet am/um, neuer Standort erwartet am/um (rot, wenn überfällig)
+- Zustand: „In Bewegung“ oder „Steht seit HH:MM“ (Gerät bleibt innerhalb von 20 m); das Gerät sendet auch beim Stehen in jedem Intervall
 - „Route anzeigen“: Weg der letzten 24 Stunden
 - `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an, `?data=1` liefert sie als JSON). Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
 

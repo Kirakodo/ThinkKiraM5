@@ -46,10 +46,10 @@
   function start() {
     const EN = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("tk-lang") || "de") === "en";
     const T = EN
-      ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue",
+      ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", moving: "Moving", min: "min",
           bat: "Battery", show: "Show route", hide: "Hide route", at: "at" }
       : { dev: "Geräte", none: "Noch kein Gerät hat seinen Standort gesendet.", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
-          late: "überfällig", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um" };
+          late: "überfällig", still: "Steht seit", moving: "In Bewegung", min: "Min.", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um" };
     if (EN) document.documentElement.lang = "en";
     const COLORS = ["#e6194b", "#1f6feb", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#d62728", "#8c564b", "#e377c2", "#bcbd22"];
     const map = L.map("map", { zoomControl: true }).setView([52.4, 13.1], 11);
@@ -64,6 +64,20 @@
     routeBtn.onclick = () => { showRoute = !showRoute; draw(); };
     const pad = (n) => String(n).padStart(2, "0");
     const fmt = (s) => { const d = new Date(s * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${T.at} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+    const fmtTime = (s) => { const d = new Date(s * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    // Zeit, seit der das Gerät innerhalb von 20 m geblieben ist (aus der Route), 0 = unbekannt
+    function stillSince(v) {
+      const r = v.route || [];
+      if (r.length < 2) return 0;
+      const [la, lo] = [v.lat, v.lon], k = Math.cos((la * Math.PI) / 180);
+      let t = 0;
+      for (let i = r.length - 1; i >= 0; i--) {
+        const dy = (r[i][0] - la) * 111320, dx = (r[i][1] - lo) * 111320 * k;
+        if (dx * dx + dy * dy > 400) break;
+        t = r[i][2];
+      }
+      return t;
+    }
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
     function color(id, ids) {
@@ -92,11 +106,15 @@
           else lines[id] = L.polyline(pts, { color: c, weight: 4, opacity: 0.8 }).addTo(map);
           marks[id].bringToFront();
         }
+        const still = stillSince(v), stillFor = still ? v.recv - still : 0;
+        const state = stillFor >= Math.max(120, v.every * 2)
+          ? `${T.still} ${fmtTime(still)} (${Math.round((now - still) / 60)} ${T.min})` : T.moving;
         const next = v.recv + v.every, late = now > next + Math.max(30, v.every * 0.5);
         const row = document.createElement("div");
         row.className = "dev";
         row.innerHTML = `<b><span class="dot" style="background:${c}"></span>${esc(v.name)}</b>
           <div>${T.last}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}${v.bat >= 0 && v.bat <= 100 ? ` · ${T.bat} ${v.bat} %` : ""}</div>
+          <div>${state}</div>
           <div>${T.sent} ${fmt(v.recv)}</div>
           <div class="${late ? "spaet" : ""}">${T.next} ${fmt(next)}${late ? ` (${T.late})` : ""}</div>`;
         row.onclick = () => map.setView(pos, Math.max(map.getZoom(), 15));
