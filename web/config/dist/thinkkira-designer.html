@@ -1964,14 +1964,14 @@ function qe(e) {
 	return n.push("te"), n;
 }
 function Je(e) {
-	let [t, n, r, i, a, o] = e, s = String(t ?? "").length === 6;
+	let [t, n, r, i, a] = e, o = e.length > 5 ? e.slice(5).join("|") : void 0, s = String(t ?? "").length === 6;
 	return {
 		order: xe(t) ?? je.order,
 		pages: n & 127 | (s ? 64 : 0),
 		start: r ?? "",
 		replies: (i ?? "").split(";").filter(Boolean),
 		keys: _e(a || "nmphosxx"),
-		bar: o || "n|mgwlcB"
+		bar: o && o !== "n" ? o : Ee
 	};
 }
 function Ye(e, t = !1, n = t) {
@@ -2044,7 +2044,7 @@ function $e(e) {
 	if (!a.length || a.join(";").length > Ae) throw Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
 	let o = _e(t.keys ?? "nmphosxx"), s = ye(o);
 	if (s) throw Error(s);
-	let c = t.menu ? ue(Array.isArray(t.menu) ? t.menu.join("\n") : t.menu) : ue(oe), l = t.bar ?? "n|mgwlcB", u = ke(l);
+	let c = t.menu ? ue(Array.isArray(t.menu) ? t.menu.join("\n") : t.menu) : ue(oe), l = t.bar && t.bar !== "n" ? t.bar : Ee, u = ke(l);
 	if (u) throw Error(u);
 	let d = Array.isArray(t.tips) ? t.tips.map(Ue) : void 0;
 	if (d) {

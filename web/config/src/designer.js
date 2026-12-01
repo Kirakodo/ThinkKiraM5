@@ -208,7 +208,8 @@ export function tipsCommands(tips) {
 
 // "u|…"-Antwort vom Gerät lesen
 export function parseUi(fields) {
-  const [order, pages, start, replies, keys, bar] = fields;
+  const [order, pages, start, replies, keys] = fields;
+  const bar = fields.length > 5 ? fields.slice(5).join("|") : undefined; // Statuszeile enthält selbst ein „|“
   const old = String(order ?? "").length === 6; // Gerät vor 0.7.2: Kompass gibt es dort nicht, im Entwurf an lassen
   return {
     order: normOrder(order) ?? DEFAULT_UI.order,
@@ -216,7 +217,7 @@ export function parseUi(fields) {
     start: start ?? "",
     replies: (replies ?? "").split(";").filter(Boolean),
     keys: normKeys(keys || DEFAULT_KEYS),
-    bar: bar || DEFAULT_BAR,
+    bar: bar && bar !== "n" ? bar : DEFAULT_BAR, // „n“ = von älteren Versionen abgeschnitten
   };
 }
 
@@ -293,7 +294,7 @@ export function parseDesign(text) {
   const kErr = checkKeys(keys);
   if (kErr) throw new Error(kErr);
   const menus = j.menu ? parseMenu(Array.isArray(j.menu) ? j.menu.join("\n") : j.menu) : parseMenu(DEFAULT_MENU_TEXT);
-  const bar = j.bar ?? DEFAULT_BAR;
+  const bar = j.bar && j.bar !== "n" ? j.bar : DEFAULT_BAR; // „n“ = von älteren Versionen abgeschnitten
   const bErr = checkBar(bar);
   if (bErr) throw new Error(bErr);
   // Tipps gibt es erst ab Version 4; fehlen sie, bleiben die Tipps im Gerät unverändert (tips: undefined)

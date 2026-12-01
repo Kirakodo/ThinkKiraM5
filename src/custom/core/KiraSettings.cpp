@@ -236,6 +236,9 @@ Settings &settings()
     }
 #endif
     // 0.8.5: Nachrichten und Knoten standardmäßig aus – gilt auch für Geräte, deren Seiten noch alle an sind (alter Standard)
+    // bis 0.8.6 schnitt der Designer die rechte Hälfte der Statuszeile ab (übrig blieb „n“): Standard zurück
+    if (!strcmp(current.bar, "n"))
+        strcpy(current.bar, "n|mgwlcB");
     // 0.8.7: einmalig für alle auf den Standard (nur Nachrichten und Knoten aus), Sven 1.12.
     if (current.pagesMig < 2) {
         current.pages = 0x6D;

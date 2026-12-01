@@ -309,6 +309,8 @@ void KiraModule::handleLocal(char *cmd)
         char *p = cmd + 3;
         for (int i = 0; i < 6 && p; i++) {
             f[i] = p;
+            if (i == 5) // Statuszeile enthält selbst ein „|“ (links|rechts): Rest der Zeile
+                break;
             p = strchr(p, '|');
             if (p)
                 *p++ = 0;
