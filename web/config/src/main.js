@@ -790,14 +790,27 @@ const TK_HIDE = {
   position: ["rxGpio", "txGpio", "gpsEnGpio"],
   power: ["adcMultiplierOverride", "deviceBatteryInaAddress", "powermonEnables"],
   network: ["ethEnabled"],
-  display: ["screenOnSecs", "autoScreenCarouselSecs", "flipScreen", "oled", "headingBold", "wakeOnTapOrMotion", "compassOrientation", "useLongNodeName", "enableMessageBubbles"],
+  display: ["gpsFormat", "screenOnSecs", "autoScreenCarouselSecs", "flipScreen", "oled", "headingBold", "wakeOnTapOrMotion", "compassOrientation", "compassNorthTop", "bearingsViewRadar", "radarFavoritesOnly", "useLongNodeName", "enableMessageBubbles"],
   lora: ["paFanDisabled", "femLnaMode", "serialHalOnly"],
 };
-const TK_HIDE_MODULES = ["serial", "storeForward", "rangeTest", "audio", "remoteHardware", "detectionSensor", "paxcounter", "tak", "meshBeacon", "cannedMessage"];
+const TK_HIDE_MODULES = ["serial", "storeForward", "rangeTest", "audio", "remoteHardware", "detectionSensor", "paxcounter", "tak", "meshBeacon", "cannedMessage", "ambientLighting"];
+// Felder in sichtbaren Modulen, die ThinkKira nicht nutzt (Anschlüsse fest, Messungen nicht eingebaut)
+const TK_HIDE_MODULE_FIELDS = {
+  mqtt: ["jsonEnabled"],
+  externalNotification: ["output", "outputVibra", "outputBuzzer", "useI2sAsBuzzer"],
+  telemetry: ["powerMeasurementEnabled", "powerUpdateInterval", "powerScreenEnabled", "healthMeasurementEnabled", "healthUpdateInterval", "healthScreenEnabled"],
+};
 const TK_HIDE_WHY = {
-  device: "Tasten und Töne stellst du im Designer bzw. am Gerät ein.",
-  display: "Die ThinkKira-Oberfläche nutzt davon nur Einheiten, 12-Stunden-Uhr und Farbumkehr. Bildschirmschoner, Seiten und Licht stellst du am Gerät, im Designer oder unter „System“ ein.",
-  cannedMessage: "Schnellantworten: eigener Reiter.",
+  device: "Die Tasten stellst du im Designer ein. Der Buzzer-Modus unten ist die Ton-Einstellung (am Gerät: Seite Einstellungen → Töne). LED-Herzschlag = kurzes Blinken der roten LED.",
+  position: "Die GPS-Anschlüsse sind beim ThinkNode M5 fest.",
+  power: "Die Akku-Messung ist für das Gerät fest eingestellt.",
+  network: "Das ThinkNode M5 hat keinen LAN-Anschluss.",
+  display: "Die ThinkKira-Oberfläche nutzt hier nur Einheiten, 12-Stunden-Uhr und Anzeigemodus (Farbumkehr). Bildschirmschoner, Seiten und Licht stellst du am Gerät, im Designer oder unter „System“ ein.",
+  lora: "Diese Funk-Bauteile hat das ThinkNode M5 nicht.",
+  modules: "Diese Module sind in ThinkKira nicht eingebaut. Schnellantworten haben einen eigenen Reiter. RGB-Licht hat das Gerät nicht.",
+  mqtt: "JSON-Nachrichten kann die Firmware auf diesem Gerät nicht senden.",
+  externalNotification: "Die Anschlüsse für Summer und LED sind fest.",
+  telemetry: "Strom- und Gesundheitssensoren sind in ThinkKira nicht eingebaut.",
 };
 const tkHide = (section) => (state.kira ? TK_HIDE[section] ?? [] : []);
 function tkHidden(names, why) {
@@ -806,7 +819,7 @@ function tkHidden(names, why) {
     "div",
     { class: "alert alert-secondary small py-2 mb-2" },
     el("i", { class: "fas fa-eye-slash me-1" }),
-    el("b", {}, "Ausgeblendet, weil die ThinkKira-Firmware es nicht nutzt: "),
+    el("b", {}, "Ausgeblendet, weil bei ThinkKira fest eingestellt oder nicht genutzt: "),
     ...names.flatMap((n, i) => [i ? ", " : "", el("span", {}, SECTION_LABELS[n] ?? humanize(n))]),
     ". ",
     why ? el("span", {}, why) : null,
@@ -962,9 +975,17 @@ function pageModules() {
       hidden.push(f.localName);
       continue;
     }
-    boxes.push(group(SECTION_LABELS[f.localName] ?? f.localName, renderMessage(f.message, msg), btn("Speichern", () => saveModule(f.localName), "primary", "fa-save")));
+    const skip = state.kira ? TK_HIDE_MODULE_FIELDS[f.localName] ?? [] : [];
+    boxes.push(
+      group(
+        SECTION_LABELS[f.localName] ?? f.localName,
+        tkHidden(skip.filter((n) => f.message.fields.some((x) => x.localName === n)), TK_HIDE_WHY[f.localName]),
+        renderMessage(f.message, msg, { skip }),
+        btn("Speichern", () => saveModule(f.localName), "primary", "fa-save"),
+      ),
+    );
   }
-  return el("div", {}, tkHidden(hidden, hidden.includes("cannedMessage") ? TK_HIDE_WHY.cannedMessage : ""), grid(...boxes));
+  return el("div", {}, tkHidden(hidden, TK_HIDE_WHY.modules), grid(...boxes));
 }
 
 // Navigation (Ankunftsradius, Karte folgt) – Werte kommen mit der Wegpunktliste (p|end|…)

@@ -36,6 +36,8 @@ function configFrames(id) {
     frame({ payloadVariant: { case: "config", value: create(C.ConfigSchema, { payloadVariant: { case: "lora", value: { region: 3, modemPreset: 0 } } }) } }),
     frame({ payloadVariant: { case: "config", value: create(C.ConfigSchema, { payloadVariant: { case: "network", value: { wifiSsid: "Altes-Netz" } } }) } }),
     frame({ payloadVariant: { case: "channel", value: { index: 0, role: 1, settings: { name: "" } } } }),
+    ...["position", "power", "display", "bluetooth", "security"].map((k) => frame({ payloadVariant: { case: "config", value: create(C.ConfigSchema, { payloadVariant: { case: k, value: {} } }) } })),
+    ...P.ModuleConfig.ModuleConfigSchema.fields.map((f) => frame({ payloadVariant: { case: "moduleConfig", value: create(P.ModuleConfig.ModuleConfigSchema, { payloadVariant: { case: f.localName, value: {} } }) } })),
     frame({ payloadVariant: { case: "configCompleteId", value: id } }),
     frame({
       payloadVariant: {
