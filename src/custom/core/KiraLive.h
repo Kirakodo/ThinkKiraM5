@@ -27,6 +27,7 @@ struct LiveDev {
 constexpr int LIVE_DEV_MAX = 8;
 int liveDevices(LiveDev *out, int max);                  // Kopie der zuletzt gelesenen Geräte (ohne das eigene)
 bool liveDevPos(uint32_t id, int32_t &lat, int32_t &lon); // aktuelle Position eines Live-Geräts
+bool liveDevGet(uint32_t id, LiveDev &out);              // ganzer Eintrag (mit Zeit)
 void liveFollow(uint32_t id);                            // 0 = keins; beim Folgen alle 10 s lesen statt alle 60 s
 uint16_t liveSosSeq();                                   // zählt neu begonnene SOS anderer Live-Geräte
 uint32_t liveSosFrom();                                  // Gerät des letzten neuen SOS

@@ -1903,7 +1903,11 @@ void Shell::drawNav()
     const int16_t cx = width() / 2, cy = top + 62, r = 50;
     if (n.haveTarget) {
         setFont(fontSmall);
-        printAt(cx, top + 2, parse(std::string(kiraNav->paused() ? "Pause: " : "Ziel: ") + kiraNav->target().name), CENTER);
+        std::string src; // woher die Position eines Geräte-Ziels gerade kommt
+        if (n.src)
+            src = std::string(" (") + (n.src == 1 ? "Live" : "Funk") +
+                  (n.srcAge >= 120 ? ", " + std::to_string(n.srcAge / 60) + " min" : std::string()) + ")";
+        printAt(cx, top + 2, parse(std::string(kiraNav->paused() ? "Pause: " : "Ziel: ") + kiraNav->target().name + src), CENTER);
         // in Bewegung: relativ zur Laufrichtung; im Stand: Peilung mit Norden oben
         float ang = n.moving ? n.bearing - n.course : n.bearing;
         drawArrow(cx, cy + 6, r - 6, ang);

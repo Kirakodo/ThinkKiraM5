@@ -748,25 +748,35 @@ int32_t KiraNav::runOnce()
         nav.moving = nav.speedKmh >= MIN_SPEED_KMH;
 
         // Ziel
-        if (tgt.kind == TARGET_NODE) {
-            meshtastic_PositionLite p;
-            const KiraMessageModule::Sos *so = kiraMessages ? &kiraMessages->sos() : nullptr;
-            if (so && so->from == tgt.node && (so->lat || so->lon)) {
-                tgt.lat = so->lat; // SOS-Text hat volle Genauigkeit, Kanal-Positionen sind oft gerundet
-                tgt.lon = so->lon;
-            } else if (nodeDB->copyNodePosition(tgt.node, p) && (p.latitude_i || p.longitude_i)) {
-                tgt.lat = p.latitude_i;
-                tgt.lon = p.longitude_i;
-            }
-        }
-        if (tgt.kind == TARGET_LIVE) {
-            int32_t la2, lo2;
-            if (liveDevPos(tgt.node, la2, lo2) && (la2 || lo2)) {
+        // Geräte-Ziel (Knoten oder Live): jeweils die neueste Position nehmen – Live-Seite (WLAN), Funk-Position oder
+        // SOS-Text (Funk). Fällt WLAN weg, übernimmt so automatisch der Funk und umgekehrt.
+        nav.src = 0;
+        nav.srcAge = 0;
+        if (tgt.kind == TARGET_NODE || tgt.kind == TARGET_LIVE) {
+            uint32_t nowT = getValidTime(RTCQualityDevice, true), best = 0;
+            auto take = [&](int32_t la2, int32_t lo2, uint32_t t, uint8_t src) {
+                if ((!la2 && !lo2) || (nav.src && t <= best))
+                    return;
+                best = t;
                 tgt.lat = la2;
                 tgt.lon = lo2;
+                nav.src = src;
+            };
+            LiveDev ld;
+            if (liveDevGet(tgt.node, ld))
+                take(ld.lat, ld.lon, ld.recv, 1);
+            meshtastic_PositionLite p;
+            if (nodeDB->copyNodePosition(tgt.node, p)) {
+                meshtastic_NodeInfoLite *ni = nodeDB->getMeshNode(tgt.node);
+                take(p.latitude_i, p.longitude_i, p.time ? p.time : (ni ? ni->last_heard : 0), 2);
             }
+            const KiraMessageModule::Sos *so = kiraMessages ? &kiraMessages->sos() : nullptr;
+            if (so && so->from == tgt.node && (so->lat || so->lon) && nowT)
+                take(so->lat, so->lon, nowT - (millis() - so->atMs) / 1000 + 1, 2); // +1: bei Gleichstand den genauen SOS-Text
+            if (best && nowT >= best)
+                nav.srcAge = nowT - best;
         }
-        liveFollow(tgt.kind == TARGET_LIVE && !pauseOn ? tgt.node : 0);
+        liveFollow((tgt.kind == TARGET_LIVE || tgt.kind == TARGET_NODE) && !pauseOn ? tgt.node : 0);
         nav.haveTarget = tgt.kind != TARGET_NONE && (tgt.lat || tgt.lon);
         if (nav.haveTarget) {
             nav.distance = GeoCoord::latLongToMeter(la, lo, tgt.lat * 1e-7, tgt.lon * 1e-7);

@@ -45,6 +45,8 @@ struct NavInfo {
     float distance = 0;        // m
     float bearing = 0;         // Grad zum Ziel
     uint32_t etaSec = 0;       // 0 = unbekannt
+    uint8_t src = 0;           // Ziel-Position bei Geräten: 0 fest, 1 Live-Seite (WLAN), 2 Funk (Mesh/SOS-Text)
+    uint32_t srcAge = 0;       // s seit dieser Position (0 = unbekannt)
 };
 
 class KiraNav : private concurrency::OSThread
