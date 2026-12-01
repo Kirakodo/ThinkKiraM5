@@ -106,21 +106,24 @@ void noteActivity()
     lastActive = millis() | 1;
 }
 
-// Akku-Anzeige (ab 0.8.7). Die Meshtastic-Tabelle setzt 100 % erst bei 4,20 V; ein voll geladener Akku
-// liegt nach Ladeende (und mit der ADC-Toleranz) eher bei 4,08–4,15 V und zeigte dann nur 90–94 %.
-// Oberhalb von 80 % wird die Skala deshalb gestreckt (90 % roh → 100 %). Am USB gilt der Akku als voll,
-// wenn die Spannung über 4,0 V 10 Minuten lang nicht mehr steigt (Lader in der Endphase oder fertig).
+// Akku-Anzeige. Die Meshtastic-Tabelle setzt 100 % erst bei 4,20 V; ein voll geladener Akku liegt nach Ladeende
+// (und unter Last: Licht, Funk, GPS) eher bei 4,08–4,15 V. Bis 0.8.12 wurde nur der Bereich über 80 % gestreckt
+// (doppelt so schnell): die Anzeige fiel nach dem Abstecken in kurzer Zeit von 100 auf 70–80 %.
+// Ab 0.8.13: ganze Skala gleichmäßig (roh 90 % → 100 %), und ohne USB fällt die Anzeige höchstens 1 % pro Minute
+// und steigt nicht wieder an (Spannungseinbrüche bei Last springen nicht mehr in die Anzeige).
+// Am USB gilt der Akku als voll, wenn die Spannung über 4,0 V 10 Minuten lang nicht mehr steigt.
 int batteryPercent()
 {
     if (!powerStatus || !powerStatus->getHasBattery())
         return -1;
     int raw = powerStatus->getBatteryChargePercent();
-    int pct = raw > 80 ? std::min(100, 80 + (raw - 80) * 2) : raw;
-    static uint32_t sinceMs = 0;
-    static int peakMv = 0;
+    int pct = std::min(100, (raw * 100 + 45) / 90);
+    static uint32_t sinceMs = 0, stepMs = 0;
+    static int peakMv = 0, shown = -1;
     static bool full = false;
     int mv = powerStatus->getBatteryVoltageMv();
-    if (!powerStatus->getHasUSB() || mv < 4000) {
+    const bool usb = powerStatus->getHasUSB();
+    if (!usb || mv < 4000) {
         full = false;
         sinceMs = 0;
         peakMv = 0;
@@ -132,7 +135,17 @@ int batteryPercent()
             full = true;
         }
     }
-    return full ? 100 : pct;
+    if (full)
+        pct = 100;
+    if (shown < 0 || usb) { // erster Wert oder am Ladekabel: direkt anzeigen
+        shown = pct;
+        stepMs = millis() | 1;
+    } else if (pct < shown && Throttle::hasElapsed(stepMs, 60 * 1000)) {
+        shown--; // höchstens 1 % pro Minute (1200 mAh: das wären über 700 mA, mehr braucht das Gerät nie)
+        stepMs = millis() | 1;
+    } else if (pct >= shown)
+        stepMs = millis() | 1; // Zeitfenster erst ab dem ersten niedrigeren Wert zählen
+    return shown;
 }
 
 static uint32_t gpsIntervalBase(uint32_t configuredMs);
