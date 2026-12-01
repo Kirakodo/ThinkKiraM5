@@ -2491,8 +2491,8 @@ void Shell::showProfileMenu()
     if (cur == PROF_AUTO) {
         m.items.push_back({autoState(), nullptr});
         // GPS in Ruhe einstellbar (ab 0.8.13): 2 / 5 / 15 min oder immer an
-        m.items.push_back({std::string("GPS in Ruhe: ") + gpsRestName(settings().gpsRest), [this]() {
-                               Settings &s = settings();
+        m.items.push_back({std::string("GPS in Ruhe: ") + gpsRestName(ThinkKira::settings().gpsRest), [this]() {
+                               ThinkKira::Settings &s = ThinkKira::settings();
                                s.gpsRest = (s.gpsRest + 1) % 4;
                                saveSettings();
                                closeMenus();
