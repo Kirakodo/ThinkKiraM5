@@ -103,6 +103,7 @@ async function connect(kind, port = null) {
     state.wifi = null;
     state.wifiSaved = state.wifiSavedBuf = null;
     state.wifiSavedAsked = false;
+    state.wifiEdit = null;
     state.ui = null;
     state.menuText = state.menuBuf = null;
     state.tips = state.tipsBuf = null;
@@ -852,7 +853,8 @@ function pageConfig(section) {
   );
 }
 
-// Gemerkte WLANs (Gerät ab 0.8.11): Gerät verbindet sich automatisch mit einem davon, wenn das eingestellte fehlt
+// Gemerkte WLANs (Gerät ab 0.8.11): Gerät verbindet sich automatisch mit einem davon, wenn das eingestellte fehlt.
+// Bearbeiten: Name und Passwort (leer lassen = Passwort bleibt), neu anlegen, löschen. Passwörter kommen nie vom Gerät zurück.
 function savedWifiBox() {
   if (!state.kira || !versionAtLeastK("0.8.11")) return null;
   if (!state.wifiSaved && !state.wifiSavedAsked) {
@@ -860,29 +862,50 @@ function savedWifiBox() {
     setTimeout(() => kiraSend("wifil"), 0);
   }
   const list = state.wifiSaved ?? [];
+  const ed = state.wifiEdit; // { i (-1 = neu), ssid, psk }
+  const form = () => {
+    const name = el("input", { type: "text", class: "form-control form-control-sm", maxlength: "32", value: ed.ssid, placeholder: "Name (SSID)", "aria-label": "Name (SSID)" });
+    const pw = el("input", { type: "password", class: "form-control form-control-sm", maxlength: "63", value: ed.psk, placeholder: ed.i < 0 ? "Passwort (leer = offenes WLAN)" : "Passwort (leer = unverändert)", "aria-label": "Passwort" });
+    name.addEventListener("input", () => (ed.ssid = name.value));
+    pw.addEventListener("input", () => (ed.psk = pw.value));
+    const save = async () => {
+      const ssid = ed.ssid.trim();
+      if (!ssid || ssid.length > 32 || ssid.includes("|")) return toast("Bitte einen WLAN-Namen eingeben (höchstens 32 Zeichen, ohne |).", true);
+      if (ed.psk && (ed.psk.length < 8 || ed.psk.length > 63)) return toast("Das Passwort muss 8 bis 63 Zeichen haben.", true);
+      const keep = ed.i >= 0 && !ed.psk ? 1 : 0;
+      state.wifiEdit = null;
+      await kiraSend(`wifie|${ed.i}|${keep}|${ssid}|${ed.psk}`);
+      toast("WLAN gespeichert.");
+    };
+    return el(
+      "div",
+      { class: "border rounded p-2 mb-2" },
+      el("div", { class: "row g-2" }, el("div", { class: "col-sm-6" }, name), el("div", { class: "col-sm-6" }, pw)),
+      btn("Speichern", save, "primary", "fa-save"),
+      btn("Abbrechen", () => ((state.wifiEdit = null), render()), "outline-secondary"),
+    );
+  };
+  const row = (n, i) =>
+    ed && ed.i === i
+      ? form()
+      : el(
+          "li",
+          { class: "list-group-item d-flex justify-content-between align-items-center px-0 py-1" },
+          el("span", {}, el("i", { class: "fas fa-wifi me-2 text-muted" }), n),
+          el(
+            "span",
+            { class: "text-nowrap" },
+            el("button", { type: "button", class: "btn btn-sm btn-outline-secondary me-1", title: "Bearbeiten", onclick: () => ((state.wifiEdit = { i, ssid: n, psk: "" }), render()) }, el("i", { class: "fas fa-pen" })),
+            el("button", { type: "button", class: "btn btn-sm btn-outline-danger", title: "Vergessen", onclick: () => confirm(`WLAN „${n}“ vergessen?`) && kiraSend("wifid|" + i) }, el("i", { class: "fas fa-trash" })),
+          ),
+        );
   return el(
     "div",
     { class: "mb-3" },
     el("div", { class: "small fw-bold mb-1" }, "Gemerkte WLANs"),
-    hint("Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe."),
-    list.length
-      ? el(
-          "ul",
-          { class: "list-group list-group-flush small" },
-          ...list.map((n, i) =>
-            el(
-              "li",
-              { class: "list-group-item d-flex justify-content-between align-items-center px-0 py-1" },
-              el("span", {}, el("i", { class: "fas fa-wifi me-2 text-muted" }), n),
-              el(
-                "button",
-                { type: "button", class: "btn btn-sm btn-outline-danger", title: "Vergessen", onclick: () => confirm(`WLAN „${n}“ vergessen?`) && kiraSend("wifid|" + i) },
-                el("i", { class: "fas fa-trash" }),
-              ),
-            ),
-          ),
-        )
-      : el("div", { class: "small text-muted" }, state.wifiSaved ? "Noch keine gemerkt." : "Wird geladen …"),
+    hint("Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe. Hier kannst du Namen und Passwörter ändern oder Netze vorab anlegen."),
+    list.length ? el("ul", { class: "list-group list-group-flush small mb-2" }, ...list.map(row)) : el("div", { class: "small text-muted mb-2" }, state.wifiSaved ? "Noch keine gemerkt." : "Wird geladen …"),
+    ed && ed.i < 0 ? form() : list.length < 8 ? btn("WLAN hinzufügen", () => ((state.wifiEdit = { i: -1, ssid: "", psk: "" }), render()), "outline-primary", "fa-plus") : null,
   );
 }
 

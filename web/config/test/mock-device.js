@@ -123,9 +123,10 @@ class FakePort {
         this.send(kiraPacket("lv|" + (this.live ?? "0|60|noch nicht gesendet||")));
         return;
       }
-      if (f[0] === "wifil" || f[0] === "wifid") {
+      if (f[0] === "wifil" || f[0] === "wifid" || f[0] === "wifie") {
         this.wsaved ??= ["Heimnetz", "Handy Sven"];
         if (f[0] === "wifid") this.wsaved.splice(+f[1], 1);
+        if (f[0] === "wifie") +f[1] < 0 ? this.wsaved.push(f[3]) : (this.wsaved[+f[1]] = f[3]);
         this.wsaved.forEach((n, i) => this.send(kiraPacket(`Wm|${i}|${n}`)));
         this.send(kiraPacket(`Wm|end|${this.wsaved.length}`));
         return;

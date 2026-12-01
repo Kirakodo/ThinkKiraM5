@@ -14,6 +14,7 @@ constexpr int WIFI_SAVED_MAX = 8;
 void wifiTick();                           // aus der Oberflächen-Schleife (etwa jede Sekunde)
 std::vector<std::string> wifiSaved();      // Namen der gemerkten WLANs
 bool wifiForget(int i);                    // gemerktes WLAN löschen
+bool wifiSet(int i, const char *ssid, const char *psk, bool keepPsk); // i < 0: neu (hinten); keepPsk: Passwort behalten
 std::string wifiCurrent();                 // verbundenes WLAN, sonst leer
 } // namespace ThinkKira
 #endif

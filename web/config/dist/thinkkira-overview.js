@@ -1,5 +1,14 @@
 // src/i18n-en.js
 var e = {
+	"Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe. Hier kannst du Namen und Passwörter ändern oder Netze vorab anlegen.": "Every Wi-Fi network the device has connected to is saved (up to 8). If the configured network is not found, it automatically connects to a saved one nearby. Here you can change names and passwords or add networks in advance.",
+	"Name (SSID)": "Name (SSID)",
+	"Passwort (leer = offenes WLAN)": "Password (empty = open network)",
+	"Passwort (leer = unverändert)": "Password (empty = unchanged)",
+	"Bitte einen WLAN-Namen eingeben (höchstens 32 Zeichen, ohne |).": "Please enter a Wi-Fi name (max. 32 characters, no |).",
+	"Das Passwort muss 8 bis 63 Zeichen haben.": "The password must have 8 to 63 characters.",
+	"WLAN gespeichert.": "Wi-Fi saved.",
+	"WLAN hinzufügen": "Add Wi-Fi",
+	Bearbeiten: "Edit",
 	"Gemerkte WLANs": "Saved Wi-Fi networks",
 	"Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe.": "Every Wi-Fi network the device has connected to is saved (up to 8). If the configured network is not found, it automatically connects to a saved one nearby.",
 	Vergessen: "Forget",

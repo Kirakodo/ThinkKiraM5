@@ -6,6 +6,15 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe. Hier kannst du Namen und Passwörter ändern oder Netze vorab anlegen.": "Every Wi-Fi network the device has connected to is saved (up to 8). If the configured network is not found, it automatically connects to a saved one nearby. Here you can change names and passwords or add networks in advance.",
+	"Name (SSID)": "Name (SSID)",
+	"Passwort (leer = offenes WLAN)": "Password (empty = open network)",
+	"Passwort (leer = unverändert)": "Password (empty = unchanged)",
+	"Bitte einen WLAN-Namen eingeben (höchstens 32 Zeichen, ohne |).": "Please enter a Wi-Fi name (max. 32 characters, no |).",
+	"Das Passwort muss 8 bis 63 Zeichen haben.": "The password must have 8 to 63 characters.",
+	"WLAN gespeichert.": "Wi-Fi saved.",
+	"WLAN hinzufügen": "Add Wi-Fi",
+	Bearbeiten: "Edit",
 	"Gemerkte WLANs": "Saved Wi-Fi networks",
 	"Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe.": "Every Wi-Fi network the device has connected to is saved (up to 8). If the configured network is not found, it automatically connects to a saved one nearby.",
 	Vergessen: "Forget",
@@ -14568,7 +14577,7 @@ async function lg(e, t = null) {
 			serial: "USB",
 			wlan: "WLAN",
 			ble: "Bluetooth"
-		}[e], K.config = {}, K.moduleConfig = {}, K.channels = [], K.nodes.clear(), K.messages = [], K.unread = 0, K.kira = null, K.energy = null, K.sos = null, K.sosX = null, K.sosXDraft = null, K.live = null, K.alarms = null, K.alarmsDraft = null, K.boot = null, K.kiraStats = null, K.kiraStatsAsked = !1, K.wifiNets = null, K.wifi = null, K.wifiSaved = K.wifiSavedBuf = null, K.wifiSavedAsked = !1, K.ui = null, K.menuText = K.menuBuf = null, K.tips = K.tipsBuf = null, K.devWps = K.wpBuf = null, K.wpAsked = !1, K.mapInfo = void 0, K.mapAsked = !1, K.bootLog = K.bootLogBuf = null, r.events.onDeviceStatus.subscribe((e) => {
+		}[e], K.config = {}, K.moduleConfig = {}, K.channels = [], K.nodes.clear(), K.messages = [], K.unread = 0, K.kira = null, K.energy = null, K.sos = null, K.sosX = null, K.sosXDraft = null, K.live = null, K.alarms = null, K.alarmsDraft = null, K.boot = null, K.kiraStats = null, K.kiraStatsAsked = !1, K.wifiNets = null, K.wifi = null, K.wifiSaved = K.wifiSavedBuf = null, K.wifiSavedAsked = !1, K.wifiEdit = null, K.ui = null, K.menuText = K.menuBuf = null, K.tips = K.tipsBuf = null, K.devWps = K.wpBuf = null, K.wpAsked = !1, K.mapInfo = void 0, K.mapAsked = !1, K.bootLog = K.bootLogBuf = null, r.events.onDeviceStatus.subscribe((e) => {
 			e === og ? (K.stopWatch?.(), K.stopWatch = Ih(r, J, () => Qg("0.7.7"), () => {
 				K.device === r && (ug(r, n), fg("Verbindung verloren (Gerät neu gestartet?)"));
 			}), mg("verbunden"), J(`time|${Math.floor(Date.now() / 1e3)}`), J("get"), J("ui"), J("mg"), J("tg")) : e === 2 && K.device === r && !K.closing ? (ug(r, n), fg("Verbindung verloren")) : e === 6 && mg("lese Einstellungen …");
@@ -15247,13 +15256,49 @@ function Gg(e) {
 function Kg() {
 	if (!K.kira || !Qg("0.8.11")) return null;
 	!K.wifiSaved && !K.wifiSavedAsked && (K.wifiSavedAsked = !0, setTimeout(() => J("wifil"), 0));
-	let e = K.wifiSaved ?? [];
-	return U("div", { class: "mb-3" }, U("div", { class: "small fw-bold mb-1" }, "Gemerkte WLANs"), Z("Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe."), e.length ? U("ul", { class: "list-group list-group-flush small" }, ...e.map((e, t) => U("li", { class: "list-group-item d-flex justify-content-between align-items-center px-0 py-1" }, U("span", {}, U("i", { class: "fas fa-wifi me-2 text-muted" }), e), U("button", {
+	let e = K.wifiSaved ?? [], t = K.wifiEdit, n = () => {
+		let e = U("input", {
+			type: "text",
+			class: "form-control form-control-sm",
+			maxlength: "32",
+			value: t.ssid,
+			placeholder: "Name (SSID)",
+			"aria-label": "Name (SSID)"
+		}), n = U("input", {
+			type: "password",
+			class: "form-control form-control-sm",
+			maxlength: "63",
+			value: t.psk,
+			placeholder: t.i < 0 ? "Passwort (leer = offenes WLAN)" : "Passwort (leer = unverändert)",
+			"aria-label": "Passwort"
+		});
+		return e.addEventListener("input", () => t.ssid = e.value), n.addEventListener("input", () => t.psk = n.value), U("div", { class: "border rounded p-2 mb-2" }, U("div", { class: "row g-2" }, U("div", { class: "col-sm-6" }, e), U("div", { class: "col-sm-6" }, n)), Y("Speichern", async () => {
+			let e = t.ssid.trim();
+			if (!e || e.length > 32 || e.includes("|")) return Q("Bitte einen WLAN-Namen eingeben (höchstens 32 Zeichen, ohne |).", !0);
+			if (t.psk && (t.psk.length < 8 || t.psk.length > 63)) return Q("Das Passwort muss 8 bis 63 Zeichen haben.", !0);
+			let n = +(t.i >= 0 && !t.psk);
+			K.wifiEdit = null, await J(`wifie|${t.i}|${n}|${e}|${t.psk}`), Q("WLAN gespeichert.");
+		}, "primary", "fa-save"), Y("Abbrechen", () => (K.wifiEdit = null, $()), "outline-secondary"));
+	};
+	return U("div", { class: "mb-3" }, U("div", { class: "small fw-bold mb-1" }, "Gemerkte WLANs"), Z("Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe. Hier kannst du Namen und Passwörter ändern oder Netze vorab anlegen."), e.length ? U("ul", { class: "list-group list-group-flush small mb-2" }, ...e.map((e, r) => t && t.i === r ? n() : U("li", { class: "list-group-item d-flex justify-content-between align-items-center px-0 py-1" }, U("span", {}, U("i", { class: "fas fa-wifi me-2 text-muted" }), e), U("span", { class: "text-nowrap" }, U("button", {
+		type: "button",
+		class: "btn btn-sm btn-outline-secondary me-1",
+		title: "Bearbeiten",
+		onclick: () => (K.wifiEdit = {
+			i: r,
+			ssid: e,
+			psk: ""
+		}, $())
+	}, U("i", { class: "fas fa-pen" })), U("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-danger",
 		title: "Vergessen",
-		onclick: () => confirm(`WLAN „${e}“ vergessen?`) && J("wifid|" + t)
-	}, U("i", { class: "fas fa-trash" }))))) : U("div", { class: "small text-muted" }, K.wifiSaved ? "Noch keine gemerkt." : "Wird geladen …"));
+		onclick: () => confirm(`WLAN „${e}“ vergessen?`) && J("wifid|" + r)
+	}, U("i", { class: "fas fa-trash" })))))) : U("div", { class: "small text-muted mb-2" }, K.wifiSaved ? "Noch keine gemerkt." : "Wird geladen …"), t && t.i < 0 ? n() : e.length < 8 ? Y("WLAN hinzufügen", () => (K.wifiEdit = {
+		i: -1,
+		ssid: "",
+		psk: ""
+	}, $()), "outline-primary", "fa-plus") : null);
 }
 function qg() {
 	let e = K.wifi;

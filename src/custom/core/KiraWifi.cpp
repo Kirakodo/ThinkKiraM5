@@ -107,6 +107,50 @@ bool wifiForget(int i)
     return true;
 }
 
+bool wifiSet(int i, const char *ssid, const char *psk, bool keepPsk)
+{
+    if (!loaded)
+        load();
+    size_t ls = strlen(ssid), lp = strlen(psk);
+    if (!ls || ls > 32 || lp > 63 || (lp && lp < 8) || strpbrk(ssid, "\t\n|") || strpbrk(psk, "\t\n"))
+        return false;
+    if (i >= (int)nets.size())
+        i = -1;
+    for (int k = 0; k < (int)nets.size(); k++) // gleicher Name schon gemerkt
+        if (k != i && nets[k].ssid == ssid) {
+            if (i < 0) { // neu → den vorhandenen ändern
+                i = k;
+            } else {     // umbenannt auf einen vorhandenen Namen → den anderen ersetzen
+                nets.erase(nets.begin() + k);
+                if (k < i)
+                    i--;
+            }
+            break;
+        }
+    if (i < 0 || i >= (int)nets.size()) {
+        if (nets.size() >= WIFI_SAVED_MAX || keepPsk)
+            return false;
+        nets.push_back({ssid, psk});
+    } else {
+        std::string old = nets[i].ssid;
+        nets[i].ssid = ssid;
+        if (!keepPsk)
+            nets[i].psk = psk;
+#if HAS_WIFI
+        if (old == config.network.wifi_ssid) { // eingestelltes WLAN geändert: auch die Einstellung, neu verbinden
+            strncpy(config.network.wifi_ssid, nets[i].ssid.c_str(), sizeof(config.network.wifi_ssid) - 1);
+            strncpy(config.network.wifi_psk, nets[i].psk.c_str(), sizeof(config.network.wifi_psk) - 1);
+            nodeDB->saveToDisk(SEGMENT_CONFIG);
+            needReconnect = true;
+            if (wifiReconnect)
+                wifiReconnect->setIntervalFromNow(0);
+        }
+#endif
+    }
+    save();
+    return true;
+}
+
 std::string wifiCurrent()
 {
 #if HAS_WIFI
