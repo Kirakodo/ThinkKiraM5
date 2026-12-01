@@ -31,6 +31,9 @@ struct Settings {
     uint16_t sosRepeat = 60;
     uint8_t sosChannel = 0;
     char sosText[48] = "SOS! Notfall";
+    uint8_t sosMode = 0;      // ab 0.8.8: 0 aktuelles Funknetz (Meshtastic oder Kira-Funk, kein Wechsel), 2 eigene Einstellungen
+    uint8_t sosMesh = 1;      // eigene Einstellungen: zusätzlich ins Funknetz
+    char sosUrl1[160] = "", sosUrl2[160] = "", sosUrl3[160] = ""; // eigene Einstellungen: Webhooks
     uint8_t refresh = 0; // volles Auffrischen (Blinken): 0 aus, 1 selten, 2 normal, 3 oft – siehe refreshEvery()
     uint8_t saver = 0;   // Bildschirmschoner: 0 aus, 1/2/3/4 = 1/5/15/30 min ohne Tastendruck
     uint8_t saverStyle = 0;     // KiraSaver.h: Uhr, Logo, Bild, Bild mit Uhr, Infos, Text

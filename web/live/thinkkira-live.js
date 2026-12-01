@@ -21,6 +21,9 @@
   .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #888; flex: none; }
   .dev div { color: #444; }
   .spaet { color: #c00 !important; font-weight: 600; }
+  .tk-name.sos { background: #c00; color: #fff; }
+  .dev.sos { background: #fde8e8; margin: 0 -12px; padding: 8px 12px; }
+  .dev .sosline { color: #c00; font-weight: 700; }
   #route { width: 100%; margin-top: 8px; padding: 6px; font: inherit; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; cursor: pointer; }
   #route.an { background: #1f6feb; color: #fff; border-color: #1f6feb; }
   #leer { color: #666; padding-top: 6px; }
@@ -46,19 +49,19 @@
   function start() {
     const EN = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("tk-lang") || "de") === "en";
     const T = EN
-      ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", moving: "Moving", min: "min",
+      ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", sos: "SOS active", moving: "Moving", min: "min",
           bat: "Battery", show: "Show route", hide: "Hide route", at: "at" }
       : { dev: "Geräte", none: "Noch kein Gerät hat seinen Standort gesendet.", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
-          late: "überfällig", still: "Steht seit", moving: "In Bewegung", min: "Min.", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um" };
+          late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um" };
     if (EN) document.documentElement.lang = "en";
-    const COLORS = ["#e6194b", "#1f6feb", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#d62728", "#8c564b", "#e377c2", "#bcbd22"];
+    const COLORS = ["#1f6feb", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#8c564b", "#e377c2", "#bcbd22", "#7f7f7f", "#000075"]; // kein Rot: Rot heißt SOS
     const map = L.map("map", { zoomControl: true }).setView([52.4, 13.1], 11);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
     const k = new URLSearchParams(location.search).get("k") || "";
     const url = (root.dataset.api || location.pathname) + "?data=1" + (k ? "&k=" + encodeURIComponent(k) : "");
     const panel = document.getElementById("panel"), kopf = document.getElementById("kopf"), devs = document.getElementById("devs"), routeBtn = document.getElementById("route");
     const marks = {}, lines = {}, colorOf = {};
-    let showRoute = false, fitted = false, last = { now: 0, devices: {} }, skew = 0;
+    let sosShown = false, showRoute = false, fitted = false, last = { now: 0, devices: {} }, skew = 0;
 
     kopf.onclick = () => panel.classList.toggle("zu");
     routeBtn.onclick = () => { showRoute = !showRoute; draw(); };
@@ -99,7 +102,11 @@
           marks[id] = L.circleMarker(pos, { radius: 9, weight: 3, color: "#fff", fillColor: c, fillOpacity: 1 }).addTo(map)
             .bindTooltip("", { permanent: true, direction: "top", offset: [0, -10], className: "tk-name" });
         }
-        marks[id].setLatLng(pos).setTooltipContent(esc(v.name));
+        const sos = v.sos === true;
+        marks[id].setLatLng(pos).setTooltipContent(esc(sos ? "SOS " + v.name : v.name));
+        marks[id].setStyle({ fillColor: sos ? "#c00" : c, color: sos ? "#000" : "#fff", radius: sos ? 12 : 9 });
+        const tip = marks[id].getTooltip()?.getElement();
+        if (tip) tip.classList.toggle("sos", sos);
         if (showRoute && v.route && v.route.length > 1) {
           const pts = v.route.map((p) => [p[0], p[1]]);
           if (lines[id]) lines[id].setLatLngs(pts);
@@ -111,8 +118,9 @@
           ? `${T.still} ${fmtTime(still)} (${Math.round((now - still) / 60)} ${T.min})` : T.moving;
         const next = v.recv + v.every, late = now > next + Math.max(30, v.every * 0.5);
         const row = document.createElement("div");
-        row.className = "dev";
-        row.innerHTML = `<b><span class="dot" style="background:${c}"></span>${esc(v.name)}</b>
+        row.className = "dev" + (sos ? " sos" : "");
+        row.innerHTML = `<b><span class="dot" style="background:${sos ? "#c00" : c}"></span>${esc(v.name)}</b>
+          ${sos ? `<div class="sosline">${T.sos}${v.sostext ? ": " + esc(v.sostext) : ""}</div>` : ""}
           <div>${T.last}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}${v.bat >= 0 && v.bat <= 100 ? ` · ${T.bat} ${v.bat} %` : ""}</div>
           <div>${state}</div>
           <div>${T.sent} ${fmt(v.recv)}</div>
@@ -125,6 +133,10 @@
       routeBtn.textContent = showRoute ? T.hide : T.show;
       routeBtn.classList.toggle("an", showRoute);
       routeBtn.style.display = ids.length ? "" : "none";
+      // neues SOS: Liste einmal aufklappen
+      const anySos = ids.some((id) => d[id].sos === true);
+      if (anySos && !sosShown) panel.classList.remove("zu");
+      sosShown = anySos;
       if (!fitted && ids.length) {
         fitted = true;
         const b = L.latLngBounds(ids.map((id) => [d[id].lat, d[id].lon]));

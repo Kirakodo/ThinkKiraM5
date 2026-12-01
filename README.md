@@ -39,6 +39,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 - Meshtastic-kompatibel (Standard), inkl. Relay und AES-Verschlüsselung
 - Kira-Funk als zweiter Modus (eigenes Sync-Wort, stört das Meshtastic-Netz nicht), umschaltbar per Menü, Konfigurator oder `kira mode`
 - Funk-Statistik (RSSI/SNR, Paketzähler) und Reichweitentest
+- Knoten und Nachrichten gelten nur für das aktuelle Funknetz: Beim Start wird die Knotenliste geleert (Favoriten bleiben), Nachrichten liegen nur im Speicher
 
 ### Oberfläche
 - 7 Seiten (mit Kompass), Menüs mit 2 Ebenen, Schnellantworten, Ausschalten
@@ -91,6 +92,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 
 ### SOS, Wecker, Sensor
 - **SOS** (Zweittaste 3 s): sendet Text mit Position und OSM-Link, wiederholt bis zum Abbruch. Countdown, Wiederholung, Kanal und Text im Konfigurator einstellbar (Vorgabe: 5 s, alle 60 s, „SOS! Notfall“)
+  - **SOS geht an:** das aktuelle Funknetz (Meshtastic oder Kira-Funk, kein Wechsel, kein Neustart) oder **Eigene Einstellungen:** bis zu 3 Webhooks (Position als JSON mit `"sos": true`, per WLAN), Live-Standort geht bei SOS automatisch an und danach zurück in den alten Zustand, wahlweise zusätzlich ins Funknetz
 - **Wecker & Erinnerungen:** bis zu 4, mit Wochentagen oder einmalig, eine Taste beendet das Klingeln. Im Schlafmodus kann ein Wecker bis zu einige Minuten später klingeln.
 - **Umweltsensor** (BME280 o. ä. am I²C): an/aus im Menü, Messwerte als Baustein auf der Startseite
 
@@ -170,7 +172,8 @@ Die Adresse der Live-Seite (Beispiel: **https://example.com/live**) ist Webhook-
 - Aufklappbarer Bereich „Geräte“: Name, letzter Standort, gesendet am/um, neuer Standort erwartet am/um (rot, wenn überfällig)
 - Zustand: „In Bewegung“ oder „Steht seit HH:MM“ (Gerät bleibt innerhalb von 20 m); das Gerät sendet auch beim Stehen in jedem Intervall
 - „Route anzeigen“: Weg der letzten 24 Stunden
-- `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an, `?data=1` liefert sie als JSON). Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
+- SOS: Gerät rot markiert, Zeile „SOS aktiv“ mit Text, Bereich klappt auf
+- `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an und speichert alle einfachen Felder, `?data=1` liefert sie als JSON). Neue Felder brauchen keinen neuen Upload. Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
 
 ## Roadmap
 

@@ -74,6 +74,16 @@ static void parseLine(char *s)
         current.liveEvery = (uint16_t)std::min(3600, std::max(15, atoi(val)));
     else if (!strcmp(key, "liveurl") && strlen(val) < sizeof(current.liveUrl))
         strcpy(current.liveUrl, val);
+    else if (!strcmp(key, "sosmode"))
+        current.sosMode = atoi(val) == 2 ? 2 : 0;
+    else if (!strcmp(key, "sosmesh"))
+        current.sosMesh = atoi(val) != 0;
+    else if (!strcmp(key, "sosurl1") && strlen(val) < sizeof(current.sosUrl1))
+        strcpy(current.sosUrl1, val);
+    else if (!strcmp(key, "sosurl2") && strlen(val) < sizeof(current.sosUrl2))
+        strcpy(current.sosUrl2, val);
+    else if (!strcmp(key, "sosurl3") && strlen(val) < sizeof(current.sosUrl3))
+        strcpy(current.sosUrl3, val);
     else if (!strcmp(key, "livename") && strlen(val) < sizeof(current.liveName))
         strcpy(current.liveName, val);
     else if (!strcmp(key, "pagemig"))
@@ -267,6 +277,8 @@ bool saveSettings()
     f.printf("refresh=%u\nsaver=%u\nsaverstyle=%u\nsavertext=%s\n", (unsigned)current.refresh, (unsigned)current.saver,
              (unsigned)current.saverStyle, current.saverText);
     f.printf("sos=%u,%u,%u,%s\n", (unsigned)current.sosDelay, (unsigned)current.sosRepeat, (unsigned)current.sosChannel, current.sosText);
+    f.printf("sosmode=%u\nsosmesh=%u\n", (unsigned)current.sosMode, (unsigned)current.sosMesh);
+    f.printf("sosurl1=%s\nsosurl2=%s\nsosurl3=%s\n", current.sosUrl1, current.sosUrl2, current.sosUrl3);
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);
     f.printf("mapfollow=%u\npagemig=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig);

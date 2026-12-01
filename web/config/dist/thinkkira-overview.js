@@ -1,5 +1,14 @@
 // src/i18n-en.js
 var e = {
+	"SOS geht in das Funknetz, in dem das Gerät gerade ist (Meshtastic oder Kira-Funk). Es wird nicht gewechselt.": "SOS goes into the radio network the device is currently in (Meshtastic or Kira radio). It does not switch.",
+	"SOS geht an": "SOS goes to",
+	"Meshtastic-Netz (wie bisher)": "Meshtastic network (as before)",
+	"ThinkKira-Netz (Kira-Funk)": "ThinkKira network (Kira radio)",
+	"Eigene Einstellungen (Webhooks, Live-Standort)": "Custom settings (webhooks, live location)",
+	"Bei SOS geht der Live-Standort automatisch an und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen bei jeder Wiederholung die Position mit \"sos\": true (per WLAN).": "On SOS, live location turns on automatically and returns to its previous state after “End SOS”. The webhooks get the position with \"sos\": true on every repeat (via Wi-Fi).",
+	"Zusätzlich ins Funknetz (Kanal oben)": "Also send over radio (channel above)",
+	Webhook: "Webhook",
+	"Bitte gültige Webhook-Adressen eingeben (beginnen mit https://).": "Please enter valid webhook addresses (start with https://).",
 	"Solange es an ist, zeigt das Gerät oben einen Punkt im Ring.": "While it is on, the device shows a dot in a ring at the top.",
 	"Live-Standort (Punkt im Ring, nur wenn an, ab 0.8.7)": "Live location (dot in a ring, only when on, from 0.8.7)",
 	"Nach jedem Neustart ist es aus, Adresse und Name bleiben.": "It is off after every restart, address and name are kept.",

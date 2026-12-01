@@ -109,6 +109,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void startSos();
     void stopSos();
     void sendSos();
+    void activateSos(); // nach dem Countdown: SOS starten (eigene Einstellungen: Live an)
     std::string nodeName(uint32_t num);
     std::string ago(uint32_t ms);
 

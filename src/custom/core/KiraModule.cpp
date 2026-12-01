@@ -247,6 +247,28 @@ void KiraModule::handleLocal(char *cmd)
         else
             saveSettings();
         sendSos();
+    } else if (!strncmp(cmd, "sosx|", 5)) {
+        // SOS-Art (ab 0.8.8): sosx|art(0 = aktuelles Funknetz, 2 = eigene)|funk(0/1) → O|… Ox|… Ou|…
+        Settings &s = settings();
+        const char *m = strchr(cmd + 5, '|');
+        s.sosMode = atoi(cmd + 5) == 2 ? 2 : 0;
+        s.sosMesh = !m || atoi(m + 1) != 0;
+        saveSettings();
+        sendSos();
+    } else if (!strncmp(cmd, "sosu|", 5)) {
+        // SOS-Webhook (ab 0.8.8): sosu|nr(1–3)|adresse (leer = löschen); einzeln, weil drei Adressen nicht in ein Paket passen
+        Settings &s = settings();
+        int n = atoi(cmd + 5);
+        const char *u = strchr(cmd + 5, '|');
+        u = u ? u + 1 : "";
+        char *dst = n == 1 ? s.sosUrl1 : n == 2 ? s.sosUrl2 : n == 3 ? s.sosUrl3 : nullptr;
+        if (!dst || strlen(u) >= sizeof(s.sosUrl1) || (u[0] && strncmp(u, "http://", 7) && strncmp(u, "https://", 8)))
+            reply("err|SOS: Adresse ungültig (muss mit http:// oder https:// beginnen)");
+        else {
+            strcpy(dst, u);
+            saveSettings();
+        }
+        sendSos();
     } else if (!strncmp(cmd, "al|", 3)) {
         std::string err;
         if (!setAlarmsText(cmd + 3, err))
@@ -714,6 +736,11 @@ void KiraModule::sendSos()
     char out[96];
     snprintf(out, sizeof(out), "O|%u|%u|%u|%s", (unsigned)s.sosDelay, (unsigned)s.sosRepeat, (unsigned)s.sosChannel, s.sosText);
     reply(out);
+    snprintf(out, sizeof(out), "Ox|%u|%u", (unsigned)s.sosMode, (unsigned)s.sosMesh);
+    reply(out);
+    const char *urls[3] = {s.sosUrl1, s.sosUrl2, s.sosUrl3};
+    for (int i = 0; i < 3; i++)
+        reply((std::string("Ou|") + std::to_string(i + 1) + "|" + urls[i]).c_str());
 }
 
 void KiraModule::sendSaver()
@@ -823,6 +850,12 @@ void setupModule()
 {
     settings(); // früh laden (Funkmodus)
     autoProfileDefault();
+    // Knotenliste bei jedem Start leeren (Sven, ab 0.8.8): sie gilt dann nur für das aktuelle Funknetz
+    // (Meshtastic oder Kira-Funk, Wechsel nur mit Neustart). Favoriten bleiben. Nachrichten liegen ohnehin nur im RAM.
+    if (nodeDB && nodeDB->getNumMeshNodes() > 1) {
+        nodeDB->resetNodes(true);
+        nodeDB->saveToDisk(SEGMENT_NODEDATABASE);
+    }
     kiraModule = new KiraModule();
 #if CUSTOM_FEATURE_RADIO_STATS
     new KiraStatsModule();

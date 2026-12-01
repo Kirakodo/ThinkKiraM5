@@ -90,11 +90,9 @@ async function connect(kind, port = null) {
     state.unread = 0;
     state.kira = null;
     state.energy = null;
-  state.sos = null;
-  state.live = null;
-  state.alarms = null;
-  state.alarmsDraft = null;
     state.sos = null;
+    state.sosX = null;
+    state.sosXDraft = null;
     state.live = null;
     state.alarms = null;
     state.alarmsDraft = null;
@@ -233,6 +231,8 @@ function resetConnection(status) {
   state.kira = null;
   state.energy = null;
   state.sos = null;
+  state.sosX = null;
+  state.sosXDraft = null;
   state.live = null;
   state.alarms = null;
   state.alarmsDraft = null;
@@ -500,6 +500,19 @@ function onKiraPacket(p) {
   if (kind === "lv") {
     // Live-Standort: lv|an|sekunden|status|name|url
     state.live = { on: a === "1", every: +b, status: rest[0] ?? "", name: rest[1] ?? "", url: rest.slice(2).join("|") };
+    renderSoon();
+    return;
+  }
+  if (kind === "Ox") {
+    // SOS-Art (ab 0.8.8): Ox|art|funk, danach Ou|nr|adresse
+    state.sosX = { mode: +a, mesh: b !== "0", urls: state.sosX?.urls ?? ["", "", ""] };
+    state.sosXDraft = null; // Gerätestand gilt
+    renderSoon();
+    return;
+  }
+  if (kind === "Ou") {
+    if (state.sosX && +a >= 1 && +a <= 3) state.sosX.urls[+a - 1] = [b, ...rest].filter((x) => x !== undefined).join("|");
+    state.sosXDraft = null;
     renderSoon();
     return;
   }
@@ -999,9 +1012,44 @@ function sosBox() {
   const [rCol, r] = num("tk-sos-r", "Wiederholen alle", s.repeat, 30, 3600, "s");
   const [cCol, c] = num("tk-sos-c", "Kanal", s.channel, 0, 7, "0–7");
   const t = el("input", { id: "tk-sos-t", type: "text", class: "form-control form-control-sm", maxlength: "47", value: s.text });
+  // SOS-Art (ab 0.8.8)
+  const x = state.sosX;
+  const draft = x && (state.sosXDraft ??= { mode: x.mode, mesh: x.mesh, urls: [...x.urls] });
+  let extra = [];
+  if (x) {
+    const mode = el("select", { id: "tk-sos-mode", class: "form-select form-select-sm" });
+    const kiraNet = state.kira?.mode === "kira";
+    [
+      [0, kiraNet ? "ThinkKira-Netz (Kira-Funk)" : "Meshtastic-Netz (wie bisher)"],
+      [2, "Eigene Einstellungen (Webhooks, Live-Standort)"],
+    ].forEach(([v, l]) => mode.append(el("option", { value: String(v) }, l)));
+    mode.value = draft.mode === 2 ? "2" : "0";
+    mode.addEventListener("change", () => {
+      draft.mode = +mode.value;
+      renderSoon();
+    });
+    extra.push(el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sos-mode" }, "SOS geht an"), mode));
+    if (draft.mode !== 2)
+      extra.push(hint("SOS geht in das Funknetz, in dem das Gerät gerade ist (Meshtastic oder Kira-Funk). Es wird nicht gewechselt."));
+    if (draft.mode === 2) {
+      const mesh = el("input", { type: "checkbox", class: "form-check-input", id: "tk-sos-mesh" });
+      mesh.checked = draft.mesh;
+      mesh.addEventListener("change", () => (draft.mesh = mesh.checked));
+      extra.push(
+        hint("Bei SOS geht der Live-Standort automatisch an und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen bei jeder Wiederholung die Position mit \"sos\": true (per WLAN)."),
+        el("div", { class: "form-check form-switch mb-2" }, mesh, el("label", { class: "form-check-label", for: "tk-sos-mesh" }, "Zusätzlich ins Funknetz (Kanal oben)")),
+        ...[0, 1, 2].map((i) => {
+          const u = el("input", { type: "url", id: `tk-sos-u${i}`, class: "form-control form-control-sm", maxlength: "159", placeholder: "https://example.com/sos", value: draft.urls[i] });
+          u.addEventListener("input", () => (draft.urls[i] = u.value.trim()));
+          return el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: u.id }, `Webhook ${i + 1}`), u);
+        }),
+      );
+    }
+  }
   return group(
     "SOS",
     hint("Zweittaste 3 s halten startet den Countdown (jede Taste bricht ab). Dann geht der Text mit deiner Position an alle im Kanal, wiederholt bis zum Abbruch."),
+    ...extra,
     el("div", { class: "row g-2 mb-2" }, dCol, rCol, cCol),
     el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sos-t" }, "Text vor der Position"), t),
     btn(
@@ -1009,7 +1057,15 @@ function sosBox() {
       async () => {
         const text = t.value.replace(/[|\n]/g, " ").trim();
         if (!text) return toast("Bitte einen Text eingeben.", true);
-        if (await kiraSend(`sos|${+d.value}|${+r.value}|${+c.value}|${text}`)) toast("SOS-Einstellungen gespeichert.");
+        if (draft && draft.urls.some((u) => u && !/^https?:\/\/[^\s|]+$/.test(u))) return toast("Bitte gültige Webhook-Adressen eingeben (beginnen mit https://).", true);
+        // Alle Befehle gleich in die Warteschlange (Reihenfolge bleibt), dann auf alle warten
+        const cmds = [`sos|${+d.value}|${+r.value}|${+c.value}|${text}`];
+        if (draft) {
+          cmds.push(`sosx|${draft.mode}|${draft.mesh ? 1 : 0}`);
+          for (let i = 0; i < 3; i++) if (draft.urls[i] !== x.urls[i]) cmds.push(`sosu|${i + 1}|${draft.urls[i]}`);
+          state.sosXDraft = null;
+        }
+        if ((await Promise.all(cmds.map(kiraSend))).every(Boolean)) toast("SOS-Einstellungen gespeichert.");
       },
       "primary",
       "fa-save",

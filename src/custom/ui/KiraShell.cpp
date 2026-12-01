@@ -295,11 +295,8 @@ int32_t Shell::runOnce()
             playBeep();
             redrawPassive();
         }
-        if (left == 0) {
-            sos = SOS_ACTIVE;
-            sendSos();
-            redraw(true);
-        }
+        if (left == 0)
+            activateSos();
     } else if (sos == SOS_ACTIVE && now - sosLastSend >= sosRepeatMs()) {
         sendSos();
         redrawPassive();
@@ -607,12 +604,30 @@ void Shell::startSos()
     redraw(true);
 }
 
+void Shell::activateSos()
+{
+    const ThinkKira::Settings &st = ThinkKira::settings();
+    sos = SOS_ACTIVE;
+    sosCount = 0;
+    if (st.sosMode == 2)
+        ThinkKira::liveSos(true);
+    sendSos();
+    redraw(true);
+}
+
 void Shell::stopSos()
 {
     bool wasActive = sos == SOS_ACTIVE;
     sos = SOS_OFF;
-    if (wasActive && kiraMessages)
-        kiraMessages->send("SOS beendet - alles in Ordnung.", NODENUM_BROADCAST, 0);
+    const ThinkKira::Settings &st = ThinkKira::settings();
+    if (wasActive) {
+        if (kiraMessages && (st.sosMode != 2 || st.sosMesh))
+            kiraMessages->send("SOS beendet - alles in Ordnung.", NODENUM_BROADCAST, st.sosChannel);
+        if (st.sosMode == 2) {
+            ThinkKira::sosWebhooks("SOS beendet - alles in Ordnung.", false);
+            ThinkKira::liveSos(false);
+        }
+    }
     toast(wasActive ? "SOS beendet" : "SOS abgebrochen");
     redraw(true);
 }
@@ -626,10 +641,13 @@ void Shell::sendSos()
                  localPosition.longitude_i * 1e-7, localPosition.latitude_i * 1e-7, localPosition.longitude_i * 1e-7);
     else
         snprintf(text, sizeof(text), "%s - Position unbekannt (kein GPS)", st.sosText);
-    if (kiraMessages)
+    bool mesh = st.sosMode != 2 || st.sosMesh;
+    if (kiraMessages && mesh)
         kiraMessages->send(text, NODENUM_BROADCAST, st.sosChannel);
-    if (positionModule)
+    if (positionModule && mesh)
         positionModule->sendOurPosition();
+    if (st.sosMode == 2)
+        ThinkKira::sosWebhooks(st.sosText, true);
     sosLastSend = millis();
     sosCount++;
     playLongBeep();
@@ -2176,7 +2194,9 @@ void Shell::drawSos()
         char b[40];
         snprintf(b, sizeof(b), "Gesendet: %lu x", (unsigned long)sosCount);
         printAt(width() / 2, height() / 2 + 10, b, CENTER, MIDDLE);
-        printAt(width() / 2, height() / 2 + 32, "alle 60 s", CENTER, MIDDLE);
+        const ThinkKira::Settings &st = ThinkKira::settings();
+        snprintf(b, sizeof(b), "Wiederholung: %u s%s", (unsigned)st.sosRepeat, st.sosMode == 2 ? ", eigene" : "");
+        printAt(width() / 2, height() / 2 + 32, b, CENTER, MIDDLE);
         printAt(width() / 2, height() - 30, "Taste = Beenden", CENTER, MIDDLE);
     }
     setTextColor(BLACK);

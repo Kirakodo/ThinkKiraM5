@@ -19,10 +19,20 @@
 
 namespace ThinkKira
 {
-static volatile bool busy = false;
+static volatile bool busy = false; // Live-Meldung unterwegs
 static uint32_t lastTryMs = 0;
 static std::string status = "noch nicht gesendet";
-static char body[400];
+static bool sosOn = false;      // SOS läuft: Meldungen tragen "sos":true
+static int8_t liveBefore = -1;  // Live-Zustand vor dem SOS (-1 = SOS hat Live nicht angefasst)
+
+// Eine Meldung an eine Adresse. Ein Arbeits-Task schickt sie nacheinander (TLS braucht viel Speicher, nie parallel).
+struct Job {
+    std::string url, body;
+    bool live; // Ergebnis als Live-Status anzeigen
+};
+#if HAS_WIFI
+static QueueHandle_t jobs = nullptr;
+#endif
 
 bool liveActive()
 {
@@ -71,11 +81,12 @@ static bool parseUrl(const char *u, Url &out)
     return !out.host.empty();
 }
 
-static void sendTask(void *)
+static std::string postOne(const Job &job)
 {
     Url u;
     std::string st;
-    if (!parseUrl(settings().liveUrl, u))
+    const char *body = job.body.c_str();
+    if (!parseUrl(job.url.c_str(), u))
         st = "Adresse ungültig";
     // Weiterleitungen (z. B. /Live → /Live/) bis zu 3-mal folgen, dabei weiter per POST senden
     for (int hop = 0; st.empty() && hop < 4; hop++) {
@@ -135,10 +146,40 @@ static void sendTask(void *)
             snprintf(b, sizeof(b), "Fehler HTTP %d", code);
         st = b;
     }
-    status = st;
-    LOG_INFO("[Kira] Live-Standort: %s", st.c_str());
-    busy = false;
-    vTaskDelete(nullptr);
+    return st;
+}
+
+static void worker(void *)
+{
+    for (;;) {
+        Job *job = nullptr;
+        if (xQueueReceive(jobs, &job, portMAX_DELAY) != pdTRUE || !job)
+            continue;
+        std::string st = postOne(*job);
+        LOG_INFO("[Kira] Webhook %s: %s", job->live ? "Live" : "SOS", st.c_str());
+        if (job->live) {
+            status = st;
+            busy = false;
+        }
+        delete job;
+    }
+}
+
+static bool enqueue(const char *url, const char *body, bool live)
+{
+    if (!jobs) {
+        jobs = xQueueCreate(6, sizeof(Job *));
+        if (!jobs || xTaskCreate(worker, "kiraHook", 8192, nullptr, 1, nullptr) != pdPASS) {
+            status = "zu wenig Speicher";
+            return false;
+        }
+    }
+    Job *job = new Job{url, body, live};
+    if (xQueueSend(jobs, &job, 0) != pdTRUE) {
+        delete job;
+        return false;
+    }
+    return true;
 }
 #endif
 
@@ -159,6 +200,15 @@ void liveTick()
         return;
     }
     lastTryMs = now;
+    std::string b = positionJson(nullptr);
+    busy = true;
+    if (!enqueue(settings().liveUrl, b.c_str(), true))
+        busy = false;
+#endif
+}
+
+std::string positionJson(const char *extra)
+{
     const meshtastic_User &me = owner;
     char name[48];
     size_t j = 0;
@@ -167,19 +217,56 @@ void liveTick()
         if (*p != '"' && *p != '\\' && (unsigned char)*p >= 0x20)
             name[j++] = *p;
     name[j] = 0;
-    snprintf(body, sizeof(body),
+    char b[480];
+    snprintf(b, sizeof(b),
              "{\"id\":\"!%08lx\",\"name\":\"%s\",\"lat\":%.7f,\"lon\":%.7f,\"alt\":%ld,\"sats\":%u,\"fix\":%s,\"bat\":%d,"
-             "\"time\":%lu,\"every\":%u,\"fw\":\"%s\"}",
+             "\"time\":%lu,\"every\":%u,\"fw\":\"%s\",\"sos\":%s%s}",
              (unsigned long)nodeDB->getNodeNum(), name, localPosition.latitude_i * 1e-7, localPosition.longitude_i * 1e-7,
              (long)localPosition.altitude, gpsStatus ? (unsigned)gpsStatus->getNumSatellites() : 0u,
              gpsStatus && gpsStatus->getHasLock() ? "true" : "false", powerStatus ? ThinkKira::batteryShown() : -1,
-             (unsigned long)localPosition.time, (unsigned)settings().liveEvery, THINKKIRA_VERSION);
-    busy = true;
-    if (xTaskCreate(sendTask, "kiraLive", 8192, nullptr, 1, nullptr) != pdPASS) {
-        busy = false;
-        status = "zu wenig Speicher";
-    }
+             (unsigned long)localPosition.time, (unsigned)settings().liveEvery, THINKKIRA_VERSION, sosOn ? "true" : "false",
+             extra ? extra : "");
+    return b;
+}
+
+void sosWebhooks(const char *text, bool active)
+{
+#if HAS_WIFI
+    if (!config.network.wifi_enabled || WiFi.status() != WL_CONNECTED)
+        return;
+    std::string t;
+    for (const char *p = text; *p && t.size() < 120; p++)
+        if (*p != '"' && *p != '\\' && (unsigned char)*p >= 0x20)
+            t += *p;
+    std::string extra = std::string(",\"sostext\":\"") + t + "\",\"sosactive\":" + (active ? "true" : "false");
+    std::string b = positionJson(extra.c_str());
+    for (const char *u : {settings().sosUrl1, settings().sosUrl2, settings().sosUrl3})
+        if (u[0])
+            enqueue(u, b.c_str(), false);
 #endif
 }
+
+void liveSos(bool on)
+{
+    Settings &s = settings();
+    sosOn = on;
+    if (on) {
+        if (liveBefore < 0)
+            liveBefore = s.liveOn;
+        s.liveOn = 1; // nur zur Laufzeit; nach einem Neustart ist Live ohnehin aus
+        lastTryMs = 0; // sofort senden
+    } else {
+#if HAS_WIFI
+        // Ende des SOS sofort an die Live-Seite melden, auch wenn Live danach wieder aus ist
+        if (s.liveUrl[0] && config.network.wifi_enabled && WiFi.status() == WL_CONNECTED &&
+            (localPosition.latitude_i || localPosition.longitude_i))
+            enqueue(s.liveUrl, positionJson(nullptr).c_str(), false);
+#endif
+        if (liveBefore >= 0)
+            s.liveOn = (uint8_t)liveBefore;
+        liveBefore = -1;
+    }
+}
+
 } // namespace ThinkKira
 #endif

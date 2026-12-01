@@ -6,6 +6,15 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"SOS geht in das Funknetz, in dem das Gerät gerade ist (Meshtastic oder Kira-Funk). Es wird nicht gewechselt.": "SOS goes into the radio network the device is currently in (Meshtastic or Kira radio). It does not switch.",
+	"SOS geht an": "SOS goes to",
+	"Meshtastic-Netz (wie bisher)": "Meshtastic network (as before)",
+	"ThinkKira-Netz (Kira-Funk)": "ThinkKira network (Kira radio)",
+	"Eigene Einstellungen (Webhooks, Live-Standort)": "Custom settings (webhooks, live location)",
+	"Bei SOS geht der Live-Standort automatisch an und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen bei jeder Wiederholung die Position mit \"sos\": true (per WLAN).": "On SOS, live location turns on automatically and returns to its previous state after “End SOS”. The webhooks get the position with \"sos\": true on every repeat (via Wi-Fi).",
+	"Zusätzlich ins Funknetz (Kanal oben)": "Also send over radio (channel above)",
+	Webhook: "Webhook",
+	"Bitte gültige Webhook-Adressen eingeben (beginnen mit https://).": "Please enter valid webhook addresses (start with https://).",
 	"Solange es an ist, zeigt das Gerät oben einen Punkt im Ring.": "While it is on, the device shows a dot in a ring at the top.",
 	"Live-Standort (Punkt im Ring, nur wenn an, ab 0.8.7)": "Live location (dot in a ring, only when on, from 0.8.7)",
 	"Nach jedem Neustart ist es aus, Adresse und Name bleiben.": "It is off after every restart, address and name are kept.",
@@ -14539,7 +14548,7 @@ async function lg(e, t = null) {
 			serial: "USB",
 			wlan: "WLAN",
 			ble: "Bluetooth"
-		}[e], K.config = {}, K.moduleConfig = {}, K.channels = [], K.nodes.clear(), K.messages = [], K.unread = 0, K.kira = null, K.energy = null, K.sos = null, K.live = null, K.alarms = null, K.alarmsDraft = null, K.sos = null, K.live = null, K.alarms = null, K.alarmsDraft = null, K.boot = null, K.kiraStats = null, K.kiraStatsAsked = !1, K.wifiNets = null, K.wifi = null, K.ui = null, K.menuText = K.menuBuf = null, K.tips = K.tipsBuf = null, K.devWps = K.wpBuf = null, K.wpAsked = !1, K.mapInfo = void 0, K.mapAsked = !1, K.bootLog = K.bootLogBuf = null, r.events.onDeviceStatus.subscribe((e) => {
+		}[e], K.config = {}, K.moduleConfig = {}, K.channels = [], K.nodes.clear(), K.messages = [], K.unread = 0, K.kira = null, K.energy = null, K.sos = null, K.sosX = null, K.sosXDraft = null, K.live = null, K.alarms = null, K.alarmsDraft = null, K.boot = null, K.kiraStats = null, K.kiraStatsAsked = !1, K.wifiNets = null, K.wifi = null, K.ui = null, K.menuText = K.menuBuf = null, K.tips = K.tipsBuf = null, K.devWps = K.wpBuf = null, K.wpAsked = !1, K.mapInfo = void 0, K.mapAsked = !1, K.bootLog = K.bootLogBuf = null, r.events.onDeviceStatus.subscribe((e) => {
 			e === og ? (K.stopWatch?.(), K.stopWatch = Ih(r, J, () => Kg("0.7.7"), () => {
 				K.device === r && (ug(r, n), fg("Verbindung verloren (Gerät neu gestartet?)"));
 			}), mg("verbunden"), J(`time|${Math.floor(Date.now() / 1e3)}`), J("get"), J("ui"), J("mg"), J("tg")) : e === 2 && K.device === r && !K.closing ? (ug(r, n), fg("Verbindung verloren")) : e === 6 && mg("lese Einstellungen …");
@@ -14606,7 +14615,7 @@ async function dg(e) {
 	}
 }
 function fg(e) {
-	K.stopWatch?.(), K.stopWatch = null, K.device = null, K.transport = null, K.dirty = !1, K.kira = null, K.energy = null, K.sos = null, K.live = null, K.alarms = null, K.alarmsDraft = null, K.kiraStats = null, K.wifiNets = null, K.wifiScanning = !1, K.ui = null, K.menuText = K.menuBuf = null, K.tips = K.tipsBuf = null, mg(e);
+	K.stopWatch?.(), K.stopWatch = null, K.device = null, K.transport = null, K.dirty = !1, K.kira = null, K.energy = null, K.sos = null, K.sosX = null, K.sosXDraft = null, K.live = null, K.alarms = null, K.alarmsDraft = null, K.kiraStats = null, K.wifiNets = null, K.wifiScanning = !1, K.ui = null, K.menuText = K.menuBuf = null, K.tips = K.tipsBuf = null, mg(e);
 }
 async function pg() {
 	K.device && (!K.dirty || confirm("Es gibt ungespeicherte Änderungen. Trotzdem trennen und verwerfen?")) && (K.closing = !0, mg("trenne …"), await ug(K.device, K.transport), K.closing = !1, fg("getrennt – das Gerät kann jetzt abgezogen werden"));
@@ -14804,6 +14813,22 @@ function Mg(e) {
 			name: o[1] ?? "",
 			url: o.slice(2).join("|")
 		}, q();
+		return;
+	}
+	if (r === "Ox") {
+		K.sosX = {
+			mode: +i,
+			mesh: a !== "0",
+			urls: K.sosX?.urls ?? [
+				"",
+				"",
+				""
+			]
+		}, K.sosXDraft = null, q();
+		return;
+	}
+	if (r === "Ou") {
+		K.sosX && +i >= 1 && +i <= 3 && (K.sosX.urls[i - 1] = [a, ...o].filter((e) => e !== void 0).join("|")), K.sosXDraft = null, q();
 		return;
 	}
 	if (r === "O") {
@@ -15338,14 +15363,64 @@ function $g() {
 		class: "form-control form-control-sm",
 		maxlength: "47",
 		value: e.text
-	});
-	return W("SOS", Z("Zweittaste 3 s halten startet den Countdown (jede Taste bricht ab). Dann geht der Text mit deiner Position an alle im Kanal, wiederholt bis zum Abbruch."), U("div", { class: "row g-2 mb-2" }, n, i, o), U("div", { class: "mb-2" }, U("label", {
+	}), l = K.sosX, u = l && (K.sosXDraft ??= {
+		mode: l.mode,
+		mesh: l.mesh,
+		urls: [...l.urls]
+	}), d = [];
+	if (l) {
+		let e = U("select", {
+			id: "tk-sos-mode",
+			class: "form-select form-select-sm"
+		});
+		if ([[0, K.kira?.mode === "kira" ? "ThinkKira-Netz (Kira-Funk)" : "Meshtastic-Netz (wie bisher)"], [2, "Eigene Einstellungen (Webhooks, Live-Standort)"]].forEach(([t, n]) => e.append(U("option", { value: String(t) }, n))), e.value = u.mode === 2 ? "2" : "0", e.addEventListener("change", () => {
+			u.mode = +e.value, q();
+		}), d.push(U("div", { class: "mb-2" }, U("label", {
+			class: "form-label small mb-1",
+			for: "tk-sos-mode"
+		}, "SOS geht an"), e)), u.mode !== 2 && d.push(Z("SOS geht in das Funknetz, in dem das Gerät gerade ist (Meshtastic oder Kira-Funk). Es wird nicht gewechselt.")), u.mode === 2) {
+			let e = U("input", {
+				type: "checkbox",
+				class: "form-check-input",
+				id: "tk-sos-mesh"
+			});
+			e.checked = u.mesh, e.addEventListener("change", () => u.mesh = e.checked), d.push(Z("Bei SOS geht der Live-Standort automatisch an und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen bei jeder Wiederholung die Position mit \"sos\": true (per WLAN)."), U("div", { class: "form-check form-switch mb-2" }, e, U("label", {
+				class: "form-check-label",
+				for: "tk-sos-mesh"
+			}, "Zusätzlich ins Funknetz (Kanal oben)")), ...[
+				0,
+				1,
+				2
+			].map((e) => {
+				let t = U("input", {
+					type: "url",
+					id: `tk-sos-u${e}`,
+					class: "form-control form-control-sm",
+					maxlength: "159",
+					placeholder: "https://example.com/sos",
+					value: u.urls[e]
+				});
+				return t.addEventListener("input", () => u.urls[e] = t.value.trim()), U("div", { class: "mb-2" }, U("label", {
+					class: "form-label small mb-1",
+					for: t.id
+				}, `Webhook ${e + 1}`), t);
+			}));
+		}
+	}
+	return W("SOS", Z("Zweittaste 3 s halten startet den Countdown (jede Taste bricht ab). Dann geht der Text mit deiner Position an alle im Kanal, wiederholt bis zum Abbruch."), ...d, U("div", { class: "row g-2 mb-2" }, n, i, o), U("div", { class: "mb-2" }, U("label", {
 		class: "form-label small mb-1",
 		for: "tk-sos-t"
 	}, "Text vor der Position"), c), Y("SOS speichern", async () => {
 		let e = c.value.replace(/[|\n]/g, " ").trim();
 		if (!e) return Q("Bitte einen Text eingeben.", !0);
-		await J(`sos|${+r.value}|${+a.value}|${+s.value}|${e}`) && Q("SOS-Einstellungen gespeichert.");
+		if (u && u.urls.some((e) => e && !/^https?:\/\/[^\s|]+$/.test(e))) return Q("Bitte gültige Webhook-Adressen eingeben (beginnen mit https://).", !0);
+		let t = [`sos|${+r.value}|${+a.value}|${+s.value}|${e}`];
+		if (u) {
+			t.push(`sosx|${u.mode}|${+!!u.mesh}`);
+			for (let e = 0; e < 3; e++) u.urls[e] !== l.urls[e] && t.push(`sosu|${e + 1}|${u.urls[e]}`);
+			K.sosXDraft = null;
+		}
+		(await Promise.all(t.map(J))).every(Boolean) && Q("SOS-Einstellungen gespeichert.");
 	}, "primary", "fa-save"));
 }
 function e_() {

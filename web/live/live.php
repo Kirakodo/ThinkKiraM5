@@ -8,7 +8,7 @@
 const KEEP_ROUTE_S = 86400;   // Route der letzten 24 Stunden
 const MAX_POINTS = 2000;      // höchstens so viele Routenpunkte pro Gerät
 const FORGET_S = 7 * 86400;   // Geräte ohne Meldung nach 7 Tagen entfernen
-const MIN_GAP_S = 5;          // schnellere Meldungen desselben Geräts ignorieren
+const MIN_GAP_S = 5;          // Routenpunkte höchstens so oft
 const TK_FIRMWARE = '/_scripts/php/keylink/thinkkira/firmware.php'; // liefert thinkkira-live.js aus dem neuesten Release
 
 $dir = __DIR__ . '/live-data';
@@ -63,25 +63,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $now = time();
     $d = prune(load_data($fh), $now);
     $dev = $d[$id] ?? ['route' => []];
-    if ($now - ($dev['recv'] ?? 0) >= MIN_GAP_S) {
-        $name = trim(preg_replace('/[\x00-\x1f<>]/u', '', (string)($in['name'] ?? '')));
-        $dev['name'] = mb_substr($name !== '' ? $name : $id, 0, 40);
-        $dev['lat'] = $lat;
-        $dev['lon'] = $lon;
-        $dev['alt'] = (int)($in['alt'] ?? 0);
-        $dev['sats'] = (int)($in['sats'] ?? 0);
-        $dev['bat'] = (int)($in['bat'] ?? -1);
-        $dev['every'] = max(5, min(86400, (int)($in['every'] ?? 60)));
-        $dev['fw'] = preg_replace('/[^0-9A-Za-z.\-]/', '', (string)($in['fw'] ?? ''));
-        $dev['recv'] = $now;
-        $dev['route'][] = [$lat, $lon, $now];
-        $dev['route'] = array_slice($dev['route'], -MAX_POINTS);
-        $d[$id] = $dev;
-        ftruncate($fh, 0);
-        rewind($fh);
-        fwrite($fh, json_encode($d));
-        fflush($fh);
+    // Alle einfachen Felder des Geräts übernehmen (Text gekürzt), damit neue Felder ohne neuen Upload ankommen.
+    // Die Karte (thinkkira-live.js aus dem Release) entscheidet, was sie davon zeigt.
+    $keep = ['route' => $dev['route'] ?? []];
+    $n = 0;
+    foreach ($in as $k => $v) {
+        if (!is_string($k) || !preg_match('/^[a-z][a-z0-9_]{0,23}$/', $k) || in_array($k, ['route', 'recv'], true) || ++$n > 40)
+            continue;
+        if (is_bool($v) || is_int($v) || is_float($v))
+            $keep[$k] = $v;
+        elseif (is_string($v))
+            $keep[$k] = mb_substr(preg_replace('/[\x00-\x1f]/u', '', $v), 0, 160);
     }
+    $name = trim(preg_replace('/[<>]/u', '', (string)($keep['name'] ?? '')));
+    $keep['name'] = mb_substr($name !== '' ? $name : $id, 0, 40);
+    $keep['lat'] = $lat;
+    $keep['lon'] = $lon;
+    $keep['every'] = max(5, min(86400, (int)($in['every'] ?? 60)));
+    $keep['recv'] = $now;
+    // Routenpunkt höchstens alle MIN_GAP_S Sekunden; die Felder (z. B. SOS-Ende) gelten aber immer sofort
+    if ($now - ($dev['recv'] ?? 0) >= MIN_GAP_S || !$keep['route'])
+        $keep['route'][] = [$lat, $lon, $now];
+    $keep['route'] = array_slice($keep['route'], -MAX_POINTS);
+    $d[$id] = $keep;
+    ftruncate($fh, 0);
+    rewind($fh);
+    fwrite($fh, json_encode($d));
+    fflush($fh);
     flock($fh, LOCK_UN);
     fclose($fh);
     exit('{"ok":true}');

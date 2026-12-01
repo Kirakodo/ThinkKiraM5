@@ -123,6 +123,15 @@ class FakePort {
         this.send(kiraPacket("lv|" + (this.live ?? "0|60|noch nicht gesendet||")));
         return;
       }
+      if (f[0] === "sosx" || f[0] === "sosu") {
+        this.sosx ??= { mode: 0, mesh: 1, urls: ["", "", ""] };
+        if (f[0] === "sosx") Object.assign(this.sosx, { mode: +f[1], mesh: +f[2] });
+        else this.sosx.urls[+f[1] - 1] = f.slice(2).join("|");
+        this.send(kiraPacket("O|" + (this.sos ?? "5|60|0|SOS! Notfall")));
+        this.send(kiraPacket(`Ox|${this.sosx.mode}|${this.sosx.mesh}`));
+        this.sosx.urls.forEach((u, i) => this.send(kiraPacket(`Ou|${i + 1}|${u}`)));
+        return;
+      }
       if (f[0] === "sos") {
         this.sos = f.slice(1).join("|");
         this.send(kiraPacket("O|" + this.sos));
@@ -250,7 +259,7 @@ class FakePort {
         ui: [this.ui ?? "u|0126345|127|cbgsknm|OK;Ja;Nein;Bin unterwegs"],
         bl: ["b|Watchdog (Task)|1834|142|ThinkKira|1834120|Zeichnen Schoner|0.7.2", "b|Einschalten|-|-|-|-|-|0.7.1", "b|end"],
         wifiscan: ["w|-55|0|Heimnetz", "w|-78|1|Cafe Gast", "w|end|2"],
-        get: ["m|meshtastic|" + (window.__mockVersion ?? "0.7.9"), "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
+        get: ["m|meshtastic|" + (window.__mockVersion ?? "0.7.9"), "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|60|0|SOS! Notfall"), `Ox|${this.sosx?.mode ?? 0}|${this.sosx?.mesh ?? 1}`, ...[0, 1, 2].map((i) => `Ou|${i + 1}|${this.sosx?.urls[i] ?? ""}`), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
         info: ["i|0.2.1|v2|4096|4096|2244|2368|120|8|0|180|87|4012|1", "f|1024"],
         stats: ["s|12|1|5|2|1|1", "h|0a0b0c0d|-91|5.5|12", "r|1|0a0b0c0d|-95|4.0|-93|5.0|30", "s|end"],
         ping: ["r|2|0a0b0c0d|-96|3.5|-94|4.5|0"],
