@@ -43,6 +43,7 @@ struct Settings {
     uint8_t liveOn = 0;
     uint16_t liveEvery = 60; // Sekunden, 15–3600
     char liveUrl[160] = "";
+    char liveName[40] = ""; // eigener Anzeigename auf der Live-Karte, leer = Gerätename
     char keys[9] = "nmphosxx"; // Tastenbelegung, siehe KiraShell.cpp (ab 0.7.4: + Doppelklick Haupt/Zweit)
     // Statuszeile oben: links|rechts. n Seitenname, f ThinkKira, c Uhrzeit, b Akku %, B Akku-Symbol, g GPS, w WLAN,
     // l Bluetooth, k Knoten online, m ungelesene Nachrichten, r Funkmodus

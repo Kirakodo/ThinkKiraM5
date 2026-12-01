@@ -163,11 +163,11 @@ Deutschland-Karte (OpenStreetMap) im Browser.
 - **Eigene Offline-Karte:** Ecke 1 und Ecke 2 anklicken, Ecken und Seiten verschieben (höchstens etwa 80 × 90 km), „Karte bauen“ (höchstens 700 KB), Datei speichern und im Konfigurator aufs Gerät laden
 
 ### Live-Karte
-**https://example.com/live?k=NAME** ist Webhook-Adresse und Karte zugleich: Das Gerät sendet dorthin, im Browser zeigt dieselbe Adresse eine Vollbild-Karte.
-- Jedes Gerät bekommt eine eigene Farbe, der Gerätename steht über dem Punkt
+**https://example.com/live** ist Webhook-Adresse und Karte zugleich: Das Gerät sendet dorthin, im Browser zeigt dieselbe Adresse eine Vollbild-Karte.
+- Jedes Gerät bekommt eine eigene Farbe, über dem Punkt steht der Gerätename oder ein eigener Name (Konfigurator → GPS → Live-Standort)
+- Alle Geräte, die an diese Adresse senden, erscheinen auf derselben Karte. Wer den Link kennt, sieht sie.
 - Aufklappbarer Bereich „Geräte“: Name, letzter Standort, gesendet am/um, neuer Standort erwartet am/um (rot, wenn überfällig)
 - „Route anzeigen“: Weg der letzten 24 Stunden
-- `k` trennt Gruppen: Wer die gleiche Adresse (mit gleichem `k`) nutzt, erscheint auf derselben Karte. Ein schwer zu ratender Name hält die Karte privat.
 - `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an, `?data=1` liefert sie als JSON). Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
 
 ## Roadmap

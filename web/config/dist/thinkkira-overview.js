@@ -1,5 +1,7 @@
 // src/i18n-en.js
 var e = {
+	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
+	Gerätename: "Device name",
 	"Live-Standort: an": "Live location: on",
 	"Live-Standort: aus": "Live location: off",
 	"Live-Standort an": "Live location on",

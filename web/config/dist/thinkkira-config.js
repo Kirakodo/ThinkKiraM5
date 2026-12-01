@@ -6,6 +6,8 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
+	Gerätename: "Device name",
 	"Live-Standort: an": "Live location: on",
 	"Live-Standort: aus": "Live location: off",
 	"Live-Standort an": "Live location on",
@@ -14793,7 +14795,8 @@ function Ag(e) {
 			on: i === "1",
 			every: +a,
 			status: o[0] ?? "",
-			url: o.slice(1).join("|")
+			name: o[1] ?? "",
+			url: o.slice(2).join("|")
 		}, q();
 		return;
 	}
@@ -15257,9 +15260,16 @@ function Xg() {
 		id: "tk-live-url",
 		class: "form-control form-control-sm",
 		maxlength: "159",
-		placeholder: "https://example.com/live?k=…",
+		placeholder: "https://example.com/live",
 		value: e.url
-	}), r = U("select", {
+	}), r = U("input", {
+		type: "text",
+		id: "tk-live-name",
+		class: "form-control form-control-sm",
+		maxlength: "39",
+		placeholder: K.nodes.get(K.myNodeNum)?.user?.longName || "Gerätename",
+		value: e.name
+	}), i = U("select", {
 		id: "tk-live-every",
 		class: "form-select form-select-sm"
 	});
@@ -15271,8 +15281,8 @@ function Xg() {
 		[300, "5 min"],
 		[600, "10 min"],
 		[1800, "30 min"]
-	]) r.append(U("option", { value: String(e) }, t));
-	return r.value = String([
+	]) i.append(U("option", { value: String(e) }, t));
+	return i.value = String([
 		15,
 		30,
 		60,
@@ -15288,12 +15298,16 @@ function Xg() {
 		for: "tk-live-url"
 	}, "Webhook-Adresse"), n), U("div", { class: "mb-2" }, U("label", {
 		class: "form-label small mb-1",
+		for: "tk-live-name"
+	}, "Name auf der Karte (leer = Gerätename)"), r), U("div", { class: "mb-2" }, U("label", {
+		class: "form-label small mb-1",
 		for: "tk-live-every"
-	}, "Senden alle"), r), U("div", { class: "small text-muted mb-2" }, "Letzter Versuch: " + (e.status || "–")), Y("Live-Standort speichern", async () => {
+	}, "Senden alle"), i), U("div", { class: "small text-muted mb-2" }, "Letzter Versuch: " + (e.status || "–")), Y("Live-Standort speichern", async () => {
 		let e = n.value.trim();
 		if (e && !/^https?:\/\/[^\s|]+$/.test(e)) return Q("Bitte eine gültige Adresse eingeben (beginnt mit https://).", !0);
 		if (t.checked && !e) return Q("Bitte zuerst die Webhook-Adresse eingeben.", !0);
-		await J(`live|${+!!t.checked}|${r.value}|${e}`) && Q("Live-Standort gespeichert.");
+		let a = r.value.replace(/[|"\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 39);
+		await J(`live|${+!!t.checked}|${i.value}|${a}|${e}`) && Q("Live-Standort gespeichert.");
 	}, "primary", "fa-save"));
 }
 function Zg() {

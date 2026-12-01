@@ -498,8 +498,8 @@ function onKiraPacket(p) {
   }
   const [kind, a, b, ...rest] = text.split("|");
   if (kind === "lv") {
-    // Live-Standort: lv|an|sekunden|status|url
-    state.live = { on: a === "1", every: +b, status: rest[0] ?? "", url: rest.slice(1).join("|") };
+    // Live-Standort: lv|an|sekunden|status|name|url
+    state.live = { on: a === "1", every: +b, status: rest[0] ?? "", name: rest[1] ?? "", url: rest.slice(2).join("|") };
     renderSoon();
     return;
   }
@@ -960,7 +960,8 @@ function liveBox() {
   if (!s) return group("Live-Standort", hint(state.kira ? "Braucht ThinkKira 0.8.6 oder neuer." : "Gerät verbinden."));
   const on = el("input", { type: "checkbox", class: "form-check-input", id: "tk-live-on" });
   on.checked = s.on;
-  const url = el("input", { type: "url", id: "tk-live-url", class: "form-control form-control-sm", maxlength: "159", placeholder: "https://example.com/live?k=…", value: s.url });
+  const url = el("input", { type: "url", id: "tk-live-url", class: "form-control form-control-sm", maxlength: "159", placeholder: "https://example.com/live", value: s.url });
+  const name = el("input", { type: "text", id: "tk-live-name", class: "form-control form-control-sm", maxlength: "39", placeholder: state.nodes.get(state.myNodeNum)?.user?.longName || "Gerätename", value: s.name });
   const every = el("select", { id: "tk-live-every", class: "form-select form-select-sm" });
   for (const [v, t] of [[15, "15 s"], [30, "30 s"], [60, "1 min"], [120, "2 min"], [300, "5 min"], [600, "10 min"], [1800, "30 min"]]) every.append(el("option", { value: String(v) }, t));
   every.value = String([15, 30, 60, 120, 300, 600, 1800].includes(s.every) ? s.every : 60);
@@ -969,6 +970,7 @@ function liveBox() {
     hint("Das Gerät schickt seine Position regelmäßig per WLAN an diese Adresse. Unterwegs z. B. über einen Handy-Hotspot. Am Gerät an- und ausschalten: Einstellungen → Live-Standort. Ist WLAN an, ist Bluetooth aus."),
     el("div", { class: "form-check form-switch mb-2" }, on, el("label", { class: "form-check-label", for: "tk-live-on" }, "Live-Standort senden")),
     el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-live-url" }, "Webhook-Adresse"), url),
+    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-live-name" }, "Name auf der Karte (leer = Gerätename)"), name),
     el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-live-every" }, "Senden alle"), every),
     el("div", { class: "small text-muted mb-2" }, "Letzter Versuch: " + (s.status || "–")),
     btn(
@@ -977,7 +979,8 @@ function liveBox() {
         const u = url.value.trim();
         if (u && !/^https?:\/\/[^\s|]+$/.test(u)) return toast("Bitte eine gültige Adresse eingeben (beginnt mit https://).", true);
         if (on.checked && !u) return toast("Bitte zuerst die Webhook-Adresse eingeben.", true);
-        if (await kiraSend(`live|${on.checked ? 1 : 0}|${every.value}|${u}`)) toast("Live-Standort gespeichert.");
+        const n = name.value.replace(/[|"\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 39);
+        if (await kiraSend(`live|${on.checked ? 1 : 0}|${every.value}|${n}|${u}`)) toast("Live-Standort gespeichert.");
       },
       "primary",
       "fa-save",

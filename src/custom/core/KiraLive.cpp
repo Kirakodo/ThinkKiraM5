@@ -146,7 +146,8 @@ void liveTick()
     const meshtastic_User &me = owner;
     char name[48];
     size_t j = 0;
-    for (const char *p = me.long_name; *p && j < sizeof(name) - 1; p++)
+    const char *src = settings().liveName[0] ? settings().liveName : me.long_name;
+    for (const char *p = src; *p && j < sizeof(name) - 1; p++)
         if (*p != '"' && *p != '\\' && (unsigned char)*p >= 0x20)
             name[j++] = *p;
     name[j] = 0;
