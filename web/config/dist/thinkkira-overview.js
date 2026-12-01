@@ -1,5 +1,7 @@
 // src/i18n-en.js
 var e = {
+	"Solange es an ist, zeigt das Gerät oben einen Punkt im Ring.": "While it is on, the device shows a dot in a ring at the top.",
+	"Live-Standort (Punkt im Ring, nur wenn an, ab 0.8.7)": "Live location (dot in a ring, only when on, from 0.8.7)",
 	"Nach jedem Neustart ist es aus, Adresse und Name bleiben.": "It is off after every restart, address and name are kept.",
 	"Einstellungen bleiben immer ganz hinten.": "Settings always stay last.",
 	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
@@ -1699,8 +1701,8 @@ var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 	m: "Funk: Meshtastic",
 	p: "52.3906 N  13.0645 O",
 	e: "21.4°C 48% 1013 hPa"
-}, k = "n|mgwlcB", A = (e) => {
-	let [t, n = ""] = (e ?? "n|mgwlcB").split("|");
+}, k = "n|mgwlvcB", A = (e) => {
+	let [t, n = ""] = (e ?? "n|mgwlvcB").split("|");
 	return [t, n];
 }, j = {
 	order: "0126345",
@@ -1741,7 +1743,7 @@ var C = (e) => e.map((e) => e.map((e) => e.sub ? {
 	start: e.start,
 	replies: [...e.replies],
 	keys: T(e.keys ?? "nmphosxx"),
-	bar: e.bar ?? "n|mgwlcB",
+	bar: e.bar ?? "n|mgwlvcB",
 	menus: C(e.menus ?? j.menus),
 	tips: (e.tips ?? []).map((e) => ({
 		title: e.title,
@@ -1760,7 +1762,7 @@ function F(e, t, n, r) {
 	}
 	i.setTransform(2, 0, 0, 2, 0, 0), i.fillStyle = "#fff", i.fillRect(0, 0, 200, 200), i.fillStyle = "#000", i.strokeStyle = "#000", i.lineWidth = 1, i.textBaseline = "top";
 	let a = +t.order[n];
-	i.font = "9px sans-serif", I(i, t.bar ?? "n|mgwlcB", a === 0 ? "ThinkKira" : E[a]), i.beginPath(), i.moveTo(0, 14.5), i.lineTo(200, 14.5), i.stroke();
+	i.font = "9px sans-serif", I(i, t.bar ?? "n|mgwlvcB", a === 0 ? "ThinkKira" : E[a]), i.beginPath(), i.moveTo(0, 14.5), i.lineTo(200, 14.5), i.stroke();
 	let o = 20;
 	if (r) {
 		let e = t.menus[a];
@@ -1806,6 +1808,10 @@ function I(e, t, n) {
 			case "b": return o("87%");
 			case "k": return o("4K");
 			case "r": return o("M");
+			case "v": {
+				let t = a(9);
+				return e.beginPath(), e.arc(t + 4.5, 7, 4, 0, Math.PI * 2), e.stroke(), e.beginPath(), e.arc(t + 4.5, 7, 2, 0, Math.PI * 2), e.fill(), 9;
+			}
 			case "B": {
 				let t = a(16);
 				return e.strokeRect(t + .5, 3.5, 13, 7), e.fillRect(t + 14, 5.5, 2, 3), e.fillRect(t + 2, 5.5, 9, 4), 16;

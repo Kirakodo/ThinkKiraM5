@@ -45,7 +45,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 - Vorgaben ab Werk: Licht immer an, Töne aus, Auffrischen aus, Gerätename „ThinkKira xxxx“
 - Neue Standard-Menüs kommen mit Updates automatisch aufs Gerät. Seiten, deren Menü man im Designer selbst geändert hat, bleiben so.
 - Eigenes Startlogo und ThinkKira-Version auf dem Startbildschirm (Logo aus Bild erzeugen: `tools/logo/logo2xbm.py`)
-- Statuszeile oben frei einstellbar: Seitenname, Uhrzeit, Symbole für GPS, WLAN, Bluetooth, Akku, ungelesene Nachrichten, Knoten online, Funkmodus
+- Statuszeile oben frei einstellbar: Seitenname, Uhrzeit, Symbole für GPS, WLAN, Bluetooth, Live-Standort (Punkt im Ring, ab 0.8.7), Akku, ungelesene Nachrichten, Knoten online, Funkmodus
 - Eigene „Tipps nach dem Start“ statt der Meshtastic-Tipps
 - **Auffrischen** (kurzes Schwarz-Weiß-Blinken gegen Schlieren) einstellbar: aus, selten, normal, oft, oder von Hand
 - **Bildschirmschoner** nach 1, 5, 15 oder 30 min ohne Tastendruck: Uhr, Logo, eigenes Bild, Bild mit Uhr, Infos oder eigener Text (z. B. Name und Telefonnummer), hell oder dunkel

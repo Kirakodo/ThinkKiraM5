@@ -52,8 +52,11 @@ export const BAR_ITEMS = {
   m: "Ungelesene Nachrichten (Brief, nur wenn ungelesen)",
   k: "Knoten online",
   r: "Funkmodus (M = Meshtastic, K = Kira-Funk)",
+  v: "Live-Standort (Punkt im Ring, nur wenn an, ab 0.8.7)",
 };
-export const DEFAULT_BAR = "n|mgwlcB";
+export const DEFAULT_BAR = "n|mgwlvcB";
+// „n“ = von älteren Versionen abgeschnitten, „n|mgwlcB“ = alter Standard ohne Live-Symbol → jeweils neuer Standard
+const fixBar = (b) => (!b || b === "n" || b === "n|mgwlcB" ? DEFAULT_BAR : b);
 const MAX_BAR = 15;
 const splitBar = (b) => {
   const [l, r = ""] = (b ?? DEFAULT_BAR).split("|");
@@ -217,16 +220,17 @@ export function parseUi(fields) {
     start: start ?? "",
     replies: (replies ?? "").split(";").filter(Boolean),
     keys: normKeys(keys || DEFAULT_KEYS),
-    bar: bar && bar !== "n" ? bar : DEFAULT_BAR, // „n“ = von älteren Versionen abgeschnitten
+    bar: fixBar(bar),
   };
 }
 
 // legacy = Gerät vor 0.7.2: nur 6 Seiten (ohne Kompass)
 // legacyKeys = Gerät vor 0.7.4 (ohne Doppelklick)
-export function uiCommand(d, legacy = false, legacyKeys = legacy) {
+// legacyBar = Gerät vor 0.8.7 (kennt das Live-Symbol „v“ nicht)
+export function uiCommand(d, legacy = false, legacyKeys = legacy, legacyBar = legacyKeys) {
   const order = legacy ? d.order.replace("6", "") : d.order;
   const pages = (legacy ? d.pages & 63 : d.pages & 127) | 0x20;
-  return ["ui", order, String(pages), d.start, d.replies.join(";"), keysForDevice(d.keys, legacyKeys), d.bar ?? DEFAULT_BAR].join("|");
+  return ["ui", order, String(pages), d.start, d.replies.join(";"), keysForDevice(d.keys, legacyKeys), legacyBar ? (d.bar ?? DEFAULT_BAR).replace("v", "") : d.bar ?? DEFAULT_BAR].join("|");
 }
 
 // Befehle, um das Menü in Stücken zu übertragen (eine Nachricht höchstens ~230 Byte)
@@ -294,7 +298,7 @@ export function parseDesign(text) {
   const kErr = checkKeys(keys);
   if (kErr) throw new Error(kErr);
   const menus = j.menu ? parseMenu(Array.isArray(j.menu) ? j.menu.join("\n") : j.menu) : parseMenu(DEFAULT_MENU_TEXT);
-  const bar = j.bar && j.bar !== "n" ? j.bar : DEFAULT_BAR; // „n“ = von älteren Versionen abgeschnitten
+  const bar = fixBar(j.bar);
   const bErr = checkBar(bar);
   if (bErr) throw new Error(bErr);
   // Tipps gibt es erst ab Version 4; fehlen sie, bleiben die Tipps im Gerät unverändert (tips: undefined)
@@ -481,6 +485,16 @@ function drawBar(c, bar, title) {
         return text("4K");
       case "r":
         return text("M");
+      case "v": {
+        const l = L(9);
+        c.beginPath();
+        c.arc(l + 4.5, cy, 4, 0, Math.PI * 2);
+        c.stroke();
+        c.beginPath();
+        c.arc(l + 4.5, cy, 2, 0, Math.PI * 2);
+        c.fill();
+        return 9;
+      }
       case "B": {
         const l = L(16);
         c.strokeRect(l + 0.5, cy - 3.5, 13, 7);

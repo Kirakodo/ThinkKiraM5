@@ -63,6 +63,7 @@ const hasTips = () => versionAtLeast(live.version, "0.4.4");
 const hasSaver = () => versionAtLeast(live.version, "0.7.0");
 const legacy = () => !versionAtLeast(live.version, "0.7.2"); // vor 0.7.2: 6 Seiten, keine Logo-Einstellung
 const legacyKeys = () => !versionAtLeast(live.version, "0.7.4"); // vor 0.7.4: kein Doppelklick
+const legacyBar = () => !versionAtLeast(live.version, "0.8.7"); // vor 0.8.7: kein Live-Symbol
 
 function onDeviceText(text) {
   const [kind, a, b] = text.split("|");
@@ -98,7 +99,7 @@ function onDeviceText(text) {
       menus = parseMenu(g.menuText);
     } catch {}
     live.sent = {
-      ui: uiCommand(g.ui, legacy(), legacyKeys()),
+      ui: uiCommand(g.ui, legacy(), legacyKeys(), legacyBar()),
       menu: menus ? menuToText(menus, legacy() ? 6 : 7) : g.menuText,
       tips: g.tips ?? "",
       saver: g.saver ? saverCommand(g.saver, legacy()) : "",
@@ -137,7 +138,7 @@ function pushToDevice(all = false) {
   const err = checkDesign(c);
   if (err) return msg("Nicht übertragen: " + err, true);
   const old = legacy();
-  const now = { ui: uiCommand(c, old, legacyKeys()), menu: menuToText(c.menus, old ? 6 : 7), tips: tipsToText(c.tips), saver: saverCommand(c.saver, old), img: c.saver.image };
+  const now = { ui: uiCommand(c, old, legacyKeys(), legacyBar()), menu: menuToText(c.menus, old ? 6 : 7), tips: tipsToText(c.tips), saver: saverCommand(c.saver, old), img: c.saver.image };
   const last = all ? {} : (live.sent ?? {});
   const cmds = [];
   if (now.ui !== last.ui) cmds.push(now.ui);

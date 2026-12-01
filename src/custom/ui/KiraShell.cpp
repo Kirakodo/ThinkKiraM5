@@ -1368,7 +1368,8 @@ uint32_t Shell::barSig()
         fixSince = millis();
     else if (millis() - fixSince > 15000)
         fixShown = fix;
-    sig ^= ((uint32_t)fixShown << 28) ^ ((uint32_t)wifiConnected() << 29) ^ ((uint32_t)btConnected() << 30);
+    sig ^= ((uint32_t)fixShown << 28) ^ ((uint32_t)wifiConnected() << 29) ^ ((uint32_t)btConnected() << 30) ^
+           ((uint32_t)ThinkKira::liveActive() << 31);
     if (strchr(b, 'k'))
         sig ^= (uint32_t)nodeDB->getNumOnlineMeshNodes() << 12;
     if (strchr(b, 'm') && kiraMessages)
@@ -1467,6 +1468,14 @@ int16_t Shell::drawBarItem(char c, int16_t x, bool fromRight, const std::string 
     }
     case 'r':
         return text(ThinkKira::settings().radioMode == ThinkKira::RADIO_KIRA ? "K" : "M");
+    case 'v': { // Live-Standort an: Punkt im Ring (ab 0.8.7)
+        if (!ThinkKira::liveActive())
+            return 0;
+        const int16_t w = 9, l = L(w), t = cy - 4;
+        drawCircle(l + 4, t + 4, 4, BLACK);
+        fillCircle(l + 4, t + 4, 2, BLACK);
+        return w;
+    }
     }
     return 0;
 }
