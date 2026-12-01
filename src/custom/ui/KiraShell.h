@@ -134,7 +134,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     uint8_t saverImgRev = 0xFF, lastRefresh = 0xFF;
 
     SosState sos = SOS_OFF;
-    uint32_t sosStart = 0, sosLastSend = 0;
+    uint32_t sosStart = 0, sosLastSend = 0, sosHookSend = 0;
     uint32_t sosCount = 0;
     int alarmRing = -1; // klingelnder Wecker
     uint32_t alarmStart = 0, alarmBeep = 0;

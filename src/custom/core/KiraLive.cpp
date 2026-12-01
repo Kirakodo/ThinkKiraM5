@@ -23,7 +23,8 @@ static volatile bool busy = false; // Live-Meldung unterwegs
 static uint32_t lastTryMs = 0;
 static std::string status = "noch nicht gesendet";
 static bool sosOn = false;      // SOS läuft: Meldungen tragen "sos":true
-static int8_t liveBefore = -1;  // Live-Zustand vor dem SOS (-1 = SOS hat Live nicht angefasst)
+static int8_t liveBefore = -1;
+static constexpr uint32_t SOS_LIVE_MS = 10000; // Live-Abstand während SOS  // Live-Zustand vor dem SOS (-1 = SOS hat Live nicht angefasst)
 
 // Eine Meldung an eine Adresse. Ein Arbeits-Task schickt sie nacheinander (TLS braucht viel Speicher, nie parallel).
 struct Job {
@@ -42,7 +43,8 @@ bool liveActive()
 
 uint32_t liveIntervalMs()
 {
-    return (uint32_t)settings().liveEvery * 1000UL;
+    uint32_t ms = (uint32_t)settings().liveEvery * 1000UL;
+    return sosOn && ms > SOS_LIVE_MS ? SOS_LIVE_MS : ms; // bei SOS so oft wie möglich
 }
 
 std::string liveStatus()

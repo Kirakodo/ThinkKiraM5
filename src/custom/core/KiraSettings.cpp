@@ -86,6 +86,8 @@ static void parseLine(char *s)
         strcpy(current.sosUrl3, val);
     else if (!strcmp(key, "livename") && strlen(val) < sizeof(current.liveName))
         strcpy(current.liveName, val);
+    else if (!strcmp(key, "sosmig"))
+        current.sosMig = (uint8_t)atoi(val);
     else if (!strcmp(key, "pagemig"))
         current.pagesMig = (uint8_t)atoi(val);
     else if (!strcmp(key, "lang"))
@@ -255,6 +257,12 @@ Settings &settings()
         current.pages = 0x6D;
         current.pagesMig = 2;
     }
+    // 0.8.9: SOS so oft wie möglich (Sven 1.12.): alter Standard 60 s einmalig auf 30 s
+    if (current.sosMig < 1) {
+        if (current.sosRepeat == 60)
+            current.sosRepeat = 30;
+        current.sosMig = 1;
+    }
     LOG_INFO("[Kira] Funkmodus: %s", radioModeName(current.radioMode));
     return current;
 }
@@ -281,7 +289,7 @@ bool saveSettings()
     f.printf("sosurl1=%s\nsosurl2=%s\nsosurl3=%s\n", current.sosUrl1, current.sosUrl2, current.sosUrl3);
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);
-    f.printf("mapfollow=%u\npagemig=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig);
+    f.printf("mapfollow=%u\npagemig=%u\nsosmig=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig, (unsigned)current.sosMig);
     f.printf("live=%u\nliveevery=%u\nliveurl=%s\nlivename=%s\n", (unsigned)current.liveOn, (unsigned)current.liveEvery, current.liveUrl,
              current.liveName);
     f.close();

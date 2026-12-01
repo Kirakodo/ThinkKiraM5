@@ -20,6 +20,7 @@ struct Settings {
     LightMode light = LIGHT_ALWAYS; // Hintergrundlicht
     bool leds = true;               // LED-Hinweise (blaue LED bei Nachricht)
     uint8_t pages = 0x6D;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass); ab 0.8.5 Nachrichten und Knoten aus
+    uint8_t sosMig = 0;             // 1 = SOS-Wiederholung 60 → 30 s übernommen (0.8.9)
     uint8_t pagesMig = 0;           // 2 = Seiten-Standard 0.8.7 gesetzt
     // Designer (Konfigurator): Reihenfolge der Seiten als Ziffern 0–5, Bausteine der Startseite, Schnellantworten
     char order[8] = "0126345"; // Seitenreihenfolge, Ziffern 0–6 (6 = Kompass)
@@ -28,7 +29,7 @@ struct Settings {
     uint8_t mapFollow = 0; // Karte folgt der Position: 0 immer, 1 erst am Rand, 2 nie (nur per Menü)
     // SOS: Countdown (s), Wiederholung (s), Kanal, Text vor der Position
     uint8_t sosDelay = 5;
-    uint16_t sosRepeat = 60;
+    uint16_t sosRepeat = 30; // ab 0.8.9 Vorgabe 30 s (kürzester erlaubter Wert)
     uint8_t sosChannel = 0;
     char sosText[48] = "SOS! Notfall";
     uint8_t sosMode = 0;      // ab 0.8.8: 0 aktuelles Funknetz (Meshtastic oder Kira-Funk, kein Wechsel), 2 eigene Einstellungen

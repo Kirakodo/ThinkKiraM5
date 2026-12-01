@@ -54,6 +54,7 @@ static constexpr uint32_t OFF_HOLD_MS = 4000;        // Haupttaste halten = Auss
 static constexpr uint32_t SOS_HOLD_MS = 3000;        // Zweittaste halten = SOS
 // Countdown und Wiederholung kommen aus den Einstellungen (Konfigurator: ThinkKira → SOS)
 static uint32_t sosCountdownMs() { return ThinkKira::settings().sosDelay * 1000UL; }
+static constexpr uint32_t SOS_HOOK_MS = 15000; // Webhooks bei SOS (eigene Einstellungen)
 static uint32_t sosRepeatMs() { return ThinkKira::settings().sosRepeat * 1000UL; }
 // Meter pro Pixel; Maßstab-Strich (50 px) = 20 m, 50 m, 100 m, 150 m, 400 m, 1 km. MAP_ZOOM_DEFAULT = bisherige nächste Stufe
 static constexpr int MAP_ZOOMS = 6;
@@ -300,7 +301,12 @@ int32_t Shell::runOnce()
     } else if (sos == SOS_ACTIVE && now - sosLastSend >= sosRepeatMs()) {
         sendSos();
         redrawPassive();
+    } else if (sos == SOS_ACTIVE && ThinkKira::settings().sosMode == 2 && now - sosHookSend >= SOS_HOOK_MS) {
+        ThinkKira::sosWebhooks(ThinkKira::settings().sosText, true); // Webhooks öfter als Funk (kein Duty-Cycle)
+        sosHookSend = now;
     }
+    if (sos != SOS_OFF)
+        ThinkKira::gpsFastFor(10000); // Position so frisch wie möglich (GPS alle 2 s)
 
     // Licht nach Tastendruck wieder aus
     ThinkKira::Settings &s = ThinkKira::settings();
@@ -660,7 +666,7 @@ void Shell::sendSos()
         positionModule->sendOurPosition();
     if (st.sosMode == 2)
         ThinkKira::sosWebhooks(st.sosText, true);
-    sosLastSend = millis();
+    sosLastSend = sosHookSend = millis();
     sosCount++;
     playLongBeep();
 }

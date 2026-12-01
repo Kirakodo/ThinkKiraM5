@@ -91,7 +91,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 - **Akku-Anzeige** (ab 0.8.7): Ein voll geladener Akku zeigt 100 % (vorher je nach Messung nur 90–94 %). Am USB springt die Anzeige auf 100 %, sobald die Spannung 10 Minuten nicht mehr steigt.
 
 ### SOS, Wecker, Sensor
-- **SOS** (Zweittaste 3 s): sendet Text mit Position und OSM-Link, wiederholt bis zum Abbruch. Countdown, Wiederholung, Kanal und Text im Konfigurator einstellbar (Vorgabe: 5 s, alle 60 s, „SOS! Notfall“)
+- **SOS** (Zweittaste 3 s): sendet Text mit Position und OSM-Link, wiederholt bis zum Abbruch. Countdown, Wiederholung, Kanal und Text im Konfigurator einstellbar (Vorgabe: 5 s, alle 30 s = kürzester Wert, „SOS! Notfall“; alter Standard 60 s wird beim Update auf 30 s gesetzt). Während SOS: GPS alle 2 s, Live-Standort alle 10 s, Webhooks alle 15 s
   - **SOS geht an:** das aktuelle Funknetz (Meshtastic oder Kira-Funk, kein Wechsel, kein Neustart) oder **Eigene Einstellungen:** bis zu 3 Webhooks (Position als JSON mit `"sos": true`, per WLAN), Live-Standort geht bei SOS automatisch an und danach zurück in den alten Zustand, wahlweise zusätzlich ins Funknetz
   - **SOS empfangen:** Ein ThinkKira, das ein SOS aus dem Funknetz bekommt, piept und bietet „Hinnavigieren“ an. Das Ziel folgt dabei jeder neuen SOS-Meldung (volle Genauigkeit aus dem SOS-Text). „SOS beendet“ wird angezeigt
 - **Wecker & Erinnerungen:** bis zu 4, mit Wochentagen oder einmalig, eine Taste beendet das Klingeln. Im Schlafmodus kann ein Wecker bis zu einige Minuten später klingeln.
