@@ -173,7 +173,7 @@ Die Adresse der Live-Seite (Beispiel: **https://example.com/live**) ist Webhook-
 - Zustand: „In Bewegung“ oder „Steht seit HH:MM“ (Gerät bleibt innerhalb von 20 m); das Gerät sendet auch beim Stehen in jedem Intervall
 - „Route anzeigen“: Weg der letzten 24 Stunden
 - SOS: Gerät rot markiert, Zeile „SOS aktiv“ mit Text, Bereich klappt auf
-- `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an und speichert alle einfachen Felder, `?data=1` liefert sie als JSON). Neue Felder brauchen keinen neuen Upload. Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
+- `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an und speichert alle einfachen Felder, `?data=1` liefert sie als JSON). Neue Felder brauchen keinen neuen Upload. Aufräumen: Geräte ohne Meldung seit 7 Tagen fliegen raus, leere oder alte Gruppendateien werden gelöscht (Prüfung höchstens einmal pro Stunde). Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
 
 ## Roadmap
 

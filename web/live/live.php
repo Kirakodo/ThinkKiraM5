@@ -7,7 +7,7 @@
 
 const KEEP_ROUTE_S = 86400;   // Route der letzten 24 Stunden
 const MAX_POINTS = 2000;      // höchstens so viele Routenpunkte pro Gerät
-const FORGET_S = 7 * 86400;   // Geräte ohne Meldung nach 7 Tagen entfernen
+const FORGET_S = 7 * 86400;   // Geräte ohne Meldung nach 7 Tagen entfernen, leere oder alte Gruppendateien löschen
 const MIN_GAP_S = 5;          // Routenpunkte höchstens so oft
 const TK_FIRMWARE = '/_scripts/php/keylink/thinkkira/firmware.php'; // liefert thinkkira-live.js aus dem neuesten Release
 
@@ -35,6 +35,44 @@ function prune(array $d, int $now): array
     }
     return $d;
 }
+
+// Eine Gruppendatei unter Sperre bereinigen: alte Geräte raus, leere Datei löschen. Liefert die übrigen Geräte.
+function tidy_file(string $file, int $now): array
+{
+    if (!is_file($file) || !($fh = fopen($file, 'r+')))
+        return [];
+    flock($fh, LOCK_EX);
+    $raw = load_data($fh);
+    $d = prune($raw, $now);
+    if (!$d)
+        unlink($file); // keine Geräte mehr: Datei weg (unter Linux auch mit offener Sperre sicher)
+    elseif ($d !== $raw) {
+        ftruncate($fh, 0);
+        rewind($fh);
+        fwrite($fh, json_encode($d));
+        fflush($fh);
+    }
+    flock($fh, LOCK_UN);
+    fclose($fh);
+    return $d;
+}
+
+// Höchstens einmal pro Stunde alle Gruppen aufräumen, damit keine Dateileichen bleiben
+function sweep(string $dir, int $now): void
+{
+    $mark = "$dir/.sweep";
+    if (!is_dir($dir) || (is_file($mark) && $now - filemtime($mark) < 3600))
+        return;
+    touch($mark);
+    foreach (glob("$dir/*.json") ?: [] as $f) {
+        if (!preg_match('/^[A-Za-z0-9_-]{1,40}\.json$/', basename($f)) || $now - filemtime($f) > FORGET_S)
+            unlink($f); // fremde Datei oder seit FORGET_S nicht beschrieben
+        else
+            tidy_file($f, $now);
+    }
+}
+
+sweep($dir, time());
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
@@ -98,13 +136,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if (isset($_GET['data'])) {
     header('Content-Type: application/json');
     header('Cache-Control: no-store');
-    $d = [];
-    if (is_file($file) && ($fh = fopen($file, 'r'))) {
-        flock($fh, LOCK_SH);
-        $d = prune(load_data($fh), time());
-        flock($fh, LOCK_UN);
-        fclose($fh);
-    }
+    $d = tidy_file($file, time());
     echo json_encode(['now' => time(), 'devices' => (object)$d]);
     exit;
 }
