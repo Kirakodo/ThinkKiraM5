@@ -21,6 +21,7 @@
   .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #888; flex: none; }
   .dev div { color: #444; }
   .spaet { color: #c00 !important; font-weight: 600; }
+  .ruht { color: #666; font-style: italic; }
   .tk-name.sos { background: #c00; color: #fff; }
   .dev.sos { background: #fde8e8; margin: 0 -12px; padding: 8px 12px; }
   .dev .sosline { color: #c00; font-weight: 700; }
@@ -101,11 +102,13 @@
       ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", sos: "SOS active", moving: "Moving", min: "min",
           bat: "Battery", at: "at", route: "Route", track: "Track",
           pt: "Point", of: "of", after: "after", fromStart: "from start", speed: "Speed here approx.", prev: "from previous point", inn: "in",
-          mail: "E-mail", toDev: "To device", toDevTip: "Opens the map page: connect the device there and upload the waypoint", loc: "Location", as: "as of", subj: "Location of" }
+          mail: "E-mail", toDev: "To device", toDevTip: "Opens the map page: connect the device there and upload the waypoint", loc: "Location", as: "as of", subj: "Location of",
+          silent: "No update for", rest: "Resting for over 2 h: route and track hidden until it moves or reports again." }
       : { dev: "Geräte", none: "Noch kein Gerät hat seinen Standort gesendet.", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
           late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", at: "um", route: "Route", track: "Track",
           pt: "Punkt", of: "von", after: "nach", fromStart: "ab Start", speed: "Tempo hier ca.", prev: "vom vorigen Punkt", inn: "in",
-          mail: "E-Mail", toDev: "An Gerät", toDevTip: "Öffnet die Karten-Seite: dort Gerät verbinden und den Wegpunkt aufs Gerät laden", loc: "Standort", as: "Stand", subj: "Standort von" };
+          mail: "E-Mail", toDev: "An Gerät", toDevTip: "Öffnet die Karten-Seite: dort Gerät verbinden und den Wegpunkt aufs Gerät laden", loc: "Standort", as: "Stand", subj: "Standort von",
+          silent: "Keine Meldung seit", rest: "Ruht seit über 2 h: Route und Track ausgeblendet, bis es sich wieder bewegt oder meldet." };
     if (EN) document.documentElement.lang = "en";
     const COLORS = ["#1f6feb", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#8c564b", "#e377c2", "#bcbd22", "#7f7f7f", "#000075"]; // kein Rot: Rot heißt SOS
     const map = L.map("map", { zoomControl: true }).setView([52.4, 13.1], 11);
@@ -145,6 +148,15 @@
       }
       return t;
     }
+    // Ruht: 2 h ohne neue Meldung oder 2 h am selben Fleck → nur Gerät und letzte Position, Route/Track aus,
+    // bis wieder Positionen kommen (oder live.php das Gerät nach 7 Tagen löscht)
+    const IDLE_S = 2 * 3600;
+    function idle(v, now) {
+      if (v.sos === true) return false;
+      if (now - v.recv >= IDLE_S) return true;
+      const still = stillSince(v);
+      return !!still && now - still >= IDLE_S;
+    }
     // Karten-Seite (Wegpunkt aufs Gerät): data-map oder eine Ebene über der Live-Seite
     homeReady.then(() => draw()); // Link „An Gerät“ mit der gefundenen Hauptseite neu zeichnen
     const ICON = {
@@ -178,8 +190,8 @@
     const fmtDur = (s) => (s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`);
     const fmtDist = (m) => (m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1).replace(".", EN ? "." : ",")} km`);
     // GPS-Punkte der Route als kleine Kreise; Hover zeigt die Daten des Punkts
-    function drawDots(d, ids) {
-      const on = ids.filter((id) => isOn(id, "track"));
+    function drawDots(d, ids, now) {
+      const on = ids.filter((id) => isOn(id, "track") && !idle(d[id], now));
       const sig = on.map((id) => id + ":" + (d[id].route || []).length + ":" + ((d[id].route || []).at(-1)?.[2] || 0) + ":" + (d[id].sos === true)).join("|");
       if (sig === dotsSig) return;
       dotsSig = sig;
@@ -210,7 +222,7 @@
     function draw() {
       const d = last.devices, ids = Object.keys(d).sort(), now = Date.now() / 1000 - skew;
       for (const id of Object.keys(marks)) if (!d[id]) { marks[id].remove(); delete marks[id]; }
-      for (const id of Object.keys(lines)) if (!d[id] || !isOn(id, "route")) { lines[id].remove(); delete lines[id]; }
+      for (const id of Object.keys(lines)) if (!d[id] || !isOn(id, "route") || idle(d[id], now)) { lines[id].remove(); delete lines[id]; }
       devs.innerHTML = ids.length ? "" : `<div id="leer">${T.none}</div>`;
       for (const id of ids) {
         const v = d[id], c = color(id, ids), pos = [v.lat, v.lon];
@@ -223,14 +235,16 @@
         marks[id].setStyle({ fillColor: sos ? "#c00" : c, color: sos ? "#000" : "#fff", radius: sos ? 12 : 9 });
         const tip = marks[id].getTooltip()?.getElement();
         if (tip) tip.classList.toggle("sos", sos);
-        if (isOn(id, "route") && v.route && v.route.length > 1) {
+        const rest = idle(v, now);
+        if (!rest && isOn(id, "route") && v.route && v.route.length > 1) {
           const pts = v.route.map((p) => [p[0], p[1]]);
           if (lines[id]) lines[id].setLatLngs(pts);
           else lines[id] = L.polyline(pts, { color: c, weight: 4, opacity: 0.8 }).addTo(map);
           marks[id].bringToFront();
         }
         const still = stillSince(v), stillFor = still ? v.recv - still : 0;
-        const state = stillFor >= Math.max(120, v.every * 2)
+        const state = now - v.recv >= IDLE_S ? `${T.silent} ${fmtDur(now - v.recv)}`
+          : stillFor >= Math.max(120, v.every * 2)
           ? `${T.still} ${fmtTime(still)} (${Math.round((now - still) / 60)} ${T.min})` : T.moving;
         const next = v.recv + v.every, late = now > next + Math.max(30, v.every * 0.5);
         const row = document.createElement("div");
@@ -240,8 +254,8 @@
           <div>${T.last}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}${v.bat >= 0 && v.bat <= 100 ? ` · ${T.bat}&nbsp;${v.bat}&nbsp;%` : ""}</div>
           <div>${state}</div>
           <div>${T.sent} ${fmt(v.recv)}</div>
-          <div class="${late ? "spaet" : ""}">${T.next} ${fmt(next)}${late ? ` (${T.late})` : ""}</div>
-          ${viewButtons(id)}
+          ${rest ? `<div class="ruht">${T.rest}</div>` : `<div class="${late ? "spaet" : ""}">${T.next} ${fmt(next)}${late ? ` (${T.late})` : ""}</div>
+          ${viewButtons(id)}`}
           ${shareLinks(v, sos)}`;
         row.onclick = (e) => {
           const act = e.target.closest("[data-act]");
@@ -250,7 +264,7 @@
         };
         devs.append(row);
       }
-      drawDots(d, ids);
+      drawDots(d, ids, now);
       // neues SOS: Liste einmal aufklappen
       const anySos = ids.some((id) => d[id].sos === true);
       if (anySos && !sosShown) panel.classList.remove("zu");

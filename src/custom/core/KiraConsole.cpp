@@ -3,7 +3,9 @@
 #ifdef THINKKIRA
 
 #include "KiraConsole.h"
+#include "Default.h"
 #include "GPSStatus.h"
+#include "KiraGps.h"
 #include "KiraModule.h"
 #include "KiraRadio.h"
 #include "KiraSettings.h"
@@ -49,6 +51,8 @@ static void cmdGps()
         if (gpsStatus->getHasLock())
             LOG_INFO("[Kira] Position: %.6f, %.6f", gpsStatus->getLatitude() * 1e-7, gpsStatus->getLongitude() * 1e-7);
     }
+    LOG_INFO("[Kira] Empfänger: %s, nächste Suche in %u s, Takt %u s", gpsSearching() ? "wach" : "schläft",
+             (unsigned)(gpsNextSearchMs() / 1000), (unsigned)(gpsIntervalMs(Default::getConfiguredOrDefaultMs(config.position.gps_update_interval)) / 1000));
 }
 
 static void cmdPower()

@@ -115,6 +115,20 @@ std::unique_ptr<GPS> gps = nullptr;
 
 static GPSUpdateScheduling scheduling;
 
+#ifdef THINKKIRA
+namespace ThinkKira
+{
+bool gpsSearching()
+{
+    return gps && gps->kiraAwake();
+}
+uint32_t gpsNextSearchMs()
+{
+    return scheduling.msUntilNextSearch();
+}
+} // namespace ThinkKira
+#endif
+
 // A board can share one pin between an L76K standby and an Airoha RTC_INT (ThinkNode M5 v1.0/v2.0).
 #if defined(PIN_GPS_STANDBY) && defined(GPS_RTC_INT) && PIN_GPS_STANDBY == GPS_RTC_INT
 #define GPS_STANDBY_IS_RTC_INT 1

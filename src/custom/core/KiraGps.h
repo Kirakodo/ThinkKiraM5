@@ -7,6 +7,10 @@
 namespace ThinkKira
 {
 constexpr uint32_t GPS_FAST_MS = 2000;
+constexpr uint32_t GPS_URGENT_MS = 2 * 60 * 1000;    // Takt bis hierhin: nach erfolgloser Suche sofort weitersuchen
+constexpr uint32_t GPS_RETRY_MAX_MS = 10 * 60 * 1000; // sonst höchstens so lange Pause nach erfolgloser Suche
+bool gpsSearching();                                 // GPS-Empfänger ist gerade wach (sucht oder hält den Fix)
+uint32_t gpsNextSearchMs();                          // ms bis zur nächsten Suche (wenn er schläft)
 void gpsFastFor(uint32_t ms); // z. B. solange eine Seite mit Richtung/Tempo zu sehen ist
 bool gpsFast();
 uint32_t gpsIntervalMs(uint32_t configuredMs); // GPS-Takt: schnell, Automatik-Profil oder eingestellt

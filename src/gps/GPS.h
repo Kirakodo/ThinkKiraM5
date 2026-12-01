@@ -118,6 +118,10 @@ class GPS : private concurrency::OSThread
 
     virtual ~GPS();
 
+#ifdef THINKKIRA
+    bool kiraAwake() const { return powerState == GPS_ACTIVE || powerState == GPS_IDLE; } // sucht gerade oder hält den Fix
+#endif
+
     /** We will notify this observable anytime GPS state has changed meaningfully */
     Observable<const meshtastic::GPSStatus *> newStatus;
 

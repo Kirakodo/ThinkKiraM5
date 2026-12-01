@@ -1470,6 +1470,24 @@ Shell::Menu Shell::menuNode(uint32_t num)
 // Zustand der Statussymbole
 static bool gpsOn() { return config.position.gps_mode == meshtastic_Config_PositionConfig_GpsMode_ENABLED; }
 static bool gpsFix() { return gpsStatus && gpsStatus->getHasLock(); }
+// GPS-Zustand als Text: Fix, sucht (Empfänger wach) oder Pause bis zur nächsten Suche
+static std::string gpsStateText()
+{
+    char b[48];
+    if (gpsFix()) {
+        snprintf(b, sizeof(b), "GPS: Fix, %u Sat.", (unsigned)gpsStatus->getNumSatellites());
+        return b;
+    }
+    if (!gpsOn() || !gpsStatus || !gpsStatus->getIsConnected())
+        return "GPS: aus";
+    if (ThinkKira::gpsSearching())
+        return "GPS: sucht …";
+    const uint32_t min = (ThinkKira::gpsNextSearchMs() + 59999) / 60000;
+    if (!min)
+        return "GPS: sucht …";
+    snprintf(b, sizeof(b), "GPS: Pause, Suche in %u min", (unsigned)min);
+    return b;
+}
 static bool wifiOn() { return config.network.wifi_enabled; }
 static bool wifiConnected()
 {
@@ -1757,10 +1775,7 @@ void Shell::drawStart()
         case 'g':
             if (!gpsStatus)
                 continue;
-            if (gpsStatus->getHasLock())
-                snprintf(b, sizeof(b), "GPS: Fix, %u Sat.", (unsigned)gpsStatus->getNumSatellites());
-            else
-                snprintf(b, sizeof(b), "GPS: %s", gpsStatus->getIsConnected() ? "sucht …" : "aus");
+            snprintf(b, sizeof(b), "%s", gpsStateText().c_str());
             break;
         case 's': {
             const RadioStats &rs = radioStats();
@@ -2644,7 +2659,7 @@ void Shell::drawSaver()
         line(unread ? "Neue Nachrichten: " + std::to_string(unread) : "Keine neuen Nachrichten");
         line("Knoten online: " + std::to_string(nodeDB->getNumOnlineMeshNodes()));
         if (gpsStatus)
-            line(gpsStatus->getHasLock() ? "GPS: Fix, " + std::to_string(gpsStatus->getNumSatellites()) + " Sat." : "GPS: kein Fix");
+            line(gpsStateText());
         // nächster Wecker
         int best = -1;
         for (const Alarm &a : alarms())
