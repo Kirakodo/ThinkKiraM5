@@ -6,6 +6,7 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Nach jedem Neustart ist es aus, Adresse und Name bleiben.": "It is off after every restart, address and name are kept.",
 	"Einstellungen bleiben immer ganz hinten.": "Settings always stay last.",
 	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
 	Gerätename: "Device name",

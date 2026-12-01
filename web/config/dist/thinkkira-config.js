@@ -6,6 +6,7 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Nach jedem Neustart ist es aus, Adresse und Name bleiben.": "It is off after every restart, address and name are kept.",
 	"Einstellungen bleiben immer ganz hinten.": "Settings always stay last.",
 	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
 	Gerätename: "Device name",
@@ -15293,7 +15294,7 @@ function Zg() {
 		300,
 		600,
 		1800
-	].includes(e.every) ? e.every : 60), W("Live-Standort", Z("Das Gerät schickt seine Position regelmäßig per WLAN an diese Adresse. Unterwegs z. B. über einen Handy-Hotspot. Am Gerät an- und ausschalten: Einstellungen → Live-Standort. Ist WLAN an, ist Bluetooth aus."), U("div", { class: "form-check form-switch mb-2" }, t, U("label", {
+	].includes(e.every) ? e.every : 60), W("Live-Standort", Z("Das Gerät schickt seine Position regelmäßig per WLAN an diese Adresse. Unterwegs z. B. über einen Handy-Hotspot. Am Gerät an- und ausschalten: Einstellungen → Live-Standort. Nach jedem Neustart ist es aus, Adresse und Name bleiben. Ist WLAN an, ist Bluetooth aus."), U("div", { class: "form-check form-switch mb-2" }, t, U("label", {
 		class: "form-check-label",
 		for: "tk-live-on"
 	}, "Live-Standort senden")), U("div", { class: "mb-2" }, U("label", {

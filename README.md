@@ -75,7 +75,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 ### WLAN & Update
 - Konfigurator und Designer verbinden sich auch per WLAN (Adresse steht am Gerät unter Menü → WLAN & Web)
 - **Update aus GitHub-Releases:** Mit WLAN prüft das Gerät kurz nach dem Verbinden und dann alle 12 h, ob es eine neue Version gibt. Installiert wird erst nach Bestätigung im Menü „Update“ (oben in den Einstellungen, dauert 2–4 Minuten). Schlägt es fehl, läuft die bisherige Firmware weiter. Während des Updates zeigt das Display weiter den alten Hinweis, die blaue LED blinkt (langsam: WLAN, schnell: Download). Mitlesen lässt es sich im Loader mit „Log mitlesen“ (ab 0.7.14).
-- **Live-Standort (ab 0.8.6):** Einstellungen → „Live-Standort“ an/aus. Das Gerät schickt seine Position per WLAN (unterwegs z. B. Handy-Hotspot) alle 15 s bis 30 min an eine Webhook-Adresse (im Konfigurator unter GPS eintragen). Dabei misst das GPS mindestens so oft, wie gesendet wird.
+- **Live-Standort (ab 0.8.6):** Einstellungen → „Live-Standort“ an/aus. Das Gerät schickt seine Position per WLAN (unterwegs z. B. Handy-Hotspot) alle 15 s bis 30 min an eine Webhook-Adresse (im Konfigurator unter GPS eintragen). Dabei misst das GPS mindestens so oft, wie gesendet wird. Nach jedem Neustart ist Live-Standort aus (ab 0.8.7), Adresse, Name und Intervall bleiben gespeichert.
 - **Wichtig:** Bis einschließlich 0.7.11 brach das Update am Gerät ohne Meldung ab (das Gerät startete mit der alten Version neu). 0.7.12 deshalb einmal über den Loader installieren, danach klappt es am Gerät. Der Updater selbst wird nur über den Loader erneuert.
 
 ### Energie
