@@ -67,8 +67,9 @@ static void parseLine(char *s)
         current.profile = (uint8_t)atoi(val);
     else if (!strcmp(key, "automig"))
         current.autoMig = (uint8_t)atoi(val);
-    else if (!strcmp(key, "live"))
-        ; // Live-Standort ist nach jedem Start aus (Sven, ab 0.8.7); Adresse, Name und Intervall bleiben
+    else if (!strcmp(key, "live")) {
+        // Live-Standort ist nach jedem Start aus (Sven, ab 0.8.7); Adresse, Name und Intervall bleiben
+    }
     else if (!strcmp(key, "liveevery"))
         current.liveEvery = (uint16_t)std::min(3600, std::max(15, atoi(val)));
     else if (!strcmp(key, "liveurl") && strlen(val) < sizeof(current.liveUrl))
