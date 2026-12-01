@@ -6,12 +6,12 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
-	"SOS geht in das Funknetz, in dem das Gerät gerade ist (Meshtastic oder Kira-Funk). Es wird nicht gewechselt.": "SOS goes into the radio network the device is currently in (Meshtastic or Kira radio). It does not switch.",
+	"SOS geht in das Funknetz, in dem das Gerät gerade ist (Meshtastic oder Kira-Funk). Es wird nicht gewechselt. Ist ein Live-Link eingetragen, geht der Live-Standort bei SOS an (alle 10 s, per WLAN) und danach zurück.": "SOS goes into the radio network the device is currently in (Meshtastic or Kira radio). It does not switch. If a live link is set, live location turns on during SOS (every 10 s, via Wi-Fi) and returns afterwards.",
 	"SOS geht an": "SOS goes to",
 	"Meshtastic-Netz (wie bisher)": "Meshtastic network (as before)",
 	"ThinkKira-Netz (Kira-Funk)": "ThinkKira network (Kira radio)",
 	"Eigene Einstellungen (Webhooks, Live-Standort)": "Custom settings (webhooks, live location)",
-	"Bei SOS geht der Live-Standort automatisch an und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen bei jeder Wiederholung die Position mit \"sos\": true (per WLAN).": "On SOS, live location turns on automatically and returns to its previous state after “End SOS”. The webhooks get the position with \"sos\": true on every repeat (via Wi-Fi).",
+	"Bei SOS geht der Live-Standort automatisch an (alle 10 s) und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen alle 15 s die Position mit \"sos\": true (per WLAN).": "On SOS, live location turns on automatically (every 10 s) and returns to its previous state after “End SOS”. The webhooks get the position with \"sos\": true every 15 s (via Wi-Fi).",
 	"Zusätzlich ins Funknetz (Kanal oben)": "Also send over radio (channel above)",
 	Webhook: "Webhook",
 	"Bitte gültige Webhook-Adressen eingeben (beginnen mit https://).": "Please enter valid webhook addresses (start with https://).",

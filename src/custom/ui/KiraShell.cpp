@@ -627,7 +627,7 @@ void Shell::activateSos()
     const ThinkKira::Settings &st = ThinkKira::settings();
     sos = SOS_ACTIVE;
     sosCount = 0;
-    if (st.sosMode == 2)
+    if (st.liveUrl[0]) // Live-Link eingetragen: bei SOS immer Live an (Sven 1.12.), danach zurück
         ThinkKira::liveSos(true);
     sendSos();
     redraw(true);
@@ -641,11 +641,11 @@ void Shell::stopSos()
     if (wasActive) {
         if (kiraMessages && (st.sosMode != 2 || st.sosMesh))
             kiraMessages->send("SOS beendet - alles in Ordnung.", NODENUM_BROADCAST, st.sosChannel);
-        if (st.sosMode == 2) {
+        if (st.sosMode == 2)
             ThinkKira::sosWebhooks("SOS beendet - alles in Ordnung.", false);
-            ThinkKira::liveSos(false);
-        }
     }
+    if (wasActive && st.liveUrl[0])
+        ThinkKira::liveSos(false);
     toast(wasActive ? "SOS beendet" : "SOS abgebrochen");
     redraw(true);
 }
@@ -2259,6 +2259,8 @@ void Shell::drawSos()
         const ThinkKira::Settings &st = ThinkKira::settings();
         snprintf(b, sizeof(b), "Wiederholung: %u s%s", (unsigned)st.sosRepeat, st.sosMode == 2 ? ", eigene" : "");
         printAt(width() / 2, height() / 2 + 32, b, CENTER, MIDDLE);
+        if (st.liveUrl[0]) // Live-Stand, z. B. „WLAN ist aus“
+            printAt(width() / 2, height() / 2 + 54, ("Live: " + ThinkKira::liveStatus()).c_str(), CENTER, MIDDLE);
         printAt(width() / 2, height() - 30, "Taste = Beenden", CENTER, MIDDLE);
     }
     setTextColor(BLACK);

@@ -1030,13 +1030,13 @@ function sosBox() {
     });
     extra.push(el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sos-mode" }, "SOS geht an"), mode));
     if (draft.mode !== 2)
-      extra.push(hint("SOS geht in das Funknetz, in dem das Gerät gerade ist (Meshtastic oder Kira-Funk). Es wird nicht gewechselt."));
+      extra.push(hint("SOS geht in das Funknetz, in dem das Gerät gerade ist (Meshtastic oder Kira-Funk). Es wird nicht gewechselt. Ist ein Live-Link eingetragen, geht der Live-Standort bei SOS an (alle 10 s, per WLAN) und danach zurück."));
     if (draft.mode === 2) {
       const mesh = el("input", { type: "checkbox", class: "form-check-input", id: "tk-sos-mesh" });
       mesh.checked = draft.mesh;
       mesh.addEventListener("change", () => (draft.mesh = mesh.checked));
       extra.push(
-        hint("Bei SOS geht der Live-Standort automatisch an und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen bei jeder Wiederholung die Position mit \"sos\": true (per WLAN)."),
+        hint("Bei SOS geht der Live-Standort automatisch an (alle 10 s) und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen alle 15 s die Position mit \"sos\": true (per WLAN)."),
         el("div", { class: "form-check form-switch mb-2" }, mesh, el("label", { class: "form-check-label", for: "tk-sos-mesh" }, "Zusätzlich ins Funknetz (Kanal oben)")),
         ...[0, 1, 2].map((i) => {
           const u = el("input", { type: "url", id: `tk-sos-u${i}`, class: "form-control form-control-sm", maxlength: "159", placeholder: "https://example.com/sos", value: draft.urls[i] });
