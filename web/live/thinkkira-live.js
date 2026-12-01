@@ -51,6 +51,30 @@
     <button id="kopf" type="button"></button>
     <div id="list"><div id="devs"></div></div>
   </div>`;
+  // Favicon, Apple-Icon, Manifest und Theme-Farbe von der Hauptseite (eine Ebene höher) übernehmen
+  (async () => {
+    try {
+      const base = new URL(root.dataset.home || location.pathname.replace(/(live|index)\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, ""), location.href);
+      const r = await fetch(base, { credentials: "same-origin" });
+      if (!r.ok) return;
+      const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+      for (const l of doc.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"], link[rel="mask-icon"], link[rel="manifest"]')) {
+        const href = l.getAttribute("href");
+        if (!href || /^\s*javascript:/i.test(href)) continue;
+        const n = document.createElement("link");
+        for (const a of ["rel", "type", "sizes", "color", "media"]) if (l.getAttribute(a)) n.setAttribute(a, l.getAttribute(a));
+        n.href = new URL(href, base).href;
+        document.head.append(n);
+      }
+      for (const m of doc.querySelectorAll('meta[name="theme-color"], meta[name="apple-mobile-web-app-capable"], meta[name="mobile-web-app-capable"], meta[name="apple-mobile-web-app-status-bar-style"]')) {
+        const n = document.createElement("meta");
+        n.name = m.getAttribute("name");
+        n.content = m.getAttribute("content") || "";
+        if (m.getAttribute("media")) n.media = m.getAttribute("media");
+        document.head.append(n);
+      }
+    } catch (e) {}
+  })();
   const ls = document.createElement("script");
   ls.src = LEAFLET + "leaflet.js";
   ls.onload = start;
@@ -107,7 +131,7 @@
       return t;
     }
     // Karten-Seite (Wegpunkt aufs Gerät): data-map oder eine Ebene über der Live-Seite
-    const mapPage = root.dataset.map || location.pathname.replace(/live\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, "");
+    const mapPage = root.dataset.map || location.pathname.replace(/(live|index)\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, "");
     const ICON = {
       wa: '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>',
       mail: '<svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2.4V17h16V7.4l-8 5.3-8-5.3zM5.2 7 12 11.5 18.8 7H5.2z"/></svg>',

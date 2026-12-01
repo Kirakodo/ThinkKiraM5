@@ -175,7 +175,7 @@ Die Adresse der Live-Seite (Beispiel: **https://example.com/live**) ist Webhook-
 - Pro Gerät ein/aus (bleibt im Browser gespeichert): **Route** (Weg der letzten 24 Stunden als Linie) und **Track** (GPS-Punkte; beim Darüberfahren Punkt X von Y, Zeit, Dauer und km ab Start, Tempo, Abstand und Zeit zum vorigen Punkt)
 - SOS: Gerät rot markiert, Zeile „SOS aktiv“ mit Text, Bereich klappt auf
 - Teilen pro Gerät (Knöpfe mit Symbolen): **WhatsApp**, **E-Mail** (Text mit Koordinaten und Kartenlink) und **An Gerät** (öffnet die Karten-Seite mit dem Standort als Wegpunkt, dort Gerät verbinden und hochladen)
-- `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an und speichert alle einfachen Felder, `?data=1` liefert sie als JSON). Neue Felder brauchen keinen neuen Upload. Aufräumen: Geräte ohne Meldung seit 7 Tagen fliegen raus, leere oder alte Gruppendateien werden gelöscht (Prüfung höchstens einmal pro Stunde). Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
+- `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an und speichert alle einfachen Felder, `?data=1` liefert sie als JSON). Neue Felder brauchen keinen neuen Upload. Favicon, Apple-Icon, Manifest und Theme-Farbe übernimmt die Live-Seite automatisch von der Hauptseite eine Ebene höher. Aufräumen: Geräte ohne Meldung seit 7 Tagen fliegen raus, leere oder alte Gruppendateien werden gelöscht (Prüfung höchstens einmal pro Stunde). Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
 
 ## Roadmap
 
