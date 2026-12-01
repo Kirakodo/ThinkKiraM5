@@ -23,6 +23,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
+      - name: Version in README und Firmware prüfen
+        run: |
+          V="${TAG#v}"
+          grep -q "THINKKIRA_VERSION \"$V\"" src/custom/features.h || { echo "::error::src/custom/features.h hat nicht Version $V"; exit 1; }
+          grep -q "^> \*\*Stand: v$V " README.md || { echo "::error::README-Titel steht nicht auf Stand: v$V"; exit 1; }
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"

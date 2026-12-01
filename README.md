@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, aufgebaut als Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.7.14 (Phasen 1–7 umgesetzt).** Meshtastic-Basis, Kira-Funk, eigene E-Ink-Oberfläche mit Designer, Navigation mit Routen, Offline-Karten für Deutschland, Update per WLAN direkt aus GitHub-Releases, Energiesparprofile, SOS, Wecker und Umweltsensor (Kartendaten © OpenStreetMap-Mitwirkende, ODbL). Plan: [docs/PLAN.md](docs/PLAN.md)
+> **Stand: v0.8.6 (Phasen 1–8 umgesetzt).** Meshtastic-Basis, Kira-Funk, eigene E-Ink-Oberfläche mit Designer, Navigation mit Routen und Tracks, Offline-Karten für Deutschland, Update per WLAN direkt aus GitHub-Releases, Live-Standort, Energiesparprofile, SOS, Wecker, Umweltsensor, Deutsch und Englisch (Kartendaten © OpenStreetMap-Mitwirkende, ODbL).
 
 **Versionen:** `0.<Phase>.<Fix>`, z. B. 0.7.9 = Phase 7, neunte Korrektur. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
