@@ -1028,12 +1028,21 @@ function alarmBox() {
     const on = el("input", { type: "checkbox", class: "form-check-input", id: `tk-al-on-${i}` });
     on.checked = a.on;
     on.addEventListener("change", () => (a.on = on.checked));
+    // eigene Knöpfe statt Bootstrap „btn-check“: das Theme der Webseite zeigt den gewählten Zustand dort nicht an
     const days = DAYS.map((n, b) => {
-      const cb = el("input", { type: "checkbox", class: "btn-check", id: `tk-al-${i}-${b}`, autocomplete: "off" });
-      cb.checked = !!(a.days & (1 << b));
-      cb.addEventListener("change", () => (a.days = cb.checked ? a.days | (1 << b) : a.days & ~(1 << b)));
-      return [cb, el("label", { class: "btn btn-sm btn-outline-secondary px-1 py-0", for: cb.id }, n)];
-    }).flat();
+      const bt = el("button", { type: "button", id: `tk-al-${i}-${b}` }, n);
+      const show = () => {
+        const on = !!(a.days & (1 << b));
+        bt.className = "btn btn-sm px-1 py-0 " + (on ? "btn-primary" : "btn-outline-secondary");
+        bt.setAttribute("aria-pressed", on ? "true" : "false");
+      };
+      bt.addEventListener("click", () => {
+        a.days ^= 1 << b;
+        show();
+      });
+      show();
+      return bt;
+    });
     return el(
       "li",
       { class: "list-group-item px-0" },

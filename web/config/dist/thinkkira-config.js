@@ -15373,17 +15373,17 @@ function e_() {
 		});
 		a.checked = t.on, a.addEventListener("change", () => t.on = a.checked);
 		let o = Yg.map((e, r) => {
-			let i = U("input", {
-				type: "checkbox",
-				class: "btn-check",
-				id: `tk-al-${n}-${r}`,
-				autocomplete: "off"
-			});
-			return i.checked = !!(t.days & 1 << r), i.addEventListener("change", () => t.days = i.checked ? t.days | 1 << r : t.days & ~(1 << r)), [i, U("label", {
-				class: "btn btn-sm btn-outline-secondary px-1 py-0",
-				for: i.id
-			}, e)];
-		}).flat();
+			let i = U("button", {
+				type: "button",
+				id: `tk-al-${n}-${r}`
+			}, e), a = () => {
+				let e = !!(t.days & 1 << r);
+				i.className = "btn btn-sm px-1 py-0 " + (e ? "btn-primary" : "btn-outline-secondary"), i.setAttribute("aria-pressed", e ? "true" : "false");
+			};
+			return i.addEventListener("click", () => {
+				t.days ^= 1 << r, a();
+			}), a(), i;
+		});
 		return U("li", { class: "list-group-item px-0" }, U("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, U("div", { class: "form-check form-switch mb-0" }, a, U("label", {
 			class: "form-check-label small",
 			for: a.id
