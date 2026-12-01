@@ -27,6 +27,7 @@ struct Settings {
     char start[12] = "cbgspt";  // c Uhr, b Akku, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus, p Position
     uint16_t arrive = 20; // Ankunftsradius in m
     uint8_t mapFollow = 0; // Karte folgt der Position: 0 immer, 1 erst am Rand, 2 nie (nur per Menü)
+    uint8_t gpsRest = 1;   // Automatik, GPS in Ruhe: 0 alle 2 min, 1 alle 5 min (ab 0.8.13), 2 alle 15 min, 3 immer an
     // SOS: Countdown (s), Wiederholung (s), Kanal, Text vor der Position
     uint8_t sosDelay = 5;
     uint16_t sosRepeat = 30; // ab 0.8.9 Vorgabe 30 s (kürzester erlaubter Wert)

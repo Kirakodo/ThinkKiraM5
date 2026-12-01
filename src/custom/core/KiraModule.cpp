@@ -341,6 +341,12 @@ void KiraModule::handleLocal(char *cmd)
         sendSaver();
     }
     // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen, ab 0.8.0: 3 Automatik, 4 Nur Nachrichten); startet bei Bedarf neu
+    // gpsrest|n: Automatik, GPS in Ruhe (0 alle 2 min, 1 alle 5 min, 2 alle 15 min, 3 immer an)
+    else if (!strncmp(cmd, "gpsrest|", 8)) {
+        settings().gpsRest = (uint8_t)(atoi(cmd + 8) % 4);
+        saveSettings();
+        sendMode();
+    }
     else if (!strncmp(cmd, "prof|", 5)) {
         bool reboot = applyProfile((uint8_t)atoi(cmd + 5));
         sendMode();
@@ -737,8 +743,9 @@ void KiraModule::sendMode()
     sendAlarms();
     sendSaver();
     // Energie: E|profil (255 = eigene)|akku %|lädt
-    snprintf(out, sizeof(out), "E|%u|%d|%d", (unsigned)currentProfile(), powerStatus ? ThinkKira::batteryShown() : -1,
-             powerStatus && powerStatus->getIsCharging() ? 1 : 0);
+    // ab 0.8.13: |GPS in Ruhe (0 2 min, 1 5 min, 2 15 min, 3 immer an)
+    snprintf(out, sizeof(out), "E|%u|%d|%d|%u", (unsigned)currentProfile(), powerStatus ? ThinkKira::batteryShown() : -1,
+             powerStatus && powerStatus->getIsCharging() ? 1 : 0, (unsigned)(settings().gpsRest % 4));
     reply(out);
     // Laufzeit und Grund des letzten Neustarts: B|grund|sekunden|freier Speicher (KB)
 #ifdef ARCH_ESP32

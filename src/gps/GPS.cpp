@@ -1666,6 +1666,51 @@ void GPS::up()
 }
 
 // We've finished a GPS search cycle (lock or timeout). Enter a low power state, potentially.
+#ifdef THINKKIRA
+// ThinkKira: Empfänger wach, aber 20 s kein Byte von ihm (z. B. nach dem Standby nicht richtig aufgewacht):
+// neu aufwecken (Strom aus/an, Weck-Impuls), ab dem zweiten Versuch zusätzlich Reset. Höchstens alle 60 s.
+// Vorher half nur ein Neustart des Geräts.
+void GPS::kiraWatchdog()
+{
+    static uint32_t lastCount = 0, quietSince = 0, lastTry = 0;
+    static uint8_t tries = 0;
+    if (powerState != GPS_ACTIVE || !GPSInitFinished || gnssModel == GNSS_MODEL_UNKNOWN) {
+        quietSince = 0;
+        return;
+    }
+    if (nmeaByteCount != lastCount) {
+        lastCount = nmeaByteCount;
+        quietSince = 0;
+        tries = 0;
+        return;
+    }
+    if (!quietSince) {
+        quietSince = millis() | 1;
+        return;
+    }
+    if (!Throttle::isWithinTimespanMs(quietSince, 20000) && (!lastTry || !Throttle::isWithinTimespanMs(lastTry, 60000))) {
+        lastTry = millis() | 1;
+        quietSince = 0;
+        tries = tries < 250 ? tries + 1 : tries;
+        LOG_WARN("[Kira] GPS: 20 s keine Daten, wecke neu (Versuch %u)", (unsigned)tries);
+        setPowerState(GPS_HARDSLEEP, 0);
+        delay(1000);
+#if defined(ELECROW_ThinkNode_M5) && defined(PIN_GPS_REINIT)
+        if (tries >= 2) { // Reset-Impuls: v1.0 (L76K) low = Reset, v2.0 (AG3352 über Transistor) high = Reset
+            pinMode(PIN_GPS_REINIT, OUTPUT);
+            digitalWrite(PIN_GPS_REINIT, m5HasAg3352 ? HIGH : LOW);
+            delay(20);
+            digitalWrite(PIN_GPS_REINIT, m5HasAg3352 ? LOW : HIGH);
+            if (!m5HasAg3352)
+                pinMode(PIN_GPS_REINIT, INPUT);
+        }
+#endif
+        setPowerState(GPS_ACTIVE);
+        clearBuffer();
+    }
+}
+#endif
+
 void GPS::down()
 {
     if (scheduling.hasValidFixSinceSearchStarted())
@@ -1843,6 +1888,9 @@ int32_t GPS::runOnce()
         // if we have received valid NMEA claim we are connected
         setConnected();
     }
+#ifdef THINKKIRA
+    kiraWatchdog();
+#endif
 
     // If we're due for an update, wake the GPS
     if (!config.position.fixed_position && powerState != GPS_ACTIVE && scheduling.isUpdateDue())

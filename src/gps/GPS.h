@@ -144,6 +144,9 @@ class GPS : private concurrency::OSThread
 
     // Change the power state of the GPS - for power saving / shutdown
     void setPowerState(GPSPowerState newState, uint32_t sleepMs = 0);
+#ifdef THINKKIRA
+    void kiraWatchdog(); // Empfänger wach, aber stumm: neu aufwecken
+#endif
 
     /// Returns true if we have acquired GPS lock.
     virtual bool hasLock();

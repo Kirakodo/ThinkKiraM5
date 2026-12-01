@@ -28,7 +28,7 @@ static const ProfileDef PROFILES[PROF_COUNT] = {
      false},
     {"Maximal sparen", "GPS aus, Bluetooth und WLAN aus, Schlafmodus (Funk und Tasten wecken)",
      meshtastic_Config_PositionConfig_GpsMode_DISABLED, 0, 3600, false, true},
-    {"Automatik", "Passt GPS an: Navigation/Kompass/Karte 2 s, Bedienen 2 min, Ruhe 15 min, Akku leer 30 min",
+    {"Automatik", "Passt GPS an: Navigation/Kompass/Karte 2 s, Bedienen 2 min, Ruhe einstellbar, Akku leer 30 min",
      meshtastic_Config_PositionConfig_GpsMode_ENABLED, 900, 1800, true, false},
     {"Nur Nachrichten", "GPS aus, Bluetooth an, Position nur stündlich. Nachrichten wie gewohnt",
      meshtastic_Config_PositionConfig_GpsMode_DISABLED, 0, 3600, true, false},
@@ -99,7 +99,7 @@ void autoProfileDefault()
 
 // Automatik: GPS-Takt je nach Tätigkeit (ohne Neustart, nur zur Laufzeit)
 static uint32_t lastActive = 0;
-static const char *state = "Ruhe: GPS alle 15 min";
+static const char *state = "Ruhe: GPS alle 5 min";
 
 void noteActivity()
 {
@@ -136,6 +136,17 @@ int batteryPercent()
 }
 
 static uint32_t gpsIntervalBase(uint32_t configuredMs);
+// Automatik, GPS in Ruhe (Einstellung gpsRest). „Immer an“ = Takt unter 10 s: der Empfänger schläft nie.
+uint32_t gpsRestMs(uint8_t r)
+{
+    static const uint32_t MS[] = {2 * 60 * 1000, 5 * 60 * 1000, 15 * 60 * 1000, 5 * 1000};
+    return MS[r % 4];
+}
+const char *gpsRestName(uint8_t r)
+{
+    static const char *const N[] = {"alle 2 min", "alle 5 min", "alle 15 min", "immer an"};
+    return N[r % 4];
+}
 // Live-Standort an: GPS mindestens so oft wie gesendet wird
 uint32_t gpsIntervalMs(uint32_t configuredMs)
 {
@@ -153,6 +164,13 @@ static uint32_t gpsIntervalBase(uint32_t configuredMs)
     }
     if (settings().profile != PROF_AUTO || config.position.gps_update_interval != PROFILES[PROF_AUTO].gpsEvery)
         return configuredMs;
+    const uint8_t r = settings().gpsRest % 4;
+    if (r == 3) { // „immer an“ gilt auch beim Laden und Bedienen (nur bei fast leerem Akku nicht)
+        if (!(powerStatus && powerStatus->getHasBattery() && !powerStatus->getHasUSB() && powerStatus->getBatteryChargePercent() <= 15)) {
+            state = "Ruhe: GPS immer an";
+            return gpsRestMs(r);
+        }
+    }
     if (powerStatus && powerStatus->getIsCharging()) {
         state = "Lädt: GPS alle 30 s";
         return 30 * 1000;
@@ -165,8 +183,9 @@ static uint32_t gpsIntervalBase(uint32_t configuredMs)
         state = "Bedienen: GPS alle 2 min";
         return 2 * 60 * 1000;
     }
-    state = "Ruhe: GPS alle 15 min";
-    return configuredMs;
+    static const char *const REST_TEXT[] = {"Ruhe: GPS alle 2 min", "Ruhe: GPS alle 5 min", "Ruhe: GPS alle 15 min", "Ruhe: GPS immer an"};
+    state = REST_TEXT[r];
+    return gpsRestMs(r);
 }
 
 const char *autoState()

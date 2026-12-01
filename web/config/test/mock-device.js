@@ -154,7 +154,12 @@ class FakePort {
       }
       if (f[0] === "prof") {
         this.prof = +f[1];
-        this.send(kiraPacket(`E|${this.prof}|87|0`));
+        this.send(kiraPacket(`E|${this.prof}|87|0|${this.gpsRest ?? 1}`));
+        return;
+      }
+      if (f[0] === "gpsrest") {
+        this.gpsRest = +f[1];
+        this.send(kiraPacket(`E|${this.prof ?? 3}|87|0|${this.gpsRest}`));
         return;
       }
       if (f[0] === "wpq") {
@@ -269,7 +274,7 @@ class FakePort {
         ui: [this.ui ?? "u|0126345|127|cbgsknm|OK;Ja;Nein;Bin unterwegs"],
         bl: ["b|Watchdog (Task)|1834|142|ThinkKira|1834120|Zeichnen Schoner|0.7.2", "b|Einschalten|-|-|-|-|-|0.7.1", "b|end"],
         wifiscan: ["w|-55|0|Heimnetz", "w|-78|1|Cafe Gast", "w|end|2"],
-        get: ["m|meshtastic|" + (window.__mockVersion ?? "0.7.9"), "W|1|1|192.168.178.40", `E|${this.prof ?? 1}|87|0`, "O|" + (this.sos ?? "5|30|0|SOS! Notfall"), `Ox|${this.sosx?.mode ?? 0}|${this.sosx?.mesh ?? 1}`, ...[0, 1, 2].map((i) => `Ou|${i + 1}|${this.sosx?.urls[i] ?? ""}`), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
+        get: ["m|meshtastic|" + (window.__mockVersion ?? "0.7.9"), "W|1|1|192.168.178.40", `E|${this.prof ?? 3}|87|0|${this.gpsRest ?? 1}`, "O|" + (this.sos ?? "5|30|0|SOS! Notfall"), `Ox|${this.sosx?.mode ?? 0}|${this.sosx?.mesh ?? 1}`, ...[0, 1, 2].map((i) => `Ou|${i + 1}|${this.sosx?.urls[i] ?? ""}`), "A|" + (this.alarms ?? "0700,31,1,Aufstehen"), zLine(), "B|Watchdog (Task)|5400|180"],
         info: ["i|0.2.1|v2|4096|4096|2244|2368|120|8|0|180|87|4012|1", "f|1024"],
         stats: ["s|12|1|5|2|1|1", "h|0a0b0c0d|-91|5.5|12", "r|1|0a0b0c0d|-95|4.0|-93|5.0|30", "s|end"],
         ping: ["r|2|0a0b0c0d|-96|3.5|-94|4.5|0"],

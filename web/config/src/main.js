@@ -531,7 +531,7 @@ function onKiraPacket(p) {
     return;
   }
   if (kind === "E") {
-    state.energy = { profile: +a, battery: +b, charging: rest[0] === "1" };
+    state.energy = { profile: +a, battery: +b, charging: rest[0] === "1", gpsRest: rest[1] === undefined ? null : +rest[1] };
     renderSoon();
     return;
   }
@@ -1454,7 +1454,7 @@ function kiraBoxes() {
   if (k && en) {
     // [Nummer am Gerät, Name, Erklärung]; Automatik und Nur Nachrichten ab 0.8.0
     const PROFILES = [
-      [3, "Automatik (empfohlen)", "Passt den GPS-Takt selbst an: Navigation, Kompass, Karte oder Track alle 2 s, beim Bedienen alle 2 min, in Ruhe alle 15 min, beim Laden alle 30 s, bei fast leerem Akku alle 30 min. Bluetooth bleibt an, kein Neustart."],
+      [3, "Automatik (empfohlen)", "Passt den GPS-Takt selbst an: Navigation, Kompass, Karte oder Track alle 2 s, beim Bedienen alle 2 min, in Ruhe nach Einstellung unten, beim Laden alle 30 s, bei fast leerem Akku alle 30 min. Bluetooth bleibt an, kein Neustart."],
       [0, "Wandern", "GPS alle 30 s, Position alle 15 min, Bluetooth an. Für unterwegs mit Navigation und Track."],
       [1, "Basis", "GPS alle 5 min, Position alle 30 min, Bluetooth an. Guter Alltag."],
       [4, "Nur Nachrichten", "GPS aus, Bluetooth an, Position nur stündlich. Für drinnen oder wenn kein Standort nötig ist."],
@@ -1482,9 +1482,27 @@ function kiraBoxes() {
         "primary",
         "fa-leaf",
       ),
+      en.profile === 3 && en.gpsRest !== null ? gpsRestBox(en) : null,
     );
   } else energyBox = group("Energiesparen", hint(k ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
   return { modeBox, statBox, rangeBox, mapBox, energyBox, sensorBox, bootBox };
+}
+
+// Automatik: GPS in Ruhe (Gerät ab 0.8.13). Zwischen zwei Suchen schläft der Empfänger.
+function gpsRestBox(en) {
+  const OPTS = ["alle 2 min", "alle 5 min (Standard)", "alle 15 min (spart am meisten)", "immer an (schnellster Fix, braucht mehr Akku)"];
+  const sel = el("select", { id: "tk-gpsrest", class: "form-select form-select-sm" });
+  OPTS.forEach((t, i) => sel.append(el("option", { value: String(i), selected: i === en.gpsRest ? "" : null }, t)));
+  sel.addEventListener("change", async () => {
+    if (await kiraSend("gpsrest|" + sel.value)) toast("Gespeichert.");
+  });
+  return el(
+    "div",
+    { class: "mt-3" },
+    el("label", { class: "form-label small mb-1", for: "tk-gpsrest" }, "GPS in Ruhe"),
+    sel,
+    hint("Wie oft das GPS sucht, wenn du das Gerät nicht bedienst und nicht navigierst. Dazwischen schläft der Empfänger. „Immer an“: kein Schlaf, Position sofort da, Akku hält kürzer. Bei fast leerem Akku gilt immer 30 min."),
+  );
 }
 
 function table(head, rows) {
