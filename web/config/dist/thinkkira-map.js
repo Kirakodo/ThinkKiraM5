@@ -15173,9 +15173,24 @@ function Bm(e) {
 	}, x("i", { class: "fas fa-crosshairs me-1" }), "")), x("div", { class: "tk-jump" }), x("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), x("div", { class: "col-lg-4 tk-side" }))), U = m.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), m.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 		maxZoom: 19,
 		attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
-	}).addTo(U), ef = m.default.layerGroup().addTo(U), U.on("click", (e) => Tm(e.latlng)), Cf(), rm(), J && !Yf.hidden ? Ep(!0) : W.length && Tf(), $(), J && $f && Dp($f), window.addEventListener("storage", (e) => {
+	}).addTo(U), ef = m.default.layerGroup().addTo(U), U.on("click", (e) => Tm(e.latlng)), Cf(), rm(), J && !Yf.hidden ? Ep(!0) : W.length && Tf(), $(), J && $f && Dp($f), Vm($d), window.addEventListener("storage", (e) => {
 		(e.key === Kf || e.key === qf) && (Yf = sp(), J = cp(), $f = 0, Ep(!0), $());
 	});
 }
-var Vm = document.getElementById("tk-map");
-Vm && Bm(Vm);
+function Vm(e) {
+	let t = new URLSearchParams(location.search).get("wp"), n = t && t.match(/^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)(?:,(.*))?$/);
+	if (!n) return;
+	let r = +(+n[1]).toFixed(7), i = +(+n[2]).toFixed(7);
+	if (Math.abs(r) > 90 || Math.abs(i) > 180) return;
+	let a = W.find((e) => Math.abs(e.lat - r) < 1e-6 && Math.abs(e.lon - i) < 1e-6);
+	a || (a = {
+		id: hf(),
+		name: gf(n[3] || _f()),
+		lat: r,
+		lon: i
+	}, W.push(a), mf()), wf(a.id), U.setView([r, i], 16), cf("wp", `Geteilter Standort „${a.name}“ als Wegpunkt übernommen. Gerät verbinden und „Alles hochladen (ins Gerät)“ wählen.`), $();
+	let o = e.closest(".tab-pane"), s = o?.id && document.querySelector(`[data-bs-target="#${o.id}"], a[href="#${o.id}"]`);
+	s && !o.classList.contains("active") && (s.click(), setTimeout(() => U.invalidateSize(), 300)), e.scrollIntoView({ block: "start" });
+}
+var Hm = document.getElementById("tk-map");
+Hm && Bm(Hm);

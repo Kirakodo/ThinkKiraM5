@@ -337,6 +337,18 @@ int32_t Shell::runOnce()
             showUpdateMenu(); // Menü mit neuem Stand zeigen
     }
 
+    // SOS eines anderen Geräts: einmal pro SOS melden und Hinnavigieren anbieten
+    if (kiraMessages && sos == SOS_OFF && alarmRing < 0) {
+        const ThinkKira::KiraMessageModule::Sos &so = kiraMessages->sos();
+        if (so.starts != sosInSeen && so.active) {
+            sosInSeen = so.starts;
+            sosAlert();
+        } else if (sosInWasActive && !so.active) {
+            toast("SOS beendet: " + nodeName(so.from));
+        }
+        sosInWasActive = so.active;
+    }
+
     // Wecker: zur eingestellten Minute klingeln, bis eine Taste gedrückt wird (höchstens 2 min)
     int due = ThinkKira::alarmDue(getValidTime(RTCQualityDevice, true));
     if (due >= 0 && sos == SOS_OFF) {
@@ -651,6 +663,50 @@ void Shell::sendSos()
     sosLastSend = millis();
     sosCount++;
     playLongBeep();
+}
+
+void Shell::sosAlert()
+{
+    const ThinkKira::KiraMessageModule::Sos &so = kiraMessages->sos();
+    uint32_t from = so.from;
+    std::string name = nodeName(from);
+    saverOn = false;
+    screenOff = false;
+    infoOpen = false;
+    stack.clear();
+    lightActivity();
+    playLongBeep();
+    Menu m;
+    m.title = "SOS von " + name;
+    m.items.push_back({"Hinnavigieren", [this, from, name]() {
+                           Target t;
+                           t.kind = TARGET_NODE;
+                           t.node = from;
+                           strncpy(t.name, ("SOS " + name).c_str(), sizeof(t.name) - 1);
+                           const ThinkKira::KiraMessageModule::Sos &s = kiraMessages->sos();
+                           t.lat = s.lat;
+                           t.lon = s.lon;
+                           meshtastic_PositionLite p;
+                           if (!t.lat && !t.lon && nodeDB->copyNodePosition(from, p)) {
+                               t.lat = p.latitude_i;
+                               t.lon = p.longitude_i;
+                           }
+                           if (!kiraNav || (!t.lat && !t.lon)) {
+                               toast("SOS ohne Position");
+                               return;
+                           }
+                           kiraNav->setTarget(t);
+                           stack.clear();
+                           page = P_NAV;
+                           redraw(true);
+                       }});
+    m.items.push_back({"Nachrichten zeigen", [this]() {
+                           stack.clear();
+                           page = P_MSG;
+                           redraw(true);
+                       }});
+    m.items.push_back({"Schließen", [this]() { closeMenus(); }});
+    pushMenu(m);
 }
 
 // ---------------------------------------------------------------- Hilfen

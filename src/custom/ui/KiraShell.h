@@ -138,6 +138,9 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     uint32_t sosCount = 0;
     int alarmRing = -1; // klingelnder Wecker
     uint32_t alarmStart = 0, alarmBeep = 0;
+    uint16_t sosInSeen = 0; // zuletzt angezeigtes fremdes SOS
+    bool sosInWasActive = false;
+    void sosAlert();
 
     uint32_t mainDownAt = 0, auxDownAt = 0;
     bool holdHandled = false;

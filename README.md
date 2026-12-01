@@ -36,14 +36,14 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 ## Funktionen
 
 ### Funk & Mesh
-- Meshtastic-kompatibel (Standard), inkl. Relay und AES-Verschlüsselung
-- Kira-Funk als zweiter Modus (eigenes Sync-Wort, stört das Meshtastic-Netz nicht), umschaltbar per Menü, Konfigurator oder `kira mode`
+- Kira-Funk (Standard ab 0.8.8): eigenes ThinkKira-Netz mit eigenem Sync-Wort, stört das Meshtastic-Netz nicht
+- Meshtastic-kompatibel als zweiter Modus, inkl. Relay und AES-Verschlüsselung; umschaltbar per Menü, Konfigurator oder `kira mode`. Bestehende Geräte behalten beim Update ihren Modus
 - Funk-Statistik (RSSI/SNR, Paketzähler) und Reichweitentest
 - Knoten und Nachrichten gelten nur für das aktuelle Funknetz: Beim Start wird die Knotenliste geleert (Favoriten bleiben), Nachrichten liegen nur im Speicher
 
 ### Oberfläche
 - 7 Seiten (mit Kompass), Menüs mit 2 Ebenen, Schnellantworten, Ausschalten
-- Vorgaben ab Werk: Licht immer an, Töne aus, Auffrischen aus, Gerätename „ThinkKira xxxx“
+- Vorgaben ab Werk: Kira-Funk, Licht immer an, Töne aus, Auffrischen aus, Gerätename „ThinkKira xxxx“
 - Neue Standard-Menüs kommen mit Updates automatisch aufs Gerät. Seiten, deren Menü man im Designer selbst geändert hat, bleiben so.
 - Eigenes Startlogo und ThinkKira-Version auf dem Startbildschirm (Logo aus Bild erzeugen: `tools/logo/logo2xbm.py`)
 - Statuszeile oben frei einstellbar: Seitenname, Uhrzeit, Symbole für GPS, WLAN, Bluetooth, Live-Standort (Punkt im Ring, ab 0.8.7), Akku, ungelesene Nachrichten, Knoten online, Funkmodus
@@ -93,6 +93,7 @@ Pinbelegung: `variants/esp32s3/ELECROW-ThinkNode-M5/variant.h`.
 ### SOS, Wecker, Sensor
 - **SOS** (Zweittaste 3 s): sendet Text mit Position und OSM-Link, wiederholt bis zum Abbruch. Countdown, Wiederholung, Kanal und Text im Konfigurator einstellbar (Vorgabe: 5 s, alle 60 s, „SOS! Notfall“)
   - **SOS geht an:** das aktuelle Funknetz (Meshtastic oder Kira-Funk, kein Wechsel, kein Neustart) oder **Eigene Einstellungen:** bis zu 3 Webhooks (Position als JSON mit `"sos": true`, per WLAN), Live-Standort geht bei SOS automatisch an und danach zurück in den alten Zustand, wahlweise zusätzlich ins Funknetz
+  - **SOS empfangen:** Ein ThinkKira, das ein SOS aus dem Funknetz bekommt, piept und bietet „Hinnavigieren“ an. Das Ziel folgt dabei jeder neuen SOS-Meldung (volle Genauigkeit aus dem SOS-Text). „SOS beendet“ wird angezeigt
 - **Wecker & Erinnerungen:** bis zu 4, mit Wochentagen oder einmalig, eine Taste beendet das Klingeln. Im Schlafmodus kann ein Wecker bis zu einige Minuten später klingeln.
 - **Umweltsensor** (BME280 o. ä. am I²C): an/aus im Menü, Messwerte als Baustein auf der Startseite
 
@@ -173,6 +174,7 @@ Die Adresse der Live-Seite (Beispiel: **https://example.com/live**) ist Webhook-
 - Zustand: „In Bewegung“ oder „Steht seit HH:MM“ (Gerät bleibt innerhalb von 20 m); das Gerät sendet auch beim Stehen in jedem Intervall
 - „Route anzeigen“: Weg der letzten 24 Stunden
 - SOS: Gerät rot markiert, Zeile „SOS aktiv“ mit Text, Bereich klappt auf
+- Teilen pro Gerät: **WhatsApp**, **E-Mail** (Text mit Koordinaten und Kartenlink) und **An Gerät** (öffnet die Karten-Seite mit dem Standort als Wegpunkt, dort Gerät verbinden und hochladen)
 - `web/live/live.php` liegt einmalig auf dem Server (nimmt die Positionen an und speichert alle einfachen Felder, `?data=1` liefert sie als JSON). Neue Felder brauchen keinen neuen Upload. Aufräumen: Geräte ohne Meldung seit 7 Tagen fliegen raus, leere oder alte Gruppendateien werden gelöscht (Prüfung höchstens einmal pro Stunde). Die Karte selbst (`thinkkira-live.js`) kommt wie die anderen Web-Dateien aus dem neuesten Release.
 
 ## Roadmap

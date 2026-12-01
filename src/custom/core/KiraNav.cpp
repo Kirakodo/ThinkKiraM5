@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #ifdef THINKKIRA
 #include "KiraNav.h"
+#include "KiraMessages.h"
 #include "KiraGps.h"
 #include "FSCommon.h"
 #include "KiraSettings.h"
@@ -748,7 +749,11 @@ int32_t KiraNav::runOnce()
         // Ziel
         if (tgt.kind == TARGET_NODE) {
             meshtastic_PositionLite p;
-            if (nodeDB->copyNodePosition(tgt.node, p) && (p.latitude_i || p.longitude_i)) {
+            const KiraMessageModule::Sos *so = kiraMessages ? &kiraMessages->sos() : nullptr;
+            if (so && so->from == tgt.node && (so->lat || so->lon)) {
+                tgt.lat = so->lat; // SOS-Text hat volle Genauigkeit, Kanal-Positionen sind oft gerundet
+                tgt.lon = so->lon;
+            } else if (nodeDB->copyNodePosition(tgt.node, p) && (p.latitude_i || p.longitude_i)) {
                 tgt.lat = p.latitude_i;
                 tgt.lon = p.longitude_i;
             }

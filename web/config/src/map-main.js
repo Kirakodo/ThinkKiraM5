@@ -1670,6 +1670,7 @@ function mount(r) {
   else if (wps.length) fitAll();
   renderSide();
   if (track && trackIdx) showTrackPoint(trackIdx);
+  sharedPoint(root);
   // Track aus dem Konfigurator (anderer Tab) sofort übernehmen
   window.addEventListener("storage", (e) => {
     if (e.key !== TRACK_KEY && e.key !== TRACKS_KEY) return;
@@ -1679,6 +1680,33 @@ function mount(r) {
     drawTrack(true);
     renderSide();
   });
+}
+
+// Geteilter Standort von der Live-Seite: ?wp=breite,länge,name → als Wegpunkt übernehmen, Karte zeigen
+function sharedPoint(root) {
+  const q = new URLSearchParams(location.search).get("wp");
+  const m = q && q.match(/^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)(?:,(.*))?$/);
+  if (!m) return;
+  const lat = +(+m[1]).toFixed(7), lon = +(+m[2]).toFixed(7);
+  if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
+  let w = wps.find((x) => Math.abs(x.lat - lat) < 1e-6 && Math.abs(x.lon - lon) < 1e-6);
+  if (!w) {
+    w = { id: newId(), name: cleanName(m[3] || nextName()), lat, lon };
+    wps.push(w);
+    save();
+  }
+  select(w.id);
+  map.setView([lat, lon], 16);
+  report("wp", `Geteilter Standort „${w.name}“ als Wegpunkt übernommen. Gerät verbinden und „Alles hochladen (ins Gerät)“ wählen.`);
+  renderSide();
+  // Liegt die Karte in einem (Bootstrap-)Reiter der Seite, diesen Reiter öffnen
+  const pane = root.closest(".tab-pane");
+  const tab = pane?.id && document.querySelector(`[data-bs-target="#${pane.id}"], a[href="#${pane.id}"]`);
+  if (tab && !pane.classList.contains("active")) {
+    tab.click();
+    setTimeout(() => map.invalidateSize(), 300);
+  }
+  root.scrollIntoView({ block: "start" });
 }
 
 const target = document.getElementById("tk-map");

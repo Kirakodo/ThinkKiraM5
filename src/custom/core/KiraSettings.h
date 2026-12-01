@@ -16,7 +16,7 @@ constexpr uint8_t SYNC_KIRA = 0x24;
 enum LightMode : uint8_t { LIGHT_OFF = 0, LIGHT_ON_KEY = 1, LIGHT_ALWAYS = 2 };
 
 struct Settings {
-    RadioMode radioMode = RADIO_MESHTASTIC;
+    RadioMode radioMode = RADIO_KIRA; // Vorgabe ab 0.8.8: Kira-Funk (bestehende Geräte behalten ihren gespeicherten Modus)
     LightMode light = LIGHT_ALWAYS; // Hintergrundlicht
     bool leds = true;               // LED-Hinweise (blaue LED bei Nachricht)
     uint8_t pages = 0x6D;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass); ab 0.8.5 Nachrichten und Knoten aus

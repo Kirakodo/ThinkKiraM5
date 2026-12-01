@@ -27,6 +27,9 @@
   #route { width: 100%; margin-top: 8px; padding: 6px; font: inherit; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; cursor: pointer; }
   #route.an { background: #1f6feb; color: #fff; border-color: #1f6feb; }
   #leer { color: #666; padding-top: 6px; }
+  .share { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .share a { flex: 1; text-align: center; padding: 4px 6px; border: 1px solid #888; border-radius: 6px; background: #f4f4f4; color: #222; text-decoration: none; white-space: nowrap; }
+  .share a.wa { border-color: #25d366; }
 `;
   document.head.append(css);
   const lc = document.createElement("link");
@@ -50,9 +53,11 @@
     const EN = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("tk-lang") || "de") === "en";
     const T = EN
       ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", sos: "SOS active", moving: "Moving", min: "min",
-          bat: "Battery", show: "Show route", hide: "Hide route", at: "at" }
+          bat: "Battery", show: "Show route", hide: "Hide route", at: "at",
+          mail: "E-mail", toDev: "To device", toDevTip: "Opens the map page: connect the device there and upload the waypoint", loc: "Location", as: "as of", subj: "Location of" }
       : { dev: "Geräte", none: "Noch kein Gerät hat seinen Standort gesendet.", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
-          late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um" };
+          late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", show: "Route anzeigen", hide: "Route ausblenden", at: "um",
+          mail: "E-Mail", toDev: "An Gerät", toDevTip: "Öffnet die Karten-Seite: dort Gerät verbinden und den Wegpunkt aufs Gerät laden", loc: "Standort", as: "Stand", subj: "Standort von" };
     if (EN) document.documentElement.lang = "en";
     const COLORS = ["#1f6feb", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#8c564b", "#e377c2", "#bcbd22", "#7f7f7f", "#000075"]; // kein Rot: Rot heißt SOS
     const map = L.map("map", { zoomControl: true }).setView([52.4, 13.1], 11);
@@ -80,6 +85,19 @@
         t = r[i][2];
       }
       return t;
+    }
+    // Karten-Seite (Wegpunkt aufs Gerät): data-map oder eine Ebene über der Live-Seite
+    const mapPage = root.dataset.map || location.pathname.replace(/live\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, "");
+    function shareLinks(v, sos) {
+      const ll = `${v.lat.toFixed(5)},${v.lon.toFixed(5)}`;
+      const gmaps = `https://www.google.com/maps/search/?api=1&query=${ll}`;
+      const text = `${sos ? "SOS! " : ""}${T.loc} ${v.name}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} (${T.as} ${fmtTime(v.recv)}) ${gmaps}`;
+      const name = String(v.name).replace(/[,|\n\r]/g, " ").trim().slice(0, 19);
+      const dev = `${mapPage}?wp=${ll},${encodeURIComponent(name)}${EN ? "&lang=en" : ""}`;
+      return `<div class="share">
+        <a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text)}">WhatsApp</a>
+        <a href="mailto:?subject=${encodeURIComponent(`${T.subj} ${v.name}`)}&body=${encodeURIComponent(text)}">${T.mail}</a>
+        <a target="_blank" rel="noopener" title="${esc(T.toDevTip)}" href="${esc(dev)}">${T.toDev}</a></div>`;
     }
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -124,8 +142,9 @@
           <div>${T.last}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}${v.bat >= 0 && v.bat <= 100 ? ` · ${T.bat} ${v.bat} %` : ""}</div>
           <div>${state}</div>
           <div>${T.sent} ${fmt(v.recv)}</div>
-          <div class="${late ? "spaet" : ""}">${T.next} ${fmt(next)}${late ? ` (${T.late})` : ""}</div>`;
-        row.onclick = () => map.setView(pos, Math.max(map.getZoom(), 15));
+          <div class="${late ? "spaet" : ""}">${T.next} ${fmt(next)}${late ? ` (${T.late})` : ""}</div>
+          ${shareLinks(v, sos)}`;
+        row.onclick = (e) => !e.target.closest(".share") && map.setView(pos, Math.max(map.getZoom(), 15));
         devs.append(row);
       }
       kopf.textContent = `▾ ${T.dev} (${ids.length})`;
