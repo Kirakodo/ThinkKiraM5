@@ -163,7 +163,7 @@ Deutschland-Karte (OpenStreetMap) im Browser.
 - **Eigene Offline-Karte:** Ecke 1 und Ecke 2 anklicken, Ecken und Seiten verschieben (höchstens etwa 80 × 90 km), „Karte bauen“ (höchstens 700 KB), Datei speichern und im Konfigurator aufs Gerät laden
 
 ### Live-Karte
-**https://example.com/live** ist Webhook-Adresse und Karte zugleich: Das Gerät sendet dorthin, im Browser zeigt dieselbe Adresse eine Vollbild-Karte.
+Die Adresse der Live-Seite (Beispiel: **https://example.com/live**) ist Webhook-Adresse und Karte zugleich: Das Gerät sendet dorthin, im Browser zeigt dieselbe Adresse eine Vollbild-Karte.
 - Jedes Gerät bekommt eine eigene Farbe, über dem Punkt steht der Gerätename oder ein eigener Name (Konfigurator → GPS → Live-Standort)
 - Alle Geräte, die an diese Adresse senden, erscheinen auf derselben Karte. Wer den Link kennt, sieht sie.
 - Aufklappbarer Bereich „Geräte“: Name, letzter Standort, gesendet am/um, neuer Standort erwartet am/um (rot, wenn überfällig)
