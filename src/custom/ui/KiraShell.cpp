@@ -279,9 +279,7 @@ int32_t Shell::runOnce()
             holdHandled = true;
             showInfo("Ausschalten", {"ThinkKira wird", "ausgeschaltet …"});
             playShutdownMelody();
-            shutdownAtMsec = now + (ThinkKira::liveActive() ? 4000 : 1500); // Zeit für die Abmeldung auf der Live-Seite
-            if (ThinkKira::liveActive())
-                ThinkKira::liveOff();
+            shutdownAtMsec = now + 1500;
         } else if (hold == 's' && sos == SOS_OFF) {
             holdHandled = true;
             startSos();
@@ -950,8 +948,6 @@ bool Shell::runAction(const std::string &id)
     } else if (id == "live.toggle") {
         s.liveOn = !s.liveOn;
         saveSettings();
-        if (!s.liveOn)
-            ThinkKira::liveOff();
         if (s.liveOn) {
             std::vector<std::string> l;
             if (!s.liveUrl[0])
@@ -1251,9 +1247,7 @@ bool Shell::runAction(const std::string &id)
         rebootAtMsec = millis() + 1500;
     } else if (id == "sys.off") {
         showInfo("Ausschalten", {"ThinkKira wird", "ausgeschaltet …"});
-        shutdownAtMsec = millis() + (ThinkKira::liveActive() ? 4000 : 1500);
-        if (ThinkKira::liveActive())
-            ThinkKira::liveOff();
+        shutdownAtMsec = millis() + 1500;
     } else if (id == "home") {
         goHome();
     } else if (id == "sos") {

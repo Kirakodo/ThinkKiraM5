@@ -149,13 +149,20 @@
       return t;
     }
     // Ruht: 2 h ohne neue Meldung oder 2 h am selben Fleck → nur Gerät und letzte Position, Route/Track aus,
-    // bis wieder Positionen kommen (oder live.php das Gerät nach 7 Tagen löscht)
+    // bis wieder Positionen kommen; nach Mitternacht ganz ausgeblendet (live.php löscht nach 7 Tagen)
     const IDLE_S = 2 * 3600;
     function idle(v, now) {
       if (v.sos === true) return false;
       if (now - v.recv >= IDLE_S) return true;
       const still = stillSince(v);
       return !!still && now - still >= IDLE_S;
+    }
+    // Tagesende: Geräte, die heute (deutsche Zeit) noch nichts gesendet haben, ausblenden; SOS bleibt sichtbar
+    const day = (t) => new Date(t * 1000).toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+    function today(all, now) {
+      const d = {}, k = day(now);
+      for (const id of Object.keys(all || {})) if (all[id].sos === true || day(all[id].recv) === k) d[id] = all[id];
+      return d;
     }
     // Karten-Seite (Wegpunkt aufs Gerät): data-map oder eine Ebene über der Live-Seite
     homeReady.then(() => draw()); // Link „An Gerät“ mit der gefundenen Hauptseite neu zeichnen
@@ -220,7 +227,7 @@
     }
 
     function draw() {
-      const d = last.devices, ids = Object.keys(d).sort(), now = Date.now() / 1000 - skew;
+      const now = Date.now() / 1000 - skew, d = today(last.devices, now), ids = Object.keys(d).sort();
       for (const id of Object.keys(marks)) if (!d[id]) { marks[id].remove(); delete marks[id]; }
       for (const id of Object.keys(lines)) if (!d[id] || !isOn(id, "route") || idle(d[id], now)) { lines[id].remove(); delete lines[id]; }
       devs.innerHTML = ids.length ? "" : `<div id="leer">${T.none}</div>`;
@@ -284,13 +291,7 @@
     async function load() {
       try {
         const r = await fetch(url, { cache: "no-store" });
-        if (r.ok) {
-          last = await r.json();
-          // Gerät hat Live ausgeschaltet ("off":true): ausblenden, bis es wieder sendet
-          for (const id of Object.keys(last.devices || {})) if (last.devices[id].off === true) delete last.devices[id];
-          skew = Date.now() / 1000 - last.now;
-          draw();
-        }
+        if (r.ok) { last = await r.json(); skew = Date.now() / 1000 - last.now; draw(); }
       } catch (e) {}
     }
     load();

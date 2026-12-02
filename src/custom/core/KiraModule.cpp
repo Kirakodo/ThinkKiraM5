@@ -138,10 +138,7 @@ void KiraModule::handleLocal(char *cmd)
             char *on = cmd + 5, *ev = strchr(on, '|'), *nm = ev ? strchr(ev + 1, '|') : nullptr;
             char *url = nm ? strchr(nm + 1, '|') : nullptr;
             if (url && strlen(url + 1) < sizeof(s.liveUrl) && (size_t)(url - nm - 1) < sizeof(s.liveName)) {
-                const bool wasOn = s.liveOn;
                 s.liveOn = atoi(on) != 0;
-                if (wasOn && !s.liveOn)
-                    liveOff(); // noch mit der alten Adresse abmelden
                 s.liveEvery = (uint16_t)std::min(3600, std::max(15, atoi(ev + 1)));
                 memcpy(s.liveName, nm + 1, url - nm - 1);
                 s.liveName[url - nm - 1] = 0;
@@ -344,6 +341,14 @@ void KiraModule::handleLocal(char *cmd)
         sendSaver();
     }
     // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen, ab 0.8.0: 3 Automatik, 4 Nur Nachrichten); startet bei Bedarf neu
+    // wifiloc / wifiloc|0|1: WLAN-Ortung ohne GPS (ab 0.8.14) → WL|an|status
+    else if (!strcmp(cmd, "wifiloc") || !strncmp(cmd, "wifiloc|", 8)) {
+        if (cmd[7] == '|') {
+            settings().wifiLoc = atoi(cmd + 8) ? 1 : 0;
+            saveSettings();
+        }
+        replyNow(("WL|" + std::to_string(settings().wifiLoc) + "|" + wifiLocStatus()).c_str());
+    }
     // gpsrest|n: Automatik, GPS in Ruhe (0 alle 2 min, 1 alle 5 min, 2 alle 15 min, 3 immer an)
     else if (!strncmp(cmd, "gpsrest|", 8)) {
         settings().gpsRest = (uint8_t)(atoi(cmd + 8) % 4);
