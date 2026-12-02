@@ -1,6 +1,6 @@
 # Einbau in devsven.de (für die Website-Sitzung)
 
-Ziel: `https://devsven.de/Key/ThinkKira` → Unterseite `SUBPAGES/keylink/ThinkKira`.
+Ziel: `https://devsven.de/Key/ThinkKiraM5` → Unterseite `SUBPAGES/keylink/ThinkKira`.
 
 ## Loader (Karte `Loader.php`)
 

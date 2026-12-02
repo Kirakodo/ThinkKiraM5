@@ -53,12 +53,16 @@
     <div id="list"><div id="devs"></div></div>
   </div>`;
   // Hauptseite = eine Ebene über der Live-Seite (oder data-home). Die Live-Adresse ist oft klein geschrieben
-  // (/key/thinkkira/live), die Hauptseite aber nicht: dann die übliche Schreibweise /Key/ThinkKira/ probieren.
+  // (/key/thinkkiram5/live), die Hauptseite aber nicht: dann die übliche Schreibweise /Key/ThinkKiraM5/ probieren
+  // (bis 0.8.14 hieß sie /Key/ThinkKira/).
   let home = root.dataset.home || location.pathname.replace(/(live|index)\.php$/i, "").replace(/\/$/, "").replace(/[^/]*$/, "");
   const homeReady = (async () => {
     const tries = [home];
-    const fixed = home.replace(/\/key\/thinkkira\//i, "/Key/ThinkKira/");
-    if (!root.dataset.home && fixed !== home) tries.push(fixed);
+    if (!root.dataset.home)
+      for (const f of ["/Key/ThinkKiraM5/", "/Key/ThinkKira/"]) {
+        const fixed = home.replace(/\/key\/thinkkira(m5)?\//i, f);
+        if (!tries.includes(fixed)) tries.push(fixed);
+      }
     for (const t of tries) {
       try {
         const r = await fetch(t, { credentials: "same-origin" });

@@ -9,7 +9,7 @@ Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 ## Installieren und aktualisieren
 
 **Erstes Mal (Loader):**
-1. In Chrome oder Edge am PC **https://devsven.de/Key/ThinkKira** öffnen → Tab **Loader**.
+1. In Chrome oder Edge am PC **https://devsven.de/Key/ThinkKiraM5** öffnen → Tab **Loader**.
 2. Gerät per USB-C anschließen.
 3. „Installieren / Aktualisieren“ klicken, Port wählen, warten bis „Fertig!“.
 
@@ -40,7 +40,7 @@ Zweittaste beim Einschalten halten: abgesicherter Start (löscht Ziel, Routen, T
 
 ## Webseite
 
-**https://devsven.de/Key/ThinkKira** – lädt Firmware und eigene Dateien automatisch aus dem neuesten Release.
+**https://devsven.de/Key/ThinkKiraM5** – lädt Firmware und eigene Dateien automatisch aus dem neuesten Release.
 
 - **Loader:** installieren, ältere Versionen, Original-Meshtastic, Backup.
 - **Konfigurator:** alle Einstellungen per USB, Bluetooth oder WLAN. Was ThinkKira nicht nutzt, ist ausgeblendet.
