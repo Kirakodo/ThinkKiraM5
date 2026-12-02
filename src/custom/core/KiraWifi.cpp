@@ -160,11 +160,17 @@ std::string wifiCurrent()
     return "";
 }
 
+// Ohne Verbindung der Reihe nach die gemerkten WLANs (und das eingestellte) probieren, je 30 s.
+// Bis 0.8.13 wurde stattdessen nach WLANs gesucht; die Suche scheiterte aber fast immer, weil Meshtastic
+// währenddessen ständig neu verbindet (ESP32: Suche geht nicht, solange die Station verbindet).
+// Der Wechsel gilt erst nur im Speicher; gespeichert wird das WLAN erst, wenn die Verbindung steht.
 void wifiTick()
 {
 #if HAS_WIFI
-    static bool wasUp = false, scanning = false;
-    static uint32_t downSince = 0, lastScan = 0;
+    static bool wasUp = false, switched = false;
+    static uint32_t downSince = 0;
+    static int next = 0;
+    static std::string origSsid, origPsk; // eingestelltes WLAN vor dem ersten Wechsel
     if (!loaded)
         load();
     if (!config.network.wifi_enabled) {
@@ -174,8 +180,16 @@ void wifiTick()
     }
     uint32_t now = millis();
     if (WiFi.status() == WL_CONNECTED) {
-        if (!wasUp) // einmal pro Verbindung merken
+        if (!wasUp) { // einmal pro Verbindung
             remember(config.network.wifi_ssid, config.network.wifi_psk);
+            if (switched) {
+                nodeDB->saveToDisk(SEGMENT_CONFIG);
+                LOG_INFO("[Kira] WLAN %s verbunden und als eingestelltes gespeichert", config.network.wifi_ssid);
+            }
+            switched = false;
+            origSsid.clear();
+            next = 0;
+        }
         wasUp = true;
         downSince = 0;
         return;
@@ -183,41 +197,37 @@ void wifiTick()
     wasUp = false;
     if (!downSince)
         downSince = now ? now : 1;
-    // nach 30 s ohne Verbindung höchstens jede Minute nach gemerkten WLANs suchen (im Hintergrund)
-    if (scanning) {
-        int n = WiFi.scanComplete();
-        if (n == WIFI_SCAN_RUNNING)
-            return;
-        scanning = false;
-        int best = -1, bestRssi = -1000;
-        for (int i = 0; i < n; i++) {
-            String s = WiFi.SSID(i);
-            for (size_t k = 0; k < nets.size(); k++)
-                if (nets[k].ssid == s.c_str() && WiFi.RSSI(i) > bestRssi) {
-                    best = (int)k;
-                    bestRssi = WiFi.RSSI(i);
-                }
-        }
-        WiFi.scanDelete();
-        if (best >= 0 && nets[best].ssid != config.network.wifi_ssid) {
-            LOG_INFO("[Kira] WLAN %s nicht da, wechsle zu gemerktem %s", config.network.wifi_ssid, nets[best].ssid.c_str());
-            strncpy(config.network.wifi_ssid, nets[best].ssid.c_str(), sizeof(config.network.wifi_ssid) - 1);
-            config.network.wifi_ssid[sizeof(config.network.wifi_ssid) - 1] = 0;
-            strncpy(config.network.wifi_psk, nets[best].psk.c_str(), sizeof(config.network.wifi_psk) - 1);
-            config.network.wifi_psk[sizeof(config.network.wifi_psk) - 1] = 0;
-            nodeDB->saveToDisk(SEGMENT_CONFIG);
-            needReconnect = true;
-            if (wifiReconnect)
-                wifiReconnect->setIntervalFromNow(0);
-            downSince = now;
-        }
+    if (now - downSince < 30000)
         return;
+    downSince = now;
+    // Kandidaten: gemerkte WLANs (zuletzt genutzte zuerst), dazu das ursprünglich eingestellte
+    if (!switched) {
+        origSsid = config.network.wifi_ssid;
+        origPsk = config.network.wifi_psk;
     }
-    if (nets.empty() || (nets.size() == 1 && nets[0].ssid == config.network.wifi_ssid))
-        return;
-    if (now - downSince > 30000 && (!lastScan || now - lastScan > 60000)) {
-        lastScan = now;
-        scanning = WiFi.scanNetworks(true, false, false, 120) == WIFI_SCAN_RUNNING;
+    std::vector<Net> cand = nets;
+    bool hasOrig = origSsid.empty();
+    for (const Net &n : cand)
+        hasOrig |= n.ssid == origSsid;
+    if (!hasOrig)
+        cand.insert(cand.begin(), {origSsid, origPsk});
+    if (cand.size() < 2 && (cand.empty() || cand[0].ssid == config.network.wifi_ssid))
+        return; // nichts anderes zu probieren
+    for (size_t k = 0; k < cand.size(); k++) {
+        const Net &n = cand[(next + k) % cand.size()];
+        if (n.ssid == config.network.wifi_ssid && cand.size() > 1)
+            continue;
+        next = (int)((next + k + 1) % cand.size());
+        LOG_INFO("[Kira] WLAN %s nicht erreichbar, probiere %s", config.network.wifi_ssid, n.ssid.c_str());
+        strncpy(config.network.wifi_ssid, n.ssid.c_str(), sizeof(config.network.wifi_ssid) - 1);
+        config.network.wifi_ssid[sizeof(config.network.wifi_ssid) - 1] = 0;
+        strncpy(config.network.wifi_psk, n.psk.c_str(), sizeof(config.network.wifi_psk) - 1);
+        config.network.wifi_psk[sizeof(config.network.wifi_psk) - 1] = 0;
+        switched = true;
+        needReconnect = true;
+        if (wifiReconnect)
+            wifiReconnect->setIntervalFromNow(0);
+        break;
     }
 #endif
 }

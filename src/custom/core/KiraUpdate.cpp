@@ -136,7 +136,7 @@ void updateAutoCheck()
     }
     if (!wifiUpSinceMs)
         wifiUpSinceMs = now;
-    bool firstDue = !lastCheckMs && now - wifiUpSinceMs > 60 * 1000UL;
+    bool firstDue = !lastCheckMs && now - wifiUpSinceMs > 10 * 1000UL; // nach dem Einschalten: einmal, sobald WLAN steht
     bool againDue = lastCheckMs && now - lastCheckMs > 12 * 3600 * 1000UL;
     if (firstDue || againDue) {
         diagCrumb("Update-Pruefung");

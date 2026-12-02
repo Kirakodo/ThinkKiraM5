@@ -341,8 +341,16 @@ int32_t Shell::runOnce()
     static ThinkKira::UpdState lastUpd = ThinkKira::UpdState::IDLE;
     if (ThinkKira::updateInfo().state != lastUpd) {
         lastUpd = ThinkKira::updateInfo().state;
-        if (lastUpd == ThinkKira::UpdState::AVAILABLE)
-            toast("Update " + ThinkKira::updateInfo().latest + ": Menü → Update");
+        // Neue Version: einmal pro Version als Hinweis zeigen (stört kein offenes Menü und kein SOS, dann nur kurz)
+        static std::string shownFor;
+        if (lastUpd == ThinkKira::UpdState::AVAILABLE && shownFor != ThinkKira::updateInfo().latest) {
+            shownFor = ThinkKira::updateInfo().latest;
+            if (stack.empty() && sos == SOS_OFF)
+                showInfo("Update verfügbar", {"Version " + shownFor + " ist da.", "Installiert: " THINKKIRA_VERSION,
+                                               "Installieren:", "Einstellungen → Update"});
+            else
+                toast("Update " + shownFor + ": Menü → Update");
+        }
         if (!stack.empty() && stack.back().title == "Update")
             showUpdateMenu(); // Menü mit neuem Stand zeigen
     }
