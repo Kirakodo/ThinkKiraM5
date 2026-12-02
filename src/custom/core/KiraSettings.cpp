@@ -40,6 +40,8 @@ static void parseLine(char *s)
     }
     else if (!strcmp(key, "replies"))
         setReplies(val);
+    else if (!strcmp(key, "wifiloc"))
+        current.wifiLoc = atoi(val) ? 1 : 0;
     else if (!strcmp(key, "gpsrest"))
         current.gpsRest = (uint8_t)(atoi(val) % 4);
     else if (!strcmp(key, "mapfollow"))
@@ -291,8 +293,8 @@ bool saveSettings()
     f.printf("sosurl1=%s\nsosurl2=%s\nsosurl3=%s\n", current.sosUrl1, current.sosUrl2, current.sosUrl3);
     f.printf("order=%s\nstart=%s\nreplies=%s\nkeys=%s\narrive=%u\n", current.order, current.start, current.replies, current.keys,
              (unsigned)current.arrive);
-    f.printf("mapfollow=%u\npagemig=%u\nsosmig=%u\ngpsrest=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig, (unsigned)current.sosMig,
-             (unsigned)current.gpsRest);
+    f.printf("mapfollow=%u\npagemig=%u\nsosmig=%u\ngpsrest=%u\nwifiloc=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig,
+             (unsigned)current.sosMig, (unsigned)current.gpsRest, (unsigned)current.wifiLoc);
     f.printf("live=%u\nliveevery=%u\nliveurl=%s\nlivename=%s\n", (unsigned)current.liveOn, (unsigned)current.liveEvery, current.liveUrl,
              current.liveName);
     f.close();

@@ -42,7 +42,16 @@ struct Job {
     std::string url, body;
     bool live;        // Ergebnis als Live-Status anzeigen
     bool get = false; // Live-Seite lesen (GET ?data=1) statt melden
+    bool geo = false; // WLAN-Ortung: Antwort {"location":{"lat":…,"lng":…},"accuracy":…}
 };
+
+// WLAN-Ortung (ab 0.8.14, Einstellung wifiloc, Standard aus): ohne GPS-Fix seit 5 min und mit WLAN alle 10 min die
+// WLANs in der Nähe (BSSID + Stärke) an beacondb.net schicken (frei, ohne Schlüssel) und die Antwort als Position nehmen.
+static const char *GEO_URL = "https://api.beacondb.net/v1/geolocate";
+static volatile bool geoBusy = false, geoNew = false;
+static double geoLat = 0, geoLon = 0;
+static float geoAcc = 0;
+static std::string geoStatus = "aus";
 #if HAS_WIFI
 static QueueHandle_t jobs = nullptr;
 #endif
@@ -118,8 +127,6 @@ struct DevParser {
             cur.lon = (int32_t)lround(atof(v.c_str()) * 1e7);
         else if (key == "sos")
             cur.sos = v == "true";
-        else if (key == "off")
-            cur.off = v == "true";
         else if (key == "recv" && !quoted)
             cur.recv = strtoul(v.c_str(), nullptr, 10);
     }
@@ -174,7 +181,7 @@ struct DevParser {
             val = false;
             if (c == '}' && depth == 2 && devKey.size() == 9 && devKey[0] == '!' && n < LIVE_DEV_MAX) {
                 cur.id = strtoul(devKey.c_str() + 1, nullptr, 16);
-                if (cur.id && cur.id != nodeDB->getNodeNum() && (cur.lat || cur.lon) && !cur.off) {
+                if (cur.id && cur.id != nodeDB->getNodeNum() && (cur.lat || cur.lon)) {
                     if (!cur.name[0])
                         strncpy(cur.name, devKey.c_str(), sizeof(cur.name) - 1);
                     out[n++] = cur;
@@ -283,6 +290,31 @@ static std::string postOne(const Job &job)
                 st = "Adresse ungültig";
             continue;
         }
+        if (job.geo && !head) {
+            char buf[512];
+            size_t n = 0;
+            t0 = millis();
+            while ((c->connected() || c->available()) && millis() - t0 < 10000 && n < sizeof(buf) - 1) {
+                int k = c->available() ? c->read((uint8_t *)buf + n, sizeof(buf) - 1 - n) : 0;
+                if (k <= 0) {
+                    vTaskDelay(pdMS_TO_TICKS(10));
+                    continue;
+                }
+                n += k;
+            }
+            buf[n] = 0;
+            c->stop();
+            const char *la = strstr(buf, "\"lat\""), *lo = strstr(buf, "\"lng\""), *ac = strstr(buf, "\"accuracy\"");
+            if (code == 200 && la && lo) {
+                geoLat = atof(strchr(la, ':') + 1);
+                geoLon = atof(strchr(lo, ':') + 1);
+                geoAcc = ac ? atof(strchr(ac, ':') + 1) : 0;
+                geoNew = true;
+                st = "gefunden";
+            } else
+                st = code == 404 ? "Ort unbekannt" : "Fehler HTTP " + std::to_string(code);
+            break;
+        }
         if (job.get && code == 200 && !head) {
             DevParser *p = new DevParser();
             uint8_t buf[256];
@@ -328,7 +360,10 @@ static void worker(void *)
             continue;
         std::string st = postOne(*job);
         LOG_INFO("[Kira] Webhook %s: %s", job->get ? "Live lesen" : job->live ? "Live" : "SOS", st.c_str());
-        if (job->get)
+        if (job->geo) {
+            geoStatus = st;
+            geoBusy = false;
+        } else if (job->get)
             watchBusy = false;
         else if (job->live) {
             status = st;
@@ -338,7 +373,7 @@ static void worker(void *)
     }
 }
 
-static bool enqueue(const char *url, const char *body, bool live, bool get = false)
+static bool enqueue(const char *url, const char *body, bool live, bool get = false, bool geo = false)
 {
     if (!jobs) {
         jobs = xQueueCreate(6, sizeof(Job *));
@@ -347,7 +382,7 @@ static bool enqueue(const char *url, const char *body, bool live, bool get = fal
             return false;
         }
     }
-    Job *job = new Job{url, body, live, get};
+    Job *job = new Job{url, body, live, get, geo};
     if (xQueueSend(jobs, &job, 0) != pdTRUE) {
         delete job;
         return false;
@@ -380,9 +415,99 @@ static void watchTick()
 }
 #endif
 
+#if HAS_WIFI
+static void geoTick()
+{
+    static uint32_t noFixSince = 0, lastTry = 0;
+    static bool scanning = false;
+    const uint32_t now = millis();
+    // Ergebnis übernehmen (nur wenn GPS noch immer keinen Fix hat)
+    if (geoNew) {
+        geoNew = false;
+        if (!(gpsStatus && gpsStatus->getHasLock()) && (geoLat || geoLon)) {
+            meshtastic_Position p = meshtastic_Position_init_default;
+            p.has_latitude_i = p.has_longitude_i = true;
+            p.latitude_i = (int32_t)lround(geoLat * 1e7);
+            p.longitude_i = (int32_t)lround(geoLon * 1e7);
+            p.time = getValidTime(RTCQualityDevice, true);
+            p.timestamp = p.time;
+            p.location_source = meshtastic_Position_LocSource_LOC_EXTERNAL;
+            nodeDB->updatePosition(nodeDB->getNodeNum(), p, RX_SRC_LOCAL);
+            nodeDB->setLocalPosition(p);
+            char b[40];
+            snprintf(b, sizeof(b), "Position per WLAN (±%u m)", (unsigned)geoAcc);
+            geoStatus = b;
+            LOG_INFO("[Kira] WLAN-Ortung: %.5f, %.5f (±%.0f m)", geoLat, geoLon, geoAcc);
+        }
+    }
+    if (!settings().wifiLoc) {
+        geoStatus = "aus";
+        noFixSince = 0;
+        return;
+    }
+    if (gpsStatus && gpsStatus->getHasLock()) {
+        noFixSince = 0;
+        geoStatus = "GPS hat Position";
+        return;
+    }
+    if (!noFixSince)
+        noFixSince = now | 1;
+    if (scanning) {
+        int n = WiFi.scanComplete();
+        if (n == WIFI_SCAN_RUNNING)
+            return;
+        scanning = false;
+        std::string b = "{\"considerIp\":false,\"wifiAccessPoints\":[";
+        int used = 0;
+        for (int i = 0; i < n && used < 15; i++) {
+            String ssid = WiFi.SSID(i);
+            if (ssid.endsWith("_nomap")) // Netze, die nicht geortet werden wollen
+                continue;
+            char e[64];
+            snprintf(e, sizeof(e), "%s{\"macAddress\":\"%s\",\"signalStrength\":%d}", used ? "," : "", WiFi.BSSIDstr(i).c_str(),
+                     (int)WiFi.RSSI(i));
+            b += e;
+            used++;
+        }
+        WiFi.scanDelete();
+        b += "]}";
+        if (used < 2) {
+            geoStatus = "zu wenige WLANs";
+            return;
+        }
+        geoBusy = true;
+        geoStatus = "frage an …";
+        if (!enqueue(GEO_URL, b.c_str(), false, false, true))
+            geoBusy = false;
+        return;
+    }
+    if (geoBusy || !config.network.wifi_enabled || WiFi.status() != WL_CONNECTED) {
+        if (!geoBusy)
+            geoStatus = "wartet auf WLAN";
+        return;
+    }
+    if (now - noFixSince < 5 * 60 * 1000UL) {
+        geoStatus = "wartet auf GPS";
+        return;
+    }
+    if (lastTry && now - lastTry < 10 * 60 * 1000UL)
+        return;
+    lastTry = now;
+    scanning = WiFi.scanNetworks(true, false, false, 120) == WIFI_SCAN_RUNNING;
+    if (!scanning)
+        geoStatus = "WLAN-Suche fehlgeschlagen";
+}
+#endif
+
+std::string wifiLocStatus()
+{
+    return geoStatus;
+}
+
 void liveTick()
 {
 #if HAS_WIFI
+    geoTick();
     watchTick();
     if (!liveActive() || busy)
         return;
@@ -444,18 +569,6 @@ void sosWebhooks(const char *text, bool active)
 #endif
 }
 
-// Live aus (Menü, Konfigurator, Ausschalten): einmal "off":true senden, die Live-Seite blendet das Gerät dann aus,
-// bis es wieder sendet. Nach Neustart oder leerem Akku geht das nicht: dann bleibt es bis zur Frist von live.php.
-void liveOff()
-{
-#if HAS_WIFI
-    const Settings &s = settings();
-    if (s.liveUrl[0] && config.network.wifi_enabled && WiFi.status() == WL_CONNECTED &&
-        (localPosition.latitude_i || localPosition.longitude_i))
-        enqueue(s.liveUrl, positionJson(",\"off\":true").c_str(), false);
-#endif
-}
-
 void liveSos(bool on)
 {
     Settings &s = settings();
@@ -470,7 +583,7 @@ void liveSos(bool on)
         // Ende des SOS sofort an die Live-Seite melden, auch wenn Live danach wieder aus ist
         if (s.liveUrl[0] && config.network.wifi_enabled && WiFi.status() == WL_CONNECTED &&
             (localPosition.latitude_i || localPosition.longitude_i))
-            enqueue(s.liveUrl, positionJson(liveBefore == 0 ? ",\"off\":true" : nullptr).c_str(), false);
+            enqueue(s.liveUrl, positionJson(nullptr).c_str(), false);
 #endif
         if (liveBefore >= 0)
             s.liveOn = (uint8_t)liveBefore;

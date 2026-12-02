@@ -157,6 +157,11 @@ class FakePort {
         this.send(kiraPacket(`E|${this.prof}|87|0|${this.gpsRest ?? 1}`));
         return;
       }
+      if (f[0] === "wifiloc") {
+        if (f[1] !== undefined) this.wifiLoc = +f[1];
+        this.send(kiraPacket(`WL|${this.wifiLoc ?? 0}|${this.wifiLoc ? "wartet auf GPS" : "aus"}`));
+        return;
+      }
       if (f[0] === "gpsrest") {
         this.gpsRest = +f[1];
         this.send(kiraPacket(`E|${this.prof ?? 3}|87|0|${this.gpsRest}`));

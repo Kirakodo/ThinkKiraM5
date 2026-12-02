@@ -95,6 +95,8 @@ async function connect(kind, port = null) {
     state.sosX = null;
     state.sosXDraft = null;
     state.live = null;
+  state.wifiLoc = null;
+    state.wifiLoc = null;
     state.alarms = null;
     state.alarmsDraft = null;
     state.boot = null;
@@ -501,6 +503,12 @@ function onKiraPacket(p) {
     state.diag.lastKira = text.slice(0, 30);
   }
   const [kind, a, b, ...rest] = text.split("|");
+  if (kind === "WL") {
+    // WLAN-Ortung: WL|an|status
+    state.wifiLoc = { on: a === "1", status: b ?? "" };
+    renderSoon();
+    return;
+  }
   if (kind === "lv") {
     // Live-Standort: lv|an|sekunden|status|name|url
     state.live = { on: a === "1", every: +b, status: rest[0] ?? "", name: rest[1] ?? "", url: rest.slice(2).join("|") };
@@ -568,6 +576,7 @@ function onKiraPacket(p) {
     state.kira = { mode: a, version: b };
     if (versionAtLeastK("0.7.2") && !state.bootLog) kiraSend("bl");
     if (versionAtLeastK("0.8.6") && !state.live) kiraSend("live");
+    if (versionAtLeastK("0.8.14") && !state.wifiLoc) kiraSend("wifiloc");
     renderSoon();
     return;
   }
@@ -1133,6 +1142,23 @@ function liveBox() {
   );
 }
 
+// WLAN-Ortung (ab 0.8.14): ohne GPS-Fix Position aus WLANs in der Nähe (beacondb.net)
+function wifiLocBox() {
+  const w = state.wifiLoc;
+  if (!w) return group("WLAN-Ortung", hint(state.kira ? "Braucht ThinkKira 0.8.14 oder neuer." : "Gerät verbinden."));
+  const on = el("input", { type: "checkbox", class: "form-check-input", id: "tk-wifiloc" });
+  on.checked = w.on;
+  on.addEventListener("change", async () => {
+    if (await kiraSend("wifiloc|" + (on.checked ? 1 : 0))) toast("Gespeichert.");
+  });
+  return group(
+    "WLAN-Ortung",
+    hint("Hat das GPS 5 Minuten keine Position und ist das Gerät mit WLAN verbunden, bestimmt es die Position aus den WLANs in der Nähe (höchstens alle 10 Minuten, Genauigkeit etwa 20–200 m). Dafür gehen die Kennungen (MAC-Adressen) der WLANs in der Nähe an beacondb.net. Standard: aus."),
+    el("div", { class: "form-check form-switch mb-2" }, on, el("label", { class: "form-check-label", for: "tk-wifiloc" }, "Position über WLAN, wenn GPS fehlt")),
+    el("div", { class: "small text-muted mb-2" }, "Status: " + (w.status || "–")),
+  );
+}
+
 function sosBox() {
   const s = state.sos;
   if (!s) return group("SOS", hint(state.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
@@ -1670,7 +1696,7 @@ function pageContent() {
   if (p === "nodes") return pageNodes();
   if (p === "channels") return pageChannels();
   if (p === "cfg:power") return el("div", {}, grid(kiraBoxes().energyBox), pageConfig("power"));
-  if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(navBox(), liveBox()));
+  if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(navBox(), liveBox(), wifiLocBox()));
   if (p.startsWith("cfg:")) return pageConfig(p.slice(4));
   if (p === "modules") return el("div", {}, grid(kiraBoxes().sensorBox), pageModules());
   if (p === "canned") return pageCanned();
