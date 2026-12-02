@@ -118,6 +118,8 @@ struct DevParser {
             cur.lon = (int32_t)lround(atof(v.c_str()) * 1e7);
         else if (key == "sos")
             cur.sos = v == "true";
+        else if (key == "off")
+            cur.off = v == "true";
         else if (key == "recv" && !quoted)
             cur.recv = strtoul(v.c_str(), nullptr, 10);
     }
@@ -172,7 +174,7 @@ struct DevParser {
             val = false;
             if (c == '}' && depth == 2 && devKey.size() == 9 && devKey[0] == '!' && n < LIVE_DEV_MAX) {
                 cur.id = strtoul(devKey.c_str() + 1, nullptr, 16);
-                if (cur.id && cur.id != nodeDB->getNodeNum() && (cur.lat || cur.lon)) {
+                if (cur.id && cur.id != nodeDB->getNodeNum() && (cur.lat || cur.lon) && !cur.off) {
                     if (!cur.name[0])
                         strncpy(cur.name, devKey.c_str(), sizeof(cur.name) - 1);
                     out[n++] = cur;
@@ -442,6 +444,18 @@ void sosWebhooks(const char *text, bool active)
 #endif
 }
 
+// Live aus (Menü, Konfigurator, Ausschalten): einmal "off":true senden, die Live-Seite blendet das Gerät dann aus,
+// bis es wieder sendet. Nach Neustart oder leerem Akku geht das nicht: dann bleibt es bis zur Frist von live.php.
+void liveOff()
+{
+#if HAS_WIFI
+    const Settings &s = settings();
+    if (s.liveUrl[0] && config.network.wifi_enabled && WiFi.status() == WL_CONNECTED &&
+        (localPosition.latitude_i || localPosition.longitude_i))
+        enqueue(s.liveUrl, positionJson(",\"off\":true").c_str(), false);
+#endif
+}
+
 void liveSos(bool on)
 {
     Settings &s = settings();
@@ -456,7 +470,7 @@ void liveSos(bool on)
         // Ende des SOS sofort an die Live-Seite melden, auch wenn Live danach wieder aus ist
         if (s.liveUrl[0] && config.network.wifi_enabled && WiFi.status() == WL_CONNECTED &&
             (localPosition.latitude_i || localPosition.longitude_i))
-            enqueue(s.liveUrl, positionJson(nullptr).c_str(), false);
+            enqueue(s.liveUrl, positionJson(liveBefore == 0 ? ",\"off\":true" : nullptr).c_str(), false);
 #endif
         if (liveBefore >= 0)
             s.liveOn = (uint8_t)liveBefore;

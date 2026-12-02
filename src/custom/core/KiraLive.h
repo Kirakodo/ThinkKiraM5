@@ -14,6 +14,7 @@ uint32_t liveIntervalMs();     // Sendeabstand
 std::string liveStatus();      // letzter Versuch, z. B. „gesendet 12:03“ oder „kein WLAN“
 std::string positionJson(const char *extra); // eigene Position als JSON; extra = weitere Felder, beginnend mit „,“
 void sosWebhooks(const char *text, bool active); // SOS an die eigenen Webhooks (bis zu 3, Einstellung sosurl1–3)
+void liveOff();                // Live wurde ausgeschaltet: Gerät auf der Live-Seite abmelden
 void liveSos(bool on);         // SOS an: Live an und "sos":true; aus: Ende melden, Live zurück in den alten Zustand
 
 // Andere Geräte auf derselben Live-Seite (das Gerät liest <liveurl>?data=1 selbst, per WLAN): für „Hinnavigieren“
@@ -22,6 +23,7 @@ struct LiveDev {
     char name[24] = {0};
     int32_t lat = 0, lon = 0; // 1e-7 Grad
     bool sos = false;
+    bool off = false;      // Gerät hat Live ausgeschaltet
     uint32_t recv = 0;     // Unix-Zeit der letzten Meldung (Server)
 };
 constexpr int LIVE_DEV_MAX = 8;

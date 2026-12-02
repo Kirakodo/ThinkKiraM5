@@ -284,7 +284,13 @@
     async function load() {
       try {
         const r = await fetch(url, { cache: "no-store" });
-        if (r.ok) { last = await r.json(); skew = Date.now() / 1000 - last.now; draw(); }
+        if (r.ok) {
+          last = await r.json();
+          // Gerät hat Live ausgeschaltet ("off":true): ausblenden, bis es wieder sendet
+          for (const id of Object.keys(last.devices || {})) if (last.devices[id].off === true) delete last.devices[id];
+          skew = Date.now() / 1000 - last.now;
+          draw();
+        }
       } catch (e) {}
     }
     load();
