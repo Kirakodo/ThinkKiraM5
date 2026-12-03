@@ -309,10 +309,13 @@ int32_t Shell::runOnce()
     if (sos != SOS_OFF)
         ThinkKira::gpsFastFor(10000); // Position so frisch wie möglich (GPS alle 2 s)
 
-    // Licht nach Tastendruck wieder aus
+    // Licht nach Tastendruck wieder aus; „immer an“ gilt nur, solange kein Bildschirmschoner läuft (Akku)
     ThinkKira::Settings &s = ThinkKira::settings();
-    if (s.light == LIGHT_ALWAYS && !lightOn)
+    const bool dark = saverOn || screenOff;
+    if (s.light == LIGHT_ALWAYS && !lightOn && !dark)
         setLight(true);
+    else if (s.light == LIGHT_ALWAYS && lightOn && dark)
+        setLight(false);
     else if (s.light != LIGHT_ALWAYS && lightOn && (s.light == LIGHT_OFF || (int32_t)(now - lightUntil) >= 0))
         setLight(false);
 
@@ -843,7 +846,7 @@ std::string Shell::actionLabel(const std::string &id)
     ThinkKira::Settings &s = ThinkKira::settings();
     bool mute = config.device.buzzer_mode == meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED;
     if (id == "light.toggle")
-        return s.light == LIGHT_ALWAYS ? "Licht: immer an" : "Licht: bei Taste";
+        return s.light == LIGHT_ALWAYS ? "Licht: an (aus im Schoner)" : "Licht: bei Taste";
     if (id == "light.cycle") {
         static const char *const L[] = {"Licht: aus", "Licht: bei Taste", "Licht: immer"};
         return L[s.light % 3];

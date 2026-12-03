@@ -193,6 +193,7 @@ static const char *const KIRA_EN[][2] = {
     {"Ins Mesh senden", "Send to mesh"},
     {"KB, Detailstufe", "KB, detail level"},
     {"Kommt mit Phase", "Comes with phase"},
+    {"Licht: an (aus im Schoner)", "Light: on (off in saver)"},
     {"Licht: immer an", "Light: always on"},
     {"Neustart in 2 s", "Restart in 2 s"},
     {"Nur Nachrichten", "Messages only"},

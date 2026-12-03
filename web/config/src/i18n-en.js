@@ -952,6 +952,7 @@ export default {
   "Knoten wählen …": "Choose node …",
   "Kommt mit Phase": "Comes with phase",
   "Licht: immer an": "Light: always on",
+  "Licht: an (aus im Schoner)": "Light: on (off in saver)",
   "Modus speichern": "Save mode",
   "Navigation zu …": "Navigate to …",
   "Navigieren zu …": "Navigate to …",
