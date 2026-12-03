@@ -1022,6 +1022,8 @@ var b = {
 	"Kommt mit Phase": "Comes with phase",
 	"Licht: immer an": "Light: always on",
 	"Beleuchtung ein/aus (ab 0.8.17)": "Lighting on/off (from 0.8.17)",
+	"WLAN an/aus (Neustart, ab 0.8.17)": "Wi-Fi on/off (restart, from 0.8.17)",
+	"WLAN an (Neustart)": "Wi-Fi on (restart)",
 	"Licht aus nach: Automatik / 1 / 2 / 5 / 10 min / nie (ab 0.8.17)": "Light off after: auto / 1 / 2 / 5 / 10 min / never (from 0.8.17)",
 	"Licht aus nach: Automatik": "Light off after: auto",
 	"Beleuchtung: an": "Lighting: on",

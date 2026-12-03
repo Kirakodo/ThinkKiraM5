@@ -917,6 +917,8 @@ std::string Shell::actionLabel(const std::string &id)
         return s.leds ? "LED-Hinweise: an" : "LED-Hinweise: aus";
     if (id == "radio.mode")
         return s.radioMode == RADIO_KIRA ? "Zu Meshtastic wechseln" : "Zu Kira-Funk wechseln";
+    if (id == "wifi.toggle")
+        return config.network.wifi_enabled ? "WLAN aus (Neustart)" : "WLAN an (Neustart)";
     if (id == "bt.toggle")
         return config.bluetooth.enabled ? "Bluetooth aus (Neustart)" : "Bluetooth an (Neustart)";
     if (id == "screen.off")
@@ -1201,7 +1203,7 @@ bool Shell::runAction(const std::string &id)
         std::vector<std::string> l;
 #if HAS_WIFI
         if (!config.network.wifi_enabled) {
-            l = {"WLAN ist aus.", "Einschalten im Konfigurator unter Einstellungen → WLAN."};
+            l = {"WLAN ist aus.", "Einschalten: Einstellungen → Verbindungen → WLAN an"};
         } else if (WiFi.status() == WL_CONNECTED) {
             l = {"Verbunden mit", std::string(config.network.wifi_ssid), "Adresse:", std::string(WiFi.localIP().toString().c_str()),
                  "Im Konfigurator: Per WLAN verbinden"};
@@ -1258,9 +1260,33 @@ bool Shell::runAction(const std::string &id)
     } else if (id == "bt.toggle") {
         bool bt = config.bluetooth.enabled;
         config.bluetooth.enabled = !bt;
+        std::vector<std::string> l = {bt ? "aus" : "an"};
+        if (!bt && config.network.wifi_enabled) { // Bluetooth und WLAN gehen nicht gleichzeitig
+            config.network.wifi_enabled = false;
+            l.push_back("WLAN aus");
+        }
         nodeDB->saveToDisk(SEGMENT_CONFIG);
-        showInfo("Bluetooth", {bt ? "aus" : "an", "Neustart …"});
+        l.push_back("Neustart …");
+        showInfo("Bluetooth", l);
         rebootAtMsec = millis() + 2000;
+    } else if (id == "wifi.toggle") {
+#if HAS_WIFI
+        const bool on = config.network.wifi_enabled;
+        if (!on && !*config.network.wifi_ssid && ThinkKira::wifiSaved().empty()) {
+            showInfo("WLAN", {"Kein WLAN eingerichtet.", "Im Konfigurator unter WLAN eintragen."});
+        } else {
+            config.network.wifi_enabled = !on;
+            nodeDB->saveToDisk(SEGMENT_CONFIG);
+            std::vector<std::string> l = {on ? "aus" : "an"};
+            if (!on && config.bluetooth.enabled)
+                l.push_back("Bluetooth ist dann aus");
+            l.push_back("Neustart …");
+            showInfo("WLAN", l);
+            rebootAtMsec = millis() + 2000;
+        }
+#else
+        showInfo("WLAN", {"Dieses Gerät hat kein WLAN."});
+#endif
     } else if (id == "sys.info") {
         SystemInfo i;
         collectSystemInfo(i);

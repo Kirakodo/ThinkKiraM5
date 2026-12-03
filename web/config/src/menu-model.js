@@ -44,6 +44,7 @@ export const ACTIONS = {
   "radio.stats": ["Funk-Statistik", "radio.stats"],
   pages: ["Seiten ein/aus", "pages"],
   "bt.toggle": ["Bluetooth an/aus", "Bluetooth aus (Neustart)"],
+  "wifi.toggle": ["WLAN an/aus (Neustart, ab 0.8.17)", "WLAN an (Neustart)"],
   wifi: ["WLAN & Web (Adresse anzeigen)", "wifi"],
   "sys.info": ["System-Info", "sys.info"],
   "display.refresh": ["Volles Auffrischen (Blinken): aus/selten/normal/oft", "Auffrischen: normal"],
@@ -132,6 +133,7 @@ Idisplay.clean|Bildschirm auffrischen
 E
 SVerbindungen
 Ibt.toggle|
+Iwifi.toggle|
 Iwifi|WLAN & Web
 E
 SSystem
@@ -149,7 +151,7 @@ E
 export const MENU_MAX_TEXT = 3000;
 
 // Ab welcher Firmware eine Aktion bekannt ist (ältere Geräte lehnen das ganze Menü sonst ab)
-export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6", "light.onoff": "0.8.17", "light.timeout": "0.8.17" };
+export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6", "light.onoff": "0.8.17", "light.timeout": "0.8.17", "wifi.toggle": "0.8.17" };
 const atLeast = (v, min) => {
   const a = String(v ?? "0").split(".").map(Number),
     b = min.split(".").map(Number);
