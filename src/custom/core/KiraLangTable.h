@@ -89,7 +89,7 @@ static const char *const KIRA_EN[][2] = {
     {"Zu Meshtastic wechseln", "Switch to Meshtastic"},
     {"Gehe los für Richtung", "Start walking for direction"},
     {"Uebernehme Aenderungen", "Applying changes"},
-    {"Verbrauch: nach 30 min", "Usage: after 30 min"},
+    {"Verbrauch: misst (1,25 h)", "Usage: measuring (1.25 h)"},
     {"Kompass (aus GPS-Kurs", "Compass (from GPS course"},
     {"Navigation fortsetzen", "Resume navigation"},
     {"Reichweitentest (Ping", "Range test (ping"},

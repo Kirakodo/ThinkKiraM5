@@ -2502,13 +2502,13 @@ void Shell::showProfileMenu()
     if (powerStatus && powerStatus->getHasBattery()) {
         snprintf(b, sizeof(b), "Akku %d %%%s", ThinkKira::batteryShown(), powerStatus->getIsCharging() ? ", lädt" : "");
         m.items.push_back({b, nullptr});
-        // Verbrauch seit dem Abstecken (ab 30 min) und grob geschätzte Restzeit
+        // Verbrauch (Messung ab 15 min nach Abstecken, Wert nach 1 h) und grob geschätzte Restzeit
         const int r = batteryRate10();
         if (r > 0) {
             snprintf(b, sizeof(b), "Verbrauch %d,%d %%/h, noch ~%d h", r / 10, r % 10, ThinkKira::batteryShown() * 10 / r);
             m.items.push_back({b, nullptr});
         } else if (!powerStatus->getHasUSB())
-            m.items.push_back({r == 0 ? "Verbrauch: noch kein Abfall" : "Verbrauch: nach 30 min", nullptr});
+            m.items.push_back({r == 0 ? "Verbrauch: noch kein Abfall" : "Verbrauch: misst (1,25 h)", nullptr});
     }
     for (uint8_t p : PROFILE_ORDER) {
         if (p == cur)

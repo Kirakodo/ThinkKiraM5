@@ -41,6 +41,12 @@ bool gpsFast()
         return true;
     return fastUntil && (int32_t)(fastUntil - millis()) > 0;
 }
+// Nur Track läuft (kein Ziel, Navigation/Kompass/Karte nicht offen): GPS alle 10 s reicht, dazwischen Standby (Akku)
+bool gpsTrackOnly()
+{
+    const bool shown = fastUntil && (int32_t)(fastUntil - millis()) > 0;
+    return kiraNav && kiraNav->tracking() && !shown && (kiraNav->target().kind == TARGET_NONE || kiraNav->paused());
+}
 
 static const char *WP_PATH = "/kira/wp.txt";
 static const char *TARGET_PATH = "/kira/target.txt";

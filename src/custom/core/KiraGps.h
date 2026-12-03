@@ -15,6 +15,8 @@ bool gpsSearching();                                 // GPS-Empfänger ist gerad
 uint32_t gpsNextSearchMs();                          // ms bis zur nächsten Suche (wenn er schläft)
 void gpsFastFor(uint32_t ms); // z. B. solange eine Seite mit Richtung/Tempo zu sehen ist
 bool gpsFast();
+bool gpsTrackOnly(); // nur Track aktiv: GPS_TRACK_MS statt GPS_FAST_MS
+constexpr uint32_t GPS_TRACK_MS = 10 * 1000;
 uint32_t gpsIntervalMs(uint32_t configuredMs); // GPS-Takt: schnell, Automatik-Profil oder eingestellt
 void noteActivity();                          // Tastendruck (für Automatik)
 } // namespace ThinkKira

@@ -152,24 +152,29 @@ int batteryPercent()
     return shown;
 }
 
-// Verbrauch seit dem Abstecken: Abstand zwischen erstem Wert ohne USB und jetzt. Erst nach 30 min, vorher zu ungenau.
 int batteryRate10()
 {
-    static uint32_t startMs = 0;
+    // Nach dem Abstecken fällt die Spannung erst schnell (Oberflächenladung): die ersten 15 min nicht mitzählen,
+    // Wert erst nach 1 h Messung (bis 0.8.16: sofort ab Abstecken, nach 30 min – zeigte deutlich zu viel)
+    static uint32_t unplugMs = 0, startMs = 0;
     static int startPct = -1;
     const int pct = batteryPercent();
     if (pct < 0 || !powerStatus || powerStatus->getHasUSB()) {
-        startMs = 0;
+        unplugMs = startMs = 0;
         startPct = -1;
         return -1;
     }
+    if (!unplugMs)
+        unplugMs = millis() | 1;
     if (startPct < 0) {
+        if (millis() - unplugMs < 15 * 60 * 1000UL)
+            return -1;
         startPct = pct;
         startMs = millis() | 1;
         return -1;
     }
     const uint32_t el = millis() - startMs;
-    if (el < 30 * 60 * 1000UL)
+    if (el < 60 * 60 * 1000UL)
         return -1;
     return (int)((uint64_t)std::max(0, startPct - pct) * 36000000ULL / el); // 0,1 % pro Stunde
 }
@@ -197,6 +202,10 @@ uint32_t gpsIntervalMs(uint32_t configuredMs)
 
 static uint32_t gpsIntervalBase(uint32_t configuredMs)
 {
+    if (gpsTrackOnly()) {
+        state = "Track: GPS alle 10 s";
+        return GPS_TRACK_MS;
+    }
     if (gpsFast()) {
         state = "Navigation/Kompass/Karte: GPS alle 2 s";
         return GPS_FAST_MS;
