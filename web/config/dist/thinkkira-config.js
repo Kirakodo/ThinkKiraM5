@@ -142,7 +142,8 @@ var e = {
 	"Zweittaste 3 s halten startet den Countdown (jede Taste bricht ab). Dann geht der Text mit deiner Position an alle im Kanal, wiederholt bis zum Abbruch.": "Holding the second button for 3 s starts the countdown (any button cancels). Then the text with your position goes to everyone in the channel, repeated until cancelled.",
 	"Das Gerät zeigt diese Tipps nach jedem Start nacheinander an, weiter mit einer Taste. Ohne Tipps startet es direkt. Die Meshtastic-Tipps sind entfernt.": "The device shows these tips one after another after every start, continue with a button. Without tips it starts directly. The Meshtastic tips are removed.",
 	"Optional: Gerät verbinden, um sein Design zu laden und Änderungen live zu sehen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web.": "Optional: connect a device to load its design and see changes live. For Wi-Fi, the address is shown on the device under Menu → Wi-Fi & Web.",
-	"Automatik passt GPS an Navigation, Kompass und Ruhe an. Dazu Wandern, Basis, Nur Nachrichten und Maximal sparen. Akku-Anzeige in der Statuszeile.": "Automatic adapts GPS to navigation, compass and rest. Plus Hiking, Basic, Messages only and Max saving. Battery indicator in the status bar.",
+	"Automatik passt GPS an Navigation, Kompass und Ruhe an. Dazu Wandern, Tour, Basis, Nur Nachrichten und Maximal sparen. Verbrauch in %/h am Gerät. Akku-Anzeige in der Statuszeile.": "Automatic adapts GPS to navigation, compass and rest. Plus Hiking, Tour, Basic, Messages only and Max saving. Usage in %/h on the device. Battery indicator in the status bar.",
+	"GPS alle 30 s, Bluetooth, WLAN und Licht aus. Für lange Touren mit Track: hält am längsten mit laufendem GPS. Verbinden danach nur noch per USB. Danach startet das Gerät neu.": "GPS every 30 s, Bluetooth, Wi-Fi and light off. For long tours with track: lasts longest with GPS running. Afterwards connect via USB only. The device then restarts.",
 	"ThinkKira im Gerät antwortet nicht. Bitte Gerät neu starten (Taste lang drücken oder USB kurz trennen), neu verbinden und 10 Sekunden warten.": "ThinkKira on the device does not answer. Please restart the device (long press or unplug USB briefly), reconnect and wait 10 seconds.",
 	"„Per WLAN verbinden“ drücken. Fragt der Browser nach Zugriff auf „Geräte im lokalen Netzwerk“: Zulassen. Das gilt dauerhaft für diese Seite.": "Press “Connect via Wi-Fi”. If the browser asks for access to “devices on your local network”: allow. This applies permanently for this page.",
 	"Sendet einen Ping an alle direkt erreichbaren ThinkKira-Geräte (ohne Weiterleitung). Jede Antwort zeigt, wie gut beide Seiten sich hören.": "Sends a ping to all directly reachable ThinkKira devices (no relaying). Each answer shows how well both sides hear each other.",
@@ -14943,7 +14944,8 @@ function Vg(e) {
 			profile: +i,
 			battery: +a,
 			charging: o[0] === "1",
-			gpsRest: o[1] === void 0 ? null : +o[1]
+			gpsRest: o[1] === void 0 ? null : +o[1],
+			rate: o[2] === void 0 ? -1 : +o[2]
 		}, q();
 		return;
 	}
@@ -15820,6 +15822,11 @@ function v_() {
 				"GPS alle 30 s, Position alle 15 min, Bluetooth an. Für unterwegs mit Navigation und Track."
 			],
 			[
+				5,
+				"Tour",
+				"GPS alle 30 s, Bluetooth, WLAN und Licht aus. Für lange Touren mit Track: hält am längsten mit laufendem GPS. Verbinden danach nur noch per USB. Danach startet das Gerät neu."
+			],
+			[
 				1,
 				"Basis",
 				"GPS alle 5 min, Position alle 30 min, Bluetooth an. Guter Alltag."
@@ -15834,13 +15841,13 @@ function v_() {
 				"Maximal sparen",
 				"GPS aus, Bluetooth und WLAN aus. Das Gerät schläft und wacht bei Nachrichten und Tastendruck auf. Danach geht keine Verbindung per Bluetooth oder WLAN mehr – zurück über USB oder am Gerät (System → Energiesparen)."
 			]
-		].filter(([e]) => e < 3 || c_("0.8.0")), t = U("select", {
+		].filter(([e]) => e < 3 || c_(e === 5 ? "0.8.16" : "0.8.0")), t = U("select", {
 			id: "tk-prof",
 			class: "form-select form-select-sm"
 		});
 		f.profile === 255 && t.append(U("option", { value: "255" }, "Eigene Einstellungen")), e.forEach(([e, n]) => t.append(U("option", { value: String(e) }, n))), t.value = String(f.profile);
 		let n = U("div", { class: "form-text mb-2" }), r = () => n.textContent = e.find(([e]) => e === +t.value)?.[2] ?? "GPS, Bluetooth und Schlafmodus wurden von Hand oder per App eingestellt.";
-		t.addEventListener("change", r), r(), ee = W("Energiesparen", f.battery >= 0 ? U("div", { class: "small mb-2" }, `Akku ${f.battery} %${f.charging ? " (lädt)" : ""}`) : null, U("div", { class: "mb-1" }, U("label", {
+		t.addEventListener("change", r), r(), ee = W("Energiesparen", f.battery >= 0 ? U("div", { class: "small mb-2" }, `Akku ${f.battery} %${f.charging ? " (lädt)" : ""}`) : null, f.rate > 0 ? U("div", { class: "small mb-2" }, `Verbrauch ${(f.rate / 10).toFixed(1).replace(".", ",")} %/h – noch ca. ${Math.round(f.battery * 10 / f.rate)} h`) : null, U("div", { class: "mb-1" }, U("label", {
 			class: "form-label small mb-1",
 			for: "tk-prof"
 		}, "Profil"), t), n, Y("Profil übernehmen", async () => {

@@ -539,7 +539,7 @@ function onKiraPacket(p) {
     return;
   }
   if (kind === "E") {
-    state.energy = { profile: +a, battery: +b, charging: rest[0] === "1", gpsRest: rest[1] === undefined ? null : +rest[1] };
+    state.energy = { profile: +a, battery: +b, charging: rest[0] === "1", gpsRest: rest[1] === undefined ? null : +rest[1], rate: rest[2] === undefined ? -1 : +rest[2] };
     renderSoon();
     return;
   }
@@ -1482,10 +1482,11 @@ function kiraBoxes() {
     const PROFILES = [
       [3, "Automatik (empfohlen)", "Passt den GPS-Takt selbst an: Navigation, Kompass, Karte oder Track alle 2 s, beim Bedienen alle 2 min, in Ruhe nach Einstellung unten, beim Laden alle 30 s, bei fast leerem Akku alle 30 min. Bluetooth bleibt an, kein Neustart."],
       [0, "Wandern", "GPS alle 30 s, Position alle 15 min, Bluetooth an. Für unterwegs mit Navigation und Track."],
+      [5, "Tour", "GPS alle 30 s, Bluetooth, WLAN und Licht aus. Für lange Touren mit Track: hält am längsten mit laufendem GPS. Verbinden danach nur noch per USB. Danach startet das Gerät neu."],
       [1, "Basis", "GPS alle 5 min, Position alle 30 min, Bluetooth an. Guter Alltag."],
       [4, "Nur Nachrichten", "GPS aus, Bluetooth an, Position nur stündlich. Für drinnen oder wenn kein Standort nötig ist."],
       [2, "Maximal sparen", "GPS aus, Bluetooth und WLAN aus. Das Gerät schläft und wacht bei Nachrichten und Tastendruck auf. Danach geht keine Verbindung per Bluetooth oder WLAN mehr – zurück über USB oder am Gerät (System → Energiesparen)."],
-    ].filter(([n]) => n < 3 || versionAtLeastK("0.8.0"));
+    ].filter(([n]) => n < 3 || (n === 5 ? versionAtLeastK("0.8.16") : versionAtLeastK("0.8.0")));
     const psel = el("select", { id: "tk-prof", class: "form-select form-select-sm" });
     if (en.profile === 255) psel.append(el("option", { value: "255" }, "Eigene Einstellungen"));
     PROFILES.forEach(([n, name]) => psel.append(el("option", { value: String(n) }, name)));
@@ -1497,6 +1498,7 @@ function kiraBoxes() {
     energyBox = group(
       "Energiesparen",
       en.battery >= 0 ? el("div", { class: "small mb-2" }, `Akku ${en.battery} %${en.charging ? " (lädt)" : ""}`) : null,
+      en.rate > 0 ? el("div", { class: "small mb-2" }, `Verbrauch ${(en.rate / 10).toFixed(1).replace(".", ",")} %/h – noch ca. ${Math.round((en.battery * 10) / en.rate)} h`) : null,
       el("div", { class: "mb-1" }, el("label", { class: "form-label small mb-1", for: "tk-prof" }, "Profil"), psel),
       info,
       btn(

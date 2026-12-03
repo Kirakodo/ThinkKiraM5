@@ -8,7 +8,7 @@
 namespace ThinkKira
 {
 // Nummern bleiben fest (gespeichert, Konfigurator); Anzeige-Reihenfolge siehe PROFILE_ORDER
-enum PowerProfile : uint8_t { PROF_HIKE = 0, PROF_BASIC = 1, PROF_SAVE = 2, PROF_AUTO = 3, PROF_MSG = 4, PROF_COUNT = 5, PROF_CUSTOM = 0xFF };
+enum PowerProfile : uint8_t { PROF_HIKE = 0, PROF_BASIC = 1, PROF_SAVE = 2, PROF_AUTO = 3, PROF_MSG = 4, PROF_TOUR = 5, PROF_COUNT = 6, PROF_CUSTOM = 0xFF };
 extern const uint8_t PROFILE_ORDER[PROF_COUNT];
 
 const char *profileName(uint8_t p);  // "Wandern", "Basis", "Maximal sparen", "Eigene Einstellungen"
@@ -19,6 +19,7 @@ void autoProfileDefault();           // einmalig: Automatik als Standard (nicht 
 uint32_t gpsRestMs(uint8_t r);      // Automatik: GPS-Takt in Ruhe je Einstellung gpsRest
 const char *gpsRestName(uint8_t r); // „alle 5 min“ …
 const char *autoState();             // Automatik: was gerade gilt, z. B. "Kompass/Navigation: GPS alle 2 s"
+int batteryRate10();                 // Verbrauch in 0,1 %/h seit dem Abstecken (ab 30 min), -1 = noch unbekannt
 int batteryPercent();                // Akku für die Anzeige: oben gestreckt, am USB nach Ladeende 100 %; -1 = kein Akku
 inline uint8_t batteryShown() { int p = batteryPercent(); return p < 0 ? 0 : (uint8_t)p; } // wie getBatteryChargePercent(), aber Anzeige-Wert
 } // namespace ThinkKira

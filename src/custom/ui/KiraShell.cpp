@@ -312,11 +312,12 @@ int32_t Shell::runOnce()
     // Licht nach Tastendruck wieder aus; „immer an“ gilt nur, solange kein Bildschirmschoner läuft (Akku)
     ThinkKira::Settings &s = ThinkKira::settings();
     const bool dark = saverOn || screenOff;
-    if (s.light == LIGHT_ALWAYS && !lightOn && !dark)
+    const ThinkKira::LightMode lm = lightMode();
+    if (lm == LIGHT_ALWAYS && !lightOn && !dark)
         setLight(true);
-    else if (s.light == LIGHT_ALWAYS && lightOn && dark)
+    else if (lm == LIGHT_ALWAYS && lightOn && dark)
         setLight(false);
-    else if (s.light != LIGHT_ALWAYS && lightOn && (s.light == LIGHT_OFF || (int32_t)(now - lightUntil) >= 0))
+    else if (lm != LIGHT_ALWAYS && lightOn && (lm == LIGHT_OFF || (int32_t)(now - lightUntil) >= 0))
         setLight(false);
 
     // Updates: Ergebnis des letzten Updates einmal melden, regelmäßig nach neuer Version sehen
@@ -617,10 +618,16 @@ void Shell::setLight(bool on)
         backlight(on);
 }
 
+// Profil Tour: „immer an“ gilt dort als „bei Taste“ (Akku), die Einstellung selbst bleibt
+ThinkKira::LightMode Shell::lightMode() const
+{
+    const ThinkKira::LightMode l = ThinkKira::settings().light;
+    return l == LIGHT_ALWAYS && ThinkKira::settings().profile == ThinkKira::PROF_TOUR ? LIGHT_ON_KEY : l;
+}
+
 void Shell::lightActivity()
 {
-    ThinkKira::Settings &s = ThinkKira::settings();
-    if (s.light == LIGHT_ON_KEY) {
+    if (lightMode() == LIGHT_ON_KEY) {
         lightUntil = millis() + LIGHT_MS;
         if (!lightOn)
             setLight(true);
@@ -2482,6 +2489,13 @@ void Shell::showProfileMenu()
     if (powerStatus && powerStatus->getHasBattery()) {
         snprintf(b, sizeof(b), "Akku %d %%%s", ThinkKira::batteryShown(), powerStatus->getIsCharging() ? ", lädt" : "");
         m.items.push_back({b, nullptr});
+        // Verbrauch seit dem Abstecken (ab 30 min) und grob geschätzte Restzeit
+        const int r = batteryRate10();
+        if (r > 0) {
+            snprintf(b, sizeof(b), "Verbrauch %d,%d %%/h, noch ~%d h", r / 10, r % 10, ThinkKira::batteryShown() * 10 / r);
+            m.items.push_back({b, nullptr});
+        } else if (!powerStatus->getHasUSB())
+            m.items.push_back({r == 0 ? "Verbrauch: noch kein Abfall" : "Verbrauch: nach 30 min", nullptr});
     }
     for (uint8_t p : PROFILE_ORDER) {
         if (p == cur)

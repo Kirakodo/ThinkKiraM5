@@ -340,7 +340,7 @@ void KiraModule::handleLocal(char *cmd)
         saverImageRemove();
         sendSaver();
     }
-    // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen, ab 0.8.0: 3 Automatik, 4 Nur Nachrichten); startet bei Bedarf neu
+    // prof|n: Energiesparprofil (0 Wandern, 1 Basis, 2 Maximal sparen, ab 0.8.0: 3 Automatik, 4 Nur Nachrichten, ab 0.8.16: 5 Tour); startet bei Bedarf neu
     // wifiloc / wifiloc|0|1: WLAN-Ortung ohne GPS (ab 0.8.14) → WL|an|status
     else if (!strcmp(cmd, "wifiloc") || !strncmp(cmd, "wifiloc|", 8)) {
         if (cmd[7] == '|') {
@@ -751,9 +751,9 @@ void KiraModule::sendMode()
     sendAlarms();
     sendSaver();
     // Energie: E|profil (255 = eigene)|akku %|lädt
-    // ab 0.8.13: |GPS in Ruhe (0 2 min, 1 5 min, 2 15 min, 3 immer an)
-    snprintf(out, sizeof(out), "E|%u|%d|%d|%u", (unsigned)currentProfile(), powerStatus ? ThinkKira::batteryShown() : -1,
-             powerStatus && powerStatus->getIsCharging() ? 1 : 0, (unsigned)(settings().gpsRest % 4));
+    // ab 0.8.13: |GPS in Ruhe (0 2 min, 1 5 min, 2 15 min, 3 immer an); ab 0.8.16: |Verbrauch 0,1 %/h (-1 unbekannt)
+    snprintf(out, sizeof(out), "E|%u|%d|%d|%u|%d", (unsigned)currentProfile(), powerStatus ? ThinkKira::batteryShown() : -1,
+             powerStatus && powerStatus->getIsCharging() ? 1 : 0, (unsigned)(settings().gpsRest % 4), ThinkKira::batteryRate10());
     reply(out);
     // Laufzeit und Grund des letzten Neustarts: B|grund|sekunden|freier Speicher (KB)
 #ifdef ARCH_ESP32

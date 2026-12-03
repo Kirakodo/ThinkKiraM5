@@ -9,6 +9,7 @@
 
 #include "concurrency/OSThread.h"
 #include "custom/core/KiraMenu.h"
+#include "custom/core/KiraSettings.h"
 #include "graphics/niche/InkHUD/Applet.h"
 #include <functional>
 #include <initializer_list>
@@ -106,6 +107,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     // Aktionen
     void setLight(bool on);
     void lightActivity();
+    ThinkKira::LightMode lightMode() const;
     void startSos();
     void stopSos();
     void sendSos();

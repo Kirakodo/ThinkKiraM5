@@ -32,9 +32,12 @@ static const ProfileDef PROFILES[PROF_COUNT] = {
      meshtastic_Config_PositionConfig_GpsMode_ENABLED, 900, 1800, true, false},
     {"Nur Nachrichten", "GPS aus, Bluetooth an, Position nur stündlich. Nachrichten wie gewohnt",
      meshtastic_Config_PositionConfig_GpsMode_DISABLED, 0, 3600, true, false},
+    // Tour (ab 0.8.16): lange unterwegs mit Track. GPS bleibt an, alles andere aus; Licht nur bei Taste
+    {"Tour", "GPS alle 30 s, Bluetooth, WLAN und Licht aus. Für lange Touren mit Track",
+     meshtastic_Config_PositionConfig_GpsMode_ENABLED, 30, 900, false, false},
 };
 
-const uint8_t PROFILE_ORDER[PROF_COUNT] = {PROF_AUTO, PROF_HIKE, PROF_BASIC, PROF_MSG, PROF_SAVE};
+const uint8_t PROFILE_ORDER[PROF_COUNT] = {PROF_AUTO, PROF_HIKE, PROF_TOUR, PROF_BASIC, PROF_MSG, PROF_SAVE};
 
 const char *profileName(uint8_t p)
 {
@@ -64,8 +67,9 @@ bool applyProfile(uint8_t p)
     if (p >= PROF_COUNT)
         return false;
     const ProfileDef &d = PROFILES[p];
+    const bool noWifi = d.sleep || p == PROF_TOUR; // Tour: WLAN aus (kostet sonst dauerhaft Strom)
     bool reboot = config.bluetooth.enabled != d.bluetooth || config.power.is_power_saving != d.sleep ||
-                  (d.sleep && config.network.wifi_enabled);
+                  (noWifi && config.network.wifi_enabled);
     config.position.gps_mode = d.gps;
     if (d.gpsEvery)
         config.position.gps_update_interval = d.gpsEvery;
@@ -73,7 +77,7 @@ bool applyProfile(uint8_t p)
     config.position.position_broadcast_smart_enabled = true;
     config.bluetooth.enabled = d.bluetooth;
     config.power.is_power_saving = d.sleep;
-    if (d.sleep)
+    if (noWifi)
         config.network.wifi_enabled = false; // mit WLAN schläft das Gerät nie
     nodeDB->saveToDisk(SEGMENT_CONFIG);
     settings().profile = p;
@@ -146,6 +150,28 @@ int batteryPercent()
     } else if (pct >= shown)
         stepMs = millis() | 1; // Zeitfenster erst ab dem ersten niedrigeren Wert zählen
     return shown;
+}
+
+// Verbrauch seit dem Abstecken: Abstand zwischen erstem Wert ohne USB und jetzt. Erst nach 30 min, vorher zu ungenau.
+int batteryRate10()
+{
+    static uint32_t startMs = 0;
+    static int startPct = -1;
+    const int pct = batteryPercent();
+    if (pct < 0 || !powerStatus || powerStatus->getHasUSB()) {
+        startMs = 0;
+        startPct = -1;
+        return -1;
+    }
+    if (startPct < 0) {
+        startPct = pct;
+        startMs = millis() | 1;
+        return -1;
+    }
+    const uint32_t el = millis() - startMs;
+    if (el < 30 * 60 * 1000UL)
+        return -1;
+    return (int)((uint64_t)std::max(0, startPct - pct) * 36000000ULL / el); // 0,1 % pro Stunde
 }
 
 static uint32_t gpsIntervalBase(uint32_t configuredMs);
