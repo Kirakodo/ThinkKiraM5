@@ -83,6 +83,7 @@ void setCPUFast(bool on)
 {
 #if defined(ARCH_ESP32) && HAS_WIFI && !HAS_TFT && !defined(T_LORA_PAGER) && !defined(T_DECK)
 
+#ifndef THINKKIRA // ThinkKira (ESP32-S3, nur WLAN-Client): 80 MHz reichen, 240 MHz kosten dauerhaft ~20 mA mehr
     if (isWifiAvailable()) {
         /*
          *
@@ -99,6 +100,7 @@ void setCPUFast(bool on)
 #endif
         return;
     }
+#endif
 
 // The Heltec LORA32 V1 runs at 26 MHz base frequency and doesn't react well to switching to 80 MHz...
 #if !defined(ARDUINO_HELTEC_WIFI_LORA_32) && !defined(CONFIG_IDF_TARGET_ESP32C3)

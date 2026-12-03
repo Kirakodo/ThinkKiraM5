@@ -106,7 +106,7 @@ uint32_t GPSUpdateScheduling::msUntilNextSearch()
             failureSleepMs = failureRetryCapMs;
 #ifdef THINKKIRA
         // ThinkKira: höchstens 10 min Pause nach erfolgloser Suche; keine Pause, wenn die Position bald gebraucht wird
-        // (Navigation/Kompass/Karte/Track, Live-Standort, SOS, Bedienen). Sonst blieb GPS nach einer Suche drinnen
+        // (Navigation/Kompass/Karte/Track, SOS, Live-Standort ≤ 1 min). Sonst blieb GPS nach einer Suche drinnen
         // bis zu 30 min aus, auch beim Navigieren draußen.
         if (failureSleepMs > ThinkKira::GPS_RETRY_MAX_MS)
             failureSleepMs = ThinkKira::GPS_RETRY_MAX_MS;
@@ -151,8 +151,15 @@ bool GPSUpdateScheduling::isUpdateDue()
 bool GPSUpdateScheduling::searchedTooLong()
 {
     constexpr uint32_t oneMinuteMs = 60UL * 1000UL;
+#ifdef THINKKIRA
+    // ThinkKira: drinnen kostet Suchen Akku (~25 mA). Erste Suche höchstens 5 min, danach 2 min
+    constexpr uint32_t maxSearchClampMs = ThinkKira::GPS_SEARCH_MAX_MS;
+    constexpr uint32_t postFailureSearchMs = ThinkKira::GPS_SEARCH_RETRY_MS;
+    (void)oneMinuteMs;
+#else
     constexpr uint32_t maxSearchClampMs = 15UL * oneMinuteMs;   // Hard cap: 15 minutes is always too long
     constexpr uint32_t postFailureSearchMs = 5UL * oneMinuteMs; // Tighter dwell once we know the environment is hostile
+#endif
     uint32_t elapsed = elapsedSearchMs();
 
     // Anything over 15 minutes is too long, regardless of the broadcast interval.

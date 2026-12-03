@@ -410,10 +410,17 @@ bool initWifi()
             // before the handler is registered, causing onNetworkConnected() to never run.
             WiFi.onEvent(WiFiEvent);
             WiFi.setAutoReconnect(true);
+#ifdef THINKKIRA
+            // ThinkKira: Funk-Stromsparen an (Modem-Sleep, wacht zu jedem Beacon). Ohne dauerhaft ~80 mA mehr;
+            // Live, Update-Prüfung und Konfigurator per WLAN reagieren nur etwas träger.
+            WiFi.setSleep(true);
+            esp_wifi_set_ps(WIFI_PS_MIN_MODEM);
+#else
             WiFi.setSleep(false);
 
             // This is needed to improve performance.
             esp_wifi_set_ps(WIFI_PS_NONE); // Disable radio power saving
+#endif
 
             WiFi.onEvent(
                 [](WiFiEvent_t event, WiFiEventInfo_t info) {
