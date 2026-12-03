@@ -429,7 +429,7 @@ int32_t Shell::runOnce()
         return 1000;
     }
 
-    // Laufschrift der markierten Zeile: 3 s Anfang zeigen, dann gleichmäßig nach links durchlaufen (50 Pixel/s, so
+    // Laufschrift der markierten Zeile: 3 s Anfang zeigen, dann gleichmäßig nach links durchlaufen (150 Pixel/s, so
     // flüssig wie das E-Ink neu zeichnen kann), 2 s Ende zeigen, zurück an den Anfang; 3 Durchgänge
     if (isForeground() && !stack.empty() && !infoOpen && !screenOff && sos == SOS_OFF) {
         const Menu &m = stack.back();
@@ -442,10 +442,10 @@ int32_t Shell::runOnce()
         } else if (mqMax > 0 && mqRounds < 3) {
             needFast = true;
             const uint32_t t = now - mqStart;
-            const uint32_t runMs = (uint32_t)mqMax * 20; // 50 Pixel pro Sekunde
+            const uint32_t runMs = (uint32_t)mqMax * 20 / 3; // 150 Pixel pro Sekunde (bis 0.8.18: 50)
             int16_t off = 0;
             if (t >= 3000) {
-                off = (int16_t)std::min<uint32_t>((t - 3000) / 20, mqMax);
+                off = (int16_t)std::min<uint32_t>((t - 3000) * 3 / 20, mqMax);
                 if (t >= 3000 + runMs + 2000) { // Ende 2 s gezeigt: zurück an den Anfang
                     mqStart = now;
                     mqRounds++;
