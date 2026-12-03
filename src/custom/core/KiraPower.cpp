@@ -141,14 +141,26 @@ int batteryPercent()
     }
     if (full)
         pct = 100;
+    // Rohwert glätten (Mittel über ~2 min). Bis 0.8.16 setzte jeder Messwert über der Anzeige das 1-%-pro-Minute-
+    // Zeitfenster zurück: bei schwankender Spannung blieb die Anzeige hängen (z. B. 94 %, nach Neustart 81 %).
+    static float avg = -1;
+    static uint32_t lastMs = 0;
+    const uint32_t now = millis();
+    if (avg < 0 || usb) {
+        avg = pct;
+    } else {
+        const float dt = (float)std::min<uint32_t>(now - lastMs, 60000);
+        avg += (pct - avg) * dt / (120000.0f + dt);
+    }
+    lastMs = now;
+    const int target = (int)(avg + 0.5f);
     if (shown < 0 || usb) { // erster Wert oder am Ladekabel: direkt anzeigen
         shown = pct;
-        stepMs = millis() | 1;
-    } else if (pct < shown && Throttle::hasElapsed(stepMs, 60 * 1000)) {
-        shown--; // höchstens 1 % pro Minute (1200 mAh: das wären über 700 mA, mehr braucht das Gerät nie)
-        stepMs = millis() | 1;
-    } else if (pct >= shown)
-        stepMs = millis() | 1; // Zeitfenster erst ab dem ersten niedrigeren Wert zählen
+        stepMs = now | 1;
+    } else if (target < shown && Throttle::hasElapsed(stepMs, 20 * 1000)) {
+        shown--; // geglätteter Wert ist tiefer: höchstens 1 % je 20 s nachziehen, nie steigen (ohne USB)
+        stepMs = now | 1;
+    }
     return shown;
 }
 
