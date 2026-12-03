@@ -429,8 +429,8 @@ int32_t Shell::runOnce()
         return 1000;
     }
 
-    // Laufschrift der markierten Zeile: 3 s Anfang zeigen, dann in höchstens 2 großen Sprüngen (je 250 ms) bis zum
-    // Ende – schneller kann E-Ink nicht sinnvoll neu zeichnen –, 3 s Ende zeigen, zurück an den Anfang; 3 Durchgänge
+    // Laufschrift der markierten Zeile: 3 s Anfang zeigen, dann gleichmäßig nach links durchlaufen (50 Pixel/s, so
+    // flüssig wie das E-Ink neu zeichnen kann), 2 s Ende zeigen, zurück an den Anfang; 3 Durchgänge
     if (isForeground() && !stack.empty() && !infoOpen && !screenOff && sos == SOS_OFF) {
         const Menu &m = stack.back();
         const uint32_t key = (uint32_t)stack.size() * 100000u + (uint32_t)m.sel * 100u + (uint32_t)m.items.size();
@@ -442,19 +442,17 @@ int32_t Shell::runOnce()
         } else if (mqMax > 0 && mqRounds < 3) {
             needFast = true;
             const uint32_t t = now - mqStart;
-            const int16_t half = (int16_t)(width() / 2);
-            const int steps = (mqMax + half - 1) / half; // Sprünge von höchstens halber Breite
+            const uint32_t runMs = (uint32_t)mqMax * 20; // 50 Pixel pro Sekunde
             int16_t off = 0;
             if (t >= 3000) {
-                const uint32_t n = (t - 3000) / 250 + 1;
-                off = (int16_t)std::min<uint32_t>((uint32_t)mqMax * std::min<uint32_t>(n, steps) / steps, mqMax);
-                if (t >= 3000 + steps * 250 + 3000) { // Ende 3 s gezeigt: zurück an den Anfang
+                off = (int16_t)std::min<uint32_t>((t - 3000) / 20, mqMax);
+                if (t >= 3000 + runMs + 2000) { // Ende 2 s gezeigt: zurück an den Anfang
                     mqStart = now;
                     mqRounds++;
                     off = 0;
                 }
             }
-            if (off != mqOffset) {
+            if (off != mqOffset && (off == 0 || off == mqMax || off - mqOffset >= 4)) { // kleinste Schritte 4 Pixel
                 mqOffset = off;
                 redrawPassive();
             }
