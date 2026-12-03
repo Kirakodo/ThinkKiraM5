@@ -17,7 +17,7 @@ static const char *const ACTIONS[] = {
     "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.lang",   "live.toggle", "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
     "map.wphere", "map.gohere", "nav.route", "map.follow", "nav.pause", "nav.towp", "nav.tonode", "page.nav", "page.map",
-    "page.compass", "track.manage"};
+    "page.compass", "track.manage", "light.onoff"};
 
 const char *const DEFAULT_MENU = "P0\n"
                                  "Ipos.send|Position senden\n"
@@ -66,6 +66,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "P5\n"
                                  "Isys.update|\n"
                                  "Ipages|Seiten ein/aus\n"
+                                 "Ilight.onoff|\n"
                                  "Ilive.toggle|\n"
                                  "SFunk\n"
                                  "Iradio.mode|\n"
@@ -134,6 +135,9 @@ static const char *const OLD_DEFAULTS[] = {
     "5:sys.update,pages,S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,display.saver,display.saverstyle,"
     "display.saverlogo,display.refresh,display.clean,E,S,bt.toggle,wifi,E,S,power.profile,alarm.list,sensor.toggle,sys.info,"
     "sys.time,sys.lang,sys.reboot,sys.off,E",
+    "5:sys.update,pages,live.toggle,S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,display.saver,"
+    "display.saverstyle,display.saverlogo,display.refresh,display.clean,E,S,bt.toggle,wifi,E,S,power.profile,alarm.list,"
+    "sensor.toggle,sys.info,sys.time,sys.lang,sys.reboot,sys.off,E",
 };
 
 static std::string signature(const std::vector<MenuEntry> &list)

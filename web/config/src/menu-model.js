@@ -6,6 +6,7 @@ export const ACTIONS = {
   "pos.send": ["Position senden", "Position senden"],
   "light.toggle": ["Licht: immer an ↔ bei Taste", "Licht: bei Taste"],
   "light.cycle": ["Licht: aus / bei Taste / immer", "Licht: bei Taste"],
+  "light.onoff": ["Beleuchtung ein/aus (ab 0.8.17)", "Beleuchtung: an"],
   "sound.toggle": ["Töne an/aus", "Töne: an"],
   "leds.toggle": ["LED-Hinweise an/aus", "LED-Hinweise: an"],
   "screen.off": ["Bildschirm aus", "Bildschirm aus"],
@@ -110,6 +111,7 @@ E
 P5
 Isys.update|
 Ipages|Seiten ein/aus
+Ilight.onoff|
 Ilive.toggle|
 SFunk
 Iradio.mode|
@@ -145,7 +147,7 @@ E
 export const MENU_MAX_TEXT = 3000;
 
 // Ab welcher Firmware eine Aktion bekannt ist (ältere Geräte lehnen das ganze Menü sonst ab)
-export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6" };
+export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6", "light.onoff": "0.8.17" };
 const atLeast = (v, min) => {
   const a = String(v ?? "0").split(".").map(Number),
     b = min.split(".").map(Number);

@@ -854,6 +854,8 @@ std::string Shell::actionLabel(const std::string &id)
     bool mute = config.device.buzzer_mode == meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED;
     if (id == "light.toggle")
         return s.light == LIGHT_ALWAYS ? "Licht: an (aus im Schoner)" : "Licht: bei Taste";
+    if (id == "light.onoff")
+        return s.light == LIGHT_OFF ? "Beleuchtung: aus" : "Beleuchtung: an";
     if (id == "light.cycle") {
         static const char *const L[] = {"Licht: aus", "Licht: bei Taste", "Licht: immer"};
         return L[s.light % 3];
@@ -941,6 +943,17 @@ bool Shell::runAction(const std::string &id)
         s.light = (s.light == LIGHT_ALWAYS) ? LIGHT_ON_KEY : LIGHT_ALWAYS;
         saveSettings();
         setLight(s.light == LIGHT_ALWAYS);
+        return true;
+    } else if (id == "light.onoff") {
+        // aus ↔ wieder wie vorher (nach Neustart: immer an)
+        static LightMode before = LIGHT_ALWAYS;
+        if (s.light != LIGHT_OFF) {
+            before = s.light;
+            s.light = LIGHT_OFF;
+        } else
+            s.light = before;
+        saveSettings();
+        setLight(s.light == LIGHT_ALWAYS && !saverOn && !screenOff);
         return true;
     } else if (id == "light.cycle") {
         s.light = (LightMode)((s.light + 1) % 3);
