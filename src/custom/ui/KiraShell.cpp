@@ -429,7 +429,8 @@ int32_t Shell::runOnce()
         return 1000;
     }
 
-    // Laufschrift im Menü: 3 s stehen, dann in Schritten nach links, am Ende 2 s stehen, zurück; 3 Durchgänge
+    // Laufschrift der markierten Zeile: 3 s stehen, dann alle 500 ms ein Stück nach links, am Ende kurz stehen,
+    // zurück an den Anfang; 3 Durchgänge
     if (isForeground() && !stack.empty() && !infoOpen && !screenOff && sos == SOS_OFF) {
         const Menu &m = stack.back();
         const uint32_t key = (uint32_t)stack.size() * 100000u + (uint32_t)m.sel * 100u + (uint32_t)m.items.size();
@@ -443,8 +444,8 @@ int32_t Shell::runOnce()
             const uint32_t t = now - mqStart;
             int16_t off = 0;
             if (t >= 3000) {
-                off = (int16_t)std::min<uint32_t>((t - 3000) / 600 * 24, 2000);
-                if (off >= mqMax + 3 * 24) { // Ende erreicht und kurz gestanden: zurück an den Anfang
+                off = (int16_t)std::min<uint32_t>((t - 3000) / 500 * 32, 2000);
+                if (off >= mqMax + 4 * 32) { // Ende erreicht und kurz gestanden: zurück an den Anfang
                     mqStart = now;
                     mqRounds++;
                     off = 0;
@@ -2417,9 +2418,9 @@ void Shell::drawMenu(const Menu &m)
             fillRect(0, y, width(), rowH, BLACK);
             setTextColor(WHITE);
         }
-        // zu lang: Laufschrift (Versatz kommt aus runOnce)
+        // zu lang: nur die markierte Zeile läuft (Versatz kommt aus runOnce)
         const std::string text = parse(m.items[i].label);
-        const int16_t over = (int16_t)getTextWidth(text) - (width() - 12);
+        const int16_t over = i == m.sel ? (int16_t)getTextWidth(text) - (width() - 12) : 0;
         if (over > 0)
             mqMax = std::max(mqMax, over);
         printAt(6 - (over > 0 ? std::min(mqOffset, over) : 0), y + rowH / 2, text, LEFT, MIDDLE);

@@ -129,7 +129,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     std::vector<std::string> infoLines;
     std::string toastText;
     uint32_t toastUntil = 0;
-    // Laufschrift für zu lange Menüzeilen (ab 0.8.17): startet nach 3 s, läuft 3-mal
+    // Laufschrift für die markierte Menüzeile, wenn zu lang (ab 0.8.17): startet nach 3 s, Schritt alle 500 ms, 3 Durchgänge
     uint32_t mqStart = 0, mqKey = 0;
     int16_t mqOffset = 0, mqMax = 0;
     uint8_t mqRounds = 0;
