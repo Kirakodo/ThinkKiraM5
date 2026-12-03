@@ -311,13 +311,16 @@ int32_t Shell::runOnce()
 
     // Licht nach Tastendruck wieder aus; „immer an“ gilt nur, solange kein Bildschirmschoner läuft (Akku)
     ThinkKira::Settings &s = ThinkKira::settings();
+    // „Licht aus nach“ (ab 0.8.17): Automatik = wie bisher, sonst nach x min ohne Taste, „nie“ = bleibt an (auch im Schoner)
     const bool dark = saverOn || screenOff;
     const ThinkKira::LightMode lm = lightMode();
-    if (lm == LIGHT_ALWAYS && !lightOn && !dark)
-        setLight(true);
-    else if (lm == LIGHT_ALWAYS && lightOn && dark)
-        setLight(false);
-    else if (lm != LIGHT_ALWAYS && lightOn && (lm == LIGHT_OFF || (int32_t)(now - lightUntil) >= 0))
+    const uint32_t tmo = lightTimeoutMs(lm);
+    const bool never = tmo == UINT32_MAX;
+    if (lm == LIGHT_ALWAYS) {
+        const bool want = (never || !dark) && (never || tmo == 0 || now - lastKeyAt < tmo);
+        if (want != lightOn)
+            setLight(want);
+    } else if (lightOn && (lm == LIGHT_OFF || (!never && (int32_t)(now - lightUntil) >= 0)))
         setLight(false);
 
     // Updates: Ergebnis des letzten Updates einmal melden, regelmäßig nach neuer Version sehen
@@ -351,7 +354,7 @@ int32_t Shell::runOnce()
                 showInfo("Update verfügbar", {"Version " + shownFor + " ist da.", "Installiert: " THINKKIRA_VERSION,
                                                "Installieren:", "Einstellungen → Update"});
             else
-                toast("Update " + shownFor + ": Menü → Update");
+                toast("Update " + shownFor + " verfügbar");
         }
         if (!stack.empty() && stack.back().title == "Update")
             showUpdateMenu(); // Menü mit neuem Stand zeigen
@@ -425,6 +428,36 @@ int32_t Shell::runOnce()
         }
         return 1000;
     }
+
+    // Laufschrift im Menü: 3 s stehen, dann in Schritten nach links, am Ende 2 s stehen, zurück; 3 Durchgänge
+    if (isForeground() && !stack.empty() && !infoOpen && !screenOff && sos == SOS_OFF) {
+        const Menu &m = stack.back();
+        const uint32_t key = (uint32_t)stack.size() * 100000u + (uint32_t)m.sel * 100u + (uint32_t)m.items.size();
+        if (key != mqKey) {
+            mqKey = key;
+            mqStart = now;
+            mqRounds = 0;
+            mqOffset = 0;
+        } else if (mqMax > 0 && mqRounds < 3) {
+            needFast = true;
+            const uint32_t t = now - mqStart;
+            int16_t off = 0;
+            if (t >= 3000) {
+                off = (int16_t)std::min<uint32_t>((t - 3000) / 600 * 24, 2000);
+                if (off >= mqMax + 3 * 24) { // Ende erreicht und kurz gestanden: zurück an den Anfang
+                    mqStart = now;
+                    mqRounds++;
+                    off = 0;
+                }
+            }
+            off = std::min(off, mqMax);
+            if (off != mqOffset) {
+                mqOffset = off;
+                redrawPassive();
+            }
+        }
+    } else
+        mqKey = 0;
 
     // Inhalte aktualisieren (nur wenn sich etwas geändert hat; E-Ink schonen)
     if (s.uiRev != lastUiRev) {
@@ -607,7 +640,7 @@ void Shell::showInfo(const std::string &title, const std::vector<std::string> &l
 void Shell::toast(const std::string &text)
 {
     toastText = text;
-    toastUntil = millis() + 3000;
+    toastUntil = millis() + (text.size() > 24 ? 5000 : 3000); // längere Texte etwas länger zeigen
     redraw();
 }
 
@@ -625,13 +658,26 @@ ThinkKira::LightMode Shell::lightMode() const
     return l == LIGHT_ALWAYS && ThinkKira::settings().profile == ThinkKira::PROF_TOUR ? LIGHT_ON_KEY : l;
 }
 
+uint32_t Shell::lightTimeoutMs(ThinkKira::LightMode lm) const
+{
+    static const uint32_t MIN[] = {0, 1, 2, 5, 10};
+    const uint8_t o = ThinkKira::settings().lightOff;
+    if (o >= 5)
+        return UINT32_MAX; // nie
+    if (o == 0)
+        return lm == LIGHT_ON_KEY ? LIGHT_MS : 0; // Automatik: bei Taste 10 s, immer an bis zum Schoner
+    return MIN[o] * 60000UL;
+}
+
 void Shell::lightActivity()
 {
-    if (lightMode() == LIGHT_ON_KEY) {
-        lightUntil = millis() + LIGHT_MS;
+    const ThinkKira::LightMode lm = lightMode();
+    if (lm == LIGHT_ON_KEY) {
+        lightUntil = millis() + lightTimeoutMs(lm);
         if (!lightOn)
             setLight(true);
-    }
+    } else if (lm == LIGHT_ALWAYS && !lightOn)
+        setLight(true); // nach Ablauf von „Licht aus nach“: Taste schaltet wieder ein
 }
 
 // ---------------------------------------------------------------- SOS
@@ -854,6 +900,11 @@ std::string Shell::actionLabel(const std::string &id)
     bool mute = config.device.buzzer_mode == meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED;
     if (id == "light.toggle")
         return s.light == LIGHT_ALWAYS ? "Licht: an (aus im Schoner)" : "Licht: bei Taste";
+    if (id == "light.timeout") {
+        static const char *const T[] = {"Licht aus nach: Automatik", "Licht aus nach: 1 min", "Licht aus nach: 2 min",
+                                        "Licht aus nach: 5 min",     "Licht aus nach: 10 min", "Licht aus nach: nie"};
+        return T[s.lightOff % 6];
+    }
     if (id == "light.onoff")
         return s.light == LIGHT_OFF ? "Beleuchtung: aus" : "Beleuchtung: an";
     if (id == "light.cycle") {
@@ -943,6 +994,11 @@ bool Shell::runAction(const std::string &id)
         s.light = (s.light == LIGHT_ALWAYS) ? LIGHT_ON_KEY : LIGHT_ALWAYS;
         saveSettings();
         setLight(s.light == LIGHT_ALWAYS);
+        return true;
+    } else if (id == "light.timeout") {
+        s.lightOff = (s.lightOff + 1) % 6;
+        saveSettings();
+        lightActivity();
         return true;
     } else if (id == "light.onoff") {
         // aus ↔ wieder wie vorher (nach Neustart: immer an)
@@ -1767,11 +1823,21 @@ void Shell::onRender(bool)
         drawPageDots();
     }
     if (!toastText.empty()) {
+        // Kurzmeldung: zu lange Texte umbrechen (Kasten wächst nach oben)
         setFont(fontMedium);
-        const int16_t h = fontMedium.lineHeight() + 8, y = height() - h - 14;
-        fillRect(6, y, width() - 12, h, WHITE);
-        drawRect(6, y, width() - 12, h, BLACK);
-        printAt(width() / 2, y + h / 2, parse(toastText), CENTER, MIDDLE);
+        const std::string t = parse(toastText);
+        const uint16_t w = width() - 24;
+        if (getTextWidth(t) <= w) {
+            const int16_t h = fontMedium.lineHeight() + 8, y = height() - h - 14;
+            fillRect(6, y, width() - 12, h, WHITE);
+            drawRect(6, y, width() - 12, h, BLACK);
+            printAt(width() / 2, y + h / 2, t, CENTER, MIDDLE);
+        } else {
+            const int16_t h = (int16_t)getWrappedTextHeight(12, w, t) + 8, y = height() - h - 14;
+            fillRect(6, y, width() - 12, h, WHITE);
+            drawRect(6, y, width() - 12, h, BLACK);
+            printWrapped(12, y + 4, w, t);
+        }
     }
 }
 
@@ -2310,6 +2376,7 @@ void Shell::drawSettings()
 
 void Shell::drawMenu(const Menu &m)
 {
+    mqMax = 0;
     drawTopBar(m.title);
     setFont(fontMedium);
     const int16_t rowH = fontMedium.lineHeight() + 6;
@@ -2324,7 +2391,12 @@ void Shell::drawMenu(const Menu &m)
             fillRect(0, y, width(), rowH, BLACK);
             setTextColor(WHITE);
         }
-        printAt(6, y + rowH / 2, parse(m.items[i].label), LEFT, MIDDLE);
+        // zu lang: Laufschrift (Versatz kommt aus runOnce)
+        const std::string text = parse(m.items[i].label);
+        const int16_t over = (int16_t)getTextWidth(text) - (width() - 12);
+        if (over > 0)
+            mqMax = std::max(mqMax, over);
+        printAt(6 - (over > 0 ? std::min(mqOffset, over) : 0), y + rowH / 2, text, LEFT, MIDDLE);
         setTextColor(BLACK);
     }
     drawScrollHints(first > 0, first + visible < (int)m.items.size());
@@ -2505,7 +2577,9 @@ void Shell::showProfileMenu()
         // Verbrauch (Messung ab 15 min nach Abstecken, Wert nach 1 h) und grob geschätzte Restzeit
         const int r = batteryRate10();
         if (r > 0) {
-            snprintf(b, sizeof(b), "Verbrauch %d,%d %%/h, noch ~%d h", r / 10, r % 10, ThinkKira::batteryShown() * 10 / r);
+            snprintf(b, sizeof(b), "Verbrauch %d,%d %%/h", r / 10, r % 10);
+            m.items.push_back({b, nullptr});
+            snprintf(b, sizeof(b), "Reicht noch ~%d h", ThinkKira::batteryShown() * 10 / r);
             m.items.push_back({b, nullptr});
         } else if (!powerStatus->getHasUSB())
             m.items.push_back({r == 0 ? "Verbrauch: noch kein Abfall" : "Verbrauch: misst (1,25 h)", nullptr});

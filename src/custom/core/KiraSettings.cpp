@@ -42,6 +42,8 @@ static void parseLine(char *s)
         setReplies(val);
     else if (!strcmp(key, "wifiloc"))
         current.wifiLoc = atoi(val) ? 1 : 0;
+    else if (!strcmp(key, "lightoff"))
+        current.lightOff = (uint8_t)(atoi(val) % 6);
     else if (!strcmp(key, "gpsrest"))
         current.gpsRest = (uint8_t)(atoi(val) % 4);
     else if (!strcmp(key, "mapfollow"))
@@ -295,6 +297,7 @@ bool saveSettings()
              (unsigned)current.arrive);
     f.printf("mapfollow=%u\npagemig=%u\nsosmig=%u\ngpsrest=%u\nwifiloc=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig,
              (unsigned)current.sosMig, (unsigned)current.gpsRest, (unsigned)current.wifiLoc);
+    f.printf("lightoff=%u\n", (unsigned)current.lightOff);
     f.printf("live=%u\nliveevery=%u\nliveurl=%s\nlivename=%s\n", (unsigned)current.liveOn, (unsigned)current.liveEvery, current.liveUrl,
              current.liveName);
     f.close();

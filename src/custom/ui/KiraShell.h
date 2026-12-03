@@ -108,6 +108,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void setLight(bool on);
     void lightActivity();
     ThinkKira::LightMode lightMode() const;
+    uint32_t lightTimeoutMs(ThinkKira::LightMode lm) const; // 0 = bis Schoner, UINT32_MAX = nie
     void startSos();
     void stopSos();
     void sendSos();
@@ -128,6 +129,10 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     std::vector<std::string> infoLines;
     std::string toastText;
     uint32_t toastUntil = 0;
+    // Laufschrift für zu lange Menüzeilen (ab 0.8.17): startet nach 3 s, läuft 3-mal
+    uint32_t mqStart = 0, mqKey = 0;
+    int16_t mqOffset = 0, mqMax = 0;
+    uint8_t mqRounds = 0;
     bool screenOff = false;
     bool saverOn = false, forceFull = false;
     bool invertDraw = false; // Schoner dunkel: Farben beim Zeichnen tauschen
