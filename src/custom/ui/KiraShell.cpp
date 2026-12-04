@@ -489,8 +489,11 @@ int32_t Shell::runOnce()
             redrawPassive(); // eigener Punkt (bzw. bei „immer“ der Ausschnitt) hat sich bewegt
     }
 
-    // Richtung und Tempo brauchen häufige GPS-Positionen: solange so eine Seite zu sehen ist, GPS schnell
-    if (isForeground() && stack.empty() && !saverOn && !screenOff && (page == P_NAV || page == P_COMPASS || page == P_MAP))
+    // Richtung und Tempo brauchen häufige GPS-Positionen: solange so eine Seite zu sehen ist, GPS schnell – aber nur bis
+    // 5 min nach dem letzten Tastendruck (ohne Bildschirmschoner lief das GPS sonst dauerhaft alle 2 s; Navigation selbst
+    // hält GPS ohnehin schnell)
+    if (isForeground() && stack.empty() && !saverOn && !screenOff && (page == P_NAV || page == P_COMPASS || page == P_MAP) &&
+        now - lastKeyAt < 5 * 60 * 1000UL)
         ThinkKira::gpsFastFor(20000);
 
     if (isForeground() && stack.empty() && !infoOpen && !screenOff && sos == SOS_OFF) {
