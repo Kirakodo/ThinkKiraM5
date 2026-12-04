@@ -368,6 +368,7 @@ static const char *const KIRA_EN[][2] = {
     {"einmalig", "once"},
     {"immer an", "always on"},
     {"WLAN aus", "Wi-Fi off"},
+    {"Spannung", "Voltage"},
     {"Absturz", "Crash"},
     {"Adresse", "Address"},
     {"An alle", "To all"},

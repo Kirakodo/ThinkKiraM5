@@ -106,7 +106,7 @@ uint32_t GPSUpdateScheduling::msUntilNextSearch()
             failureSleepMs = failureRetryCapMs;
 #ifdef THINKKIRA
         // ThinkKira: höchstens 10 min Pause nach erfolgloser Suche; keine Pause, wenn die Position bald gebraucht wird
-        // (Navigation/Kompass/Karte/Track, SOS, Live-Standort ≤ 1 min). Sonst blieb GPS nach einer Suche drinnen
+        // (Navigation/Kompass/Karte, SOS). Sonst blieb GPS nach einer Suche drinnen
         // bis zu 30 min aus, auch beim Navigieren draußen.
         if (failureSleepMs > ThinkKira::GPS_RETRY_MAX_MS)
             failureSleepMs = ThinkKira::GPS_RETRY_MAX_MS;

@@ -2601,6 +2601,9 @@ void Shell::showProfileMenu()
     if (powerStatus && powerStatus->getHasBattery()) {
         snprintf(b, sizeof(b), "Akku %d %%%s", ThinkKira::batteryShown(), powerStatus->getIsCharging() ? ", lädt" : "");
         m.items.push_back({b, nullptr});
+        const int mv = powerStatus->getBatteryVoltageMv(); // Prozent kommen nur aus der Spannung: zur Kontrolle anzeigen
+        snprintf(b, sizeof(b), "Spannung %d,%02d V", mv / 1000, (mv % 1000) / 10);
+        m.items.push_back({b, nullptr});
         // Verbrauch (Messung ab 15 min nach Abstecken, Wert nach 1 h) und grob geschätzte Restzeit
         const int r = batteryRate10();
         if (r > 0) {

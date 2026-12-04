@@ -146,6 +146,30 @@ int batteryPercent()
     static float avg = -1;
     static uint32_t lastMs = 0;
     const uint32_t now = millis();
+    // Unter Last (GPS sucht, Funk sendet) sackt die Spannung kurz ab; im flachen Teil der Kennlinie sind das schnell
+    // 5–10 %. Darum zählt der höchste Wert der letzten 10 Minuten (obere Hüllkurve), nicht jeder Einzelwert.
+    static int8_t ring[10];
+    static uint8_t ringN = 0, ringPos = 0;
+    static int curMax = -1;
+    static uint32_t minuteMs = 0;
+    if (usb) {
+        ringN = 0;
+        curMax = -1;
+        minuteMs = now;
+    } else {
+        curMax = std::max(curMax, pct);
+        if (now - minuteMs >= 60000) {
+            minuteMs = now;
+            ring[ringPos] = (int8_t)curMax;
+            ringPos = (ringPos + 1) % 10;
+            ringN = std::min<uint8_t>(ringN + 1, 10);
+            curMax = pct;
+        }
+        int env = curMax;
+        for (int i = 0; i < ringN; i++)
+            env = std::max(env, (int)ring[i]);
+        pct = env;
+    }
     if (avg < 0 || usb) {
         avg = pct;
     } else {
