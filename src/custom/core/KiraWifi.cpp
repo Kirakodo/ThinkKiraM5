@@ -151,6 +151,16 @@ bool wifiSet(int i, const char *ssid, const char *psk, bool keepPsk)
     return true;
 }
 
+std::string wifiSavedBlob()
+{
+    if (!loaded)
+        load();
+    std::string t;
+    for (const Net &n : nets)
+        t += n.ssid + "\t" + n.psk + "\n";
+    return t;
+}
+
 bool wifiUseSaved()
 {
 #if HAS_WIFI

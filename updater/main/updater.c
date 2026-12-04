@@ -36,6 +36,7 @@ static void onWifi(void *arg, esp_event_base_t base, int32_t id, void *data)
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
         esp_wifi_connect();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
+        xEventGroupClearBits(events, GOT_IP); // bis 0.8.21 blieb das Bit stehen: nach einem Abbruch wurde nicht gewartet
         retries++;
         vTaskDelay(pdMS_TO_TICKS(1000));
         esp_wifi_connect();
@@ -90,6 +91,50 @@ static void blinkTask(void *arg)
         pcaWrite(0x01, ms > 0 && on ? 0x06 : 0x04);
         vTaskDelay(pdMS_TO_TICKS(ms > 0 ? ms : 500));
     }
+}
+
+// WLANs: das eingestellte zuerst, dann die gemerkten (NVS „alt“: ssid<TAB>psk je Zeile, ab 0.8.22).
+// Bricht das WLAN während des Updates weg, probiert der Updater das nächste.
+#define MAX_NETS 9
+static char netSsid[MAX_NETS][33], netPsk[MAX_NETS][65];
+static int netCount = 0, netCur = 0;
+
+static void addNet(const char *ssid, size_t ls, const char *psk, size_t lp)
+{
+    if (netCount >= MAX_NETS || !ls || ls > 32 || lp > 64)
+        return;
+    for (int i = 0; i < netCount; i++)
+        if (strlen(netSsid[i]) == ls && !memcmp(netSsid[i], ssid, ls))
+            return;
+    memcpy(netSsid[netCount], ssid, ls);
+    netSsid[netCount][ls] = 0;
+    memcpy(netPsk[netCount], psk, lp);
+    netPsk[netCount][lp] = 0;
+    netCount++;
+}
+
+static void useNet(int i)
+{
+    netCur = i;
+    wifi_config_t wc = {0};
+    memcpy(wc.sta.ssid, netSsid[i], strlen(netSsid[i]));
+    memcpy(wc.sta.password, netPsk[i], strlen(netPsk[i]));
+    ESP_LOGW(TAG, "WLAN: %s", netSsid[i]);
+    esp_wifi_disconnect();
+    esp_wifi_set_config(WIFI_IF_STA, &wc);
+    esp_wifi_connect();
+}
+
+// Wartet auf eine Verbindung; wechselt dabei alle 30 s zum nächsten WLAN. Eine Runde über alle WLANs.
+static bool waitWifi(void)
+{
+    for (int k = 0; k < netCount; k++) {
+        if (k)
+            useNet((netCur + 1) % netCount);
+        if (xEventGroupWaitBits(events, GOT_IP, pdFALSE, pdTRUE, pdMS_TO_TICKS(netCount > 1 ? 30000 : 45000)) & GOT_IP)
+            return true;
+    }
+    return false;
 }
 
 static void saveResult(const char *text)
@@ -254,6 +299,8 @@ static void work(void *arg)
     const esp_partition_t *app = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, NULL);
 
     char ssid[33] = {0}, psk[65] = {0}, url[200] = DEFAULT_URL;
+    static char alt[1024];
+    alt[0] = 0;
     nvs_handle_t h;
     size_t n;
     if (nvs_open("tkupd", NVS_READONLY, &h) == ESP_OK) {
@@ -264,6 +311,9 @@ static void work(void *arg)
         n = sizeof(url);
         if (nvs_get_str(h, "url", url, &n) != ESP_OK)
             strcpy(url, DEFAULT_URL);
+        n = sizeof(alt);
+        if (nvs_get_str(h, "alt", alt, &n) != ESP_OK)
+            alt[0] = 0;
         nvs_close(h);
     }
     esp_ota_mark_app_valid_cancel_rollback();
@@ -288,15 +338,23 @@ static void work(void *arg)
     esp_wifi_init(&wcfg);
     esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, onWifi, NULL);
     esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, onWifi, NULL);
-    wifi_config_t wc = {0};
-    memcpy(wc.sta.ssid, ssid, strlen(ssid));
-    memcpy(wc.sta.password, psk, strlen(psk));
+    addNet(ssid, strlen(ssid), psk, strlen(psk));
+    for (char *l = alt; *l;) {
+        char *nl = strchr(l, '\n'), *tab = strchr(l, '\t');
+        char *end = nl ? nl : l + strlen(l);
+        if (tab && tab < end)
+            addNet(l, tab - l, tab + 1, end - tab - 1);
+        l = nl ? nl + 1 : end;
+    }
     esp_wifi_set_mode(WIFI_MODE_STA);
+    wifi_config_t wc = {0};
+    memcpy(wc.sta.ssid, netSsid[0], strlen(netSsid[0]));
+    memcpy(wc.sta.password, netPsk[0], strlen(netPsk[0]));
     esp_wifi_set_config(WIFI_IF_STA, &wc);
     esp_wifi_start();
 
     for (int attempt = 1;; attempt++) {
-        if (!(xEventGroupWaitBits(events, GOT_IP, pdFALSE, pdTRUE, pdMS_TO_TICKS(45000)) & GOT_IP)) {
+        if (!waitWifi()) {
             backToApp(app, "WLAN nicht erreichbar");
             vTaskDelay(pdMS_TO_TICKS(30000)); // alte Firmware schon weg: weiter versuchen
             continue;

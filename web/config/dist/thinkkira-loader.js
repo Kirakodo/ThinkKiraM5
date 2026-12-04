@@ -70,6 +70,7 @@ function y() {
 }
 // src/i18n-en.js
 var b = {
+	" – Das Schreiben wurde unterbrochen. Kein Problem: USB wieder anstecken und einfach nochmal installieren.": " – Writing was interrupted. No problem: plug USB back in and simply install again.",
 	"Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe. Hier kannst du Namen und Passwörter ändern oder Netze vorab anlegen.": "Every Wi-Fi network the device has connected to is saved (up to 8). If the configured network is not found, it automatically connects to a saved one nearby. Here you can change names and passwords or add networks in advance.",
 	"Name (SSID)": "Name (SSID)",
 	"Passwort (leer = offenes WLAN)": "Password (empty = open network)",
@@ -13479,18 +13480,24 @@ async function i0(e) {
 	}
 }
 async function a0(e, t, n, r) {
-	r && ($("Gerät wird komplett gelöscht (ca. 20 s) …"), await e.eraseFlash()), $("Wird geschrieben …"), await e.writeFlash({
-		fileArray: [{
-			data: t,
-			address: n
-		}],
-		flashSize: "keep",
-		flashMode: "keep",
-		flashFreq: "keep",
-		eraseAll: !1,
-		compress: !0,
-		reportProgress: (e, t, n) => V1(Math.round(t / n * 100))
-	}), $("Neustart …"), await o0(e), V1(100, !0);
+	r && ($("Gerät wird komplett gelöscht (ca. 20 s) …"), await e.eraseFlash()), $("Wird geschrieben …");
+	try {
+		await e.writeFlash({
+			fileArray: [{
+				data: t,
+				address: n
+			}],
+			flashSize: "keep",
+			flashMode: "keep",
+			flashFreq: "keep",
+			eraseAll: !1,
+			compress: !0,
+			reportProgress: (e, t, n) => V1(Math.round(t / n * 100))
+		});
+	} catch (e) {
+		throw nl(rl(e) + " – Das Schreiben wurde unterbrochen. Kein Problem: USB wieder anstecken und einfach nochmal installieren.");
+	}
+	$("Neustart …"), await o0(e), V1(100, !0);
 }
 async function o0(e) {
 	try {

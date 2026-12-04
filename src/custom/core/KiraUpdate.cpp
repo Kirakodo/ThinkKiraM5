@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "KiraDiag.h"
+#include "KiraPower.h"
 #include "KiraUpdate.h"
+#include "KiraWifi.h"
+#include "PowerStatus.h"
 #include "NodeDB.h"
 #include "configuration.h"
 #include "custom/features.h"
@@ -153,6 +156,16 @@ bool updateInstall(std::string &error)
         error = "WLAN ist nicht eingerichtet";
         return false;
     }
+    if (WiFi.status() != WL_CONNECTED) {
+        error = "WLAN ist nicht verbunden";
+        return false;
+    }
+    // Während des Downloads ist die alte Firmware schon überschrieben: Akku darf nicht leer werden
+    int bat = batteryPercent();
+    if (bat >= 0 && bat < 30 && !(powerStatus && powerStatus->getHasUSB())) {
+        error = "Akku unter 30 %. Erst laden oder USB anstecken";
+        return false;
+    }
     const esp_partition_t *upd = esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_1, nullptr);
     esp_app_desc_t d;
     // PlatformIO setzt als Projektname den Ordner „updater“ (bis 0.7.8 wurde nur „thinkkira-updater“ akzeptiert)
@@ -168,6 +181,8 @@ bool updateInstall(std::string &error)
     nvs_set_str(h, "ssid", config.network.wifi_ssid);
     nvs_set_str(h, "psk", config.network.wifi_psk);
     nvs_set_str(h, "url", BIN_URL);
+    // Gemerkte WLANs als Ersatz, falls das WLAN während des Updates wegbricht (Updater ab 0.8.22)
+    nvs_set_str(h, "alt", wifiSavedBlob().c_str());
     nvs_erase_key(h, "result");
     nvs_erase_key(h, "tries");
     nvs_commit(h);
@@ -196,6 +211,7 @@ std::string updateLastResult()
             r = b;
             nvs_erase_key(h, "result");
             nvs_erase_key(h, "psk"); // Zugang nicht länger als nötig aufheben
+            nvs_erase_key(h, "alt");
             nvs_commit(h);
         }
         nvs_close(h);

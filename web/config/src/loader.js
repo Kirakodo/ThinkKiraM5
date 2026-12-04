@@ -222,15 +222,23 @@ async function writeImage(loader, data, address, erase) {
     await loader.eraseFlash();
   }
   setStatus("Wird geschrieben …");
-  await loader.writeFlash({
-    fileArray: [{ data, address }],
-    flashSize: "keep",
-    flashMode: "keep",
-    flashFreq: "keep",
-    eraseAll: false,
-    compress: true,
-    reportProgress: (_i, written, total) => setProgress(Math.round((written / total) * 100)),
-  });
+  try {
+    await loader.writeFlash({
+      fileArray: [{ data, address }],
+      flashSize: "keep",
+      flashMode: "keep",
+      flashFreq: "keep",
+      eraseAll: false,
+      compress: true,
+      reportProgress: (_i, written, total) => setProgress(Math.round((written / total) * 100)),
+    });
+  } catch (e) {
+    // Abbruch mitten im Schreiben (Kabel, USB): das Gerät startet dann evtl. nicht mehr, lässt sich aber immer neu bespielen
+    throw deFehler(
+      fehlerText(e) +
+        " – Das Schreiben wurde unterbrochen. Kein Problem: USB wieder anstecken und einfach nochmal installieren.",
+    );
+  }
   setStatus("Neustart …");
   await rebootToFirmware(loader);
   setProgress(100, true);
