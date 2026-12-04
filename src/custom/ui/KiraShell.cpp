@@ -924,7 +924,7 @@ std::string Shell::actionLabel(const std::string &id)
     if (id == "wifi.toggle")
         return config.network.wifi_enabled ? "WLAN aus (Neustart)" : "WLAN an (Neustart)";
     if (id == "bt.toggle")
-        return config.bluetooth.enabled ? "Bluetooth aus (Neustart)" : "Bluetooth an (Neustart)";
+        return config.bluetooth.enabled && !config.network.wifi_enabled ? "Bluetooth aus (Neustart)" : "Bluetooth an (Neustart)";
     if (id == "screen.off")
         return "Bildschirm aus";
     if (id == "home")
@@ -1262,7 +1262,7 @@ bool Shell::runAction(const std::string &id)
         }
         pushMenu(a);
     } else if (id == "bt.toggle") {
-        bool bt = config.bluetooth.enabled;
+        bool bt = config.bluetooth.enabled && !config.network.wifi_enabled; // mit WLAN läuft Bluetooth nicht
         config.bluetooth.enabled = !bt;
         std::vector<std::string> l = {bt ? "aus" : "an"};
         if (!bt && config.network.wifi_enabled) { // Bluetooth und WLAN gehen nicht gleichzeitig
@@ -1275,15 +1275,23 @@ bool Shell::runAction(const std::string &id)
         rebootAtMsec = millis() + 2000;
     } else if (id == "wifi.toggle") {
 #if HAS_WIFI
+        // Wie im Meshtastic-Menü: WLAN an schaltet Bluetooth aus (geht nicht gleichzeitig), WLAN aus wieder an –
+        // außer das Energieprofil will Bluetooth aus (Tour, Maximal sparen). Bis 0.8.20 blieb Bluetooth in der
+        // Einstellung an (Anzeige „Bluetooth: an“, lief aber nicht), und ohne eingestelltes WLAN startete WLAN nie.
         const bool on = config.network.wifi_enabled;
-        if (!on && !*config.network.wifi_ssid && ThinkKira::wifiSaved().empty()) {
+        if (!on && !ThinkKira::wifiUseSaved()) {
             showInfo("WLAN", {"Kein WLAN eingerichtet.", "Im Konfigurator unter WLAN eintragen."});
         } else {
             config.network.wifi_enabled = !on;
-            nodeDB->saveToDisk(SEGMENT_CONFIG);
             std::vector<std::string> l = {on ? "aus" : "an"};
-            if (!on && config.bluetooth.enabled)
-                l.push_back("Bluetooth ist dann aus");
+            if (!on && config.bluetooth.enabled) {
+                config.bluetooth.enabled = false;
+                l.push_back("Bluetooth aus");
+            } else if (on && !config.bluetooth.enabled && ThinkKira::profileBluetooth()) {
+                config.bluetooth.enabled = true;
+                l.push_back("Bluetooth an");
+            }
+            nodeDB->saveToDisk(SEGMENT_CONFIG);
             l.push_back("Neustart …");
             showInfo("WLAN", l);
             rebootAtMsec = millis() + 2000;
@@ -2395,7 +2403,7 @@ void Shell::drawSettings()
     y += lh;
     printAt(4, y, parse(config.device.buzzer_mode == meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED ? "Töne: aus" : "Töne: an"));
     y += lh;
-    printAt(4, y, config.bluetooth.enabled ? "Bluetooth: an" : "Bluetooth: aus");
+    printAt(4, y, config.bluetooth.enabled && !config.network.wifi_enabled ? "Bluetooth: an" : "Bluetooth: aus");
     y += lh;
     std::string ws = ThinkKira::wifiCurrent();
     printAt(4, y, ws.size() ? "WLAN: " + ws : std::string(config.network.wifi_enabled ? "WLAN: nicht verbunden" : "WLAN: aus"));

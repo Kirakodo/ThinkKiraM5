@@ -15,6 +15,7 @@ const char *profileName(uint8_t p);  // "Wandern", "Basis", "Maximal sparen", "E
 const char *profileShort(uint8_t p); // eine Zeile: was das Profil macht
 uint8_t currentProfile();            // gespeichertes Profil, PROF_CUSTOM wenn die Einstellungen seitdem geändert wurden
 bool applyProfile(uint8_t p);        // speichert; true = Neustart nötig
+bool profileBluetooth();             // gespeichertes Profil will Bluetooth (eigene Einstellungen: ja)
 void autoProfileDefault();           // einmalig: Automatik als Standard (nicht bei Maximal sparen / eigenen Einstellungen)
 uint32_t gpsRestMs(uint8_t r);      // Automatik: GPS-Takt in Ruhe je Einstellung gpsRest
 const char *gpsRestName(uint8_t r); // „alle 5 min“ …

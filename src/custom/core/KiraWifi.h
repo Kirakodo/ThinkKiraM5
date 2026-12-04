@@ -16,5 +16,6 @@ std::vector<std::string> wifiSaved();      // Namen der gemerkten WLANs
 bool wifiForget(int i);                    // gemerktes WLAN löschen
 bool wifiSet(int i, const char *ssid, const char *psk, bool keepPsk); // i < 0: neu (hinten); keepPsk: Passwort behalten
 std::string wifiCurrent();                 // verbundenes WLAN, sonst leer
+bool wifiUseSaved();                       // kein WLAN eingestellt: erstes gemerktes übernehmen; false = keins da
 } // namespace ThinkKira
 #endif

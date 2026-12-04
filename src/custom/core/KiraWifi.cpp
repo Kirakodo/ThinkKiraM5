@@ -151,6 +151,25 @@ bool wifiSet(int i, const char *ssid, const char *psk, bool keepPsk)
     return true;
 }
 
+bool wifiUseSaved()
+{
+#if HAS_WIFI
+    if (config.network.wifi_ssid[0])
+        return true;
+    if (!loaded)
+        load();
+    if (nets.empty())
+        return false;
+    strncpy(config.network.wifi_ssid, nets[0].ssid.c_str(), sizeof(config.network.wifi_ssid) - 1);
+    config.network.wifi_ssid[sizeof(config.network.wifi_ssid) - 1] = 0;
+    strncpy(config.network.wifi_psk, nets[0].psk.c_str(), sizeof(config.network.wifi_psk) - 1);
+    config.network.wifi_psk[sizeof(config.network.wifi_psk) - 1] = 0;
+    return true;
+#else
+    return false;
+#endif
+}
+
 std::string wifiCurrent()
 {
 #if HAS_WIFI

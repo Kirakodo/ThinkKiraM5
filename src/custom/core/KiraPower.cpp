@@ -53,13 +53,20 @@ static bool matches(const ProfileDef &d)
 {
     const auto &pos = config.position;
     return pos.gps_mode == d.gps && (d.gps != meshtastic_Config_PositionConfig_GpsMode_ENABLED || pos.gps_update_interval == d.gpsEvery) &&
-           pos.position_broadcast_secs == d.sendEvery && config.bluetooth.enabled == d.bluetooth && config.power.is_power_saving == d.sleep;
+           pos.position_broadcast_secs == d.sendEvery && // WLAN an schaltet Bluetooth aus (geht nicht gleichzeitig): zählt wie Bluetooth an
+           (config.bluetooth.enabled || config.network.wifi_enabled) == d.bluetooth && config.power.is_power_saving == d.sleep;
 }
 
 uint8_t currentProfile()
 {
     uint8_t p = settings().profile;
     return p < PROF_COUNT && matches(PROFILES[p]) ? p : PROF_CUSTOM;
+}
+
+bool profileBluetooth()
+{
+    uint8_t p = settings().profile;
+    return p >= PROF_COUNT || PROFILES[p].bluetooth;
 }
 
 bool applyProfile(uint8_t p)
