@@ -922,9 +922,9 @@ std::string Shell::actionLabel(const std::string &id)
     if (id == "radio.mode")
         return s.radioMode == RADIO_KIRA ? "Zu Meshtastic wechseln" : "Zu Kira-Funk wechseln";
     if (id == "wifi.toggle")
-        return config.network.wifi_enabled ? "WLAN aus (Neustart)" : "WLAN an (Neustart)";
+        return config.network.wifi_enabled ? "WLAN ausschalten" : "WLAN einschalten";
     if (id == "bt.toggle")
-        return config.bluetooth.enabled && !config.network.wifi_enabled ? "Bluetooth aus (Neustart)" : "Bluetooth an (Neustart)";
+        return config.bluetooth.enabled && !config.network.wifi_enabled ? "Bluetooth ausschalten" : "Bluetooth einschalten";
     if (id == "screen.off")
         return "Bildschirm aus";
     if (id == "home")
@@ -1264,10 +1264,10 @@ bool Shell::runAction(const std::string &id)
     } else if (id == "bt.toggle") {
         bool bt = config.bluetooth.enabled && !config.network.wifi_enabled; // mit WLAN läuft Bluetooth nicht
         config.bluetooth.enabled = !bt;
-        std::vector<std::string> l = {bt ? "aus" : "an"};
+        std::vector<std::string> l = {bt ? "Bluetooth wird ausgeschaltet" : "Bluetooth wird eingeschaltet"};
         if (!bt && config.network.wifi_enabled) { // Bluetooth und WLAN gehen nicht gleichzeitig
             config.network.wifi_enabled = false;
-            l.push_back("WLAN aus");
+            l.push_back("WLAN wird ausgeschaltet");
         }
         nodeDB->saveToDisk(SEGMENT_CONFIG);
         l.push_back("Neustart …");
@@ -1283,13 +1283,13 @@ bool Shell::runAction(const std::string &id)
             showInfo("WLAN", {"Kein WLAN eingerichtet.", "Im Konfigurator unter WLAN eintragen."});
         } else {
             config.network.wifi_enabled = !on;
-            std::vector<std::string> l = {on ? "aus" : "an"};
+            std::vector<std::string> l = {on ? "WLAN wird ausgeschaltet" : "WLAN wird eingeschaltet"};
             if (!on && config.bluetooth.enabled) {
                 config.bluetooth.enabled = false;
-                l.push_back("Bluetooth aus");
+                l.push_back("Bluetooth wird ausgeschaltet");
             } else if (on && !config.bluetooth.enabled && ThinkKira::profileBluetooth()) {
                 config.bluetooth.enabled = true;
-                l.push_back("Bluetooth an");
+                l.push_back("Bluetooth wird eingeschaltet");
             }
             nodeDB->saveToDisk(SEGMENT_CONFIG);
             l.push_back("Neustart …");

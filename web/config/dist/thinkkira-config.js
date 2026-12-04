@@ -6,6 +6,10 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Bluetooth ausschalten": "Turn Bluetooth off",
+	"Bluetooth einschalten": "Turn Bluetooth on",
+	"WLAN einschalten": "Turn Wi-Fi on",
+	"WLAN ausschalten": "Turn Wi-Fi off",
 	" – Das Schreiben wurde unterbrochen. Kein Problem: USB wieder anstecken und einfach nochmal installieren.": " – Writing was interrupted. No problem: plug USB back in and simply install again.",
 	"Jedes WLAN, mit dem sich das Gerät verbunden hat, wird gemerkt (bis zu 8). Findet es das eingestellte WLAN nicht, verbindet es sich automatisch mit einem gemerkten in der Nähe. Hier kannst du Namen und Passwörter ändern oder Netze vorab anlegen.": "Every Wi-Fi network the device has connected to is saved (up to 8). If the configured network is not found, it automatically connects to a saved one nearby. Here you can change names and passwords or add networks in advance.",
 	"Name (SSID)": "Name (SSID)",
@@ -14488,8 +14492,8 @@ var Zh = di, Qh = 287, $h = 162, eg = (e) => Math.round(e / 1024), tg = (e) => e
 	"radio.mode": ["Funkmodus wechseln", "Zu Kira-Funk wechseln"],
 	"radio.stats": ["Funk-Statistik", "radio.stats"],
 	pages: ["Seiten ein/aus", "pages"],
-	"bt.toggle": ["Bluetooth an/aus", "Bluetooth aus (Neustart)"],
-	"wifi.toggle": ["WLAN an/aus (Neustart, ab 0.8.17)", "WLAN an (Neustart)"],
+	"bt.toggle": ["Bluetooth an/aus", "Bluetooth ausschalten"],
+	"wifi.toggle": ["WLAN an/aus (Neustart, ab 0.8.17)", "WLAN einschalten"],
 	wifi: ["WLAN & Web (Adresse anzeigen)", "wifi"],
 	"sys.info": ["System-Info", "sys.info"],
 	"display.refresh": ["Volles Auffrischen (Blinken): aus/selten/normal/oft", "Auffrischen: normal"],
