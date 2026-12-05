@@ -1895,6 +1895,62 @@ void Shell::onRender(bool)
     }
 }
 
+// Akku-Laufzeit und Verbrauch als Text (Startseite, Einstellungsseite)
+static std::string runtimeText()
+{
+    if (!powerStatus || !powerStatus->getHasBattery())
+        return "";
+    if (powerStatus->getHasUSB())
+        return "Laufzeit: am USB";
+    const int r = ThinkKira::batteryRate10();
+    char b[40];
+    if (r > 0) {
+        const int h = ThinkKira::batteryShown() * 10 / r;
+        if (h >= 48)
+            snprintf(b, sizeof(b), "Reicht noch ~%d Tage", (h + 12) / 24);
+        else
+            snprintf(b, sizeof(b), "Reicht noch ~%d h", h);
+        return b;
+    }
+    return r == 0 ? "Laufzeit: noch kein Abfall" : "Laufzeit: misst …";
+}
+static std::string rateText()
+{
+    if (!powerStatus || !powerStatus->getHasBattery() || powerStatus->getHasUSB())
+        return "";
+    const int r = ThinkKira::batteryRate10();
+    char b[32];
+    if (r < 0)
+        return "Verbrauch: misst …";
+    snprintf(b, sizeof(b), "Verbrauch %d,%d %%/h", r / 10, r % 10);
+    return b;
+}
+static std::string connText()
+{
+    std::string ws = ThinkKira::wifiCurrent();
+    if (ws.size())
+        return "WLAN: " + ws;
+    if (config.network.wifi_enabled)
+        return "WLAN: nicht verbunden";
+    if (btConnected())
+        return "Bluetooth: verbunden";
+    return config.bluetooth.enabled ? "Bluetooth: bereit" : "Verbindung: keine";
+}
+static std::string dateText()
+{
+    uint32_t t = getValidTime(RTCQualityDevice, true);
+    if (!t)
+        return "Datum unbekannt";
+    time_t tt = t;
+    struct tm lt;
+    gmtime_r(&tt, &lt);
+    static const char *const WD[] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
+    static const char *const WE[] = {"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"};
+    char b[32];
+    snprintf(b, sizeof(b), "%s %02d.%02d.%04d", (ThinkKira::english() ? WE : WD)[lt.tm_wday], lt.tm_mday, lt.tm_mon + 1, lt.tm_year + 1900);
+    return b;
+}
+
 void Shell::drawStart()
 {
     drawTopBar("ThinkKira");
@@ -1902,9 +1958,42 @@ void Shell::drawStart()
     const int16_t lh = fontMedium.lineHeight() + 3;
     char b[48];
     // Bausteine in der Reihenfolge aus dem Designer
-    for (const char *w = ThinkKira::settings().start; *w && y < height() - 16; w++) {
+    bool lastPos = false; // „letzte Position“ steht unten mittig, nach den anderen Bausteinen
+    for (const char *w = ThinkKira::settings().start; *w && *w != '/' && y < height() - 16; w++) {
         setFont(fontMedium);
         switch (*w) {
+        case 'l':
+            lastPos = true;
+            continue;
+        case 'r':
+            if (runtimeText().empty())
+                continue;
+            snprintf(b, sizeof(b), "%s", runtimeText().c_str());
+            break;
+        case 'v':
+            if (rateText().empty())
+                continue;
+            snprintf(b, sizeof(b), "%s", rateText().c_str());
+            break;
+        case 'd':
+            snprintf(b, sizeof(b), "%s", dateText().c_str());
+            break;
+        case 'h':
+            if (!localPosition.altitude && !localPosition.latitude_i)
+                continue;
+            snprintf(b, sizeof(b), "Höhe: %d m", (int)localPosition.altitude);
+            break;
+        case 'w':
+            snprintf(b, sizeof(b), "%s", connText().c_str());
+            break;
+        case 'a':
+            snprintf(b, sizeof(b), "Energie: %s", ThinkKira::profileName(ThinkKira::currentProfile()));
+            break;
+        case 'u':
+            if (ThinkKira::updateInfo().state != ThinkKira::UpdState::AVAILABLE)
+                continue;
+            snprintf(b, sizeof(b), "Update %s verfügbar", ThinkKira::updateInfo().latest.c_str());
+            break;
         case 'c': { // Uhr groß
             uint32_t t = getValidTime(RTCQualityDevice, true);
             setFont(fontLarge);
@@ -1993,6 +2082,24 @@ void Shell::drawStart()
         }
         printAt(4, y, parse(b));
         y += lh;
+    }
+    if (lastPos) { // letzte bekannte Position, unten mittig über den Seitenpunkten
+        setFont(fontSmall);
+        const int16_t sl = fontSmall.lineHeight() + 2;
+        int16_t yy = height() - 14 - 2 * sl;
+        if (localPosition.latitude_i || localPosition.longitude_i) {
+            snprintf(b, sizeof(b), "%.5f N  %.5f O", localPosition.latitude_i * 1e-7, localPosition.longitude_i * 1e-7);
+            printAt(width() / 2, yy, parse(b), CENTER);
+            const uint32_t nowUtc = getValidTime(RTCQualityDevice), at = localPosition.time;
+            if (gpsFix())
+                snprintf(b, sizeof(b), "Letzte Position: aktuell");
+            else if (nowUtc && at && nowUtc >= at)
+                snprintf(b, sizeof(b), "Letzte Position: vor %s", ago((nowUtc - at) * 1000).c_str());
+            else
+                snprintf(b, sizeof(b), "Letzte Position");
+            printAt(width() / 2, yy + sl, parse(b), CENTER);
+        } else
+            printAt(width() / 2, yy + sl, parse("Letzte Position: unbekannt"), CENTER);
     }
 }
 
@@ -2409,23 +2516,68 @@ void Shell::drawNodes()
 void Shell::drawSettings()
 {
     drawTopBar("Einstellungen");
-    setFont(fontMedium);
     int16_t y = fontSmall.lineHeight() + 10;
     const int16_t lh = fontMedium.lineHeight() + 4;
-    printAt(4, y, std::string("Funk: ") + radioModeName(ThinkKira::settings().radioMode));
-    y += lh;
     static const char *const LIGHT[] = {"aus", "bei Taste", "immer"};
-    printAt(4, y, std::string("Licht: ") + LIGHT[ThinkKira::settings().light]);
-    y += lh;
-    printAt(4, y, parse(config.device.buzzer_mode == meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED ? "Töne: aus" : "Töne: an"));
-    y += lh;
-    printAt(4, y, config.bluetooth.enabled && !config.network.wifi_enabled ? "Bluetooth: an" : "Bluetooth: aus");
-    y += lh;
-    std::string ws = ThinkKira::wifiCurrent();
-    printAt(4, y, ws.size() ? "WLAN: " + ws : std::string(config.network.wifi_enabled ? "WLAN: nicht verbunden" : "WLAN: aus"));
-    y += lh + 6;
-    setFont(fontSmall);
-    printWrapped(4, y, width() - 8, parse("Lang drücken öffnet das Menü."));
+    // Bausteine aus dem Designer (ab 0.8.25), Standard: Funk, Licht, Töne, Bluetooth, WLAN, Hinweis
+    for (const char *w = ThinkKira::settingsWidgets(); *w && y < height() - 16; w++) {
+        setFont(fontMedium);
+        std::string t;
+        switch (*w) {
+        case 'f':
+            t = std::string("Funk: ") + radioModeName(ThinkKira::settings().radioMode);
+            break;
+        case 'l':
+            t = std::string("Licht: ") + LIGHT[ThinkKira::settings().light % 3];
+            break;
+        case 't':
+            t = config.device.buzzer_mode == meshtastic_Config_DeviceConfig_BuzzerMode_DISABLED ? "Töne: aus" : "Töne: an";
+            break;
+        case 'b':
+            t = config.bluetooth.enabled && !config.network.wifi_enabled ? "Bluetooth: an" : "Bluetooth: aus";
+            break;
+        case 'w': {
+            std::string ws = ThinkKira::wifiCurrent();
+            t = ws.size() ? "WLAN: " + ws : std::string(config.network.wifi_enabled ? "WLAN: nicht verbunden" : "WLAN: aus");
+            break;
+        }
+        case 'p':
+            t = std::string("Energie: ") + ThinkKira::profileName(ThinkKira::currentProfile());
+            break;
+        case 'a':
+            if (!powerStatus || !powerStatus->getHasBattery())
+                continue;
+            t = "Akku " + std::to_string(ThinkKira::batteryShown()) + " %";
+            if (powerStatus->getHasUSB())
+                t += " (USB)";
+            else if (ThinkKira::batteryRate10() > 0)
+                t += ", ~" + std::to_string(ThinkKira::batteryShown() * 10 / ThinkKira::batteryRate10()) + " h";
+            break;
+        case 'g':
+            t = gpsStateText();
+            break;
+        case 'v':
+            t = "ThinkKira " THINKKIRA_VERSION;
+            break;
+        case 'n':
+            t = owner.long_name;
+            break;
+        case 'u':
+            t = ThinkKira::updateInfo().state == ThinkKira::UpdState::AVAILABLE ? "Update " + ThinkKira::updateInfo().latest + " verfügbar"
+                                                                               : std::string("Kein Update");
+            break;
+        case 'h':
+            y += 2;
+            setFont(fontSmall);
+            printWrapped(4, y, width() - 8, parse("Lang drücken öffnet das Menü."));
+            y += 2 * (fontSmall.lineHeight() + 2);
+            continue;
+        default:
+            continue;
+        }
+        printAt(4, y, parse(t));
+        y += lh;
+    }
 }
 
 void Shell::drawMenu(const Menu &m)

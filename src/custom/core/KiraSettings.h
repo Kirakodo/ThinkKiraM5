@@ -24,7 +24,12 @@ struct Settings {
     uint8_t pagesMig = 0;           // 2 = Seiten-Standard 0.8.7 gesetzt
     // Designer (Konfigurator): Reihenfolge der Seiten als Ziffern 0–5, Bausteine der Startseite, Schnellantworten
     char order[8] = "0126345"; // Seitenreihenfolge, Ziffern 0–6 (6 = Kompass)
-    char start[12] = "cbgspt";  // c Uhr, b Akku, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus, p Position
+    // Startseite, dann „/“ und Einstellungsseite (ab 0.8.25; ohne „/“ = Standard-Einstellungsseite).
+    // Start: c Uhr, b Akku, r Laufzeit, v Verbrauch, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus,
+    //        p Position, l letzte Position (unten mittig), d Datum, h Höhe, w Verbindung, a Energieprofil, u Update, e Sensor
+    // Einstellungen: f Funk, l Licht, t Töne, b Bluetooth, w WLAN, h Hinweis, p Energieprofil, a Akku, g GPS, v Version,
+    //        n Gerätename, u Update
+    char start[40] = "cbrgl";
     uint16_t arrive = 20; // Ankunftsradius in m
     uint8_t mapFollow = 0; // Karte folgt der Position: 0 immer, 1 erst am Rand, 2 nie (nur per Menü)
     uint8_t wifiLoc = 0;   // ab 0.8.14: ohne GPS über WLAN orten (beacondb.net), Standard aus
@@ -62,6 +67,7 @@ struct Settings {
 // Prüft und übernimmt Designer-Werte; false, wenn etwas ungültig ist
 bool setOrder(const char *order);
 bool setStart(const char *start);
+const char *settingsWidgets();       // Bausteine der Einstellungsseite (Teil nach „/“ oder Standard)
 bool setReplies(const char *replies);
 bool setKeys(const char *keys);
 bool setBar(const char *bar);

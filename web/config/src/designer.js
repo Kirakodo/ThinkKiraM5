@@ -19,6 +19,8 @@ const FIXED = [5]; // Einstellungen sind immer an (Start ab 0.8.5 ausblendbar)
 export const WIDGETS = {
   c: "Uhr (groß)",
   b: "Akku",
+  r: "Akku-Laufzeit (ungefähr, ab 0.8.25)",
+  v: "Verbrauch in %/h (ab 0.8.25)",
   t: "Ziel und Entfernung",
   g: "GPS-Status",
   s: "Letztes Signal",
@@ -26,18 +28,62 @@ export const WIDGETS = {
   n: "Ungelesene Nachrichten",
   m: "Funkmodus",
   p: "Position (Koordinaten)",
+  l: "Letzte Position (unten mittig, ab 0.8.25)",
+  d: "Datum (ab 0.8.25)",
+  h: "Höhe (ab 0.8.25)",
+  w: "Verbindung WLAN/Bluetooth (ab 0.8.25)",
+  a: "Energieprofil (ab 0.8.25)",
+  u: "Update verfügbar (nur wenn es eins gibt, ab 0.8.25)",
   e: "Umweltsensor (Temperatur, Feuchte, Druck)",
 };
+// Bausteine, die Geräte vor 0.8.25 kennen (neue werden für sie weggelassen)
+const OLD_WIDGETS = "cbtgsknmpe";
+// Einstellungsseite (ab 0.8.25; muss zu setStart in KiraSettings.cpp passen)
+export const SET_WIDGETS = {
+  f: "Funkmodus",
+  l: "Licht",
+  t: "Töne",
+  b: "Bluetooth",
+  w: "WLAN",
+  p: "Energieprofil",
+  a: "Akku und Laufzeit",
+  g: "GPS-Status",
+  v: "Version",
+  n: "Gerätename",
+  u: "Update",
+  h: "Hinweis „Lang drücken öffnet das Menü“",
+};
+export const DEFAULT_SETP = "fltbwh";
 const SAMPLE = {
   t: "→ WP03 1,2 km",
   b: "Akku 87%",
+  r: "Reicht noch ~31 h",
+  v: "Verbrauch 2,8 %/h",
   g: "GPS: Fix, 9 Sat.",
   s: "Signal: -92 dBm (vor 2m)",
   k: "Knoten online: 4",
   n: "Ungelesen: 2",
   m: "Funk: Meshtastic",
   p: "52.3906 N  13.0645 O",
+  d: "Sa 05.12.2026",
+  h: "Höhe: 42 m",
+  w: "WLAN: Zuhause",
+  a: "Energie: Tour",
+  u: "Update 0.8.26 verfügbar",
   e: "21.4°C 48% 1013 hPa",
+};
+const SET_SAMPLE = {
+  f: "Funk: Meshtastic",
+  l: "Licht: immer",
+  t: "Töne: aus",
+  b: "Bluetooth: an",
+  w: "WLAN: aus",
+  p: "Energie: Tour",
+  a: "Akku 87 %, ~31 h",
+  g: "GPS: Fix, 9 Sat.",
+  v: "ThinkKira 0.8.25",
+  n: "ThinkKira 1a2b",
+  u: "Kein Update",
 };
 // Statuszeile oben: "links|rechts", je Zeichen ein Baustein (muss zu setBar in KiraSettings.cpp passen)
 export const BAR_ITEMS = {
@@ -72,7 +118,8 @@ export const MAX_LEN = 169;
 export const DEFAULT_UI = {
   order: "0126345",
   pages: 109, // ab 0.8.5: Nachrichten und Knoten aus
-  start: "cbgspt",
+  start: "cbrgl",
+  setp: DEFAULT_SETP,
   replies: ["OK", "Ja", "Nein", "Bin unterwegs", "Komme gleich", "Alles gut", "Wo bist du?", "Brauche Hilfe"],
   keys: DEFAULT_KEYS,
   bar: DEFAULT_BAR,
@@ -217,7 +264,8 @@ export function parseUi(fields) {
   return {
     order: normOrder(order) ?? DEFAULT_UI.order,
     pages: (+pages & 127) | (old ? 64 : 0),
-    start: start ?? "",
+    start: String(start ?? "").split("/")[0],
+    setp: String(start ?? "").includes("/") ? String(start).split("/")[1] : DEFAULT_SETP,
     replies: (replies ?? "").split(";").filter(Boolean),
     keys: normKeys(keys || DEFAULT_KEYS),
     bar: fixBar(bar),
@@ -227,10 +275,12 @@ export function parseUi(fields) {
 // legacy = Gerät vor 0.7.2: nur 6 Seiten (ohne Kompass)
 // legacyKeys = Gerät vor 0.7.4 (ohne Doppelklick)
 // legacyBar = Gerät vor 0.8.7 (kennt das Live-Symbol „v“ nicht)
-export function uiCommand(d, legacy = false, legacyKeys = legacy, legacyBar = legacyKeys) {
+// legacyStart = Gerät vor 0.8.25 (keine neuen Startseiten-Bausteine, keine Einstellungsseite)
+export function uiCommand(d, legacy = false, legacyKeys = legacy, legacyBar = legacyKeys, legacyStart = legacyBar) {
   const order = legacy ? d.order.replace("6", "") : d.order;
+  const start = legacyStart ? [...d.start].filter((w) => OLD_WIDGETS.includes(w)).join("") : d.start + "/" + (d.setp ?? DEFAULT_SETP);
   const pages = (legacy ? d.pages & 63 : d.pages & 127) | 0x20;
-  return ["ui", order, String(pages), d.start, d.replies.join(";"), keysForDevice(d.keys, legacyKeys), legacyBar ? (d.bar ?? DEFAULT_BAR).replace("v", "") : d.bar ?? DEFAULT_BAR].join("|");
+  return ["ui", order, String(pages), start, d.replies.join(";"), keysForDevice(d.keys, legacyKeys), legacyBar ? (d.bar ?? DEFAULT_BAR).replace("v", "") : d.bar ?? DEFAULT_BAR].join("|");
 }
 
 // Befehle, um das Menü in Stücken zu übertragen (eine Nachricht höchstens ~230 Byte)
@@ -245,7 +295,8 @@ export function menuCommands(menus, legacy = false) {
 export const copy = (u) => ({
   order: u.order,
   pages: u.pages,
-  start: u.start,
+  start: u.start === "cbgspt" ? DEFAULT_UI.start : u.start, // alter Standard → neuer (0.8.25)
+  setp: u.setp ?? DEFAULT_SETP,
   replies: [...u.replies],
   keys: normKeys(u.keys ?? DEFAULT_KEYS),
   bar: u.bar ?? DEFAULT_BAR,
@@ -258,10 +309,11 @@ export function designJson(d) {
   const c = copy(d);
   return {
     format: "thinkkira-design",
-    version: 5,
+    version: 6,
     order: c.order,
     pages: c.pages,
     start: c.start,
+    setp: c.setp,
     replies: c.replies,
     keys: c.keys,
     bar: c.bar,
@@ -291,7 +343,9 @@ export function parseDesign(text) {
   if (!order) throw new Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
   const oldOrder = String(j.order).length === 6;
   const start = String(j.start ?? "");
-  if (start.length > 11 || [...start].some((w) => !WIDGETS[w])) throw new Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
+  if (start.length > 20 || [...start].some((w) => !WIDGETS[w])) throw new Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
+  const setp = j.setp === undefined ? DEFAULT_SETP : String(j.setp);
+  if (setp.length > 12 || [...setp].some((w) => !SET_WIDGETS[w])) throw new Error("Die Bausteine der Einstellungsseite in der Datei sind ungültig.");
   const replies = (Array.isArray(j.replies) ? j.replies : []).map((r) => String(r).replace(/[;|\n]/g, "").trim()).filter(Boolean);
   if (!replies.length || replies.join(";").length > MAX_REPLIES_LEN) throw new Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
   const keys = normKeys(j.keys ?? DEFAULT_KEYS);
@@ -310,7 +364,7 @@ export function parseDesign(text) {
   // Bildschirmschoner gibt es erst ab Version 5
   const saver = j.saver ? cleanSaver(j.saver) : undefined;
   if (saver?.image && atob(saver.image).length !== SAVER_BYTES) throw new Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
-  return { order, pages: (+j.pages & 127) | 0x20 | (oldOrder ? 64 : 0), start, replies, keys, bar, menus, tips, saver };
+  return { order, pages: (+j.pages & 127) | 0x20 | (oldOrder ? 64 : 0), start, setp, replies, keys, bar, menus, tips, saver };
 }
 
 export function pickFile(accept = ".json,application/json") {
@@ -395,6 +449,15 @@ export function drawPreview(canvas, d, pageIdx, menu) {
   if (page === 0) {
     for (const w of d.start) {
       if (y > 184) break;
+      if (w === "l") {
+        // letzte Position: unten mittig
+        c.font = "10px sans-serif";
+        c.textAlign = "center";
+        c.fillText("52.39061 N  13.06452 O", 100, 160);
+        c.fillText("Letzte Position: vor 3m", 100, 173);
+        c.textAlign = "left";
+        continue;
+      }
       if (w === "c") {
         c.font = "bold 34px sans-serif";
         c.textAlign = "center";
@@ -406,6 +469,19 @@ export function drawPreview(canvas, d, pageIdx, menu) {
       c.font = "13px sans-serif";
       c.fillText(SAMPLE[w] ?? "", 4, y);
       y += 18;
+    }
+  } else if (page === 5) {
+    for (const w of d.setp ?? DEFAULT_SETP) {
+      if (y > 184) break;
+      if (w === "h") {
+        c.font = "10px sans-serif";
+        c.fillText("Lang drücken öffnet das Menü.", 4, y + 2);
+        y += 26;
+        continue;
+      }
+      c.font = "13px sans-serif";
+      c.fillText(SET_SAMPLE[w] ?? "", 4, y);
+      y += 19;
     }
   } else if (page === 6) {
     // Kompass: Rose mit Laufrichtung oben (Beispiel: 30°)
@@ -602,39 +678,44 @@ export function designerView(v) {
     el("ul", { class: "list-group mb-0" }, ...pageRows),
   );
 
-  // --- Startseite
-  const startRows = [...d.start].map((w, i) =>
-    el(
-      "li",
-      { class: "list-group-item d-flex align-items-center gap-2 py-1" },
-      el("span", { class: "flex-grow-1" }, WIDGETS[w]),
-      smallBtn("fa-arrow-up", "Nach oben", () => {
-        d.start = move([...d.start], i, -1).join("");
-        changed();
-      }, i === 0),
-      smallBtn("fa-arrow-down", "Nach unten", () => {
-        d.start = move([...d.start], i, 1).join("");
-        changed();
-      }, i === d.start.length - 1),
-      smallBtn("fa-trash", "Entfernen", () => {
-        d.start = d.start.slice(0, i) + d.start.slice(i + 1);
-        changed();
-      }),
-    ),
-  );
-  const unused = Object.keys(WIDGETS).filter((w) => !d.start.includes(w));
-  const addSel = el("select", { class: "form-select form-select-sm", "aria-label": "Baustein hinzufügen" }, el("option", { value: "" }, "Baustein hinzufügen …"), ...unused.map((w) => el("option", { value: w }, WIDGETS[w])));
-  addSel.addEventListener("change", () => {
-    if (!addSel.value) return;
-    d.start += addSel.value;
-    changed();
-  });
-  const startBox = group(
-    "Startseite",
-    hint("Was auf der Startseite steht, von oben nach unten. Was nicht mehr auf den Bildschirm passt, wird weggelassen."),
-    el("ul", { class: "list-group mb-2" }, ...(startRows.length ? startRows : [el("li", { class: "list-group-item text-muted" }, "Keine Bausteine")])),
-    unused.length ? addSel : null,
-  );
+  // --- Startseite und Einstellungsseite: Bausteine von oben nach unten
+  const widgetBox = (key, names, title, help, max) => {
+    const cur = d[key] ?? "";
+    const rows = [...cur].map((w, i) =>
+      el(
+        "li",
+        { class: "list-group-item d-flex align-items-center gap-2 py-1" },
+        el("span", { class: "flex-grow-1" }, names[w]),
+        smallBtn("fa-arrow-up", "Nach oben", () => {
+          d[key] = move([...cur], i, -1).join("");
+          changed();
+        }, i === 0),
+        smallBtn("fa-arrow-down", "Nach unten", () => {
+          d[key] = move([...cur], i, 1).join("");
+          changed();
+        }, i === cur.length - 1),
+        smallBtn("fa-trash", "Entfernen", () => {
+          d[key] = cur.slice(0, i) + cur.slice(i + 1);
+          changed();
+        }),
+      ),
+    );
+    const unused = Object.keys(names).filter((w) => !cur.includes(w));
+    const add = el("select", { class: "form-select form-select-sm", "aria-label": "Baustein hinzufügen" }, el("option", { value: "" }, "Baustein hinzufügen …"), ...unused.map((w) => el("option", { value: w }, names[w])));
+    add.addEventListener("change", () => {
+      if (!add.value) return;
+      d[key] = cur + add.value;
+      changed();
+    });
+    return group(
+      title,
+      hint(help),
+      el("ul", { class: "list-group mb-2" }, ...(rows.length ? rows : [el("li", { class: "list-group-item text-muted" }, "Keine Bausteine")])),
+      unused.length && cur.length < max ? add : null,
+    );
+  };
+  const startBox = widgetBox("start", WIDGETS, "Startseite", "Was auf der Startseite steht, von oben nach unten. „Letzte Position“ steht immer unten mittig. Was nicht mehr auf den Bildschirm passt, wird weggelassen.", 20);
+  const setBox = widgetBox("setp", SET_WIDGETS, "Einstellungsseite (ab 0.8.25)", "Was auf der Seite „Einstellungen“ steht, von oben nach unten. Das Menü (lang drücken) bleibt gleich.", 12);
 
   // --- Statuszeile
   const [bl, br] = splitBar(d.bar);
@@ -1032,6 +1113,7 @@ export function designerView(v) {
     el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, pagesBox), el("div", { class: "col-lg-6" }, previewBox)),
     el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, menuBox), el("div", { class: "col-lg-6" }, keysBox)),
     el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, startBox), el("div", { class: "col-lg-6" }, barBox)),
+    el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, setBox)),
     el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, repliesBox), el("div", { class: "col-lg-6" }, tipsBox)),
     el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, saverBox)),
   );

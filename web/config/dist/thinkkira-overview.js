@@ -1,5 +1,30 @@
 // src/i18n-en.js
 var e = {
+	"Akku-Laufzeit (ungefähr, ab 0.8.25)": "Battery runtime (approx., from 0.8.25)",
+	"Verbrauch in %/h (ab 0.8.25)": "Usage in %/h (from 0.8.25)",
+	"Letzte Position (unten mittig, ab 0.8.25)": "Last position (bottom centre, from 0.8.25)",
+	"Datum (ab 0.8.25)": "Date (from 0.8.25)",
+	"Höhe (ab 0.8.25)": "Altitude (from 0.8.25)",
+	"Verbindung WLAN/Bluetooth (ab 0.8.25)": "Connection Wi-Fi/Bluetooth (from 0.8.25)",
+	"Energieprofil (ab 0.8.25)": "Power profile (from 0.8.25)",
+	"Update verfügbar (nur wenn es eins gibt, ab 0.8.25)": "Update available (only if there is one, from 0.8.25)",
+	"Akku und Laufzeit": "Battery and runtime",
+	"Hinweis „Lang drücken öffnet das Menü“": "Hint “Long press opens the menu”",
+	"Einstellungsseite (ab 0.8.25)": "Settings page (from 0.8.25)",
+	"Was auf der Seite „Einstellungen“ steht, von oben nach unten. Das Menü (lang drücken) bleibt gleich.": "What the “Settings” page shows, top to bottom. The menu (long press) stays the same.",
+	"Was auf der Startseite steht, von oben nach unten. „Letzte Position“ steht immer unten mittig. Was nicht mehr auf den Bildschirm passt, wird weggelassen.": "What the start page shows, top to bottom. “Last position” is always at the bottom centre. Whatever does not fit on the screen is left out.",
+	"Die Bausteine der Einstellungsseite in der Datei sind ungültig.": "The settings page items in the file are invalid.",
+	"Reicht noch ~31 h": "Lasts ~31 h",
+	"Verbrauch 2,8 %/h": "Usage 2.8 %/h",
+	"Letzte Position: vor 3m": "Last position: 3m ago",
+	"Energie: Tour": "Power: Tour",
+	"Update 0.8.26 verfügbar": "Update 0.8.26 available",
+	"Akku 87 %, ~31 h": "Battery 87 %, ~31 h",
+	"Kein Update": "No update",
+	"Lang drücken öffnet das Menü.": "Long press opens the menu.",
+	"Höhe: 42 m": "Altitude: 42 m",
+	"WLAN: Zuhause": "Wi-Fi: Home",
+	"Sa 05.12.2026": "Sa 05.12.2026",
 	"Bluetooth ausschalten": "Turn Bluetooth off",
 	"Bluetooth einschalten": "Turn Bluetooth on",
 	"WLAN einschalten": "Turn Wi-Fi on",
@@ -1799,23 +1824,43 @@ var M = (e) => e.map((e) => e.map((e) => e.sub ? {
 	"Knoten",
 	"Einstellungen",
 	"Kompass"
-], I = [5], L = {
+], I = [5], L = "fltbwh", R = {
 	t: "→ WP03 1,2 km",
 	b: "Akku 87%",
+	r: "Reicht noch ~31 h",
+	v: "Verbrauch 2,8 %/h",
 	g: "GPS: Fix, 9 Sat.",
 	s: "Signal: -92 dBm (vor 2m)",
 	k: "Knoten online: 4",
 	n: "Ungelesen: 2",
 	m: "Funk: Meshtastic",
 	p: "52.3906 N  13.0645 O",
+	d: "Sa 05.12.2026",
+	h: "Höhe: 42 m",
+	w: "WLAN: Zuhause",
+	a: "Energie: Tour",
+	u: "Update 0.8.26 verfügbar",
 	e: "21.4°C 48% 1013 hPa"
-}, R = "n|mgwlvcB", z = (e) => {
+}, z = {
+	f: "Funk: Meshtastic",
+	l: "Licht: immer",
+	t: "Töne: aus",
+	b: "Bluetooth: an",
+	w: "WLAN: aus",
+	p: "Energie: Tour",
+	a: "Akku 87 %, ~31 h",
+	g: "GPS: Fix, 9 Sat.",
+	v: "ThinkKira 0.8.25",
+	n: "ThinkKira 1a2b",
+	u: "Kein Update"
+}, B = "n|mgwlvcB", V = (e) => {
 	let [t, n = ""] = (e ?? "n|mgwlvcB").split("|");
 	return [t, n];
-}, B = {
+}, H = {
 	order: "0126345",
 	pages: 109,
-	start: "cbgspt",
+	start: "cbrgl",
+	setp: L,
 	replies: [
 		"OK",
 		"Ja",
@@ -1827,7 +1872,7 @@ var M = (e) => e.map((e) => e.map((e) => e.sub ? {
 		"Brauche Hilfe"
 	],
 	keys: N,
-	bar: R,
+	bar: B,
 	menus: j(A),
 	tips: [],
 	saver: {
@@ -1838,31 +1883,32 @@ var M = (e) => e.map((e) => e.map((e) => e.sub ? {
 		image: "",
 		logo: 1
 	}
-}, V = (e) => ({
+}, U = (e) => ({
 	timeout: Math.min(4, Math.max(0, +e?.timeout || 0)),
 	style: Math.min(5, Math.max(0, +e?.style || 0)),
 	refresh: Math.min(3, Math.max(0, e?.refresh === void 0 ? 0 : +e.refresh || 0)),
 	text: String(e?.text ?? "").replace(/[|\n\r]/g, " ").slice(0, 63),
 	image: typeof e?.image == "string" ? e.image : "",
 	logo: (+e?.logo || +(e?.logo === void 0)) & 19
-}), H = (e) => ({
+}), W = (e) => ({
 	order: e.order,
 	pages: e.pages,
-	start: e.start,
+	start: e.start === "cbgspt" ? H.start : e.start,
+	setp: e.setp ?? "fltbwh",
 	replies: [...e.replies],
 	keys: P(e.keys ?? "nmphosxx"),
 	bar: e.bar ?? "n|mgwlvcB",
-	menus: M(e.menus ?? B.menus),
+	menus: M(e.menus ?? H.menus),
 	tips: (e.tips ?? []).map((e) => ({
 		title: e.title,
 		text: e.text
 	})),
-	saver: V(e.saver ?? B.saver)
+	saver: U(e.saver ?? H.saver)
 });
-function U(e) {
+function G(e) {
 	return e.sub ? e.label || "Untermenü" : e.label || k[e.action][1];
 }
-function W(e, t, n, r) {
+function K(e, t, n, r) {
 	let i = e.getContext("2d");
 	if (!i.tkTr) {
 		let e = i.fillText.bind(i), t = i.measureText.bind(i);
@@ -1870,19 +1916,23 @@ function W(e, t, n, r) {
 	}
 	i.setTransform(2, 0, 0, 2, 0, 0), i.fillStyle = "#fff", i.fillRect(0, 0, 200, 200), i.fillStyle = "#000", i.strokeStyle = "#000", i.lineWidth = 1, i.textBaseline = "top";
 	let a = +t.order[n];
-	i.font = "9px sans-serif", G(i, t.bar ?? "n|mgwlvcB", a === 0 ? "ThinkKira" : F[a]), i.beginPath(), i.moveTo(0, 14.5), i.lineTo(200, 14.5), i.stroke();
+	i.font = "9px sans-serif", q(i, t.bar ?? "n|mgwlvcB", a === 0 ? "ThinkKira" : F[a]), i.beginPath(), i.moveTo(0, 14.5), i.lineTo(200, 14.5), i.stroke();
 	let o = 20;
 	if (r) {
 		let e = t.menus[a];
 		i.font = "13px sans-serif", i.textBaseline = "middle", e.slice(0, 8).forEach((e, t) => {
 			let n = 16 + t * 22;
-			t === 0 && (i.fillRect(0, n, 200, 22), i.fillStyle = "#fff"), i.fillText(U(e) + (e.sub ? "  ›" : ""), 6, n + 11), i.fillStyle = "#000";
+			t === 0 && (i.fillRect(0, n, 200, 22), i.fillStyle = "#fff"), i.fillText(G(e) + (e.sub ? "  ›" : ""), 6, n + 11), i.fillStyle = "#000";
 		}), e.length || i.fillText("(kein Menü)", 6, 30);
 		return;
 	}
 	if (a === 0) for (let e of t.start) {
 		if (o > 184) break;
-		e === "c" ? (i.font = "bold 34px sans-serif", i.textAlign = "center", i.fillText("12:34", 100, o), i.textAlign = "left", o += 42) : (i.font = "13px sans-serif", i.fillText(L[e] ?? "", 4, o), o += 18);
+		e === "l" ? (i.font = "10px sans-serif", i.textAlign = "center", i.fillText("52.39061 N  13.06452 O", 100, 160), i.fillText("Letzte Position: vor 3m", 100, 173), i.textAlign = "left") : e === "c" ? (i.font = "bold 34px sans-serif", i.textAlign = "center", i.fillText("12:34", 100, o), i.textAlign = "left", o += 42) : (i.font = "13px sans-serif", i.fillText(R[e] ?? "", 4, o), o += 18);
+	}
+	else if (a === 5) for (let e of t.setp ?? "fltbwh") {
+		if (o > 184) break;
+		e === "h" ? (i.font = "10px sans-serif", i.fillText("Lang drücken öffnet das Menü.", 4, o + 2), o += 26) : (i.font = "13px sans-serif", i.fillText(z[e] ?? "", 4, o), o += 19);
 	}
 	else if (a === 6) {
 		i.beginPath(), i.arc(100, 92, 62, 0, Math.PI * 2), i.lineWidth = 2, i.stroke(), i.lineWidth = 1;
@@ -1903,8 +1953,8 @@ function W(e, t, n, r) {
 	let s = [...t.order].map(Number).filter((e) => t.pages & 1 << e || I.includes(e)), c = 100 - (s.length - 1) * 12 / 2;
 	for (let e of s) i.beginPath(), i.arc(c, 194, 3, 0, Math.PI * 2), e === a ? i.fill() : i.stroke(), c += 12;
 }
-function G(e, t, n) {
-	let [r, i] = z(t), a = (t, r, i) => {
+function q(e, t, n) {
+	let [r, i] = V(t), a = (t, r, i) => {
 		let a = (e) => i ? r - e : r, o = (t) => {
 			let n = e.measureText(t).width;
 			return e.fillText(t, a(n), 3), n;
@@ -1949,7 +1999,7 @@ function G(e, t, n) {
 	for (let e of [...i].reverse()) s -= a(e, s, !0) + 4;
 }
 // src/overview-main.js
-var K = (e) => O("i", { class: "fas " + e + " me-2 text-primary" }), q = [
+var J = (e) => O("i", { class: "fas " + e + " me-2 text-primary" }), Y = [
 	[
 		"fa-broadcast-tower",
 		"Funk",
@@ -1990,14 +2040,14 @@ var K = (e) => O("i", { class: "fas " + e + " me-2 text-primary" }), q = [
 		"Updates am Gerät",
 		"Neue Versionen lädt das Gerät selbst über WLAN: Menü → System → Update."
 	]
-], J = [
+], X = [
 	["Loader", "Firmware aufspielen: Gerät per USB-C anschließen, „USB“ klicken, „Installieren“. Vorher am besten ein Backup."],
 	["Konfigurator", "Name, Funk-Region (EU_868), Kanäle und WLAN einstellen. Nachrichten lesen und schreiben, Knoten ansehen."],
 	["Designer", "Seiten, Startseite, Menüs, Tasten und Bildschirmschoner gestalten. Mit Live-Modus siehst du jede Änderung sofort am Gerät."],
 	["Karte", "Wegpunkte und Routen planen, Track ansehen, eigene Offline-Karte bauen und aufs Gerät laden."]
 ];
-function Y() {
-	let e = H(B);
+function Z() {
+	let e = W(H);
 	return [...e.order].map((t, n) => {
 		let r = O("canvas", {
 			width: "400",
@@ -2006,14 +2056,14 @@ function Y() {
 			"aria-label": "Bildschirm " + F[+t]
 		});
 		try {
-			W(r, e, n, !1);
+			K(r, e, n, !1);
 		} catch (e) {
 			console.warn(e);
 		}
 		return O("div", { class: "col-6 col-md-4 col-xl-3" }, r, O("div", { class: "small text-center text-muted mt-1" }, F[+t]));
 	});
 }
-function X(e) {
+function Q(e) {
 	let t = e.dataset.firmware || "/_scripts/php/keylink/thinkkira/firmware.php", n = O("span", { class: "badge text-bg-primary" }, "Version wird geladen …"), r = O("a", {
 		href: "https://github.com/Kirakodo/ThinkKiraM5/releases/latest",
 		target: "_blank",
@@ -2022,7 +2072,7 @@ function X(e) {
 	}, O("i", { class: "fab fa-github me-1" }), "Download & Änderungen");
 	fetch(t + "?asset=manifest.json", { cache: "no-store" }).then((e) => e.json()).then((e) => {
 		n.textContent = "Aktuell: ThinkKira " + e.version, e.release_url && (r.href = e.release_url);
-	}).catch(() => n.textContent = "Version gerade nicht abrufbar"), e.replaceChildren(O("div", { class: "mb-4" }, O("p", { class: "lead mb-2" }, "ThinkKira ist eine eigene Firmware für das Elecrow ThinkNode M5: ein LoRa-Funkgerät mit E-Ink-Anzeige, GPS und langer Akkulaufzeit."), O("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, n, r)), O("h5", { class: "fw-bold" }, "Was es kann"), O("div", { class: "row g-3 mb-4" }, ...q.map(([e, t, n]) => O("div", { class: "col-md-6 col-xl-3" }, O("div", { class: "card card-body h-100" }, O("div", { class: "fw-bold mb-1" }, K(e), t), O("div", { class: "small" }, n))))), O("h5", { class: "fw-bold" }, "Die Bildschirme"), O("p", { class: "small text-muted" }, "So sehen die Seiten im Standard-Design aus (Beispielwerte). Im Designer kannst du alles anpassen."), O("div", { class: "row g-3 mb-4" }, ...Y()), O("h5", { class: "fw-bold" }, "So fängst du an"), O("ol", { class: "mb-4" }, ...J.map(([e, t]) => O("li", { class: "mb-1" }, O("b", {}, e + ": "), t))), O("p", { class: "small text-muted" }, "Nötig: Chrome oder Edge am Computer (für USB und Bluetooth). Lizenz GPL-3.0, Grundlage ist die Meshtastic-Firmware. Kartendaten © OpenStreetMap-Mitwirkende."));
+	}).catch(() => n.textContent = "Version gerade nicht abrufbar"), e.replaceChildren(O("div", { class: "mb-4" }, O("p", { class: "lead mb-2" }, "ThinkKira ist eine eigene Firmware für das Elecrow ThinkNode M5: ein LoRa-Funkgerät mit E-Ink-Anzeige, GPS und langer Akkulaufzeit."), O("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, n, r)), O("h5", { class: "fw-bold" }, "Was es kann"), O("div", { class: "row g-3 mb-4" }, ...Y.map(([e, t, n]) => O("div", { class: "col-md-6 col-xl-3" }, O("div", { class: "card card-body h-100" }, O("div", { class: "fw-bold mb-1" }, J(e), t), O("div", { class: "small" }, n))))), O("h5", { class: "fw-bold" }, "Die Bildschirme"), O("p", { class: "small text-muted" }, "So sehen die Seiten im Standard-Design aus (Beispielwerte). Im Designer kannst du alles anpassen."), O("div", { class: "row g-3 mb-4" }, ...Z()), O("h5", { class: "fw-bold" }, "So fängst du an"), O("ol", { class: "mb-4" }, ...X.map(([e, t]) => O("li", { class: "mb-1" }, O("b", {}, e + ": "), t))), O("p", { class: "small text-muted" }, "Nötig: Chrome oder Edge am Computer (für USB und Bluetooth). Lizenz GPL-3.0, Grundlage ist die Meshtastic-Firmware. Kartendaten © OpenStreetMap-Mitwirkende."));
 }
-var Z = document.getElementById("tk-overview");
-Z && X(Z), E();
+var $ = document.getElementById("tk-overview");
+$ && Q($), E();

@@ -35,7 +35,8 @@ static void parseLine(char *s)
         setOrder(val);
     else if (!strcmp(key, "start")) {
         // frühere Standard-Startseiten (nie selbst geändert) bekommen den neuen Standard
-        if (strcmp(val, "cbtgsknm") && strcmp(val, "cbgsknm"))
+        // (0.8.25: „cbgspt“ → Uhr, Akku, Laufzeit, GPS, letzte Position)
+        if (strcmp(val, "cbtgsknm") && strcmp(val, "cbgsknm") && strcmp(val, "cbgspt"))
             setStart(val);
     }
     else if (!strcmp(key, "replies"))
@@ -125,16 +126,27 @@ bool setOrder(const char *o)
     return true;
 }
 
+static const char *START_W = "cbrvtgsknmpldhwaue", *SET_W = "flbtwhpagvnu";
+
 bool setStart(const char *st)
 {
     size_t n = strlen(st);
     if (n >= sizeof(current.start))
         return false;
-    for (size_t i = 0; i < n; i++)
-        if (!strchr("cbgsknmpte", st[i]))
+    const char *slash = strchr(st, '/');
+    if (slash && strchr(slash + 1, '/'))
+        return false;
+    for (const char *c = st; *c; c++)
+        if (*c != '/' && !strchr(slash && c > slash ? SET_W : START_W, *c))
             return false;
     memcpy(current.start, st, n + 1);
     return true;
+}
+
+const char *settingsWidgets()
+{
+    const char *slash = strchr(current.start, '/');
+    return slash ? slash + 1 : "fltbwh";
 }
 
 bool setSos(int delay, int repeat, int channel, const char *text)
