@@ -6,6 +6,17 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Nachricht empfangen (1× kurz)": "Message received (1× short)",
+	"Ziel erreicht (3×)": "Destination reached (3×)",
+	"SOS läuft (alle 2 s doppelt)": "SOS active (double every 2 s)",
+	"GPS hat Position gefunden (2×)": "GPS found a position (2×)",
+	"Track läuft (alle 30 s kurz)": "Track running (short every 30 s)",
+	"Akku unter 15 % (alle 10 s kurz)": "Battery below 15 % (short every 10 s)",
+	"Braucht ThinkKira 0.8.26 oder neuer.": "Needs ThinkKira 0.8.26 or newer.",
+	"Blaue LED: wann sie blinkt. Der Hauptschalter ist auch am Gerät im Menü („LED-Hinweise“). Rote LED: kurzes Blinken als Lebenszeichen (Herzschlag); beim Laden leuchtet sie unabhängig davon.": "Blue LED: when it blinks. The main switch is also in the device menu (“LED notices”). Red LED: short blink as a sign of life (heartbeat); while charging it lights up regardless.",
+	"Blaue LED an (Hauptschalter)": "Blue LED on (main switch)",
+	"Rote LED: Herzschlag": "Red LED: heartbeat",
+	"LEDs stellst du oben im Bereich „LEDs“ ein.": "You set the LEDs above in the “LEDs” box.",
 	"Akku-Laufzeit (ungefähr, ab 0.8.25)": "Battery runtime (approx., from 0.8.25)",
 	"Verbrauch in %/h (ab 0.8.25)": "Usage in %/h (from 0.8.25)",
 	"Letzte Position (unten mittig, ab 0.8.25)": "Last position (bottom centre, from 0.8.25)",
@@ -14935,6 +14946,14 @@ function Hg(e) {
 	let n = new TextDecoder().decode(t.payload);
 	K.diag && (K.diag.kira++, K.diag.lastKira = n.slice(0, 30));
 	let [r, i, a, ...o] = n.split("|");
+	if (r === "LD") {
+		K.led = {
+			on: i === "1",
+			mask: +a,
+			beat: o[0] === "1"
+		}, q();
+		return;
+	}
 	if (r === "WL") {
 		K.wifiLoc = {
 			on: i === "1",
@@ -15030,7 +15049,7 @@ function Hg(e) {
 		K.kira = {
 			mode: i,
 			version: a
-		}, l_("0.7.2") && !K.bootLog && J("bl"), l_("0.8.6") && !K.live && J("live"), l_("0.8.14") && !K.wifiLoc && J("wifiloc"), q();
+		}, l_("0.7.2") && !K.bootLog && J("bl"), l_("0.8.6") && !K.live && J("live"), l_("0.8.14") && !K.wifiLoc && J("wifiloc"), l_("0.8.26") && !K.led && J("led"), q();
 		return;
 	}
 	if (r === "k") {
@@ -15291,7 +15310,8 @@ var Yg = {
 		"buttonGpio",
 		"buzzerGpio",
 		"doubleTapAsButtonPress",
-		"disableTripleClick"
+		"disableTripleClick",
+		"ledHeartbeatDisabled"
 	],
 	position: [
 		"rxGpio",
@@ -15353,7 +15373,7 @@ var Yg = {
 		"healthScreenEnabled"
 	]
 }, Qg = {
-	device: "Die Tasten stellst du im Designer ein. Der Buzzer-Modus unten ist die Ton-Einstellung (am Gerät: Seite Einstellungen → Töne). LED-Herzschlag = kurzes Blinken der roten LED.",
+	device: "Die Tasten stellst du im Designer ein. Der Buzzer-Modus unten ist die Ton-Einstellung (am Gerät: Seite Einstellungen → Töne). LEDs stellst du oben im Bereich „LEDs“ ein.",
 	position: "Die GPS-Anschlüsse sind beim ThinkNode M5 fest.",
 	power: "Die Akku-Messung ist für das Gerät fest eingestellt.",
 	network: "Das ThinkNode M5 hat keinen LAN-Anschluss.",
@@ -15621,7 +15641,34 @@ function h_() {
 		await J(`live|${+!!t.checked}|${i.value}|${a}|${e}`) && Q("Live-Standort gespeichert.");
 	}, "primary", "fa-save"));
 }
-function g_() {
+var g_ = [
+	[1, "Nachricht empfangen (1× kurz)"],
+	[2, "Ziel erreicht (3×)"],
+	[4, "SOS läuft (alle 2 s doppelt)"],
+	[8, "GPS hat Position gefunden (2×)"],
+	[16, "Track läuft (alle 30 s kurz)"],
+	[32, "Akku unter 15 % (alle 10 s kurz)"]
+];
+function __() {
+	let e = K.led;
+	if (!e) return W("LEDs", Z(K.kira ? "Braucht ThinkKira 0.8.26 oder neuer." : "Gerät verbinden."));
+	let t = async (e, t, n) => {
+		await J(`led|${+!!e}|${t}|${+!!n}`) && Q("Gespeichert.");
+	}, n = (e, t, n, r, i = !1) => {
+		let a = U("input", {
+			type: "checkbox",
+			class: "form-check-input",
+			id: e,
+			disabled: i ? "" : null
+		});
+		return a.checked = n, a.addEventListener("change", () => r(a.checked)), U("div", { class: "form-check form-switch mb-1" }, a, U("label", {
+			class: "form-check-label",
+			for: e
+		}, t));
+	};
+	return W("LEDs", Z("Blaue LED: wann sie blinkt. Der Hauptschalter ist auch am Gerät im Menü („LED-Hinweise“). Rote LED: kurzes Blinken als Lebenszeichen (Herzschlag); beim Laden leuchtet sie unabhängig davon."), n("tk-led-on", "Blaue LED an (Hauptschalter)", e.on, (n) => t(n, e.mask, e.beat)), ...g_.map(([r, i]) => n("tk-led-" + r, i, !!(e.mask & r), (n) => t(e.on, n ? e.mask | r : e.mask & ~r, e.beat), !e.on)), U("hr", { class: "my-2" }), n("tk-led-beat", "Rote LED: Herzschlag", e.beat, (n) => t(e.on, e.mask, n)));
+}
+function v_() {
 	let e = K.wifiLoc;
 	if (!e) return W("WLAN-Ortung", Z(K.kira ? "Braucht ThinkKira 0.8.14 oder neuer." : "Gerät verbinden."));
 	let t = U("input", {
@@ -15636,7 +15683,7 @@ function g_() {
 		for: "tk-wifiloc"
 	}, "Position über WLAN, wenn GPS fehlt")), U("div", { class: "small text-muted mb-2" }, "Status: " + (e.status || "–")));
 }
-function __() {
+function y_() {
 	let e = K.sos;
 	if (!e) return W("SOS", Z(K.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
 	let t = (e, t, n, r, i, a) => {
@@ -15718,7 +15765,7 @@ function __() {
 		(await Promise.all(t.map(J))).every(Boolean) && Q("SOS-Einstellungen gespeichert.");
 	}, "primary", "fa-save"));
 }
-function v_() {
+function b_() {
 	if (!K.alarms) return W("Wecker & Erinnerungen", Z(K.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
 	let e = K.alarmsDraft ??= K.alarms.map((e) => ({ ...e })), t = e.map((t, n) => {
 		let r = U("input", {
@@ -15782,7 +15829,7 @@ function v_() {
 		await J("al|" + m_(e)) && (K.alarmsDraft = null, Q("Wecker gespeichert."));
 	}, "primary", "fa-save"), Z("Im Schlafmodus („Maximal sparen“) kann ein Wecker bis zu einige Minuten später klingeln."));
 }
-function y_() {
+function x_() {
 	let e = K.kira, t;
 	if (!e) t = W("Funkmodus", U("div", { class: "alert alert-warning mb-0" }, "Keine Antwort vom ThinkKira-Modul. Bitte die neueste ThinkKira-Firmware über den Loader aufspielen."));
 	else {
@@ -15803,7 +15850,7 @@ function y_() {
 		let e = r.counters, t = (e, t) => U("div", { class: "col-6 col-md-4" }, U("div", { class: "small text-muted" }, e), U("div", { class: "fw-bold" }, String(t)));
 		i.push(U("div", { class: "row g-2 mb-3" }, t("Empfangen", e.rxGood), t("Empfangsfehler", e.rxBad), t("Gesendet", e.tx), t("Weitergeleitet", e.relay), t("Pings", e.pings), t("Antworten", e.pongs)));
 	}
-	r?.heard?.length && (i.push(U("div", { class: "fw-bold small mb-1" }, "Zuletzt gehört")), i.push(x_([
+	r?.heard?.length && (i.push(U("div", { class: "fw-bold small mb-1" }, "Zuletzt gehört")), i.push(C_([
 		"Knoten",
 		"RSSI",
 		"SNR",
@@ -15815,7 +15862,7 @@ function y_() {
 		e.ago + " s"
 	])))), r || i.push(Z("Noch keine Werte geladen."));
 	let a = W("Funk-Statistik", ...i, Y("Aktualisieren", () => J("stats"), "outline-secondary", "fa-sync")), o = [Z("Sendet einen Ping an alle direkt erreichbaren ThinkKira-Geräte (ohne Weiterleitung). Jede Antwort zeigt, wie gut beide Seiten sich hören.")];
-	r?.range?.length && o.push(x_([
+	r?.range?.length && o.push(C_([
 		"#",
 		"Gerät",
 		"dort gehört",
@@ -15895,7 +15942,7 @@ function y_() {
 		}, "Profil"), t), n, Y("Profil übernehmen", async () => {
 			if (t.value === String(f.profile)) return Q("Das Profil ist schon eingestellt.");
 			await J("prof|" + t.value) && Q("Gespeichert. Falls nötig startet das Gerät neu – dann bitte neu verbinden.");
-		}, "primary", "fa-leaf"), f.profile === 3 && f.gpsRest !== null ? b_(f) : null);
+		}, "primary", "fa-leaf"), f.profile === 3 && f.gpsRest !== null ? S_(f) : null);
 	} else ee = W("Energiesparen", Z(e ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
 	return {
 		modeBox: t,
@@ -15907,7 +15954,7 @@ function y_() {
 		bootBox: n
 	};
 }
-function b_(e) {
+function S_(e) {
 	let t = [
 		"alle 2 min",
 		"alle 5 min (Standard)",
@@ -15927,11 +15974,11 @@ function b_(e) {
 		for: "tk-gpsrest"
 	}, "GPS in Ruhe"), n, Z("Wie oft das GPS sucht, wenn du das Gerät nicht bedienst und nicht navigierst. Dazwischen schläft der Empfänger. „Immer an“: kein Schlaf, Position sofort da, Akku hält kürzer. Bei fast leerem Akku gilt immer 30 min."));
 }
-function x_(e, t) {
+function C_(e, t) {
 	return U("div", { class: "table-responsive" }, U("table", { class: "table table-sm table-striped mb-2" }, U("thead", {}, U("tr", {}, ...e.map((e) => U("th", {}, e)))), U("tbody", {}, ...t.map((e) => U("tr", {}, ...e.map((e) => U("td", {}, e)))))));
 }
-function S_() {
-	let e = y_().bootBox, t = U("input", {
+function w_() {
+	let e = x_().bootBox, t = U("input", {
 		type: "file",
 		class: "form-control form-control-sm",
 		accept: "application/json,.json"
@@ -15940,31 +15987,31 @@ function S_() {
 		confirm("Alle Einstellungen auf Werkseinstellungen zurücksetzen?") && K.device?.factoryResetConfig();
 	}, "outline-danger", "fa-exclamation-triangle")), e);
 }
-var C_ = (e) => "!" + (e >>> 0).toString(16).padStart(8, "0");
-function w_(e) {
+var T_ = (e) => "!" + (e >>> 0).toString(16).padStart(8, "0");
+function E_(e) {
 	if (e === K.myNodeNum) return "Ich";
 	let t = K.nodes.get(e)?.user;
-	return t?.longName || t?.shortName || C_(e);
+	return t?.longName || t?.shortName || T_(e);
 }
-var T_ = (e) => {
+var D_ = (e) => {
 	if (!e) return "–";
 	let t = Date.now() / 1e3 - e;
 	return t < 90 ? "gerade eben" : t < 5400 ? `vor ${Math.round(t / 60)} min` : t < 172800 ? `vor ${Math.round(t / 3600)} h` : `vor ${Math.round(t / 86400)} Tagen`;
 };
-function E_(e, t) {
+function O_(e, t) {
 	if (!e?.latitudeI || !t?.latitudeI) return null;
 	let n = Math.PI / 180, r = e.latitudeI * 1e-7, i = t.latitudeI * 1e-7, a = Math.sin((i - r) * n / 2) ** 2 + Math.cos(r * n) * Math.cos(i * n) * Math.sin((t.longitudeI - e.longitudeI) * 1e-7 * n / 2) ** 2;
 	return 12742 * Math.asin(Math.sqrt(a));
 }
-var D_ = (e) => e === null ? "–" : e < 1 ? Math.round(e * 1e3) + " m" : e.toFixed(+(e < 10)).replace(".", ",") + " km";
-function O_() {
+var k_ = (e) => e === null ? "–" : e < 1 ? Math.round(e * 1e3) + " m" : e.toFixed(+(e < 10)).replace(".", ",") + " km";
+function A_() {
 	K.unread = 0;
 	let e = K.channels.filter((e) => e && e.role !== 0), t = [...K.nodes.values()].filter((e) => e.num !== K.myNodeNum).sort((e, t) => (t.lastHeard ?? 0) - (e.lastHeard ?? 0)), n = U("select", {
 		class: "form-select form-select-sm",
 		"aria-label": "Empfänger",
 		onchange: (e) => (K.msgTo = e.target.value, $())
 	});
-	n.append(U("optgroup", { label: "An alle im Kanal" }, ...e.map((e) => U("option", { value: "ch:" + e.index }, `Kanal ${e.index}: ${e.settings?.name || (e.index === 0 ? "Standard" : "ohne Namen")}`)))), t.length && n.append(U("optgroup", { label: "Direkt an" }, ...t.map((e) => U("option", { value: "dm:" + e.num }, w_(e.num))))), [...n.querySelectorAll("option")].some((e) => e.value === K.msgTo) || (K.msgTo = "ch:0"), n.value = K.msgTo;
+	n.append(U("optgroup", { label: "An alle im Kanal" }, ...e.map((e) => U("option", { value: "ch:" + e.index }, `Kanal ${e.index}: ${e.settings?.name || (e.index === 0 ? "Standard" : "ohne Namen")}`)))), t.length && n.append(U("optgroup", { label: "Direkt an" }, ...t.map((e) => U("option", { value: "dm:" + e.num }, E_(e.num))))), [...n.querySelectorAll("option")].some((e) => e.value === K.msgTo) || (K.msgTo = "ch:0"), n.value = K.msgTo;
 	let [r, i] = K.msgTo.split(":"), a = K.messages.filter((e) => r === "ch" ? e.to === 0xffffffff && e.channel === +i : e.from === +i && e.to === K.myNodeNum || e.mine && e.to === +i), o = document.activeElement?.classList?.contains("tk-msg-input"), s = U("input", {
 		type: "text",
 		class: "form-control tk-msg-input",
@@ -15997,7 +16044,7 @@ function O_() {
 	}, ...a.length ? a.map((e) => U("div", { class: "d-flex mb-2 " + (e.mine ? "justify-content-end" : "") }, U("div", {
 		class: "px-2 py-1 rounded " + (e.mine ? "text-bg-primary" : "bg-body-secondary"),
 		style: "max-width:80%"
-	}, U("div", { class: "small opacity-75" }, (e.mine ? "Ich" : w_(e.from)) + " · " + new Date(e.time).toLocaleTimeString("de-DE", {
+	}, U("div", { class: "small opacity-75" }, (e.mine ? "Ich" : E_(e.from)) + " · " + new Date(e.time).toLocaleTimeString("de-DE", {
 		hour: "2-digit",
 		minute: "2-digit"
 	})), U("div", { style: "white-space:pre-wrap;word-break:break-word" }, e.text)))) : [U("div", { class: "text-muted small" }, "Noch keine Nachrichten in diesem Gespräch.")]);
@@ -16007,9 +16054,9 @@ function O_() {
 		onclick: c
 	}, Kg("fa-paper-plane"), "Senden")), Z("Hier erscheinen Nachrichten, die ankommen, solange die Seite verbunden ist. Ältere stehen am Gerät unter Nachrichten."));
 }
-function k_() {
+function j_() {
 	let e = K.nodes.get(K.myNodeNum), t = [...K.nodes.values()].filter((e) => e.num !== K.myNodeNum).sort((e, t) => (t.lastHeard ?? 0) - (e.lastHeard ?? 0));
-	return t.length ? U("div", {}, x_([
+	return t.length ? U("div", {}, C_([
 		"Knoten",
 		"Zuletzt gehört",
 		"Akku",
@@ -16020,10 +16067,10 @@ function k_() {
 	], t.map((t) => {
 		let n = t.deviceMetrics?.batteryLevel;
 		return [
-			U("div", {}, U("div", { class: "fw-bold" }, w_(t.num)), U("div", { class: "small text-muted" }, (t.user?.shortName ? t.user.shortName + " · " : "") + C_(t.num))),
-			T_(t.lastHeard),
+			U("div", {}, U("div", { class: "fw-bold" }, E_(t.num)), U("div", { class: "small text-muted" }, (t.user?.shortName ? t.user.shortName + " · " : "") + T_(t.num))),
+			D_(t.lastHeard),
 			n ? n > 100 ? "Netzteil" : n + " %" : "–",
-			D_(E_(e?.position, t.position)),
+			k_(O_(e?.position, t.position)),
 			t.snr ? t.snr.toFixed(1) + " dB" : "–",
 			t.hopsAway === void 0 ? "–" : t.hopsAway === 0 ? "direkt" : t.hopsAway + " Sprünge",
 			U("button", {
@@ -16037,25 +16084,26 @@ function k_() {
 		];
 	})), Z("Abstand nur, wenn beide ihre Position senden. Auf der Seite „Karte“ siehst du die Knoten mit Position.")) : U("p", { class: "text-muted" }, "Das Gerät kennt noch keine anderen Knoten.");
 }
-function A_() {
+function M_() {
 	let e = K.page;
 	if (e === "device") return t_();
-	if (e === "messages") return O_();
-	if (e === "nodes") return k_();
+	if (e === "messages") return A_();
+	if (e === "nodes") return j_();
 	if (e === "channels") return a_();
-	if (e === "cfg:power") return U("div", {}, X(y_().energyBox), n_("power"));
-	if (e === "cfg:position") return U("div", {}, n_("position"), X(s_(), h_(), g_()));
+	if (e === "cfg:power") return U("div", {}, X(x_().energyBox), n_("power"));
+	if (e === "cfg:position") return U("div", {}, n_("position"), X(s_(), h_(), v_()));
+	if (e === "cfg:device") return U("div", {}, X(__()), n_("device"));
 	if (e.startsWith("cfg:")) return n_(e.slice(4));
-	if (e === "modules") return U("div", {}, X(y_().sensorBox), o_());
+	if (e === "modules") return U("div", {}, X(x_().sensorBox), o_());
 	if (e === "canned") return c_();
 	if (e === "kira") {
-		let e = y_();
+		let e = x_();
 		return U("div", {}, X(e.modeBox, e.statBox), X(e.rangeBox));
 	}
-	return e === "sos" ? X(__(), v_()) : e === "map" ? X(y_().mapBox) : S_();
+	return e === "sos" ? X(y_(), b_()) : e === "map" ? X(x_().mapBox) : w_();
 }
 var Q = (e, t = !1) => Xh(e, t);
-function j_() {
+function N_() {
 	let e = "https://" + K.wlanHost;
 	return U("div", { class: "alert alert-info" }, U("div", { class: "fw-bold mb-1" }, "So klappt die Verbindung per WLAN:"), U("ol", { class: "mb-0" }, U("li", {}, "Gerät und Computer sind im selben WLAN. WLAN ist am Gerät eingeschaltet (Konfigurator → Einstellungen → WLAN). Bluetooth ist dann aus."), U("li", {}, "Die Adresse steht auf dem Gerät unter Menü → WLAN & Web."), U("li", {}, "„Per WLAN verbinden“ drücken. Fragt der Browser nach Zugriff auf „Geräte im lokalen Netzwerk“: Zulassen. Das gilt dauerhaft für diese Seite."), U("li", {}, "Wurde es abgelehnt: Schloss-Symbol links neben der Adresszeile → „Lokales Netzwerk“ → Zulassen, Seite neu laden."), U("li", {}, "Nur falls es so nicht klappt (älterer Browser): einmal ", U("a", {
 		href: e,
@@ -16076,7 +16124,7 @@ function $() {
 		disconnect: Cg,
 		onError: (e) => Q(e, !0)
 	})];
-	if (!e && K.wlanHelp && r.push(j_()), !t && !n && r.push(U("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden.")), !e) r.push(U("p", { class: "text-muted" }, "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
+	if (!e && K.wlanHelp && r.push(N_()), !t && !n && r.push(U("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden.")), !e) r.push(U("p", { class: "text-muted" }, "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
 	else {
 		r.push(Jg());
 		let e = (e) => {
@@ -16098,12 +16146,12 @@ function $() {
 				K.page = e.id, $();
 			}
 		}, Kg(e.ic), e.title, e.id === "messages" && K.unread && K.page !== "messages" ? U("span", { class: "badge text-bg-danger ms-1" }, String(K.unread)) : null)));
-		r.push(t, n, A_());
+		r.push(t, n, M_());
 	}
 	_g.replaceChildren(...r.filter(Boolean));
 }
-function M_(e = "#tk-config") {
+function P_(e = "#tk-config") {
 	_g = typeof e == "string" ? document.querySelector(e) : e, _g && $();
 }
-typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => M_()) : M_()), pe();
-export { M_ as mount };
+typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => P_()) : P_()), pe();
+export { P_ as mount };

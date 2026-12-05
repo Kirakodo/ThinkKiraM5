@@ -28,6 +28,7 @@
 #include "custom/core/KiraLive.h"
 #include "custom/core/KiraWifi.h"
 #include "custom/core/KiraSaver.h"
+#include "custom/core/KiraLed.h"
 #if HAS_TELEMETRY && HAS_SENSOR && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR
 #include "modules/Telemetry/EnvironmentTelemetry.h"
 #define KIRA_SENSORS 1
@@ -344,6 +345,13 @@ int32_t Shell::runOnce()
     ThinkKira::liveTick();
     ThinkKira::wifiTick();
     ThinkKira::batteryTick();
+    {
+        static uint32_t ledAt = 0;
+        if (now - ledAt >= 1000) {
+            ledAt = now;
+            ThinkKira::ledTick(sos == SOS_ACTIVE || (kiraMessages && kiraMessages->sos().active && millis() - kiraMessages->sos().atMs < 30 * 60 * 1000UL), kiraNav && kiraNav->tracking());
+        }
+    }
     // Energie-Menü offen: Akku-Zeilen alle 30 s auffrischen (nur neu zeichnen, wenn sich ein Text geändert hat)
     static uint32_t energyAt = 0;
     if (!stack.empty() && stack.back().title == "Energie" && now - energyAt >= 30000) {

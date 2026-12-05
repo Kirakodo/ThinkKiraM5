@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #ifdef THINKKIRA
 #include "KiraMessages.h"
+#include "KiraLed.h"
 #include "KiraSettings.h"
 #include "MeshService.h"
 #include "NodeDB.h"
@@ -56,14 +57,7 @@ ProcessMessage KiraMessageModule::handleReceived(const meshtastic_MeshPacket &mp
     add(m);
     unreadCount++;
     checkSos(mp);
-#ifdef HAS_PCA9557
-    if (settings().leds) { // kurzes blaues Blinken
-        io.digitalWrite(PCA_LED_ENABLE, HIGH);
-        io.digitalWrite(PCA_LED_NOTIFICATION, HIGH);
-        delay(60);
-        io.digitalWrite(PCA_LED_NOTIFICATION, LOW);
-    }
-#endif
+    ledEvent(LED_MSG);
     return ProcessMessage::CONTINUE; // andere Module (Meshtastic, App) bekommen die Nachricht auch
 }
 

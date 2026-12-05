@@ -503,6 +503,12 @@ function onKiraPacket(p) {
     state.diag.lastKira = text.slice(0, 30);
   }
   const [kind, a, b, ...rest] = text.split("|");
+  if (kind === "LD") {
+    // LEDs: LD|an|maske|herzschlag (ab 0.8.26)
+    state.led = { on: a === "1", mask: +b, beat: rest[0] === "1" };
+    renderSoon();
+    return;
+  }
   if (kind === "WL") {
     // WLAN-Ortung: WL|an|status
     state.wifiLoc = { on: a === "1", status: b ?? "" };
@@ -577,6 +583,7 @@ function onKiraPacket(p) {
     if (versionAtLeastK("0.7.2") && !state.bootLog) kiraSend("bl");
     if (versionAtLeastK("0.8.6") && !state.live) kiraSend("live");
     if (versionAtLeastK("0.8.14") && !state.wifiLoc) kiraSend("wifiloc");
+    if (versionAtLeastK("0.8.26") && !state.led) kiraSend("led");
     renderSoon();
     return;
   }
@@ -796,7 +803,7 @@ function infoRow() {
 
 // Was die ThinkKira-Firmware nicht nutzt oder nicht enthält: bei ThinkKira-Geräten ausblenden (mit Hinweis)
 const TK_HIDE = {
-  device: ["buttonGpio", "buzzerGpio", "doubleTapAsButtonPress", "disableTripleClick"],
+  device: ["buttonGpio", "buzzerGpio", "doubleTapAsButtonPress", "disableTripleClick", "ledHeartbeatDisabled"],
   position: ["rxGpio", "txGpio", "gpsEnGpio"],
   power: ["adcMultiplierOverride", "deviceBatteryInaAddress", "powermonEnables"],
   network: ["ethEnabled"],
@@ -811,7 +818,7 @@ const TK_HIDE_MODULE_FIELDS = {
   telemetry: ["powerMeasurementEnabled", "powerUpdateInterval", "powerScreenEnabled", "healthMeasurementEnabled", "healthUpdateInterval", "healthScreenEnabled"],
 };
 const TK_HIDE_WHY = {
-  device: "Die Tasten stellst du im Designer ein. Der Buzzer-Modus unten ist die Ton-Einstellung (am Gerät: Seite Einstellungen → Töne). LED-Herzschlag = kurzes Blinken der roten LED.",
+  device: "Die Tasten stellst du im Designer ein. Der Buzzer-Modus unten ist die Ton-Einstellung (am Gerät: Seite Einstellungen → Töne). LEDs stellst du oben im Bereich „LEDs“ ein.",
   position: "Die GPS-Anschlüsse sind beim ThinkNode M5 fest.",
   power: "Die Akku-Messung ist für das Gerät fest eingestellt.",
   network: "Das ThinkNode M5 hat keinen LAN-Anschluss.",
@@ -1139,6 +1146,37 @@ function liveBox() {
       "primary",
       "fa-save",
     ),
+  );
+}
+
+// LEDs (ab 0.8.26): wann die blaue LED blinkt, roter Herzschlag
+const LED_EVENTS = [
+  [1, "Nachricht empfangen (1× kurz)"],
+  [2, "Ziel erreicht (3×)"],
+  [4, "SOS läuft (alle 2 s doppelt)"],
+  [8, "GPS hat Position gefunden (2×)"],
+  [16, "Track läuft (alle 30 s kurz)"],
+  [32, "Akku unter 15 % (alle 10 s kurz)"],
+];
+function ledBox() {
+  const l = state.led;
+  if (!l) return group("LEDs", hint(state.kira ? "Braucht ThinkKira 0.8.26 oder neuer." : "Gerät verbinden."));
+  const send = async (on, mask, beat) => {
+    if (await kiraSend(`led|${on ? 1 : 0}|${mask}|${beat ? 1 : 0}`)) toast("Gespeichert.");
+  };
+  const sw = (id, label, checked, onChange, disabled = false) => {
+    const i = el("input", { type: "checkbox", class: "form-check-input", id, disabled: disabled ? "" : null });
+    i.checked = checked;
+    i.addEventListener("change", () => onChange(i.checked));
+    return el("div", { class: "form-check form-switch mb-1" }, i, el("label", { class: "form-check-label", for: id }, label));
+  };
+  return group(
+    "LEDs",
+    hint("Blaue LED: wann sie blinkt. Der Hauptschalter ist auch am Gerät im Menü („LED-Hinweise“). Rote LED: kurzes Blinken als Lebenszeichen (Herzschlag); beim Laden leuchtet sie unabhängig davon."),
+    sw("tk-led-on", "Blaue LED an (Hauptschalter)", l.on, (v) => send(v, l.mask, l.beat)),
+    ...LED_EVENTS.map(([bit, label]) => sw("tk-led-" + bit, label, !!(l.mask & bit), (v) => send(l.on, v ? l.mask | bit : l.mask & ~bit, l.beat), !l.on)),
+    el("hr", { class: "my-2" }),
+    sw("tk-led-beat", "Rote LED: Herzschlag", l.beat, (v) => send(l.on, l.mask, v)),
   );
 }
 
@@ -1699,6 +1737,7 @@ function pageContent() {
   if (p === "channels") return pageChannels();
   if (p === "cfg:power") return el("div", {}, grid(kiraBoxes().energyBox), pageConfig("power"));
   if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(navBox(), liveBox(), wifiLocBox()));
+  if (p === "cfg:device") return el("div", {}, grid(ledBox()), pageConfig("device"));
   if (p.startsWith("cfg:")) return pageConfig(p.slice(4));
   if (p === "modules") return el("div", {}, grid(kiraBoxes().sensorBox), pageModules());
   if (p === "canned") return pageCanned();

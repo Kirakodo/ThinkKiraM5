@@ -18,7 +18,8 @@ enum LightMode : uint8_t { LIGHT_OFF = 0, LIGHT_ON_KEY = 1, LIGHT_ALWAYS = 2 };
 struct Settings {
     RadioMode radioMode = RADIO_KIRA; // Vorgabe ab 0.8.8: Kira-Funk (bestehende Geräte behalten ihren gespeicherten Modus)
     LightMode light = LIGHT_ALWAYS; // Hintergrundlicht
-    bool leds = true;               // LED-Hinweise (blaue LED bei Nachricht)
+    bool leds = true;               // LED-Hinweise (Hauptschalter blaue LED)
+    uint8_t ledMask = 0x07;         // wann die blaue LED blinkt (KiraLed.h, ab 0.8.26)
     uint8_t pages = 0x6D;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass); ab 0.8.5 Nachrichten und Knoten aus
     uint8_t sosMig = 0;             // 1 = SOS-Wiederholung 60 → 30 s übernommen (0.8.9)
     uint8_t pagesMig = 0;           // 2 = Seiten-Standard 0.8.7 gesetzt

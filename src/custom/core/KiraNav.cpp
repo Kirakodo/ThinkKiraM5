@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #ifdef THINKKIRA
 #include "KiraNav.h"
+#include "KiraLed.h"
 #include "KiraMessages.h"
 #include "KiraLive.h"
 #include "KiraGps.h"
@@ -361,17 +362,7 @@ void KiraNav::onArrived()
 {
     LOG_INFO("[Kira] Ziel erreicht: %s", tgt.name);
     playComboTune();
-#ifdef HAS_PCA9557
-    if (settings().leds) {
-        io.digitalWrite(PCA_LED_ENABLE, HIGH);
-        for (int i = 0; i < 3; i++) {
-            io.digitalWrite(PCA_LED_NOTIFICATION, HIGH);
-            delay(120);
-            io.digitalWrite(PCA_LED_NOTIFICATION, LOW);
-            delay(120);
-        }
-    }
-#endif
+    ledEvent(LED_ARRIVE);
     // Route: weiter zum nächsten Punkt
     if (rteIdx >= 0 && rteIdx + 1 < (int)rte.size()) {
         rteIdx++;

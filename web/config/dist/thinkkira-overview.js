@@ -1,5 +1,16 @@
 // src/i18n-en.js
 var e = {
+	"Nachricht empfangen (1× kurz)": "Message received (1× short)",
+	"Ziel erreicht (3×)": "Destination reached (3×)",
+	"SOS läuft (alle 2 s doppelt)": "SOS active (double every 2 s)",
+	"GPS hat Position gefunden (2×)": "GPS found a position (2×)",
+	"Track läuft (alle 30 s kurz)": "Track running (short every 30 s)",
+	"Akku unter 15 % (alle 10 s kurz)": "Battery below 15 % (short every 10 s)",
+	"Braucht ThinkKira 0.8.26 oder neuer.": "Needs ThinkKira 0.8.26 or newer.",
+	"Blaue LED: wann sie blinkt. Der Hauptschalter ist auch am Gerät im Menü („LED-Hinweise“). Rote LED: kurzes Blinken als Lebenszeichen (Herzschlag); beim Laden leuchtet sie unabhängig davon.": "Blue LED: when it blinks. The main switch is also in the device menu (“LED notices”). Red LED: short blink as a sign of life (heartbeat); while charging it lights up regardless.",
+	"Blaue LED an (Hauptschalter)": "Blue LED on (main switch)",
+	"Rote LED: Herzschlag": "Red LED: heartbeat",
+	"LEDs stellst du oben im Bereich „LEDs“ ein.": "You set the LEDs above in the “LEDs” box.",
 	"Akku-Laufzeit (ungefähr, ab 0.8.25)": "Battery runtime (approx., from 0.8.25)",
 	"Verbrauch in %/h (ab 0.8.25)": "Usage in %/h (from 0.8.25)",
 	"Letzte Position (unten mittig, ab 0.8.25)": "Last position (bottom centre, from 0.8.25)",

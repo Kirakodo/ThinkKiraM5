@@ -349,6 +349,33 @@ void KiraModule::handleLocal(char *cmd)
         }
         replyNow(("WL|" + std::to_string(settings().wifiLoc) + "|" + wifiLocStatus()).c_str());
     }
+    // led / led|an|maske|herzschlag: LED-Einstellungen (ab 0.8.26) → LD|an|maske|herzschlag
+    else if (!strcmp(cmd, "led") || !strncmp(cmd, "led|", 4)) {
+        if (cmd[3] == '|') {
+            char *f[3] = {nullptr};
+            char *p = cmd + 4;
+            for (int i = 0; i < 3 && p; i++) {
+                f[i] = p;
+                p = strchr(p, '|');
+                if (p)
+                    *p++ = 0;
+            }
+            if (f[0] && *f[0])
+                settings().leds = atoi(f[0]) != 0;
+            if (f[1] && *f[1])
+                settings().ledMask = (uint8_t)(atoi(f[1]) & 63);
+            saveSettings();
+            if (f[2] && *f[2]) {
+                config.device.led_heartbeat_disabled = atoi(f[2]) == 0;
+                nodeDB->saveToDisk(SEGMENT_CONFIG);
+            }
+            settings().uiRev++;
+        }
+        char b[32];
+        snprintf(b, sizeof(b), "LD|%u|%u|%u", settings().leds ? 1u : 0u, (unsigned)settings().ledMask,
+                 config.device.led_heartbeat_disabled ? 0u : 1u);
+        replyNow(b);
+    }
     // gpsrest|n: Automatik, GPS in Ruhe (0 alle 2 min, 1 alle 5 min, 2 alle 15 min, 3 immer an)
     else if (!strncmp(cmd, "gpsrest|", 8)) {
         settings().gpsRest = (uint8_t)(atoi(cmd + 8) % 4);

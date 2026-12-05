@@ -29,6 +29,8 @@ static void parseLine(char *s)
         current.light = (LightMode)(atoi(val) % 3);
     else if (!strcmp(key, "leds"))
         current.leds = atoi(val) != 0;
+    else if (!strcmp(key, "ledm"))
+        current.ledMask = (uint8_t)(atoi(val) & 63);
     else if (!strcmp(key, "pages"))
         current.pages = (uint8_t)(atoi(val) | 0x20); // Einstellungen immer an
     else if (!strcmp(key, "order"))
@@ -296,7 +298,8 @@ bool saveSettings()
         return false;
     }
     f.printf("radio=%s\n", current.radioMode == RADIO_KIRA ? "kira" : "meshtastic");
-    f.printf("light=%u\nleds=%u\npages=%u\n", (unsigned)current.light, current.leds ? 1u : 0u, (unsigned)current.pages);
+    f.printf("light=%u\nleds=%u\nledm=%u\npages=%u\n", (unsigned)current.light, current.leds ? 1u : 0u, (unsigned)current.ledMask,
+             (unsigned)current.pages);
     f.printf("bar=%s\nprofile=%u\nautomig=%u\nlang=%s\n", current.bar, (unsigned)current.profile, (unsigned)current.autoMig,
              current.lang ? "en" : "de");
     f.printf("saverlogo=%u\n", (unsigned)current.saverLogo);
