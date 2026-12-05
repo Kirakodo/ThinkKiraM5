@@ -54,6 +54,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     void goHome();
     void openPageMenu();
     void pushMenu(const Menu &m);
+    Menu buildProfileMenu();
     void closeMenus();
     void showInfo(const std::string &title, const std::vector<std::string> &lines);
     void toast(const std::string &text);

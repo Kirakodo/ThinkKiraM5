@@ -344,6 +344,21 @@ int32_t Shell::runOnce()
     ThinkKira::liveTick();
     ThinkKira::wifiTick();
     ThinkKira::batteryTick();
+    // Energie-Menü offen: Akku-Zeilen alle 30 s auffrischen (nur neu zeichnen, wenn sich ein Text geändert hat)
+    static uint32_t energyAt = 0;
+    if (!stack.empty() && stack.back().title == "Energie" && now - energyAt >= 30000) {
+        energyAt = now;
+        Menu m = buildProfileMenu();
+        Menu &cur = stack.back();
+        bool same = m.items.size() == cur.items.size();
+        for (size_t i = 0; same && i < m.items.size(); i++)
+            same = m.items[i].label == cur.items[i].label;
+        if (!same) {
+            m.sel = std::min<int>(cur.sel, (int)m.items.size() - 1);
+            cur = m;
+            redraw();
+        }
+    }
     static ThinkKira::UpdState lastUpd = ThinkKira::UpdState::IDLE;
     if (ThinkKira::updateInfo().state != lastUpd) {
         lastUpd = ThinkKira::updateInfo().state;
@@ -2606,6 +2621,13 @@ void Shell::replaceMenu(const Menu &m, std::initializer_list<const char *> title
 // Energiesparprofile: Auswahl, danach (falls nötig) Neustart
 void Shell::showProfileMenu()
 {
+    pushMenu(buildProfileMenu());
+}
+
+// Bis 0.8.23 wurden Akku, Spannung und Verbrauch nur beim Öffnen eingetragen: bei offenem Menü standen dort
+// stundenlang die alten Werte (Sven: 80 %, 3,83 V nach 30 min unverändert). runOnce baut es alle 30 s neu.
+Shell::Menu Shell::buildProfileMenu()
+{
     using namespace ThinkKira;
     uint8_t cur = currentProfile();
     Menu m{"Energie", {}};
@@ -2653,7 +2675,7 @@ void Shell::showProfileMenu()
                                showProfileMenu();
                            }});
     }
-    pushMenu(m);
+    return m;
 }
 
 // Uhrzeit & Zeitzone: eine Ebene, wird nach jeder Änderung neu aufgebaut (Auswahl bleibt stehen)
