@@ -6,6 +6,9 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var e = {
+	"Die Akku-Messung ist für das Gerät fest eingestellt. Tiefschlaf-Dauer wird nicht genutzt.": "Battery measurement is fixed for this device. Deep-sleep duration is not used.",
+	"Summer-Anschluss fest, keinen Vibrationsmotor. Die LED stellst du unter Gerät → „LEDs“ ein.": "Buzzer pin is fixed, no vibration motor. You set the LED under Device → “LEDs”.",
+	"Strom-, Gesundheits- und Luftqualitätssensoren nutzt ThinkKira nicht. Der Umweltsensor wird immer in °C auf der Startseite gezeigt.": "ThinkKira does not use power, health or air-quality sensors. The environment sensor is always shown in °C on the start page.",
 	"Nachricht empfangen (1× kurz)": "Message received (1× short)",
 	"Ziel erreicht (3×)": "Destination reached (3×)",
 	"SOS läuft (alle 2 s doppelt)": "SOS active (double every 2 s)",
@@ -15321,7 +15324,8 @@ var Yg = {
 	power: [
 		"adcMultiplierOverride",
 		"deviceBatteryInaAddress",
-		"powermonEnables"
+		"powermonEnables",
+		"sdsSecs"
 	],
 	network: ["ethEnabled"],
 	display: [
@@ -15362,7 +15366,13 @@ var Yg = {
 		"output",
 		"outputVibra",
 		"outputBuzzer",
-		"useI2sAsBuzzer"
+		"useI2sAsBuzzer",
+		"alertMessageVibra",
+		"alertBellVibra",
+		"active",
+		"usePwm",
+		"alertMessage",
+		"alertBell"
 	],
 	telemetry: [
 		"powerMeasurementEnabled",
@@ -15370,19 +15380,24 @@ var Yg = {
 		"powerScreenEnabled",
 		"healthMeasurementEnabled",
 		"healthUpdateInterval",
-		"healthScreenEnabled"
+		"healthScreenEnabled",
+		"environmentDisplayFahrenheit",
+		"environmentScreenEnabled",
+		"airQualityEnabled",
+		"airQualityInterval",
+		"airQualityScreenEnabled"
 	]
 }, Qg = {
 	device: "Die Tasten stellst du im Designer ein. Der Buzzer-Modus unten ist die Ton-Einstellung (am Gerät: Seite Einstellungen → Töne). LEDs stellst du oben im Bereich „LEDs“ ein.",
 	position: "Die GPS-Anschlüsse sind beim ThinkNode M5 fest.",
-	power: "Die Akku-Messung ist für das Gerät fest eingestellt.",
+	power: "Die Akku-Messung ist für das Gerät fest eingestellt. Tiefschlaf-Dauer wird nicht genutzt.",
 	network: "Das ThinkNode M5 hat keinen LAN-Anschluss.",
 	display: "Die ThinkKira-Oberfläche nutzt hier nur Einheiten, 12-Stunden-Uhr und Anzeigemodus (Farbumkehr). Bildschirmschoner, Seiten und Licht stellst du am Gerät, im Designer oder unter „System“ ein.",
 	lora: "Diese Funk-Bauteile hat das ThinkNode M5 nicht.",
 	modules: "Diese Module sind in ThinkKira nicht eingebaut. Schnellantworten haben einen eigenen Reiter. RGB-Licht hat das Gerät nicht.",
 	mqtt: "JSON-Nachrichten kann die Firmware auf diesem Gerät nicht senden.",
-	externalNotification: "Die Anschlüsse für Summer und LED sind fest.",
-	telemetry: "Strom- und Gesundheitssensoren sind in ThinkKira nicht eingebaut."
+	externalNotification: "Summer-Anschluss fest, keinen Vibrationsmotor. Die LED stellst du unter Gerät → „LEDs“ ein.",
+	telemetry: "Strom-, Gesundheits- und Luftqualitätssensoren nutzt ThinkKira nicht. Der Umweltsensor wird immer in °C auf der Startseite gezeigt."
 }, $g = (e) => K.kira ? Yg[e] ?? [] : [];
 function e_(e, t) {
 	return e.length ? U("div", { class: "alert alert-secondary small py-2 mb-2" }, U("i", { class: "fas fa-eye-slash me-1" }), U("b", {}, "Ausgeblendet, weil bei ThinkKira fest eingestellt oder nicht genutzt: "), ...e.flatMap((e, t) => [t ? ", " : "", U("span", {}, Ch[e] ?? Th(e))]), ". ", t ? U("span", {}, t) : null) : null;

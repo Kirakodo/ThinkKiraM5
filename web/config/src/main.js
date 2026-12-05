@@ -805,7 +805,7 @@ function infoRow() {
 const TK_HIDE = {
   device: ["buttonGpio", "buzzerGpio", "doubleTapAsButtonPress", "disableTripleClick", "ledHeartbeatDisabled"],
   position: ["rxGpio", "txGpio", "gpsEnGpio"],
-  power: ["adcMultiplierOverride", "deviceBatteryInaAddress", "powermonEnables"],
+  power: ["adcMultiplierOverride", "deviceBatteryInaAddress", "powermonEnables", "sdsSecs"],
   network: ["ethEnabled"],
   display: ["gpsFormat", "screenOnSecs", "autoScreenCarouselSecs", "flipScreen", "oled", "headingBold", "wakeOnTapOrMotion", "compassOrientation", "compassNorthTop", "bearingsViewRadar", "radarFavoritesOnly", "useLongNodeName", "enableMessageBubbles"],
   lora: ["paFanDisabled", "femLnaMode", "serialHalOnly"],
@@ -814,20 +814,20 @@ const TK_HIDE_MODULES = ["serial", "storeForward", "rangeTest", "audio", "remote
 // Felder in sichtbaren Modulen, die ThinkKira nicht nutzt (Anschlüsse fest, Messungen nicht eingebaut)
 const TK_HIDE_MODULE_FIELDS = {
   mqtt: ["jsonEnabled"],
-  externalNotification: ["output", "outputVibra", "outputBuzzer", "useI2sAsBuzzer"],
-  telemetry: ["powerMeasurementEnabled", "powerUpdateInterval", "powerScreenEnabled", "healthMeasurementEnabled", "healthUpdateInterval", "healthScreenEnabled"],
+  externalNotification: ["output", "outputVibra", "outputBuzzer", "useI2sAsBuzzer", "alertMessageVibra", "alertBellVibra", "active", "usePwm", "alertMessage", "alertBell"],
+  telemetry: ["powerMeasurementEnabled", "powerUpdateInterval", "powerScreenEnabled", "healthMeasurementEnabled", "healthUpdateInterval", "healthScreenEnabled", "environmentDisplayFahrenheit", "environmentScreenEnabled", "airQualityEnabled", "airQualityInterval", "airQualityScreenEnabled"],
 };
 const TK_HIDE_WHY = {
   device: "Die Tasten stellst du im Designer ein. Der Buzzer-Modus unten ist die Ton-Einstellung (am Gerät: Seite Einstellungen → Töne). LEDs stellst du oben im Bereich „LEDs“ ein.",
   position: "Die GPS-Anschlüsse sind beim ThinkNode M5 fest.",
-  power: "Die Akku-Messung ist für das Gerät fest eingestellt.",
+  power: "Die Akku-Messung ist für das Gerät fest eingestellt. Tiefschlaf-Dauer wird nicht genutzt.",
   network: "Das ThinkNode M5 hat keinen LAN-Anschluss.",
   display: "Die ThinkKira-Oberfläche nutzt hier nur Einheiten, 12-Stunden-Uhr und Anzeigemodus (Farbumkehr). Bildschirmschoner, Seiten und Licht stellst du am Gerät, im Designer oder unter „System“ ein.",
   lora: "Diese Funk-Bauteile hat das ThinkNode M5 nicht.",
   modules: "Diese Module sind in ThinkKira nicht eingebaut. Schnellantworten haben einen eigenen Reiter. RGB-Licht hat das Gerät nicht.",
   mqtt: "JSON-Nachrichten kann die Firmware auf diesem Gerät nicht senden.",
-  externalNotification: "Die Anschlüsse für Summer und LED sind fest.",
-  telemetry: "Strom- und Gesundheitssensoren sind in ThinkKira nicht eingebaut.",
+  externalNotification: "Summer-Anschluss fest, keinen Vibrationsmotor. Die LED stellst du unter Gerät → „LEDs“ ein.",
+  telemetry: "Strom-, Gesundheits- und Luftqualitätssensoren nutzt ThinkKira nicht. Der Umweltsensor wird immer in °C auf der Startseite gezeigt.",
 };
 const tkHide = (section) => (state.kira ? TK_HIDE[section] ?? [] : []);
 function tkHidden(names, why) {
