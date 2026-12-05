@@ -803,9 +803,10 @@ function infoRow() {
 
 // Was die ThinkKira-Firmware nicht nutzt oder nicht enthält: bei ThinkKira-Geräten ausblenden (mit Hinweis)
 const TK_HIDE = {
-  device: ["buttonGpio", "buzzerGpio", "doubleTapAsButtonPress", "disableTripleClick", "ledHeartbeatDisabled"],
+  device: ["buttonGpio", "buzzerGpio", "doubleTapAsButtonPress", "disableTripleClick", "ledHeartbeatDisabled", "buzzerMode"],
   position: ["rxGpio", "txGpio", "gpsEnGpio"],
-  power: ["adcMultiplierOverride", "deviceBatteryInaAddress", "powermonEnables", "sdsSecs"],
+  // Stromsparmodus und Schlafzeiten setzt das Energieprofil (Reiter Energie oben)
+  power: ["adcMultiplierOverride", "deviceBatteryInaAddress", "powermonEnables", "sdsSecs", "isPowerSaving", "waitBluetoothSecs", "lsSecs", "minWakeSecs"],
   network: ["ethEnabled"],
   display: ["gpsFormat", "screenOnSecs", "autoScreenCarouselSecs", "flipScreen", "oled", "headingBold", "wakeOnTapOrMotion", "compassOrientation", "compassNorthTop", "bearingsViewRadar", "radarFavoritesOnly", "useLongNodeName", "enableMessageBubbles"],
   lora: ["paFanDisabled", "femLnaMode", "serialHalOnly"],
@@ -831,6 +832,7 @@ const TK_HIDE_WHY = {
 };
 const tkHide = (section) => (state.kira ? TK_HIDE[section] ?? [] : []);
 function tkHidden(names, why) {
+  return null; // ab 0.8.27: Ausgeblendetes nicht mehr erwähnen (Sven)
   if (!names.length) return null;
   return el(
     "div",
@@ -1158,9 +1160,22 @@ const LED_EVENTS = [
   [16, "Track läuft (alle 30 s kurz)"],
   [32, "Akku unter 15 % (alle 10 s kurz)"],
 ];
+// Töne an/aus (wie am Gerät „Töne“): Buzzer-Modus 0 = alle an, 1 = aus
+function soundSwitch() {
+  const dev = state.config.device;
+  if (!dev) return null;
+  const i = el("input", { type: "checkbox", class: "form-check-input", id: "tk-sound" });
+  i.checked = dev.buzzerMode !== 1;
+  i.addEventListener("change", async () => {
+    dev.buzzerMode = i.checked ? 0 : 1;
+    await saveConfig("device");
+  });
+  return el("div", {}, el("hr", { class: "my-2" }), el("div", { class: "form-check form-switch mb-1" }, i, el("label", { class: "form-check-label", for: "tk-sound" }, "Töne")));
+}
 function ledBox() {
   const l = state.led;
-  if (!l) return group("LEDs", hint(state.kira ? "Braucht ThinkKira 0.8.26 oder neuer." : "Gerät verbinden."));
+  if (!l) return group("LEDs und Töne", hint(state.kira ? "LEDs: braucht ThinkKira 0.8.26 oder neuer." : "Gerät verbinden."), soundSwitch());
+  if (false) return group("LEDs", hint(state.kira ? "Braucht ThinkKira 0.8.26 oder neuer." : "Gerät verbinden."));
   const send = async (on, mask, beat) => {
     if (await kiraSend(`led|${on ? 1 : 0}|${mask}|${beat ? 1 : 0}`)) toast("Gespeichert.");
   };
@@ -1171,12 +1186,13 @@ function ledBox() {
     return el("div", { class: "form-check form-switch mb-1" }, i, el("label", { class: "form-check-label", for: id }, label));
   };
   return group(
-    "LEDs",
+    "LEDs und Töne",
     hint("Blaue LED: wann sie blinkt. Der Hauptschalter ist auch am Gerät im Menü („LED-Hinweise“). Rote LED: kurzes Blinken als Lebenszeichen (Herzschlag); beim Laden leuchtet sie unabhängig davon."),
     sw("tk-led-on", "Blaue LED an (Hauptschalter)", l.on, (v) => send(v, l.mask, l.beat)),
     ...LED_EVENTS.map(([bit, label]) => sw("tk-led-" + bit, label, !!(l.mask & bit), (v) => send(l.on, v ? l.mask | bit : l.mask & ~bit, l.beat), !l.on)),
     el("hr", { class: "my-2" }),
     sw("tk-led-beat", "Rote LED: Herzschlag", l.beat, (v) => send(l.on, l.mask, v)),
+    soundSwitch(),
   );
 }
 
