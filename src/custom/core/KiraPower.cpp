@@ -227,7 +227,10 @@ int batteryRate10()
     if (!unplugMs)
         unplugMs = millis() | 1;
     if (startPct < 0) {
-        if (millis() - unplugMs < 15 * 60 * 1000UL)
+        // Ab 0.8.28 zusätzlich erst unter 4,05 V: direkt nach dem Vollladen fällt die Spannung oben schnell (steiler Teil
+        // der Kennlinie, Prozent aus Spannung) – Sven sah so 9,2 %/h statt ~3,5 %/h. Spätestens nach 90 min wird gemessen.
+        const uint32_t since = millis() - unplugMs;
+        if (since < 15 * 60 * 1000UL || (since < 90 * 60 * 1000UL && powerStatus->getBatteryVoltageMv() > 4050))
             return -1;
         startPct = pct;
         startMs = millis() | 1;
