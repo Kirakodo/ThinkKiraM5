@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #ifdef THINKKIRA
 #include "KiraLive.h"
+#include "KiraNav.h"
 #include "GPSStatus.h"
 #include "KiraSettings.h"
 #include "KiraPower.h"
@@ -342,7 +343,7 @@ static std::string postOne(const Job &job)
         if (code >= 200 && code < 300) {
             uint32_t t = getValidTime(RTCQualityDevice, true);
             if (t)
-                snprintf(b, sizeof(b), "gesendet %02u:%02u", (unsigned)(t / 3600 % 24), (unsigned)(t / 60 % 60));
+                snprintf(b, sizeof(b), "gesendet %s", formatClock(t / 3600 % 24, t / 60 % 60).c_str());
             else
                 snprintf(b, sizeof(b), "gesendet");
         } else

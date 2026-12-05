@@ -148,6 +148,11 @@ class KiraWaypointRx : public SinglePortModule
 };
 
 extern KiraNav *kiraNav;
-std::string formatDistance(float m); // „850 m“, „1,2 km“
+std::string formatDistance(float m); // „850 m“, „1,2 km“ (bei Einheiten „imperial“: ft/mi)
+// Anzeige nach den Meshtastic-Einstellungen Einheiten und 12-Stunden-Uhr (ab 0.8.26 überall)
+bool imperialUnits();
+std::string formatSpeed(float kmh);       // „4,2 km/h“ bzw. „2.6 mph“
+std::string formatAltitude(float m);      // „42 m“ bzw. „138 ft“
+std::string formatClock(int h, int m, bool suffix = true); // „16:05“ bzw. „4:05 PM“ (suffix = AM/PM anhängen)
 
 } // namespace ThinkKira

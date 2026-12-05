@@ -822,7 +822,7 @@ const TK_HIDE_WHY = {
   position: "Die GPS-Anschlüsse sind beim ThinkNode M5 fest.",
   power: "Die Akku-Messung ist für das Gerät fest eingestellt. Tiefschlaf-Dauer wird nicht genutzt.",
   network: "Das ThinkNode M5 hat keinen LAN-Anschluss.",
-  display: "Die ThinkKira-Oberfläche nutzt hier nur Einheiten, 12-Stunden-Uhr und Anzeigemodus (Farbumkehr). Bildschirmschoner, Seiten und Licht stellst du am Gerät, im Designer oder unter „System“ ein.",
+  display: "Die ThinkKira-Oberfläche nutzt hier Einheiten (Entfernung, Tempo, Höhe), 12-Stunden-Uhr und Anzeigemodus: nur „Invertiert“ wirkt (E-Ink hat keine Farben). Bildschirmschoner, Seiten und Licht stellst du am Gerät, im Designer oder unter „System“ ein.",
   lora: "Diese Funk-Bauteile hat das ThinkNode M5 nicht.",
   modules: "Diese Module sind in ThinkKira nicht eingebaut. Schnellantworten haben einen eigenen Reiter. RGB-Licht hat das Gerät nicht.",
   mqtt: "JSON-Nachrichten kann die Firmware auf diesem Gerät nicht senden.",

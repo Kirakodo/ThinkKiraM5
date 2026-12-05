@@ -405,8 +405,8 @@ int32_t Shell::runOnce()
     int due = ThinkKira::alarmDue(getValidTime(RTCQualityDevice, true));
     if (due >= 0 && sos == SOS_OFF) {
         const ThinkKira::Alarm &a = ThinkKira::alarms()[due];
-        char hm[8];
-        snprintf(hm, sizeof(hm), "%02u:%02u", a.hour, a.minute);
+        char hm[12];
+        snprintf(hm, sizeof(hm), "%s", formatClock(a.hour, a.minute).c_str());
         alarmRing = due;
         alarmStart = now;
         alarmBeep = 0;
@@ -1446,7 +1446,7 @@ Shell::Menu Shell::menuTracks()
             time_t tt = t[k].start;
             struct tm lt;
             gmtime_r(&tt, &lt); // schon Ortszeit
-            snprintf(b, sizeof(b), "%02d.%02d. %02d:%02d  %lu P.", lt.tm_mday, lt.tm_mon + 1, lt.tm_hour, lt.tm_min,
+            snprintf(b, sizeof(b), "%02d.%02d. %s  %lu P.", lt.tm_mday, lt.tm_mon + 1, formatClock(lt.tm_hour, lt.tm_min).c_str(),
                      (unsigned long)t[k].points);
         } else
             snprintf(b, sizeof(b), "Track %u  %lu P.", (unsigned)id, (unsigned long)t[k].points);
@@ -1989,7 +1989,7 @@ void Shell::drawStart()
         case 'h':
             if (!localPosition.altitude && !localPosition.latitude_i)
                 continue;
-            snprintf(b, sizeof(b), "Höhe: %d m", (int)localPosition.altitude);
+            snprintf(b, sizeof(b), "Höhe: %s", formatAltitude(localPosition.altitude).c_str());
             break;
         case 'w':
             snprintf(b, sizeof(b), "%s", connText().c_str());
@@ -2006,7 +2006,7 @@ void Shell::drawStart()
             uint32_t t = getValidTime(RTCQualityDevice, true);
             setFont(fontLarge);
             if (t) {
-                snprintf(b, sizeof(b), "%02u:%02u", (unsigned)((t / 3600) % 24), (unsigned)((t / 60) % 60));
+                snprintf(b, sizeof(b), "%s", formatClock((t / 3600) % 24, (t / 60) % 60, false).c_str());
                 printThick(width() / 2, y + fontLarge.lineHeight() / 2 + 4, b, 2, 2);
                 y += fontLarge.lineHeight() + 12;
             } else {
@@ -2202,9 +2202,9 @@ void Shell::drawNav()
         if (n.moving) {
             uint32_t m = n.etaSec / 60;
             if (m >= 60)
-                snprintf(b, sizeof(b), "Ziel %s  ·  %.1f km/h  ·  %uh %02um", dirName(n.bearing), n.speedKmh, (unsigned)(m / 60), (unsigned)(m % 60));
+                snprintf(b, sizeof(b), "Ziel %s  ·  %s  ·  %uh %02um", dirName(n.bearing), formatSpeed(n.speedKmh).c_str(), (unsigned)(m / 60), (unsigned)(m % 60));
             else
-                snprintf(b, sizeof(b), "Ziel %s  ·  %.1f km/h  ·  %u min", dirName(n.bearing), n.speedKmh, (unsigned)m);
+                snprintf(b, sizeof(b), "Ziel %s  ·  %s  ·  %u min", dirName(n.bearing), formatSpeed(n.speedKmh).c_str(), (unsigned)m);
         } else
             snprintf(b, sizeof(b), "Ziel Richtung %s · Gehe los", dirName(n.bearing));
         printAt(cx, y, parse(b), CENTER);
@@ -2290,7 +2290,7 @@ void Shell::drawCompass()
     setFont(fontSmall);
     int16_t y = cy + r + 8;
     if (moving)
-        snprintf(b, sizeof(b), "%.1f km/h  ·  Richtung aus GPS", n->speedKmh);
+        snprintf(b, sizeof(b), "%s  ·  Richtung aus GPS", formatSpeed(n->speedKmh).c_str());
     else
         snprintf(b, sizeof(b), "%s", n && n->havePos ? "Losgehen, dann dreht sich die Rose" : "Unter freiem Himmel warten …");
     printAt(cx, y, parse(b), CENTER);
@@ -2707,7 +2707,7 @@ void Shell::showAlarmMenu(int sel)
     auto &l = alarms();
     char b[48];
     for (size_t i = 0; i < l.size(); i++) {
-        snprintf(b, sizeof(b), "%02u:%02u %s %s", l[i].hour, l[i].minute, alarmDays(l[i].days).c_str(), l[i].on ? "an" : "aus");
+        snprintf(b, sizeof(b), "%s %s %s", formatClock(l[i].hour, l[i].minute).c_str(), alarmDays(l[i].days).c_str(), l[i].on ? "an" : "aus");
         m.items.push_back({b, [this, i]() { showAlarmEdit(i, 0); }});
     }
     if (l.size() < (size_t)ALARM_MAX)
@@ -2731,7 +2731,7 @@ void Shell::showAlarmEdit(size_t i, int sel)
     Alarm &a = l[i];
     Menu m{"Wecker bearbeiten", {}};
     char b[48];
-    snprintf(b, sizeof(b), "%02u:%02u  %s", a.hour, a.minute, a.label.c_str());
+    snprintf(b, sizeof(b), "%s  %s", formatClock(a.hour, a.minute).c_str(), a.label.c_str());
     m.items.push_back({b, nullptr});
     auto change = [this, i](int at, std::function<void(Alarm &)> f) {
         return [this, i, at, f]() {
@@ -2852,7 +2852,7 @@ void Shell::showTimeMenu(int sel)
         gmtime_r(&tt, &lt); // t ist schon Ortszeit
         static const char *const WD[] = {"So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"};
         static const char *const WE[] = {"Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"};
-        snprintf(b, sizeof(b), "%02d:%02d  %s %02d.%02d.%04d", lt.tm_hour, lt.tm_min, (english() ? WE : WD)[lt.tm_wday], lt.tm_mday, lt.tm_mon + 1,
+        snprintf(b, sizeof(b), "%s  %s %02d.%02d.%04d", formatClock(lt.tm_hour, lt.tm_min).c_str(), (english() ? WE : WD)[lt.tm_wday], lt.tm_mday, lt.tm_mon + 1,
                  lt.tm_year + 1900);
         m.items.push_back({b, nullptr});
     } else
@@ -2923,7 +2923,7 @@ void Shell::drawSaver()
     static const char *const WD[] = {"Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"};
     auto bigClock = [&](int16_t y, uint8_t thick) {
         setFont(fontLarge);
-        snprintf(b, sizeof(b), t ? "%02d:%02d" : "--:--", lt.tm_hour, lt.tm_min);
+        snprintf(b, sizeof(b), "%s", t ? formatClock(lt.tm_hour, lt.tm_min, false).c_str() : "--:--");
         printThick(cx, y, b, thick, thick);
     };
     auto date = [&](int16_t y) {
@@ -2951,7 +2951,7 @@ void Shell::drawSaver()
         int16_t y = ly + KIRA_LOGO_H + 6;
         if (extra == 1 || extra == 2) {
             setFont(fontLarge);
-            snprintf(b, sizeof(b), t ? "%02d:%02d" : "--:--", lt.tm_hour, lt.tm_min);
+            snprintf(b, sizeof(b), "%s", t ? formatClock(lt.tm_hour, lt.tm_min, false).c_str() : "--:--");
             printThick(cx, y + fontLarge.lineHeight() / 2, b, 2, 1);
             y += fontLarge.lineHeight() + 6;
             if (extra == 2 && t) {
@@ -2982,7 +2982,7 @@ void Shell::drawSaver()
                     drawPixel(ox + x, oy + y, BLACK);
         if (style == SAVER_IMAGE_CLOCK) {
             setFont(fontLarge);
-            snprintf(b, sizeof(b), t ? "%02d:%02d" : "--:--", lt.tm_hour, lt.tm_min);
+            snprintf(b, sizeof(b), "%s", t ? formatClock(lt.tm_hour, lt.tm_min, false).c_str() : "--:--");
             int16_t w = getTextWidth(b) + 16, h = fontLarge.lineHeight() + 10;
             fillRect(cx - w / 2, height() - h - 4, w, h, WHITE);
             drawRect(cx - w / 2, height() - h - 4, w, h, BLACK);
@@ -3011,7 +3011,7 @@ void Shell::drawSaver()
             if (a.on && (best < 0 || (a.hour * 60 + a.minute - lt.tm_hour * 60 - lt.tm_min + 1440) % 1440 < best))
                 best = (a.hour * 60 + a.minute - lt.tm_hour * 60 - lt.tm_min + 1440) % 1440;
         if (best >= 0) {
-            snprintf(b, sizeof(b), "Wecker: %02d:%02d", ((lt.tm_hour * 60 + lt.tm_min + best) / 60) % 24, (lt.tm_min + best) % 60);
+            snprintf(b, sizeof(b), "Wecker: %s", formatClock(((lt.tm_hour * 60 + lt.tm_min + best) / 60) % 24, (lt.tm_min + best) % 60).c_str());
             line(b);
         }
         if (kiraNav && kiraNav->info().haveTarget)

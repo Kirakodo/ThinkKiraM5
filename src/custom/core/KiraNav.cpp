@@ -60,9 +60,55 @@ static const char *ROUTE_PATH = "/kira/route.txt";        // bis 0.7.8: eine Rou
 static const char *ROUTES_PATH = "/kira/routes.txt";      // ab 0.7.9: #Name, dann Punkte
 static const char *ROUTE_POS_PATH = "/kira/routepos.txt"; // Index des angesteuerten Punkts, leer = keine Route
 
+bool imperialUnits()
+{
+    return config.display.units == meshtastic_Config_DisplayConfig_DisplayUnits_IMPERIAL;
+}
+
+std::string formatSpeed(float kmh)
+{
+    char b[16];
+    if (imperialUnits())
+        snprintf(b, sizeof(b), "%.1f mph", kmh / 1.609344f);
+    else {
+        snprintf(b, sizeof(b), "%.1f km/h", kmh);
+        if (char *dot = strchr(b, '.'))
+            *dot = ',';
+    }
+    return b;
+}
+
+std::string formatAltitude(float m)
+{
+    char b[16];
+    snprintf(b, sizeof(b), imperialUnits() ? "%d ft" : "%d m", (int)lroundf(imperialUnits() ? m * 3.28084f : m));
+    return b;
+}
+
+std::string formatClock(int h, int m, bool suffix)
+{
+    char b[16];
+    if (config.display.use_12h_clock) {
+        int hh = h % 12 ? h % 12 : 12;
+        snprintf(b, sizeof(b), suffix ? "%d:%02d %s" : "%d:%02d", hh, m, h < 12 ? "AM" : "PM");
+    } else
+        snprintf(b, sizeof(b), "%02d:%02d", h, m);
+    return b;
+}
+
 std::string formatDistance(float m)
 {
     char b[16];
+    if (imperialUnits()) {
+        const float mi = m / 1609.344f;
+        if (mi < 0.1f)
+            snprintf(b, sizeof(b), "%u ft", (unsigned)(m * 3.28084f + 0.5f));
+        else if (mi < 10)
+            snprintf(b, sizeof(b), "%.1f mi", mi);
+        else
+            snprintf(b, sizeof(b), "%u mi", (unsigned)(mi + 0.5f));
+        return b;
+    }
     if (m < 1000)
         snprintf(b, sizeof(b), "%u m", (unsigned)(m + 0.5f));
     else if (m < 10000) {
