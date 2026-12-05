@@ -150,37 +150,40 @@ int batteryPercent()
         pct = 100;
     // Rohwert glätten (Mittel über ~2 min). Bis 0.8.16 setzte jeder Messwert über der Anzeige das 1-%-pro-Minute-
     // Zeitfenster zurück: bei schwankender Spannung blieb die Anzeige hängen (z. B. 94 %, nach Neustart 81 %).
+    // Bis 0.8.22 lief die Rechnung nur, wenn jemand den Akku anzeigte (je Aufruf ein Schritt, „letzte 10 Minuten“ =
+    // letzte 10 Aufrufe): bei Bildschirmschoner/selten neu gezeichnetem Bildschirm blieb die Anzeige stundenlang
+    // auf dem alten Höchstwert (Sven: 100 % bei 3,80 V nach 14 h). Jetzt alles nach Uhrzeit, und die Oberfläche
+    // ruft batteryTick() alle 5 s auf.
     static float avg = -1;
     static uint32_t lastMs = 0;
     const uint32_t now = millis();
     // Unter Last (GPS sucht, Funk sendet) sackt die Spannung kurz ab; im flachen Teil der Kennlinie sind das schnell
     // 5–10 %. Darum zählt der höchste Wert der letzten 10 Minuten (obere Hüllkurve), nicht jeder Einzelwert.
-    static int8_t ring[10];
-    static uint8_t ringN = 0, ringPos = 0;
-    static int curMax = -1;
-    static uint32_t minuteMs = 0;
+    static int8_t slotMax[10];
+    static uint32_t slotMin[10];
+    static bool slotUsed[10];
+    const uint32_t minute = now / 60000;
     if (usb) {
-        ringN = 0;
-        curMax = -1;
-        minuteMs = now;
+        for (bool &u : slotUsed)
+            u = false;
     } else {
-        curMax = std::max(curMax, pct);
-        if (now - minuteMs >= 60000) {
-            minuteMs = now;
-            ring[ringPos] = (int8_t)curMax;
-            ringPos = (ringPos + 1) % 10;
-            ringN = std::min<uint8_t>(ringN + 1, 10);
-            curMax = pct;
-        }
-        int env = curMax;
-        for (int i = 0; i < ringN; i++)
-            env = std::max(env, (int)ring[i]);
+        const int k = minute % 10;
+        if (!slotUsed[k] || slotMin[k] != minute) {
+            slotUsed[k] = true;
+            slotMin[k] = minute;
+            slotMax[k] = (int8_t)pct;
+        } else
+            slotMax[k] = (int8_t)std::max<int>(slotMax[k], pct);
+        int env = pct;
+        for (int i = 0; i < 10; i++)
+            if (slotUsed[i] && minute - slotMin[i] < 10)
+                env = std::max<int>(env, slotMax[i]);
         pct = env;
     }
     if (avg < 0 || usb) {
         avg = pct;
     } else {
-        const float dt = (float)std::min<uint32_t>(now - lastMs, 60000);
+        const float dt = (float)(now - lastMs);
         avg += (pct - avg) * dt / (120000.0f + dt);
     }
     lastMs = now;
@@ -188,11 +191,25 @@ int batteryPercent()
     if (shown < 0 || usb) { // erster Wert oder am Ladekabel: direkt anzeigen
         shown = pct;
         stepMs = now | 1;
-    } else if (target < shown && Throttle::hasElapsed(stepMs, 20 * 1000)) {
-        shown--; // geglätteter Wert ist tiefer: höchstens 1 % je 20 s nachziehen, nie steigen (ohne USB)
+    } else if (target < shown) {
+        // höchstens 1 % je 20 s nachziehen (nach einer Pause entsprechend mehr), nie steigen (ohne USB)
+        const int steps = (int)((now - stepMs) / 20000);
+        if (steps > 0) {
+            shown = std::max(target, shown - steps);
+            stepMs = now | 1;
+        }
+    } else
         stepMs = now | 1;
-    }
     return shown;
+}
+
+void batteryTick()
+{
+    static uint32_t last = 0;
+    if (last && millis() - last < 5000)
+        return;
+    last = millis() | 1;
+    batteryRate10(); // rechnet batteryPercent() mit
 }
 
 int batteryRate10()

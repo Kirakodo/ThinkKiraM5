@@ -20,6 +20,7 @@ void autoProfileDefault();           // einmalig: Automatik als Standard (nicht 
 uint32_t gpsRestMs(uint8_t r);      // Automatik: GPS-Takt in Ruhe je Einstellung gpsRest
 const char *gpsRestName(uint8_t r); // „alle 5 min“ …
 const char *autoState();             // Automatik: was gerade gilt, z. B. "Kompass/Navigation: GPS alle 2 s"
+void batteryTick();                  // regelmäßig aus der Oberfläche: Akku-Anzeige und Verbrauch weiterrechnen
 int batteryRate10();                 // Verbrauch in 0,1 %/h (ab 15 min nach Abstecken, Wert nach 1 h), -1 = noch unbekannt
 int batteryPercent();                // Akku für die Anzeige: oben gestreckt, am USB nach Ladeende 100 %; -1 = kein Akku
 inline uint8_t batteryShown() { int p = batteryPercent(); return p < 0 ? 0 : (uint8_t)p; } // wie getBatteryChargePercent(), aber Anzeige-Wert

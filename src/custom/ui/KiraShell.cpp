@@ -343,6 +343,7 @@ int32_t Shell::runOnce()
     ThinkKira::updateAutoCheck();
     ThinkKira::liveTick();
     ThinkKira::wifiTick();
+    ThinkKira::batteryTick();
     static ThinkKira::UpdState lastUpd = ThinkKira::UpdState::IDLE;
     if (ThinkKira::updateInfo().state != lastUpd) {
         lastUpd = ThinkKira::updateInfo().state;
