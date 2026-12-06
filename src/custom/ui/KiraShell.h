@@ -124,6 +124,7 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
 
     Page page = P_START;
     Page homePage();
+    uint8_t pageMask(); // eingeschaltete Seiten; Nachrichten zusätzlich, solange ungelesene da sind oder sie offen ist
     std::vector<Menu> stack; // leer = Seitenansicht; max. 2 Ebenen
     bool infoOpen = false;
     std::string infoTitle;

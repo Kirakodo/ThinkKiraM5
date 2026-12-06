@@ -488,10 +488,10 @@ int32_t Shell::runOnce()
     if (s.uiRev != lastUiRev) {
         lastUiRev = s.uiRev;
         stack.clear(); // Menüs können neu geladen worden sein
-        if (!((s.pages | 0x20) & (1 << page)))
+        if (!(pageMask() & (1 << page)))
             page = homePage();
         redraw(true);
-    } else if (!((s.pages | 0x20) & (1 << page))) { // z. B. nach dem Start, wenn die Startseite ausgeblendet ist
+    } else if (!(pageMask() & (1 << page))) { // z. B. nach dem Start, wenn die Startseite ausgeblendet ist
         page = homePage();
         redraw(true);
     }
@@ -609,10 +609,20 @@ static int orderPos(Shell::Page p)
     return 0;
 }
 
+// Ausgeblendete Nachrichten-Seite erscheint, solange ungelesene Nachrichten da sind (bzw. solange man sie ansieht),
+// und verschwindet danach von selbst wieder (Sven, ab 0.8.32)
+uint8_t Shell::pageMask()
+{
+    uint8_t mask = ThinkKira::settings().pages | 0x20;
+    if (page == P_MSG || (kiraMessages && kiraMessages->unread() > 0))
+        mask |= 1 << P_MSG;
+    return mask;
+}
+
 // Erste Seite: Start, oder (Start ausgeblendet) die erste eingeschaltete Seite der Reihenfolge
 Shell::Page Shell::homePage()
 {
-    uint8_t mask = ThinkKira::settings().pages | 0x20;
+    uint8_t mask = pageMask();
     if (mask & 1)
         return P_START;
     for (const char *o = ThinkKira::settings().order; *o; o++)
@@ -623,7 +633,7 @@ Shell::Page Shell::homePage()
 
 void Shell::changePage(int dir)
 {
-    uint8_t mask = ThinkKira::settings().pages | 0x20;
+    uint8_t mask = pageMask();
     const char *o = ThinkKira::settings().order;
     int pos = orderPos(page);
     for (int i = 0; i < P_COUNT; i++) {
@@ -1803,7 +1813,7 @@ void Shell::drawTopBar(const std::string &title)
 
 void Shell::drawPageDots()
 {
-    uint8_t mask = ThinkKira::settings().pages | 0x20;
+    uint8_t mask = pageMask();
     int count = 0;
     for (int p = 0; p < P_COUNT; p++)
         if (mask & (1 << p))
