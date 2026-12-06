@@ -816,7 +816,7 @@ const TK_HIDE_MODULES = ["serial", "storeForward", "rangeTest", "audio", "remote
 const TK_HIDE_MODULE_FIELDS = {
   mqtt: ["jsonEnabled"],
   externalNotification: ["output", "outputVibra", "outputBuzzer", "useI2sAsBuzzer", "alertMessageVibra", "alertBellVibra", "active", "usePwm", "alertMessage", "alertBell"],
-  telemetry: ["powerMeasurementEnabled", "powerUpdateInterval", "powerScreenEnabled", "healthMeasurementEnabled", "healthUpdateInterval", "healthScreenEnabled", "environmentDisplayFahrenheit", "environmentScreenEnabled", "airQualityEnabled", "airQualityInterval", "airQualityScreenEnabled"],
+  telemetry: ["powerMeasurementEnabled", "powerUpdateInterval", "powerScreenEnabled", "healthMeasurementEnabled", "healthUpdateInterval", "healthScreenEnabled", "environmentMeasurementEnabled", "environmentUpdateInterval", "environmentDisplayFahrenheit", "environmentScreenEnabled", "airQualityEnabled", "airQualityInterval", "airQualityScreenEnabled"],
 };
 const TK_HIDE_WHY = {
   device: "Die Tasten stellst du im Designer ein. Der Buzzer-Modus unten ist die Ton-Einstellung (am Gerät: Seite Einstellungen → Töne). LEDs stellst du oben im Bereich „LEDs“ ein.",
@@ -828,7 +828,7 @@ const TK_HIDE_WHY = {
   modules: "Diese Module sind in ThinkKira nicht eingebaut. Schnellantworten haben einen eigenen Reiter. RGB-Licht hat das Gerät nicht.",
   mqtt: "JSON-Nachrichten kann die Firmware auf diesem Gerät nicht senden.",
   externalNotification: "Summer-Anschluss fest, keinen Vibrationsmotor. Die LED stellst du unter Gerät → „LEDs“ ein.",
-  telemetry: "Strom-, Gesundheits- und Luftqualitätssensoren nutzt ThinkKira nicht. Der Umweltsensor wird immer in °C auf der Startseite gezeigt.",
+  telemetry: "Strom-, Gesundheits-, Umwelt- und Luftqualitätssensoren nutzt ThinkKira nicht (im ThinkNode M5 nicht eingebaut).",
 };
 const tkHide = (section) => (state.kira ? TK_HIDE[section] ?? [] : []);
 function tkHidden(names, why) {
@@ -1457,12 +1457,7 @@ function kiraBoxes() {
     ),
   );
 
-  const sensorBox = group(
-    "Umweltsensor",
-    hint(
-      "Ein BME280, BME680, SHT31 o. ä. am I2C-Anschluss wird von Meshtastic erkannt. Einschalten am Gerät unter System → Umweltsensor oder hier unter Module → Telemetrie (Umweltmessung). Die Werte zeigt der Baustein „Umweltsensor“ auf der Startseite (Designer) und sie gehen als Telemetrie ins Mesh.",
-    ),
-  );
+
   if (state.device && k && !st && !state.kiraStatsAsked) {
     state.kiraStatsAsked = true;
     setTimeout(() => kiraSend("stats"), 0);
@@ -1567,7 +1562,7 @@ function kiraBoxes() {
       en.profile === 3 && en.gpsRest !== null ? gpsRestBox(en) : null,
     );
   } else energyBox = group("Energiesparen", hint(k ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
-  return { modeBox, statBox, rangeBox, mapBox, energyBox, sensorBox, bootBox };
+  return { modeBox, statBox, rangeBox, mapBox, energyBox, bootBox };
 }
 
 // Automatik: GPS in Ruhe (Gerät ab 0.8.13). Zwischen zwei Suchen schläft der Empfänger.
@@ -1755,7 +1750,7 @@ function pageContent() {
   if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(navBox(), liveBox(), wifiLocBox()));
   if (p === "cfg:device") return el("div", {}, grid(ledBox()), pageConfig("device"));
   if (p.startsWith("cfg:")) return pageConfig(p.slice(4));
-  if (p === "modules") return el("div", {}, grid(kiraBoxes().sensorBox), pageModules());
+  if (p === "modules") return el("div", {}, pageModules());
   if (p === "canned") return pageCanned();
   if (p === "kira") {
     const b = kiraBoxes();

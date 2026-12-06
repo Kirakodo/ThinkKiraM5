@@ -54,7 +54,6 @@ export const ACTIONS = {
   "display.saverdemo": ["Bildschirmschoner jetzt zeigen", "Bildschirmschoner zeigen"],
   "display.clean": ["Bildschirm jetzt auffrischen", "Bildschirm auffrischen"],
   "alarm.list": ["Wecker & Erinnerungen", "Wecker"],
-  "sensor.toggle": ["Umweltsensor an/aus (BME280 o. ä.)", "Umweltsensor an (Neustart)"],
   "power.profile": ["Energiesparprofil wählen", "Energiesparen"],
   "sys.time": ["Uhrzeit, Zeitzone, Sommerzeit", "Uhrzeit & Zeitzone"],
   "sys.lang": ["Sprache Deutsch/Englisch (ab 0.8.3)", "Sprache"],
@@ -139,7 +138,6 @@ E
 SSystem
 Ipower.profile|Energiesparen
 Ialarm.list|Wecker
-Isensor.toggle|
 Isys.info|Info
 Isys.time|Uhrzeit & Zeitzone
 Isys.lang|
@@ -207,6 +205,7 @@ export function parseMenu(text) {
       else if (k === "I") {
         const bar = rest.indexOf("|");
         const e = { action: bar < 0 ? rest : rest.slice(0, bar), label: bar < 0 ? "" : rest.slice(bar + 1) };
+        if (e.action === "sensor.toggle") return; // Umweltsensor ab 0.8.31 entfernt (ThinkNode M5 hat keinen)
         if (!ACTIONS[e.action]) fail("unbekannte Aktion " + e.action);
         (sub ? sub.sub : menus[page]).push(e);
       } else if (k === "S") {

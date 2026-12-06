@@ -92,7 +92,6 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "SSystem\n"
                                  "Ipower.profile|Energiesparen\n"
                                  "Ialarm.list|Wecker\n"
-                                 "Isensor.toggle|\n"
                                  "Isys.info|Info\n"
                                  "Isys.time|Uhrzeit & Zeitzone\n"
                                  "Isys.lang|\n"
@@ -140,7 +139,30 @@ static const char *const OLD_DEFAULTS[] = {
     "5:sys.update,pages,live.toggle,S,radio.mode,radio.stats,ping,E,S,light.cycle,leds.toggle,sound.toggle,display.saver,"
     "display.saverstyle,display.saverlogo,display.refresh,display.clean,E,S,bt.toggle,wifi,E,S,power.profile,alarm.list,"
     "sensor.toggle,sys.info,sys.time,sys.lang,sys.reboot,sys.off,E",
+    "5:sys.update,pages,light.onoff,live.toggle,S,radio.mode,radio.stats,ping,E,S,light.cycle,light.timeout,leds.toggle,"
+    "sound.toggle,display.saver,display.saverstyle,display.saverlogo,display.refresh,display.clean,E,S,bt.toggle,wifi.toggle,"
+    "wifi,E,S,power.profile,alarm.list,sensor.toggle,sys.info,sys.time,sys.lang,sys.reboot,sys.off,E",
 };
+
+// Entfernte Aktionen (ab 0.8.31: Umweltsensor – im ThinkNode M5 ist keiner eingebaut). Bleiben „bekannt“, damit
+// gespeicherte Menüs weiter gelten; sie werden beim Einlesen still weggelassen.
+static bool removedAction(const std::string &id)
+{
+    return id == "sensor.toggle";
+}
+static bool droppedRemoved = false;
+
+// Früheren Standard ohne entfernte Aktionen vergleichen (die fehlen im eingelesenen Menü ja schon)
+static std::string withoutRemoved(const char *old)
+{
+    std::string t = old;
+    for (const char *r : {",sensor.toggle", "sensor.toggle,"}) {
+        size_t i;
+        while ((i = t.find(r)) != std::string::npos)
+            t.erase(i, strlen(r));
+    }
+    return t;
+}
 
 static std::string signature(const std::vector<MenuEntry> &list)
 {
@@ -210,6 +232,10 @@ bool parseMenu(const std::string &text, std::vector<MenuEntry> (&out)[MENU_PAGES
                 error = "Zeile " + std::to_string(lineNo) + ": unbekannte Aktion " + e.action;
                 return false;
             }
+            if (removedAction(e.action)) {
+                droppedRemoved = true;
+                continue;
+            }
             (openSub ? openSub->sub : out[page]).push_back(e);
         } else if (kind == 'S') {
             if (openSub) {
@@ -259,21 +285,22 @@ static void load()
     }
 #endif
     std::string err;
+    droppedRemoved = false;
     bool custom = !text.empty() && parseMenu(text, menus, err);
+    bool migrated = custom && droppedRemoved;
     if (!custom) {
         if (!text.empty())
             LOG_WARN("[Kira] Menüdatei fehlerhaft (%s), nutze Standard", err.c_str());
         loadDefault();
     }
     // Seiten, die noch einem früheren Standard entsprechen, auf den neuen Standard heben (selbst geänderte bleiben)
-    bool migrated = false;
     if (custom) {
         std::vector<MenuEntry> def[MENU_PAGES];
         parseMenu(DEFAULT_MENU, def, err);
         for (int p = 0; p < MENU_PAGES; p++) {
             std::string sig = std::to_string(p) + ":" + signature(menus[p]);
             for (const char *old : OLD_DEFAULTS)
-                if (sig == old) {
+                if (sig == withoutRemoved(old)) {
                     menus[p] = def[p];
                     migrated = true;
                     LOG_INFO("[Kira] Menü Seite %d auf neuen Standard gehoben", p);

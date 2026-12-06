@@ -1012,8 +1012,6 @@ std::string Shell::actionLabel(const std::string &id)
         return "Sprache: Deutsch";
     if (id == "live.toggle")
         return ThinkKira::settings().liveOn ? "Live-Standort: an" : "Live-Standort: aus"; // Englisch: „Language: English“ (Übersetzungstabelle)
-    if (id == "sensor.toggle")
-        return moduleConfig.telemetry.environment_measurement_enabled ? "Umweltsensor aus (Neustart)" : "Umweltsensor an (Neustart)";
     return id;
 }
 
@@ -1374,16 +1372,6 @@ bool Shell::runAction(const std::string &id)
         redraw(true);
     } else if (id == "alarm.list") {
         showAlarmMenu(0);
-    } else if (id == "sensor.toggle") {
-        auto &t = moduleConfig.telemetry;
-        bool on = !t.environment_measurement_enabled;
-        moduleConfig.has_telemetry = true;
-        t.environment_measurement_enabled = on;
-        t.environment_screen_enabled = on;
-        nodeDB->saveToDisk(SEGMENT_MODULECONFIG);
-        closeMenus();
-        showInfo("Umweltsensor", {on ? "Ein: BME280 & Co. am I2C" : "Aus", "Neustart …"});
-        rebootAtMsec = millis() + 2500;
     } else if (id == "power.profile") {
         showProfileMenu();
     } else if (id == "sys.time") {
@@ -2059,7 +2047,7 @@ void Shell::drawStart()
             snprintf(b, sizeof(b), "Ziel %s: %s", kiraNav->target().name,
                      kiraNav->info().havePos ? formatDistance(kiraNav->info().distance).c_str() : "");
             break;
-        case 'e': { // Umweltsensor (BME280 o. ä.), höchstens 1× pro Minute gelesen
+        case 'e': { // Umweltsensor (BME280 o. ä.); ab 0.8.31 aus der Firmware entfernt (ThinkNode M5 hat keinen)
 #ifdef KIRA_SENSORS
             static uint32_t readAt = 0;
             static meshtastic_Telemetry env = meshtastic_Telemetry_init_zero;

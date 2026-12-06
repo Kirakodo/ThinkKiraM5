@@ -34,7 +34,6 @@ export const WIDGETS = {
   w: "Verbindung WLAN/Bluetooth (ab 0.8.25)",
   a: "Energieprofil (ab 0.8.25)",
   u: "Update verfügbar (nur wenn es eins gibt, ab 0.8.25)",
-  e: "Umweltsensor (Temperatur, Feuchte, Druck)",
 };
 // Bausteine, die Geräte vor 0.8.25 kennen (neue werden für sie weggelassen)
 const OLD_WIDGETS = "cbtgsknmpe";
@@ -70,7 +69,6 @@ const SAMPLE = {
   w: "WLAN: Zuhause",
   a: "Energie: Tour",
   u: "Update 0.8.26 verfügbar",
-  e: "21.4°C 48% 1013 hPa",
 };
 const SET_SAMPLE = {
   f: "Funk: Meshtastic",
@@ -295,7 +293,7 @@ export function menuCommands(menus, legacy = false) {
 export const copy = (u) => ({
   order: u.order,
   pages: u.pages,
-  start: u.start === "cbgspt" ? DEFAULT_UI.start : u.start, // alter Standard → neuer (0.8.25)
+  start: u.start === "cbgspt" ? DEFAULT_UI.start : u.start.replace(/e/g, ""), // alter Standard → neuer (0.8.25); Umweltsensor „e“ entfällt
   setp: u.setp ?? DEFAULT_SETP,
   replies: [...u.replies],
   keys: normKeys(u.keys ?? DEFAULT_KEYS),
@@ -342,7 +340,7 @@ export function parseDesign(text) {
   const order = normOrder(j.order);
   if (!order) throw new Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
   const oldOrder = String(j.order).length === 6;
-  const start = String(j.start ?? "");
+  const start = String(j.start ?? "").replace(/e/g, ""); // Umweltsensor ab 0.8.31 entfernt
   if (start.length > 20 || [...start].some((w) => !WIDGETS[w])) throw new Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
   const setp = j.setp === undefined ? DEFAULT_SETP : String(j.setp);
   if (setp.length > 12 || [...setp].some((w) => !SET_WIDGETS[w])) throw new Error("Die Bausteine der Einstellungsseite in der Datei sind ungültig.");

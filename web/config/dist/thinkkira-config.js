@@ -14563,7 +14563,6 @@ var Zh = di, Qh = 287, $h = 162, eg = (e) => Math.round(e / 1024), tg = (e) => e
 	"display.saverdemo": ["Bildschirmschoner jetzt zeigen", "Bildschirmschoner zeigen"],
 	"display.clean": ["Bildschirm jetzt auffrischen", "Bildschirm auffrischen"],
 	"alarm.list": ["Wecker & Erinnerungen", "Wecker"],
-	"sensor.toggle": ["Umweltsensor an/aus (BME280 o. ä.)", "Umweltsensor an (Neustart)"],
 	"power.profile": ["Energiesparprofil wählen", "Energiesparen"],
 	"sys.time": ["Uhrzeit, Zeitzone, Sommerzeit", "Uhrzeit & Zeitzone"],
 	"sys.lang": ["Sprache Deutsch/Englisch (ab 0.8.3)", "Sprache"],
@@ -14573,7 +14572,7 @@ var Zh = di, Qh = 287, $h = 162, eg = (e) => Math.round(e / 1024), tg = (e) => e
 	"sys.off": ["Ausschalten", "sys.off"],
 	home: ["Zur Startseite", "Zur Startseite"],
 	sos: ["SOS auslösen", "SOS auslösen"]
-}, ig = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
+}, ig = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n";
 function ag(e) {
 	let t = [
 		[],
@@ -14597,13 +14596,14 @@ function ag(e) {
 				action: e < 0 ? s : s.slice(0, e),
 				label: e < 0 ? "" : s.slice(e + 1)
 			};
+			if (i.action === "sensor.toggle") return;
 			rg[i.action] || c("unbekannte Aktion " + i.action), (r ? r.sub : t[n]).push(i);
 		} else o === "S" ? (r && c("höchstens 2 Menü-Ebenen"), r = {
 			label: s || "Untermenü",
 			sub: []
 		}, t[n].push(r)) : o === "E" ? r = null : c("unbekannter Zeilentyp");
 	}), !t[5].length) throw Error("Das Menü der Einstellungen darf nicht leer sein.");
-	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsensor.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = ag(ig)[6]), t;
+	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = ag(ig)[6]), t;
 }
 var og = "nmphosxx", sg = (e) => typeof e == "string" && e.length === 6 ? e + "xx" : e;
 // src/designer.js
@@ -15407,6 +15407,8 @@ var Yg = {
 		"healthMeasurementEnabled",
 		"healthUpdateInterval",
 		"healthScreenEnabled",
+		"environmentMeasurementEnabled",
+		"environmentUpdateInterval",
 		"environmentDisplayFahrenheit",
 		"environmentScreenEnabled",
 		"airQualityEnabled",
@@ -15423,7 +15425,7 @@ var Yg = {
 	modules: "Diese Module sind in ThinkKira nicht eingebaut. Schnellantworten haben einen eigenen Reiter. RGB-Licht hat das Gerät nicht.",
 	mqtt: "JSON-Nachrichten kann die Firmware auf diesem Gerät nicht senden.",
 	externalNotification: "Summer-Anschluss fest, keinen Vibrationsmotor. Die LED stellst du unter Gerät → „LEDs“ ein.",
-	telemetry: "Strom-, Gesundheits- und Luftqualitätssensoren nutzt ThinkKira nicht. Der Umweltsensor wird immer in °C auf der Startseite gezeigt."
+	telemetry: "Strom-, Gesundheits-, Umwelt- und Luftqualitätssensoren nutzt ThinkKira nicht (im ThinkNode M5 nicht eingebaut)."
 }, $g = (e) => K.kira ? Yg[e] ?? [] : [];
 function e_(e, t) {
 	return null;
@@ -15931,16 +15933,16 @@ function S_() {
 	])));
 	let s = W("Reichweitentest", ...o, Y("Ping senden", async () => {
 		await J("ping") && Q("Ping gesendet. Antworten erscheinen hier.");
-	}, "primary", "fa-satellite-dish")), c = W("Umweltsensor", Z("Ein BME280, BME680, SHT31 o. ä. am I2C-Anschluss wird von Meshtastic erkannt. Einschalten am Gerät unter System → Umweltsensor oder hier unter Module → Telemetrie (Umweltmessung). Die Werte zeigt der Baustein „Umweltsensor“ auf der Startseite (Designer) und sie gehen als Telemetrie ins Mesh."));
+	}, "primary", "fa-satellite-dish"));
 	K.device && e && !r && !K.kiraStatsAsked && (K.kiraStatsAsked = !0, setTimeout(() => J("stats"), 0)), e && K.mapInfo === void 0 && !K.mapAsked && (K.mapAsked = !0, setTimeout(() => J("mapi"), 0));
-	let l = K.mapInfo, u = K.mapUp, d = W("Offline-Karte", l ? U("div", { class: "small mb-2" }, `Im Gerät: ${Math.round(l.size / 1024)} KB, Detailstufe ${l.level}, ${l.bbox[0].toFixed(2)}–${l.bbox[2].toFixed(2)} N, ${l.bbox[1].toFixed(2)}–${l.bbox[3].toFixed(2)} O`) : U("div", { class: "small text-muted mb-2" }, l === !1 ? "Keine Karte im Gerät." : "Frage das Gerät …"), u ? U("div", {}, U("div", { class: "small mb-1" }, `Übertrage „${u.label}“ … ${Math.round(u.sent / 1024)} von ${Math.round(u.total / 1024)} KB`), U("div", {
+	let c = K.mapInfo, l = K.mapUp, u = W("Offline-Karte", c ? U("div", { class: "small mb-2" }, `Im Gerät: ${Math.round(c.size / 1024)} KB, Detailstufe ${c.level}, ${c.bbox[0].toFixed(2)}–${c.bbox[2].toFixed(2)} N, ${c.bbox[1].toFixed(2)}–${c.bbox[3].toFixed(2)} O`) : U("div", { class: "small text-muted mb-2" }, c === !1 ? "Keine Karte im Gerät." : "Frage das Gerät …"), l ? U("div", {}, U("div", { class: "small mb-1" }, `Übertrage „${l.label}“ … ${Math.round(l.sent / 1024)} von ${Math.round(l.total / 1024)} KB`), U("div", {
 		class: "progress mb-2",
 		role: "progressbar",
 		"aria-label": "Fortschritt"
 	}, U("div", {
 		class: "progress-bar",
-		style: `width:${Math.round(100 * u.sent / u.total)}%`
-	})), Y("Abbrechen", () => u.cancel = !0, "outline-danger", "fa-times")) : U("div", {}, Fg(), Y("Karte laden", async () => {
+		style: `width:${Math.round(100 * l.sent / l.total)}%`
+	})), Y("Abbrechen", () => l.cancel = !0, "outline-danger", "fa-times")) : U("div", {}, Fg(), Y("Karte laden", async () => {
 		let e = (K.mapList || Mg).find((e) => e.name === K.mapPick) ?? Mg[0];
 		try {
 			Q("Lade Karte „" + e.title + "“ …");
@@ -15953,8 +15955,8 @@ function S_() {
 	}, "primary", "fa-map"), Y("Kartendatei wählen …", async () => {
 		let e = await hg(".tkm");
 		e && await zg(new Uint8Array(await e.arrayBuffer()), e.name);
-	}, "outline-secondary", "fa-folder-open"), l ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, K.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(K.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Karten unter „Alle Wege“ enthalten alle Straßen und Wege (auch Feld-, Wander- und Radwege) und sind dafür kleiner. Die anderen decken mehr Fläche ab, mit weniger Wegen. Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), f = K.energy, ee;
-	if (e && f) {
+	}, "outline-secondary", "fa-folder-open"), c ? Y("Karte löschen", () => confirm("Die Offline-Karte im Gerät löschen?") && J("mapx"), "outline-danger", "fa-trash") : null, K.mapLogText ? Y("Fehlerprotokoll kopieren", () => navigator.clipboard.writeText(K.mapLogText).then(() => Q("Protokoll kopiert – bitte an Sven/Claude schicken.")), "outline-secondary", "fa-clipboard") : null), Z("Übertragung per USB dauert einige Minuten. Karten unter „Alle Wege“ enthalten alle Straßen und Wege (auch Feld-, Wander- und Radwege) und sind dafür kleiner. Die anderen decken mehr Fläche ab, mit weniger Wegen. Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL).")), d = K.energy, f;
+	if (e && d) {
 		let e = [
 			[
 				3,
@@ -15990,23 +15992,22 @@ function S_() {
 			id: "tk-prof",
 			class: "form-select form-select-sm"
 		});
-		f.profile === 255 && t.append(U("option", { value: "255" }, "Eigene Einstellungen")), e.forEach(([e, n]) => t.append(U("option", { value: String(e) }, n))), t.value = String(f.profile);
+		d.profile === 255 && t.append(U("option", { value: "255" }, "Eigene Einstellungen")), e.forEach(([e, n]) => t.append(U("option", { value: String(e) }, n))), t.value = String(d.profile);
 		let n = U("div", { class: "form-text mb-2" }), r = () => n.textContent = e.find(([e]) => e === +t.value)?.[2] ?? "GPS, Bluetooth und Schlafmodus wurden von Hand oder per App eingestellt.";
-		t.addEventListener("change", r), r(), ee = W("Energiesparen", f.battery >= 0 ? U("div", { class: "small mb-2" }, `Akku ${f.battery} %${f.charging ? " (lädt)" : ""}`) : null, f.rate > 0 ? U("div", { class: "small mb-2" }, `Verbrauch ${(f.rate / 10).toFixed(1).replace(".", ",")} %/h – noch ca. ${Math.round(f.battery * 10 / f.rate)} h`) : null, U("div", { class: "mb-1" }, U("label", {
+		t.addEventListener("change", r), r(), f = W("Energiesparen", d.battery >= 0 ? U("div", { class: "small mb-2" }, `Akku ${d.battery} %${d.charging ? " (lädt)" : ""}`) : null, d.rate > 0 ? U("div", { class: "small mb-2" }, `Verbrauch ${(d.rate / 10).toFixed(1).replace(".", ",")} %/h – noch ca. ${Math.round(d.battery * 10 / d.rate)} h`) : null, U("div", { class: "mb-1" }, U("label", {
 			class: "form-label small mb-1",
 			for: "tk-prof"
 		}, "Profil"), t), n, Y("Profil übernehmen", async () => {
-			if (t.value === String(f.profile)) return Q("Das Profil ist schon eingestellt.");
+			if (t.value === String(d.profile)) return Q("Das Profil ist schon eingestellt.");
 			await J("prof|" + t.value) && Q("Gespeichert. Falls nötig startet das Gerät neu – dann bitte neu verbinden.");
-		}, "primary", "fa-leaf"), f.profile === 3 && f.gpsRest !== null ? C_(f) : null);
-	} else ee = W("Energiesparen", Z(e ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
+		}, "primary", "fa-leaf"), d.profile === 3 && d.gpsRest !== null ? C_(d) : null);
+	} else f = W("Energiesparen", Z(e ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
 	return {
 		modeBox: t,
 		statBox: a,
 		rangeBox: s,
-		mapBox: d,
-		energyBox: ee,
-		sensorBox: c,
+		mapBox: u,
+		energyBox: f,
 		bootBox: n
 	};
 }
@@ -16150,7 +16151,7 @@ function N_() {
 	if (e === "cfg:position") return U("div", {}, n_("position"), X(s_(), h_(), y_()));
 	if (e === "cfg:device") return U("div", {}, X(v_()), n_("device"));
 	if (e.startsWith("cfg:")) return n_(e.slice(4));
-	if (e === "modules") return U("div", {}, X(S_().sensorBox), o_());
+	if (e === "modules") return U("div", {}, o_());
 	if (e === "canned") return c_();
 	if (e === "kira") {
 		let e = S_();
