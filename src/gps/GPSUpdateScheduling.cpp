@@ -53,6 +53,7 @@ void GPSUpdateScheduling::informGotLock()
     searchEndedMs = Time::getMillis();
     LOG_DEBUG("Took %us to get lock", (searchEndedMs - searchStartedMs) / 1000);
     updateLockTimePrediction();
+    everLocked = true;
     consecutiveFailures = 0; // Drop back to fast cadence as soon as we acquire any fix
 }
 
@@ -110,6 +111,10 @@ uint32_t GPSUpdateScheduling::msUntilNextSearch()
         // bis zu 30 min aus, auch beim Navigieren draußen.
         if (failureSleepMs > ThinkKira::GPS_RETRY_MAX_MS)
             failureSleepMs = ThinkKira::GPS_RETRY_MAX_MS;
+        // Pause nie länger als der eingestellte Takt (mindestens 2 min): Automatik „Ruhe alle 2/5 min“ wartete nach
+        // einer erfolglosen Suche sonst 10 min
+        if (failureSleepMs > updateInterval)
+            failureSleepMs = updateInterval > ThinkKira::GPS_SEARCH_RETRY_MS ? updateInterval : ThinkKira::GPS_SEARCH_RETRY_MS;
         if (updateInterval <= ThinkKira::GPS_URGENT_MS)
             failureSleepMs = 0;
 #endif
@@ -153,8 +158,9 @@ bool GPSUpdateScheduling::searchedTooLong()
     constexpr uint32_t oneMinuteMs = 60UL * 1000UL;
 #ifdef THINKKIRA
     // ThinkKira: drinnen kostet Suchen Akku (~25 mA). Erste Suche höchstens 5 min, danach 2 min
-    constexpr uint32_t maxSearchClampMs = ThinkKira::GPS_SEARCH_MAX_MS;
-    constexpr uint32_t postFailureSearchMs = ThinkKira::GPS_SEARCH_RETRY_MS;
+    // Noch nie ein Fix seit dem Start (Kaltstart, Satellitendaten fehlen): länger suchen lassen (10 / 5 min)
+    const uint32_t maxSearchClampMs = everLocked ? ThinkKira::GPS_SEARCH_MAX_MS : 2 * ThinkKira::GPS_SEARCH_MAX_MS;
+    const uint32_t postFailureSearchMs = everLocked ? ThinkKira::GPS_SEARCH_RETRY_MS : ThinkKira::GPS_SEARCH_MAX_MS;
     (void)oneMinuteMs;
 #else
     constexpr uint32_t maxSearchClampMs = 15UL * oneMinuteMs;   // Hard cap: 15 minutes is always too long
