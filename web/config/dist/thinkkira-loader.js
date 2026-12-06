@@ -1673,7 +1673,32 @@ var b = {
 	Ja: "Yes",
 	Mi: "We",
 	"P.": "pts",
-	So: "Su"
+	So: "Su",
+	"Alles vom Gerät holen": "Fetch all from device",
+	"Alles ins Gerät laden": "Load all onto device",
+	"Alles im Gerät löschen": "Delete all on device",
+	"Vom Gerät holen": "Fetch from device",
+	"Ins Gerät laden": "Load onto device",
+	"Im Browser löschen": "Delete in browser",
+	"Punkte im Browser löschen": "Delete points in browser",
+	"Als Datei speichern (GPX)": "Save as file (GPX)",
+	"Datei laden (GPX)": "Open file (GPX)",
+	"Liste vom Gerät holen": "Fetch list from device",
+	"Alle vom Gerät holen": "Fetch all from device",
+	"Ausgewählten vom Gerät holen": "Fetch selected from device",
+	"Zum Austausch mit dem Gerät oben verbinden.": "Connect the device above to exchange data.",
+	"Zum Laden ins Gerät oben das Gerät verbinden.": "To load onto the device, connect the device above.",
+	"Alle Wegpunkte IM GERÄT löschen? Hier im Browser bleiben sie erhalten.": "Delete all waypoints ON THE DEVICE? They stay here in the browser.",
+	"Alle Routen IM GERÄT löschen? Hier im Browser bleiben sie erhalten.": "Delete all routes ON THE DEVICE? They stay here in the browser.",
+	"Die Offline-Karte IM GERÄT löschen?": "Delete the offline map ON THE DEVICE?",
+	"Wegpunkte im Gerät gelöscht.": "Waypoints deleted on the device.",
+	"Offline-Karte im Gerät gelöscht.": "Offline map deleted on the device.",
+	"Im Gerät: ": "On device: ",
+	"Wegpunkten. Schon vorhandene werden nicht doppelt angelegt.": "waypoints. Existing ones are not added twice.",
+	"Noch kein Track. Vom Gerät holen: unten „Alle vom Gerät holen“ oder oben „Alles vom Gerät holen“. Oder eine GPX-Datei mit Track bei Wegpunkte über „Datei laden (GPX)“ öffnen.": "No track yet. Fetch from the device: below “Fetch all from device” or above “Fetch all from device”. Or open a GPX file with a track under Waypoints via “Open file (GPX)”.",
+	"Im Gerät": "On device",
+	"Die Datei enthält alles: Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten und Schlüssel – sicher aufbewahren!": "The file contains everything: firmware, settings, Designer menus, offline map, waypoints, routes, tracks, nodes and keys – keep it safe!",
+	"Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten, Schlüssel) als .bin-Datei.": "The backup is a complete image of the device (firmware, settings, Designer menus, offline map, waypoints, routes, tracks, nodes, keys) as a .bin file."
 }, x = "tk-lang", S = /* @__PURE__ */ new Set([
 	"SCRIPT",
 	"STYLE",
@@ -13627,7 +13652,7 @@ function h0() {
 			let n = Math.min(B1, i - e);
 			a.set(await t.readFlash(e, n), e), V1(Math.round((e + n) / i * 100));
 		}
-		await o0(t), V1(100, !0), m0(a, "thinkkira-backup-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".bin"), $("Backup gespeichert (" + r.replace("MB", " MB") + "). Die Datei enthält Firmware, Einstellungen, Knoten und Schlüssel – sicher aufbewahren!", "ok");
+		await o0(t), V1(100, !0), m0(a, "thinkkira-backup-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 16).replace(/[:T]/g, "-") + ".bin"), $("Backup gespeichert (" + r.replace("MB", " MB") + "). Die Datei enthält alles: Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten und Schlüssel – sicher aufbewahren!", "ok");
 	});
 }
 function g0() {
@@ -13806,7 +13831,7 @@ function k0(e = "#tk-loader") {
 			class: "form-check-label",
 			for: "tk-erase"
 		}, "Gerät vorher komplett löschen (löscht alle Einstellungen)"), Q.eraseHint),
-		P("p", { class: "form-text mb-0 mt-2" }, "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät)."),
+		P("p", { class: "form-text mb-0 mt-2" }, "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät)."),
 		Q.file,
 		Q.progress,
 		Q.status,

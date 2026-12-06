@@ -398,7 +398,7 @@ function backup() {
     setProgress(100, true);
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
     download(image, "thinkkira-backup-" + stamp + ".bin");
-    setStatus("Backup gespeichert (" + sizeStr.replace("MB", " MB") + "). Die Datei enthält Firmware, Einstellungen, Knoten und Schlüssel – sicher aufbewahren!", "ok");
+    setStatus("Backup gespeichert (" + sizeStr.replace("MB", " MB") + "). Die Datei enthält alles: Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten und Schlüssel – sicher aufbewahren!", "ok");
   });
 }
 
@@ -615,7 +615,7 @@ export function mount(target = "#tk-loader") {
     el(
       "p",
       { class: "form-text mb-0 mt-2" },
-      "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät).",
+      "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät).",
     ),
     ui.file,
     ui.progress,

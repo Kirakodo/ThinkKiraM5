@@ -575,11 +575,12 @@ function offlineBox() {
                 button("Abbrechen", "fa-times", "outline-danger", () => (off.up.cancel = true)),
               )
             : link.connected
-              ? button("Aufs Gerät laden", "fa-upload", "primary", offlineToDevice)
-              : el("div", { class: "form-text" }, "Zum Aufs-Gerät-Laden oben das Gerät verbinden."),
+              ? button("Ins Gerät laden", "fa-upload", "primary", offlineToDevice)
+              : el("div", { class: "form-text" }, "Zum Laden ins Gerät oben das Gerät verbinden."),
           off.up || !off.result.fits || off.result.stale ? null : button("Als Datei speichern (.tkm)", "fa-save", "outline-secondary", saveOffline),
         )
       : null,
+    link.connected ? devRow(button("Im Gerät löschen", "fa-trash", "outline-danger", mapDeleteDevice, !!off.up)) : null,
     el("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
   );
 }
@@ -859,7 +860,7 @@ const trackLabel = (t) =>
   ` · ${t.points} Punkte` + (t.running ? " · läuft" : "");
 function deviceTracksBox() {
   if (!multiTracks()) return null;
-  if (!devTracks) return el("div", { class: "mt-2" }, button("Tracks im Gerät anzeigen", "fa-list", "outline-primary", requestTrackList));
+  if (!devTracks) return el("div", { class: "mt-2" }, button("Liste vom Gerät holen", "fa-list", "outline-primary", requestTrackList));
   if (!devTracks.length) return el("div", { class: "form-text mt-2" }, "Im Gerät sind keine Tracks gespeichert.");
   const sel = el("select", { class: "form-select form-select-sm", "aria-label": "Track im Gerät", onchange: (e) => (devTrackPick = +e.target.value) });
   for (const t of devTracks) sel.append(el("option", { value: String(t.id) }, trackLabel(t)));
@@ -869,8 +870,8 @@ function deviceTracksBox() {
     { class: "mt-2" },
     el("div", { class: "small fw-semibold mb-1" }, `Tracks im Gerät (${devTracks.length} von 5)`),
     sel,
-    button("Alle Tracks herunterladen", "fa-download", "primary", fetchAllDeviceTracks, trackBuf !== null),
-    button("Diesen holen und anzeigen", "fa-download", "outline-primary", () => fetchDeviceTrack(devTrackPick), trackBuf !== null),
+    button("Alle vom Gerät holen", "fa-download", "outline-primary", fetchAllDeviceTracks, trackBuf !== null),
+    button("Ausgewählten vom Gerät holen", "fa-download", "outline-primary", () => fetchDeviceTrack(devTrackPick), trackBuf !== null),
     button("Ausgewählten im Gerät löschen", "fa-trash", "outline-danger", () => {
       const t = devTracks.find((x) => x.id === devTrackPick);
       if (t && confirm(`Track „${trackLabel(t)}“ im Gerät löschen?`)) link.send("trc|" + t.id);
@@ -899,7 +900,7 @@ function trackPicker() {
           drawTrack();
           renderSide();
         }),
-    button("Track löschen", "fa-trash", "outline-danger", () => {
+    button("Im Browser löschen", "fa-trash", "outline-danger", () => {
       if (!track || !confirm(`Track „${track.name}“ hier im Browser löschen? Im Gerät bleibt er erhalten.`)) return;
       tracks.list = tracks.list.filter((x) => x.key !== track.key);
       selectTrack(tracks.list.at(-1)?.key ?? null, false);
@@ -914,8 +915,8 @@ function trackBox() {
       "fa-route",
       "Track (aufgezeichneter Weg)",
       null,
-      el("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: unten „Alle Tracks herunterladen“ oder oben „Alles herunterladen (vom Gerät)“. Oder eine GPX-Datei mit Track über „Wegpunkte importieren“ öffnen."),
-      deviceTracksBox(),
+      el("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: unten „Alle vom Gerät holen“ oder oben „Alles vom Gerät holen“. Oder eine GPX-Datei mit Track bei Wegpunkte über „Datei laden (GPX)“ öffnen."),
+      devRow(deviceTracksBox()),
     );
   const pts = track.pts, n = pts.length, cd = track.cum ?? cumDist(pts);
   const t0 = pts[0][2], t1 = pts[n - 1][2];
@@ -948,9 +949,9 @@ function trackBox() {
       "div",
       {},
       button("Auf der Karte zeigen", "fa-expand", "outline-secondary", () => selectTrack(tracks.active)),
-      button("Als GPX speichern", "fa-save", "outline-primary", saveTrackGpx),
+      button("Als Datei speichern (GPX)", "fa-save", "outline-primary", saveTrackGpx),
     ),
-    deviceTracksBox(),
+    devRow(deviceTracksBox()),
   );
 }
 
@@ -1289,8 +1290,8 @@ function routeBox() {
     el(
       "div",
       {},
-      button("Routen exportieren", "fa-file-export", "primary", saveRoutesGpx, !routes.some((r) => r.pts.length)),
-      button("Routen importieren", "fa-file-import", "outline-secondary", loadRoutesGpx),
+      button("Als Datei speichern (GPX)", "fa-save", "outline-primary", saveRoutesGpx, !routes.some((r) => r.pts.length)),
+      button("Datei laden (GPX)", "fa-folder-open", "outline-secondary", loadRoutesGpx),
       button("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
         const n = Math.min(wps.length, ROUTE_MAX - route.length);
         for (const w of wps.slice(0, n)) route.push({ name: w.name, lat: w.lat, lon: w.lon });
@@ -1299,7 +1300,7 @@ function routeBox() {
         renderSide();
         if (n < wps.length) msg(`Nur ${n} Wegpunkte übernommen: eine Route hat höchstens ${ROUTE_MAX} Punkte.`, true);
       }, !wps.length || route.length >= ROUTE_MAX),
-      button("Punkte leeren", "fa-eraser", "outline-danger", () => {
+      button("Punkte im Browser löschen", "fa-eraser", "outline-danger", () => {
         if (!confirm(`Alle Punkte der Route „${routes[routeSel].name}“ hier im Browser entfernen?`)) return;
         route.length = 0;
         saveRoute();
@@ -1307,6 +1308,15 @@ function routeBox() {
         renderSide();
       }, !route.length),
     ),
+    canDev
+      ? devRow(
+          button(routeBusy ? "Wird gelesen …" : "Vom Gerät holen", "fa-download", "outline-primary", routesFromDevice, busyNow()),
+          button(routeBusy ? "Lädt …" : "Ins Gerät laden", "fa-upload", "primary", routeUpload, busyNow() || !routes.some((r) => r.pts.length)),
+          button("Im Gerät löschen", "fa-trash", "outline-danger", routesDeleteDevice, busyNow()),
+        )
+      : !connected
+        ? devRow()
+        : null,
     connected && !canDev ? el("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.") : null,
     canDev && !multiRoutes() ? el("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null,
     route.length ? el("ul", { class: "list-group mt-2", style: "max-height:40vh;overflow:auto" }, ...route.map(routeRow)) : el("div", { class: "form-text" }, "Schalter „Punkte auf der Karte setzen“ einschalten und nacheinander auf die Karte klicken."),
@@ -1342,6 +1352,47 @@ const msg = (text, bad = false) => showMsg(text, bad);
 
 const button = (text, ic, kind, onclick, disabled = false) =>
   el("button", { type: "button", class: "btn btn-sm btn-" + kind + " me-2 mt-2", onclick, disabled: disabled ? "" : null }, el("i", { class: "fas " + ic + " me-1" }), text);
+
+// Bereich „Im Gerät“ (nur verbunden): überall gleiche Knöpfe „Vom Gerät holen“, „Ins Gerät laden“, „Im Gerät löschen“
+const busyNow = () => live.uploading || routeBusy || trackBuf !== null || !!bulk;
+function devRow(...buttons) {
+  if (!link.connected) return el("div", { class: "form-text mt-2" }, "Zum Austausch mit dem Gerät oben verbinden.");
+  return el("div", { class: "mt-2 pt-1 border-top" }, el("div", { class: "small fw-semibold mt-1" }, "Im Gerät"), ...buttons.filter(Boolean));
+}
+function wpFromDevice() {
+  live.wpImport = true;
+  link.send("wpl");
+  renderSide();
+}
+async function wpDeleteDevice() {
+  if (!confirm("Alle Wegpunkte IM GERÄT löschen? Hier im Browser bleiben sie erhalten.")) return;
+  live.uploading = true;
+  renderSide();
+  if (versionAtLeast(live.version, "0.7.15")) link.send("wpx");
+  else
+    for (let i = (live.dev?.length ?? 0) - 1; i >= 0; i--) {
+      link.send("wpd|" + i);
+      await new Promise((r) => setTimeout(r, 300));
+    }
+  live.uploading = false;
+  live.dev = null;
+  link.send("wpl");
+  msg("Wegpunkte im Gerät gelöscht.");
+  renderSide();
+}
+function routesFromDevice() {
+  routeBuf = [];
+  link.send("rtl");
+}
+function routesDeleteDevice() {
+  if (!confirm("Alle Routen IM GERÄT löschen? Hier im Browser bleiben sie erhalten.")) return;
+  link.send(multiRoutes() ? "rtd|" : "rtd");
+}
+function mapDeleteDevice() {
+  if (!confirm("Die Offline-Karte IM GERÄT löschen?")) return;
+  link.send("mapx");
+  msg("Offline-Karte im Gerät gelöscht.");
+}
 
 // Alles vom Gerät holen: Wegpunkte, Routen (ab 0.7.7), Track
 function downloadAll() {
@@ -1419,9 +1470,9 @@ function deviceBar_() {
     onError: (t) => msg(t, true),
     hint: "Optional: Gerät verbinden, um Wegpunkte, Routen und Track auszutauschen. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web.",
     panel: [
-      barButton(trackBuf !== null || live.wpImport ? "Wird gelesen …" : "Alles herunterladen (vom Gerät)", "fa-download", "outline-primary", downloadAll, busy, "Wegpunkte, Routen und Track vom Gerät holen"),
-      barButton(live.uploading || routeBusy ? "Lädt …" : "Alles hochladen (ins Gerät)", "fa-upload", "primary", uploadAll, busy || (!wps.length && !routes.some((r) => r.pts.length)), "Wegpunkte und Routen aufs Gerät laden"),
-      barButton("Alles löschen (im Gerät)", "fa-trash", "outline-danger", deleteAll, busy, "Wegpunkte, Routen und Track im Gerät löschen"),
+      barButton(trackBuf !== null || live.wpImport ? "Wird gelesen …" : "Alles vom Gerät holen", "fa-download", "outline-primary", downloadAll, busy, "Wegpunkte, Routen und Track vom Gerät holen"),
+      barButton(live.uploading || routeBusy ? "Lädt …" : "Alles ins Gerät laden", "fa-upload", "primary", uploadAll, busy || (!wps.length && !routes.some((r) => r.pts.length)), "Wegpunkte und Routen aufs Gerät laden"),
+      barButton("Alles im Gerät löschen", "fa-trash", "outline-danger", deleteAll, busy, "Wegpunkte, Routen und Track im Gerät löschen"),
       el("div", { class: "form-text w-100 mt-1" }, onDev + " Schon vorhandene Wegpunkte werden nicht doppelt angelegt."),
     ],
     panelOpen,
@@ -1483,8 +1534,8 @@ function renderSide() {
       el(
         "div",
         {},
-        button("Wegpunkte exportieren", "fa-file-export", "primary", saveGpx, !wps.length),
-      button("Wegpunkte importieren", "fa-file-import", "outline-secondary", loadGpx),
+        button("Als Datei speichern (GPX)", "fa-save", "outline-primary", saveGpx, !wps.length),
+      button("Datei laden (GPX)", "fa-folder-open", "outline-secondary", loadGpx),
       button(wpHidden ? "Alle zeigen" : "Alle verstecken", wpHidden ? "fa-eye" : "fa-eye-slash", "outline-secondary", () => {
         wpHidden = !wpHidden;
         drawMarkers();
@@ -1492,7 +1543,7 @@ function renderSide() {
         renderSide();
       }, !wps.length),
       wps.length
-        ? button("Alle löschen", "fa-trash", "outline-danger", () => {
+        ? button("Im Browser löschen", "fa-trash", "outline-danger", () => {
             if (!confirm("Alle Wegpunkte hier im Browser entfernen? Das Gerät bleibt unverändert.")) return;
             wps = [];
             save();
@@ -1504,6 +1555,12 @@ function renderSide() {
       wps.length
         ? el("ul", { class: "list-group mt-2", style: "max-height:50vh;overflow:auto" }, ...wps.map(wpRow))
         : el("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben."),
+      devRow(
+        button(live.wpImport ? "Wird gelesen …" : "Vom Gerät holen", "fa-download", "outline-primary", wpFromDevice, busyNow()),
+        button(live.uploading ? "Lädt …" : "Ins Gerät laden", "fa-upload", "primary", () => upload(), busyNow() || !wps.length),
+        button("Im Gerät löschen", "fa-trash", "outline-danger", wpDeleteDevice, busyNow()),
+        live.dev ? el("div", { class: "form-text" }, `Im Gerät: ${live.dev.length} von ${MAX_DEVICE} Wegpunkten. Schon vorhandene werden nicht doppelt angelegt.`) : null,
+      ),
     ),
     routeBox(),
     trackBox(),
