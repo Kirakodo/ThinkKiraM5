@@ -194,7 +194,10 @@ var l = {
 	"Gilt für die Seite in der Vorschau (Auge-Symbol links wählt die Seite). Leerer Text = Standardtext; Schalter zeigen dann automatisch ihren Zustand. Höchstens 2 Ebenen.": "Applies to the page in the preview (the eye icon on the left selects the page). Empty text = default text; switches then show their state automatically. At most 2 levels.",
 	"Achtung: Mit der originalen Meshtastic-Firmware fehlen Kira-Funk, eigene Oberfläche, Navigation und Offline-Karte. Zurück zu ThinkKira geht jederzeit hier im Loader.": "Note: with the original Meshtastic firmware, Kira radio, the own interface, navigation and offline map are missing. You can go back to ThinkKira any time here in the loader.",
 	"Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Punkte deshalb an Abzweigungen setzen.": "The device guides you point by point in a straight line, not along paths, and switches to the next point automatically. So set points at junctions.",
-	"Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Meist ist die Karte trotzdem fertig: Gerät trennen, neu verbinden und nachsehen.": "All data has been transferred, but the device did not confirm the finish. Usually the map is still complete: disconnect the device, reconnect and check.",
+	"Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Gerät trennen, neu verbinden und unter Karte nachsehen.": "All data has been transferred, but the device did not confirm the finish. Disconnect the device, reconnect and check under Map.",
+	"Das Gerät hat die Karte nicht gespeichert. Bitte nochmal übertragen – hilft das nicht, auf dem Gerät Tracks löschen (Platz) und neu starten.": "The device did not save the map. Please transfer again – if that does not help, delete tracks on the device (space) and restart.",
+	"Die Karte im Gerät ist unvollständig (": "The map on the device is incomplete (",
+	". Bitte nochmal übertragen.": ". Please transfer again.",
 	"Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus.": "“Next” pages through in this order, “Back” goes backwards (buttons see below). The switch in front of each page turns it on or off.",
 	"Nötig: Chrome oder Edge am Computer (für USB und Bluetooth). Lizenz GPL-3.0, Grundlage ist die Meshtastic-Firmware. Kartendaten © OpenStreetMap-Mitwirkende.": "Required: Chrome or Edge on a computer (for USB and Bluetooth). Licence GPL-3.0, based on the Meshtastic firmware. Map data © OpenStreetMap contributors.",
 	"Gut lesbare E-Ink-Seiten: Start, Nachrichten, Navigation, Kompass, Karte, Knoten, Einstellungen. Auf Deutsch oder Englisch, frei gestaltbar im Designer.": "Easy-to-read e-ink pages: start, messages, navigation, compass, map, nodes, settings. In German or English, freely designable in the designer.",
@@ -14027,7 +14030,13 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 	}
 	onText(e) {
 		let [t, n, r, ...i] = e.split("|");
-		return t === "err" ? (this.mlog("Gerät meldet:", n), this.waiter?.reject(Error(n)), !1) : t === "k" && (n === "ready" ? this.waiter?.resolve("ready") : n === "ok" ? this.waiter?.resolve("ok") : n === "a" && this.waiter?.resolve(i.length >= 2 ? {
+		return t === "err" ? (this.mlog("Gerät meldet:", n), this.waiter?.reject(Error(n)), !1) : t === "k" && (n === "ready" ? this.waiter?.resolve("ready") : n === "ok" ? this.waiter?.resolve("ok") : n === "info" ? this.waiter?.resolve({
+			info: !0,
+			size: +r
+		}) : n === "none" ? this.waiter?.resolve({
+			info: !1,
+			size: 0
+		}) : n === "a" && this.waiter?.resolve(i.length >= 2 ? {
 			got: +r,
 			expected: +i[0],
 			up: i[1] === "1",
@@ -14086,6 +14095,15 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 			return null;
 		}
 	}
+	async info() {
+		let e = this.wait(5e3, "keine Antwort", (e) => typeof e == "object" && "info" in e);
+		await this.fastSend(["mapi"]);
+		try {
+			return await e;
+		} catch {
+			return null;
+		}
+	}
 	async upload(e, t = {}) {
 		let n = t.label ?? "Karte", r = t.cancelled ?? (() => !1);
 		if (!rf(e)) throw Vt("Das ist keine ThinkKira-Kartendatei (.tkm).");
@@ -14136,11 +14154,10 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 				if (this.mlog("Abschluss ohne Bestätigung, Versuch", e + 1, t.message), !t.message.includes("bestätigt")) throw t;
 			}
 		}
-		if (!c) {
-			let t = await this.query();
-			this.mlog("Stand nach Abschluss:", t ? `${t.got}/${t.expected} läuft=${t.up} ${t.diag ?? ""}` : "keine Antwort"), c = !!t && !t.up && t.got === e.length && t.expected === e.length;
-		}
-		if (this.resume = null, !c) throw Vt("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Meist ist die Karte trotzdem fertig: Gerät trennen, neu verbinden und nachsehen.");
+		this.resume = null;
+		let l = await this.info();
+		if (l ||= await this.info(), this.mlog("Karte im Gerät:", l ? l.info ? l.size + " Byte" : "keine" : "keine Antwort"), l && (!l.info || l.size !== e.length)) throw Vt(l.info ? `Die Karte im Gerät ist unvollständig (${nf(l.size)} von ${nf(e.length)} KB). Bitte nochmal übertragen.` : "Das Gerät hat die Karte nicht gespeichert. Bitte nochmal übertragen – hilft das nicht, auf dem Gerät Tracks löschen (Platz) und neu starten.");
+		if (!c && !l) throw Vt("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Gerät trennen, neu verbinden und unter Karte nachsehen.");
 		return this.mlog("fertig"), !0;
 	}
 }, of = "thinkkira-waypoints", sf = 64, cf = 19, lf, U, uf, W = Sf(), df = null, ff = !1, pf = !0, G = {

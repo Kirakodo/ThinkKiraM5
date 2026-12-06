@@ -39,6 +39,8 @@ export class MapUpload {
     if (kind !== "k") return false;
     if (a === "ready") this.waiter?.resolve("ready");
     else if (a === "ok") this.waiter?.resolve("ok");
+    else if (a === "info") this.waiter?.resolve({ info: true, size: +b });
+    else if (a === "none") this.waiter?.resolve({ info: false, size: 0 });
     else if (a === "a")
       this.waiter?.resolve(
         rest.length >= 2 ? { got: +b, expected: +rest[0], up: rest[1] === "1", diag: rest.length >= 6 ? `frei ${rest[2]}, Befehle ${rest[3]}, verzögert ${rest[4]}, verloren ${rest[5]}` : "" } : +b,
@@ -91,6 +93,17 @@ export class MapUpload {
     try {
       const r = await w;
       return typeof r === "object" ? r : { got: r, expected: 0, up: false };
+    } catch {
+      return null;
+    }
+  }
+
+  // Karte im Gerät: { info, size } oder null (keine Antwort)
+  async info() {
+    const w = this.wait(5000, "keine Antwort", (r) => typeof r === "object" && "info" in r);
+    await this.fastSend(["mapi"]);
+    try {
+      return await w;
     } catch {
       return null;
     }
@@ -172,13 +185,19 @@ export class MapUpload {
         if (!e.message.includes("bestätigt")) throw e;
       }
     }
-    if (!ok) {
-      const s = await this.query();
-      this.mlog("Stand nach Abschluss:", s ? `${s.got}/${s.expected} läuft=${s.up} ${s.diag ?? ""}` : "keine Antwort");
-      ok = !!s && !s.up && s.got === bytes.length && s.expected === bytes.length;
-    }
     this.resume = null;
-    if (!ok) throw deFehler("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Meist ist die Karte trotzdem fertig: Gerät trennen, neu verbinden und nachsehen.");
+    // Gegenprobe: liegt die Karte wirklich vollständig im Gerät? (Früher galt „alles empfangen“ schon als fertig,
+    // auch wenn das Gerät die Datei danach verworfen hatte.)
+    let inf = await this.info();
+    if (!inf) inf = await this.info();
+    this.mlog("Karte im Gerät:", inf ? (inf.info ? inf.size + " Byte" : "keine") : "keine Antwort");
+    if (inf && (!inf.info || inf.size !== bytes.length))
+      throw deFehler(
+        inf.info
+          ? `Die Karte im Gerät ist unvollständig (${kb(inf.size)} von ${kb(bytes.length)} KB). Bitte nochmal übertragen.`
+          : "Das Gerät hat die Karte nicht gespeichert. Bitte nochmal übertragen – hilft das nicht, auf dem Gerät Tracks löschen (Platz) und neu starten.",
+      );
+    if (!ok && !inf) throw deFehler("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Gerät trennen, neu verbinden und unter Karte nachsehen.");
     this.mlog("fertig");
     return true;
   }

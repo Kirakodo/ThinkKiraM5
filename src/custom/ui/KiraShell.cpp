@@ -496,6 +496,15 @@ int32_t Shell::runOnce()
         redraw(true);
     }
 
+    // Neue oder gelöschte Offline-Karte: offene Karten-Seite sofort neu zeichnen (sonst blieb „Keine Offline-Karte“
+    // nach dem Hochladen stehen, bis man sich bewegte oder eine Taste drückte)
+    static uint8_t shownMapRev = 0;
+    if (mapFile().rev != shownMapRev) {
+        shownMapRev = mapFile().rev;
+        if (isForeground() && stack.empty() && !saverOn && !screenOff && !infoOpen && page == P_MAP)
+            redraw(true);
+    }
+
     // Karte: neu zeichnen, wenn sich der eigene Punkt sichtbar bewegt hat; „am Rand“: Ausschnitt neu ausrichten
     if (isForeground() && stack.empty() && !saverOn && !screenOff && !infoOpen && page == P_MAP && !mapPan && !mapFree &&
         (localPosition.latitude_i || localPosition.longitude_i)) {

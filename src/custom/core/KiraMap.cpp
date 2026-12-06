@@ -177,6 +177,12 @@ bool KiraMapFile::finishUpload(std::string &error)
         error = "Datei ist keine gültige ThinkKira-Karte";
         return false;
     }
+    if (size != upExpected) { // Dateisystem hat nicht alles gespeichert (z. B. voll beim Schließen)
+        error = "nur " + std::to_string(size) + " von " + std::to_string(upExpected) + " Byte gespeichert";
+        checked = true;
+        ok = false;
+        return false;
+    }
     return true;
 }
 
