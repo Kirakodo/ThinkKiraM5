@@ -6,7 +6,6 @@ import EN from "./i18n-en.js";
 const KEY = "tk-lang";
 const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "PRE", "CODE", "NOSCRIPT"]);
 const ATTRS = ["title", "placeholder", "aria-label"];
-const listeners = new Set();
 let lang = readLang();
 let re = null;
 const textOrig = new WeakMap(); // Textknoten → { orig, out }
@@ -23,7 +22,6 @@ function readLang() {
 }
 
 export const getLang = () => lang;
-export const onLang = (fn) => listeners.add(fn);
 
 function regex() {
   if (re) return re;
@@ -122,7 +120,6 @@ export function setLang(l) {
   document.documentElement.lang = lang;
   if (observer) walk(document.body);
   else start();
-  listeners.forEach((fn) => fn(lang));
 }
 
 // Meldungsfenster (alert/confirm/prompt) mit übersetzen

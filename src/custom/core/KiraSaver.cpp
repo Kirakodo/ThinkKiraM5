@@ -16,12 +16,6 @@ static std::vector<uint8_t> upload;
 static bool uploading = false;
 uint8_t saverRev = 0;
 
-const char *saverStyleName(uint8_t s)
-{
-    static const char *const N[] = {"Uhr", "Logo", "Eigenes Bild", "Bild mit Uhr", "Infos", "Eigener Text"};
-    return s < SAVER_STYLES ? N[s] : "Uhr";
-}
-
 // Reihenfolge der gemeinsamen Auswahl: Uhr, 4 × Logo (ohne/Uhr/Uhr+Datum/Name+Akku), Bild, Bild+Uhr, Infos, Text
 static const char *const CHOICE[SAVER_CHOICES] = {"Uhr",          "Logo",        "Logo + Uhr", "Logo + Uhr + Datum", "Logo + Name + Akku",
                                                   "Eigenes Bild", "Bild + Uhr", "Infos",      "Eigener Text"};

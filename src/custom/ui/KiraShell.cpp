@@ -1029,10 +1029,6 @@ std::string Shell::actionLabel(const std::string &id)
 bool Shell::runAction(const std::string &id)
 {
     ThinkKira::Settings &s = ThinkKira::settings();
-    auto phase = [this](const char *n) {
-        toast(std::string("Kommt mit Phase ") + n);
-        return true;
-    };
     if (id == "pos.send") {
         bool ok = positionModule && positionModule->sendOurPosition();
         closeMenus();

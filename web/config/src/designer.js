@@ -112,7 +112,6 @@ export function checkBar(b) {
   return null;
 }
 const MAX_REPLIES_LEN = 169;
-export const MAX_LEN = 169;
 export const DEFAULT_UI = {
   order: "0126345",
   pages: 109, // ab 0.8.5: Nachrichten und Knoten aus
@@ -128,8 +127,6 @@ export const DEFAULT_UI = {
 
 // Bildschirmschoner und Auffrischen (muss zu KiraSettings.cpp / KiraSaver.h passen)
 export const SAVER_TIMEOUTS = ["aus", "nach 1 min", "nach 5 min", "nach 15 min", "nach 30 min"];
-export const SAVER_STYLES = ["Uhr", "Logo", "Eigenes Bild", "Bild mit Uhr", "Infos (Uhr, Akku, Nachrichten, GPS, Wecker)", "Eigener Text"];
-export const SAVER_LOGO_EXTRA = ["nur Logo", "Uhr", "Uhr und Datum", "Name und Akku"];
 // Eine gemeinsame Auswahl wie am Gerät („Schoner: …“): Stil und Logo-Zusatz in einer Liste
 export const SAVER_CHOICES = [
   "Uhr (groß, mit Datum)",
