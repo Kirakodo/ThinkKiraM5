@@ -20,14 +20,14 @@ Dateien direkt: [neuestes Release](https://github.com/Kirakodo/ThinkKiraM5/relea
 ## Funktionen
 
 - **Funk:** Kira-Funk (eigenes Netz, Standard für neue Geräte) oder Meshtastic-kompatibel, umschaltbar. Knotenliste wird bei jedem Start geleert (Favoriten bleiben).
-- **Oberfläche:** 7 Seiten, zwei Tasten, Menüs, Schnellantworten, Statuszeile, Bildschirmschoner. Alles im Designer anpassbar. Deutsch oder Englisch.
+- **Oberfläche:** 7 Seiten, zwei Tasten, Menüs, Schnellantworten, Statuszeile, Bildschirmschoner. Startseite und Einstellungsseite frei belegbar (Uhr, Akku, Laufzeit, GPS, letzte Position …). Alles im Designer anpassbar. Ausgeblendete Nachrichten-Seite erscheint bei neuen Nachrichten. Deutsch oder Englisch, metrisch oder imperial, 24- oder 12-Stunden-Uhr.
 - **Navigation:** Kompass, bis 64 Wegpunkte, 12 Routen, Tracks, Ziel auch ein Knoten oder Live-Gerät (Ziel folgt der neuesten Position, per WLAN oder Funk).
 - **Offline-Karten:** Vektorkarten aus OpenStreetMap im Gerät, fertig für Deutschland oder eigenes Gebiet im Browser bauen.
 - **Live-Standort:** sendet die Position per WLAN an die Live-Seite (Karte im Browser, teilen per WhatsApp/E-Mail). Nach jedem Neustart aus.
 - **SOS** (Zweittaste 3 s): ins aktuelle Funknetz oder an eigene Webhooks, Live-Standort geht automatisch an. Funk alle 30 s, Live alle 10 s. Empfängt ein ThinkKira ein SOS (Funk oder Live-Seite), bietet es „Hinnavigieren“ an.
 - **WLAN:** merkt sich bis zu 8 Netze und verbindet sich automatisch mit einem bekannten. Verbundenes Netz steht auf der Seite Einstellungen.
-- **Energie:** Profile Automatik (Standard), Wandern, Basis, Nur Nachrichten, Maximal sparen.
-- **Extras:** Wecker, Umweltsensor (BME280 o. ä.), Uhrzeit mit Sommerzeit.
+- **Energie:** Profile Automatik (Standard), Wandern, Tour, Basis, Nur Nachrichten, Maximal sparen. Akku-Anzeige mit Verbrauch pro Stunde und Restlaufzeit. Mit Tour ca. 27–30 h.
+- **Extras:** Wecker, LEDs einstellbar (Nachricht, Ziel erreicht, GPS-Fix, SOS, Track, Akku schwach), Uhrzeit mit Sommerzeit.
 
 ## Tasten
 
@@ -42,10 +42,10 @@ Zweittaste beim Einschalten halten: abgesicherter Start (löscht Ziel, Routen, T
 
 **https://devsven.de/Key/ThinkKiraM5** – lädt Firmware und eigene Dateien automatisch aus dem neuesten Release.
 
-- **Loader:** installieren, ältere Versionen, Original-Meshtastic, Backup.
+- **Loader:** installieren, ältere Versionen, Original-Meshtastic, komplettes Backup (inkl. Karte, Wegpunkte, Routen, Tracks).
 - **Konfigurator:** alle Einstellungen per USB, Bluetooth oder WLAN. Was ThinkKira nicht nutzt, ist ausgeblendet.
 - **Designer:** Seiten, Menüs, Tasten, Statuszeile, Bildschirmschoner.
-- **Karte:** Wegpunkte, Routen, Tracks, eigene Offline-Karte bauen.
+- **Karte:** Wegpunkte, Routen und Tracks planen, vom Gerät holen und ins Gerät laden; eigene Offline-Karte bauen.
 - **Live-Karte:** eigene Unterseite (Beispiel: `https://example.com/live`), Server-Teil `web/live/live.php`.
 
 ## Selbst bauen
