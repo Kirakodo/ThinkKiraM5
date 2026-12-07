@@ -399,39 +399,84 @@ function mapForPosition(list) {
   return hits[0] ?? null;
 }
 
+// Kartenauswahl in drei Stufen (ab 0.8.34): Bundesland → Gebiet → Karte. Vorher eine Liste mit über 1000 langen Namen.
+// Kurze Namen: „Umgebung “ weg, zweisprachige Zusätze („Cottbus - Chóśebuz“ → „Cottbus“) weg
+const shortMapName = (t) =>
+  String(t ?? "")
+    .replace(/^Umgebung /, "")
+    .split(" / ")
+    .map((x) => x.replace(/ - .*$/, ""))
+    .join(" / ");
+const mapLandOf = (m) => m.land ?? "Weitere";
+const mapGroupOf = (m) => m.group ?? m.title;
+function mapVariantLabel(m) {
+  const DETAIL = ["", "nur Hauptstraßen", "Straßen und Feldwege", "alle Wege"];
+  const kb = m.bytes ? " · " + Math.round(m.bytes / 1024) + " KB" : "";
+  if (m.kind === "full") {
+    const g = mapGroupOf(m);
+    const part = m.title.startsWith(g + " – ") ? m.title.slice(g.length + 3) : m.title !== g ? m.title : "";
+    return "Alle Wege" + (part ? ": " + shortMapName(part) : "") + kb;
+  }
+  return (m.kind === "region" ? "Stadtkarte" : "Übersicht") + (DETAIL[m.level] ? " (" + DETAIL[m.level] + ")" : "") + kb;
+}
+const mapKindRank = (m) => ({ full: 0, region: 1 })[m.kind] ?? 2;
+
 function mapPicker() {
   loadMapList();
   const list = state.mapList || FALLBACK_MAPS;
   const here = mapForPosition(list);
-  if (!state.mapPick || !list.some((m) => m.name === state.mapPick)) state.mapPick = (here ?? list[0]).name;
-  const sel = el("select", { class: "form-select form-select-sm mb-2", "aria-label": "Karte", onchange: (e) => (state.mapPick = e.target.value) });
-  const kb = (m) => (m.bytes ? " (" + Math.round(m.bytes / 1024) + " KB)" : "");
-  // Je Bundesland eine Gruppe (Feld „land“ im Verzeichnis); darin zuerst „Alle Wege“, dann Städte/Gebiete, dann Übersicht
-  const DETAIL = ["", "nur Hauptstraßen", "Straßen und Feldwege", "alle Wege"];
-  const KIND = { full: ["Alle Wege", 0], region: ["Stadt/Gebiet", 1] };
-  const kindOf = (m) => KIND[m.kind] ?? ["Übersicht", 2];
-  const byLand = new Map();
-  for (const m of list) {
-    const land = m.land ?? "Weitere";
-    if (!byLand.has(land)) byLand.set(land, []);
-    byLand.get(land).push(m);
+  let cur = list.find((m) => m.name === state.mapPick);
+  if (!cur) {
+    cur = here ?? list[0];
+    state.mapPick = cur.name;
   }
-  const lands = [...byLand.keys()].sort((x, y) => (x === "Weitere") - (y === "Weitere") || x.localeCompare(y, "de"));
-  for (const land of lands) {
-    const g = el("optgroup", { label: land });
-    const ms = byLand.get(land).sort((x, y) => kindOf(x)[1] - kindOf(y)[1] || x.title.localeCompare(y.title, "de"));
-    for (const m of ms) {
-      const detail = m.kind !== "full" && DETAIL[m.level] ? " – " + DETAIL[m.level] : "";
-      g.append(el("option", { value: m.name }, (here && m.name === here.name ? "📍 " : "") + kindOf(m)[0] + ": " + m.title + detail + kb(m)));
-    }
-    sel.append(g);
-  }
-  sel.value = state.mapPick;
+  const lands = [...new Set(list.map(mapLandOf))].sort((x, y) => (x === "Weitere") - (y === "Weitere") || x.localeCompare(y, "de"));
+  const land = mapLandOf(cur);
+  const inLand = list.filter((m) => mapLandOf(m) === land);
+  const groups = [...new Set(inLand.map(mapGroupOf))].sort((x, y) => shortMapName(x).localeCompare(shortMapName(y), "de"));
+  const group = mapGroupOf(cur);
+  const variants = inLand
+    .filter((m) => mapGroupOf(m) === group)
+    .sort((x, y) => mapKindRank(x) - mapKindRank(y) || x.title.localeCompare(y.title, "de"));
+  const pin = (ok) => (ok ? "📍 " : "");
+  // erste Karte eines Bundeslands bzw. Gebiets (bevorzugt „Alle Wege“)
+  const firstOf = (ms) => ms.slice().sort((x, y) => mapKindRank(x) - mapKindRank(y) || x.title.localeCompare(y.title, "de"))[0];
+  const selectBox = (label, items, value, onchange) => {
+    const sel = el("select", { class: "form-select form-select-sm", "aria-label": label, onchange: (e) => (onchange(e.target.value), render()) });
+    for (const [v, t] of items) sel.append(el("option", { value: v }, t));
+    sel.value = value;
+    return el("div", { class: "input-group input-group-sm mb-2" }, el("span", { class: "input-group-text", style: "min-width:7.5em" }, label), sel);
+  };
   return el(
     "div",
     {},
-    sel,
-    here ? el("div", { class: "small text-muted mb-2" }, "📍 = passt zur aktuellen Position des Geräts") : null,
+    selectBox(
+      "Bundesland",
+      lands.map((l) => [l, pin(here && mapLandOf(here) === l) + l]),
+      land,
+      (v) => (state.mapPick = (here && mapLandOf(here) === v ? here : firstOf(list.filter((m) => mapLandOf(m) === v))).name),
+    ),
+    selectBox(
+      "Gebiet",
+      groups.map((g) => [g, pin(here && mapGroupOf(here) === g && mapLandOf(here) === land) + shortMapName(g)]),
+      group,
+      (v) => (state.mapPick = firstOf(inLand.filter((m) => mapGroupOf(m) === v)).name),
+    ),
+    selectBox(
+      "Karte",
+      variants.map((m) => [m.name, pin(here && here.name === m.name) + mapVariantLabel(m)]),
+      cur.name,
+      (v) => (state.mapPick = v),
+    ),
+    here && here.name !== cur.name
+      ? el(
+          "button",
+          { type: "button", class: "btn btn-link btn-sm p-0 mb-2", onclick: () => ((state.mapPick = here.name), render()) },
+          "📍 Karte für meinen Standort wählen",
+        )
+      : here
+        ? el("div", { class: "small text-muted mb-2" }, "📍 = passt zur aktuellen Position des Geräts")
+        : null,
   );
 }
 // Kartenübertragung (gemeinsam mit der Karte, siehe mapupload.js)
@@ -1521,7 +1566,7 @@ function kiraBoxes() {
               )
             : null,
         ),
-    hint("Übertragung per USB dauert einige Minuten. Karten unter „Alle Wege“ enthalten alle Straßen und Wege (auch Feld-, Wander- und Radwege) und sind dafür kleiner. Die anderen decken mehr Fläche ab, mit weniger Wegen. Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
+    hint("Übertragung per USB dauert einige Minuten. „Alle Wege“ enthält alle Straßen und Wege (auch Feld-, Wander- und Radwege) für ein kleineres Stück. „Übersicht“ und „Stadtkarte“ decken mehr Fläche ab, mit weniger Wegen. Die passende Karte für deinen Standort ist mit 📍 markiert. Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."),
   );
   // Energiesparprofil (E|profil|akku|lädt)
   const en = state.energy;
