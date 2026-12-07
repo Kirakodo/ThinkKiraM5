@@ -3,7 +3,7 @@
 // Design-Datei (JSON): { format: "thinkkira-design", version: 4, order, pages, start, replies[], keys, bar, menu[], tips[{title,text}] }.
 // Gerätebefehle auf Port 287: "ui" → "u|reihenfolge|seitenbits|bausteine|antwort;antwort;…", "ui|…" setzt.
 // SPDX-License-Identifier: GPL-3.0-only
-import { el, group } from "./form.js";
+import { el } from "./form.js";
 import { tr } from "./i18n.js";
 import { ACTIONS, DEFAULT_KEYS, DEFAULT_MENU_TEXT, HOLD_ROLES, KEY_ROLES, KEY_SLOTS, MENU_MAX_TEXT, checkKeys, keysForDevice, normKeys, cloneMenus, menuToText, parseMenu } from "./menu-model.js";
 
@@ -398,6 +398,16 @@ const move = (arr, i, dir) => {
 const smallBtn = (ic, title, onclick, disabled) =>
   el("button", { type: "button", class: "btn btn-sm btn-outline-secondary", title, "aria-label": title, onclick, disabled: disabled ? "" : null }, el("i", { class: "fas " + ic }));
 
+if (typeof document !== "undefined" && !document.getElementById("tk-designer-css")) {
+  const st = document.createElement("style");
+  st.id = "tk-designer-css";
+  st.textContent = "@media (min-width:992px){.tk-sticky{position:sticky;top:1rem}}";
+  document.head.append(st);
+}
+// Bereich als Karte mit Symbol im Kopf (Aufbau wie im GAT-Designer, ab 0.8.35)
+const card = (ic, title, ...kids) =>
+  el("div", { class: "card mb-3" }, el("div", { class: "card-header fw-bold" }, el("i", { class: "fas " + ic + " me-1" }), title), el("div", { class: "card-body" }, ...kids));
+
 // Vorschau der Startseite + Seitenpunkte, so wie das Gerät sie zeichnet (vereinfacht)
 function shownLabel(e) {
   if (e.sub) return e.label || "Untermenü";
@@ -670,14 +680,15 @@ export function designerView(v) {
       }, i >= d.order.length - 2 || p === 5),
     );
   });
-  const pagesBox = group(
+  const pagesBox = card(
+    "fa-layer-group",
     "Seiten & Reihenfolge",
     hint("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus. Einstellungen bleiben immer ganz hinten."),
     el("ul", { class: "list-group mb-0" }, ...pageRows),
   );
 
   // --- Startseite und Einstellungsseite: Bausteine von oben nach unten
-  const widgetBox = (key, names, title, help, max) => {
+  const widgetBox = (key, names, ic, title, help, max) => {
     const cur = d[key] ?? "";
     const rows = [...cur].map((w, i) =>
       el(
@@ -705,15 +716,16 @@ export function designerView(v) {
       d[key] = cur + add.value;
       changed();
     });
-    return group(
+    return card(
+      ic,
       title,
       hint(help),
       el("ul", { class: "list-group mb-2" }, ...(rows.length ? rows : [el("li", { class: "list-group-item text-muted" }, "Keine Bausteine")])),
       unused.length && cur.length < max ? add : null,
     );
   };
-  const startBox = widgetBox("start", WIDGETS, "Startseite", "Was auf der Startseite steht, von oben nach unten. „Letzte Position“ steht immer unten mittig. Was nicht mehr auf den Bildschirm passt, wird weggelassen.", 20);
-  const setBox = widgetBox("setp", SET_WIDGETS, "Einstellungsseite (ab 0.8.25)", "Was auf der Seite „Einstellungen“ steht, von oben nach unten. Das Menü (lang drücken) bleibt gleich.", 12);
+  const startBox = widgetBox("start", WIDGETS, "fa-house", "Startseite", "Was auf der Startseite steht, von oben nach unten. „Letzte Position“ steht immer unten mittig. Was nicht mehr auf den Bildschirm passt, wird weggelassen.", 20);
+  const setBox = widgetBox("setp", SET_WIDGETS, "fa-sliders-h", "Einstellungsseite (ab 0.8.25)", "Was auf der Seite „Einstellungen“ steht, von oben nach unten. Das Menü (lang drücken) bleibt gleich.", 12);
 
   // --- Statuszeile
   const [bl, br] = splitBar(d.bar);
@@ -750,7 +762,8 @@ export function designerView(v) {
     setBar(bl, br + barAdd.value);
   });
   const emptyRow = el("li", { class: "list-group-item text-muted py-1" }, "leer");
-  const barBox = group(
+  const barBox = card(
+    "fa-grip-lines",
     "Statuszeile oben",
     hint("Steht auf jeder Seite ganz oben. WLAN- und Bluetooth-Symbol erscheinen nur, solange eine Verbindung besteht."),
     el("div", { class: "small fw-semibold mb-1" }, "Links"),
@@ -795,7 +808,8 @@ export function designerView(v) {
       }),
     );
   });
-  const repliesBox = group(
+  const repliesBox = card(
+    "fa-reply",
     "Schnellantworten",
     hint("Erscheinen auf dem Gerät unter Nachrichten → Antworten. Zeichen ; und | sind nicht erlaubt."),
     ...replyRows,
@@ -902,7 +916,8 @@ export function designerView(v) {
       );
     return el("div", { class: level === 2 ? "ms-4" : "" }, ...kids);
   }
-  const menuBox = group(
+  const menuBox = card(
+    "fa-bars",
     "Menü der Seite „" + PAGES[mp] + "“",
     hint("Gilt für die Seite in der Vorschau (Auge-Symbol links wählt die Seite). Leerer Text = Standardtext; Schalter zeigen dann automatisch ihren Zustand. Höchstens 2 Ebenen."),
     el("ul", { class: "list-group mb-2" }, ...(list.length ? list.map((_, i) => entryRow(list, i, 1)) : [el("li", { class: "list-group-item text-muted" }, "Kein Menü – langes Drücken zeigt dann einen Hinweis")])),
@@ -939,7 +954,8 @@ export function designerView(v) {
     return el("div", { class: "row g-2 align-items-center mb-1" }, el("label", { class: "col-6 col-form-label col-form-label-sm", for: "tk-key" + i }, name), el("div", { class: "col-6" }, sel));
   });
   const kErr = checkKeys(d.keys);
-  const keysBox = group(
+  const keysBox = card(
+    "fa-keyboard",
     "Tasten",
     hint("Auf den Seiten und in den Menüs gleich: Weiter = nächste Seite bzw. nächster Eintrag, Zurück = vorige Seite bzw. eine Ebene zurück. Ist ein Doppelklick belegt, wartet das Gerät nach einem kurzen Druck einen Moment auf den zweiten (ab ThinkKira 0.7.4)."),
     ...keyRows,
@@ -984,7 +1000,8 @@ export function designerView(v) {
       text,
     );
   });
-  const tipsBox = group(
+  const tipsBox = card(
+    "fa-lightbulb",
     "Tipps nach dem Start",
     hint("Das Gerät zeigt diese Tipps nach jedem Start nacheinander an, weiter mit einer Taste. Ohne Tipps startet es direkt. Die Meshtastic-Tipps sind entfernt."),
     tipRows.length ? el("ul", { class: "list-group list-group-flush" }, ...tipRows) : el("div", { class: "small text-muted" }, "Keine Tipps angelegt."),
@@ -1052,7 +1069,8 @@ export function designerView(v) {
     opt.contrast = +con.value;
     reconvert();
   });
-  const saverBox = group(
+  const saverBox = card(
+    "fa-display",
     "Bildschirm & Bildschirmschoner",
     sel("tk-sv-ref", "Volles Auffrischen (kurzes Schwarz-Weiß-Blinken gegen Schlieren)", REFRESH, sv.refresh, (x) => (sv.refresh = x)),
     sel("tk-sv-to", "Bildschirmschoner", SAVER_TIMEOUTS, sv.timeout, (x) => (sv.timeout = x)),
@@ -1089,30 +1107,42 @@ export function designerView(v) {
     hint("Jede Taste beendet den Bildschirmschoner. Am Gerät: Einstellungen → Anzeige & Töne."),
   );
 
-  // --- Vorschau + Speichern
+  // --- Vorschau (rechts, bleibt beim Scrollen stehen) mit Blättern durch die eingeschalteten Seiten wie am Gerät
+  const seq = [...d.order].map((ch, i) => [i, +ch]).filter(([, p]) => d.pages & (1 << p) || FIXED.includes(p)).map(([i]) => i);
+  const pos = Math.max(0, seq.indexOf(state.uiPreview));
   const canvas = el("canvas", { width: "400", height: "400", class: "border rounded d-block mx-auto mw-100", "aria-label": "Vorschau des Bildschirms" });
   drawPreview(canvas, d, state.uiPreview, v.previewMenu);
-  const previewBox = group(
-    "Vorschau",
-    canvas,
-    el("div", { class: "form-text text-center mb-2" }, "Seite " + (state.uiPreview + 1) + ": " + PAGES[+d.order[state.uiPreview]] + (v.previewMenu ? " – Menü" : " – Beispielwerte")),
+  const step = (dir) => v.setPreview(seq[(pos + dir + seq.length) % seq.length]);
+  const previewBox = el(
+    "div",
+    { class: "card mb-3 tk-sticky" },
+    el("div", { class: "card-header fw-bold" }, el("i", { class: "fas fa-display me-1" }), "Vorschau"),
     el(
       "div",
-      { class: "btn-group btn-group-sm d-flex mb-1", role: "group" },
-      el("button", { type: "button", class: "btn " + (v.previewMenu ? "btn-outline-secondary" : "btn-secondary"), onclick: () => v.setPreviewMenu(false) }, "Seite"),
-      el("button", { type: "button", class: "btn " + (v.previewMenu ? "btn-secondary" : "btn-outline-secondary"), onclick: () => v.setPreviewMenu(true) }, "Menü"),
+      { class: "card-body" },
+      canvas,
+      el(
+        "div",
+        { class: "d-flex justify-content-center align-items-center gap-2 mt-3" },
+        smallBtn("fa-chevron-left", "Vorige Seite", () => step(-1)),
+        el("span", { class: "text-muted small" }, PAGES[+d.order[state.uiPreview]] + (seq.includes(state.uiPreview) ? ` (${pos + 1}/${seq.length})` : " (aus)")),
+        smallBtn("fa-chevron-right", "Nächste Seite", () => step(1)),
+      ),
+      el(
+        "div",
+        { class: "btn-group btn-group-sm d-flex mt-2", role: "group" },
+        el("button", { type: "button", class: "btn " + (v.previewMenu ? "btn-outline-secondary" : "btn-secondary"), onclick: () => v.setPreviewMenu(false) }, "Seite"),
+        el("button", { type: "button", class: "btn " + (v.previewMenu ? "btn-secondary" : "btn-outline-secondary"), onclick: () => v.setPreviewMenu(true) }, "Menü"),
+      ),
+      el("div", { class: "form-text text-center" }, v.previewMenu ? "Menü dieser Seite (lang drücken)." : "Beispieldaten. Schrift am Gerät kann leicht abweichen."),
     ),
-    ...(v.actions ?? []),
+    v.actions?.length ? el("div", { class: "card-footer d-flex flex-wrap gap-2" }, ...v.actions) : null,
   );
 
   return el(
     "div",
-    {},
-    el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, pagesBox), el("div", { class: "col-lg-6" }, previewBox)),
-    el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, menuBox), el("div", { class: "col-lg-6" }, keysBox)),
-    el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, startBox), el("div", { class: "col-lg-6" }, barBox)),
-    el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, setBox)),
-    el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, repliesBox), el("div", { class: "col-lg-6" }, tipsBox)),
-    el("div", { class: "row g-3 mb-3" }, el("div", { class: "col-lg-6" }, saverBox)),
+    { class: "row g-3" },
+    el("div", { class: "col-lg-7" }, pagesBox, startBox, setBox, barBox, keysBox, menuBox, repliesBox, tipsBox, saverBox),
+    el("div", { class: "col-lg-5" }, previewBox),
   );
 }

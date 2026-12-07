@@ -132,6 +132,15 @@ function deviceDesign() {
   return { ...g.ui, menus: menus && menus[5]?.length ? menus : copy(DEFAULT_UI).menus, tips: parseTipsText(g.tips ?? ""), saver };
 }
 
+// Entwurf in der Form, wie er ans Gerät geht (zum Vergleichen und Übertragen); null bei ungültigem Entwurf
+function currentDevicePayload() {
+  const c = copy(d);
+  c.menus = menusForVersion(c.menus, live.version);
+  if (checkDesign(c)) return null;
+  const old = legacy();
+  return { ui: uiCommand(c, old, legacyKeys(), legacyBar(), legacyStart()), menu: menuToText(c.menus, old ? 6 : 7), tips: tipsToText(c.tips), saver: saverCommand(c.saver, old), img: c.saver.image };
+}
+
 // Entwurf aufs Gerät: nur die Teile, die sich geändert haben
 function pushToDevice(all = false) {
   if (!link.connected) return;
@@ -140,7 +149,7 @@ function pushToDevice(all = false) {
   const err = checkDesign(c);
   if (err) return msg("Nicht übertragen: " + err, true);
   const old = legacy();
-  const now = { ui: uiCommand(c, old, legacyKeys(), legacyBar(), legacyStart()), menu: menuToText(c.menus, old ? 6 : 7), tips: tipsToText(c.tips), saver: saverCommand(c.saver, old), img: c.saver.image };
+  const now = currentDevicePayload();
   const last = all ? {} : (live.sent ?? {});
   const cmds = [];
   if (now.ui !== last.ui) cmds.push(now.ui);
@@ -193,9 +202,13 @@ function liveBar() {
     if (live.on) pushToDevice();
     render();
   });
+  // Gerät aktuell? = zuletzt übertragener/geladener Stand gleich dem Entwurf
+  const now = currentDevicePayload();
+  const same = !!live.sent && !!now && ["ui", "menu", "tips", "saver"].every((k) => (k === "tips" && !hasTips()) || (k === "saver" && !hasSaver()) || now[k] === live.sent[k]);
   const panel = [
+    connected && live.dev.ui ? el("span", { class: "badge mt-2 me-2 " + (same ? "text-bg-success" : "text-bg-warning") }, same ? "Gerät aktuell" : "Gerät weicht ab") : null,
     connected
-      ? barButton("Design herunterladen (vom Gerät)", "fa-download", "outline-primary", () => {
+      ? barButton("Vom Gerät laden", "fa-download", "outline-primary", () => {
           const g = deviceDesign();
           if (!g) return msg("Das Gerät hat sein Design noch nicht geschickt. Bitte kurz warten.", true);
           d = copy(g);
@@ -205,40 +218,18 @@ function liveBar() {
           msg("Design vom Gerät geladen.");
         })
       : null,
-    connected ? el("div", { class: "form-check form-switch mt-2 me-3 mb-0" }, sw, el("label", { class: "form-check-label", for: "tk-live" }, "Live-Modus")) : null,
-    connected && !live.on ? barButton("Design hochladen (ins Gerät)", "fa-upload", "primary", () => pushToDevice(true)) : null,
-    barButton("Design hochladen (in den Designer)", "fa-folder-open", "outline-secondary", async () => {
-      const f = await pickFile();
-      if (!f) return;
-      try {
-        const u = parseDesign(await f.text());
-        // ältere Dateien ohne Tipps/Bildschirmschoner: die bisherigen behalten
-        d = copy({ ...u, tips: u.tips ?? d.tips, saver: u.saver ?? d.saver });
-        preview = 0;
-        save();
-        render();
-        schedulePush();
-        msg("Design „" + f.name + "“ geladen.");
-      } catch (e) {
-        msg(e.message, true);
-      }
-    }),
-    barButton("Als Datei speichern", "fa-save", "outline-secondary", () => {
-      const err = checkDesign(d);
-      if (err) return msg(err, true);
-      save();
-      exportDesign(d);
-      msg("Design-Datei gespeichert.");
-    }),
-    barButton("Standard wiederherstellen", "fa-magic", "outline-danger", () => {
-      if (!confirm("Den Entwurf auf das Standard-Design zurücksetzen?" + (connected && live.on ? " Im Live-Modus geht das auch sofort aufs Gerät." : ""))) return;
-      d = copy(DEFAULT_UI);
-      preview = 0;
-      save();
-      render();
-      schedulePush();
-    }),
-    connected && live.on ? el("div", { class: "form-text w-100 mt-1" }, "Live-Modus an: jede Änderung geht sofort aufs Gerät. Aus: erst mit „Design hochladen (ins Gerät)“.") : null,
+    connected ? barButton("Aufs Gerät übertragen", "fa-upload", "primary", () => pushToDevice(true)) : null,
+    connected
+      ? barButton("Gerät auf Standard", "fa-undo", "outline-secondary", () => {
+          if (!confirm("Gerät und Entwurf auf das Standard-Design zurücksetzen?")) return;
+          d = copy(DEFAULT_UI);
+          preview = 0;
+          save();
+          pushToDevice(true);
+          render();
+        })
+      : null,
+    connected ? el("div", { class: "form-check form-switch mt-2 ms-2 mb-0" }, sw, el("label", { class: "form-check-label", for: "tk-live" }, "Änderungen sofort übertragen")) : null,
     connected && !hasTips() && live.version ? el("div", { class: "form-text w-100 mt-1" }, "Tipps brauchen ThinkKira 0.4.4 oder neuer.") : null,
   ];
   return deviceBar({
@@ -251,10 +242,9 @@ function liveBar() {
     connect: connectTo,
     disconnect: () => link.disconnect(),
     onError: (t) => msg(t, true),
-    hint: "Optional: Gerät verbinden, um sein Design zu laden und Änderungen live zu sehen. Für WLAN steht die Adresse auf dem Gerät unter Menü → WLAN & Web.",
+    hint: "Ohne Gerät: Entwurf bleibt im Browser gespeichert. Mit Gerät (USB, Bluetooth oder WLAN) Design laden und Änderungen sofort übertragen. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web.",
     panel,
     panelTitle: "Design",
-    panelOffline: true,
     panelOpen,
     onPanel: (v) => {
       panelOpen = v;
@@ -303,7 +293,39 @@ function render() {
       previewMenu = b;
       render();
     },
-    actions: [],
+    actions: [
+      barButton("Exportieren", "fa-file-export", "outline-primary", () => {
+        const err = checkDesign(d);
+        if (err) return msg(err, true);
+        save();
+        exportDesign(d);
+        msg("Design-Datei gespeichert.");
+      }),
+      barButton("Importieren", "fa-file-import", "outline-primary", async () => {
+        const f = await pickFile();
+        if (!f) return;
+        try {
+          const u = parseDesign(await f.text());
+          // ältere Dateien ohne Tipps/Bildschirmschoner: die bisherigen behalten
+          d = copy({ ...u, tips: u.tips ?? d.tips, saver: u.saver ?? d.saver });
+          preview = 0;
+          save();
+          render();
+          schedulePush();
+          msg("Design „" + f.name + "“ geladen.");
+        } catch (e) {
+          msg(e.message, true);
+        }
+      }),
+      barButton("Standard", "fa-undo", "outline-secondary", () => {
+        if (!confirm("Den Entwurf auf das Standard-Design zurücksetzen?" + (link.connected && live.on ? " Mit „Änderungen sofort übertragen“ geht das auch aufs Gerät." : ""))) return;
+        d = copy(DEFAULT_UI);
+        preview = 0;
+        save();
+        render();
+        schedulePush();
+      }),
+    ],
   });
   root.replaceChildren(
     el("p", { class: "text-muted" }, "Hier stellst du die Oberfläche des ThinkKira ein, mit oder ohne Gerät. Der Entwurf bleibt in diesem Browser gespeichert."),

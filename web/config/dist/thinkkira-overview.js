@@ -1632,7 +1632,23 @@ var e = {
 	Bundesland: "State",
 	Gebiet: "Area",
 	"📍 Karte für meinen Standort: ": "📍 Map for my location: ",
-	"Keine passende Karte im Verzeichnis.": "No matching map in the list."
+	"Keine passende Karte im Verzeichnis.": "No matching map in the list.",
+	"Vorige Seite": "Previous page",
+	"Nächste Seite": "Next page",
+	"(aus)": "(off)",
+	"Menü dieser Seite (lang drücken).": "Menu of this page (long press).",
+	"Beispieldaten. Schrift am Gerät kann leicht abweichen.": "Sample data. Text on the device may look slightly different.",
+	Exportieren: "Export",
+	Importieren: "Import",
+	"Gerät aktuell": "Device up to date",
+	"Gerät weicht ab": "Device differs",
+	"Vom Gerät laden": "Load from device",
+	"Aufs Gerät übertragen": "Send to device",
+	"Gerät auf Standard": "Reset device to default",
+	"Änderungen sofort übertragen": "Send changes immediately",
+	"Gerät und Entwurf auf das Standard-Design zurücksetzen?": "Reset device and draft to the default design?",
+	" Mit „Änderungen sofort übertragen“ geht das auch aufs Gerät.": " With “Send changes immediately” this also goes to the device.",
+	"Ohne Gerät: Entwurf bleibt im Browser gespeichert. Mit Gerät (USB, Bluetooth oder WLAN) Design laden und Änderungen sofort übertragen. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web.": "Without a device: the draft stays saved in the browser. With a device (USB, Bluetooth or WLAN) load the design and send changes immediately. The WLAN address is on the device under Menu → WLAN & Web."
 }, t = "tk-lang", n = /* @__PURE__ */ new Set([
 	"SCRIPT",
 	"STYLE",
@@ -1954,6 +1970,10 @@ var M = (e) => e.map((e) => e.map((e) => e.sub ? {
 	})),
 	saver: U(e.saver ?? H.saver)
 });
+if (typeof document < "u" && !document.getElementById("tk-designer-css")) {
+	let e = document.createElement("style");
+	e.id = "tk-designer-css", e.textContent = "@media (min-width:992px){.tk-sticky{position:sticky;top:1rem}}", document.head.append(e);
+}
 function G(e) {
 	return e.sub ? e.label || "Untermenü" : e.label || k[e.action][1];
 }
