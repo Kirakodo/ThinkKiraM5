@@ -16,6 +16,10 @@ std::string liveStatus();      // letzter Versuch, z. B. „gesendet 12:03“ od
 std::string positionJson(const char *extra); // eigene Position als JSON; extra = weitere Felder, beginnend mit „,“
 void sosWebhooks(const char *text, bool active); // SOS an die eigenen Webhooks (bis zu 3, Einstellung sosurl1–3)
 std::string wifiLocStatus();   // WLAN-Ortung: aus, wartet, Position per WLAN (±x m) …
+// Einfacher GET über denselben Arbeits-Task (nie parallel zu TLS). done läuft im Arbeits-Task: code 0 = keine Antwort,
+// status z. B. „Server nicht erreichbar“. false = kein WLAN oder Warteschlange voll.
+typedef void (*WebDone)(int code, const std::string &body, const std::string &status);
+bool webGet(const std::string &url, WebDone done);
 void liveSos(bool on);         // SOS an: Live an und "sos":true; aus: Ende melden, Live zurück in den alten Zustand
 
 // Andere Geräte auf derselben Live-Seite (das Gerät liest <liveurl>?data=1 selbst, per WLAN): für „Hinnavigieren“

@@ -17,7 +17,7 @@ static const char *const ACTIONS[] = {
     "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.lang",   "live.toggle", "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
     "map.wphere", "map.gohere", "nav.route", "map.follow", "nav.pause", "nav.towp", "nav.tonode", "page.nav", "page.map",
-    "page.compass", "track.manage", "light.onoff", "light.timeout", "wifi.toggle"};
+    "page.compass", "track.manage", "light.onoff", "light.timeout", "wifi.toggle", "page.weather", "weather.refresh"};
 
 const char *const DEFAULT_MENU = "P0\n"
                                  "Ipos.send|Position senden\n"
@@ -63,6 +63,8 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Inav.track|\n"
                                  "Itrack.manage|Tracks verwalten\n"
                                  "E\n"
+                                 "P7\n"
+                                 "Iweather.refresh|Neu laden\n"
                                  "P5\n"
                                  "Isys.update|\n"
                                  "Ipages|Seiten ein/aus\n"
@@ -327,6 +329,12 @@ static void load()
         parseMenu(DEFAULT_MENU, def, err);
         menus[6] = def[6];
     }
+    // Menüdateien vor 0.9.1 haben kein Menü für die Wetter-Seite (7): Standard nehmen
+    if (menus[7].empty()) {
+        std::vector<MenuEntry> def[MENU_PAGES];
+        parseMenu(DEFAULT_MENU, def, err);
+        menus[7] = def[7];
+    }
     if (migrated) { // geändertes Menü speichern, damit Designer und Gerät dasselbe zeigen
         std::string e;
         setMenuText(menuText(), e);
@@ -371,6 +379,12 @@ bool setMenuText(const std::string &text, std::string &error)
         return false;
     for (int p = 0; p < MENU_PAGES; p++)
         menus[p] = parsed[p];
+    if (menus[7].empty()) { // Designer vor 0.9.1 schickt kein Menü für die Wetter-Seite
+        std::vector<MenuEntry> def[MENU_PAGES];
+        std::string e;
+        parseMenu(DEFAULT_MENU, def, e);
+        menus[7] = def[7];
+    }
     loaded = true;
 #ifdef FSCom
     concurrency::LockGuard g(spiLock);

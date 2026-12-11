@@ -111,9 +111,10 @@ static void parseLine(char *s)
 
 bool setOrder(const char *o)
 {
-    // die Ziffern 0–6, jede einmal; alte Reihenfolgen (0–5, vor dem Kompass) bekommen den Kompass hinten angehängt
+    // die Ziffern 0–7, jede einmal; alte Reihenfolgen bekommen fehlende Seiten hinten angehängt (und eingeschaltet):
+    // 6 Ziffern (vor dem Kompass) + Kompass, 7 Ziffern (vor der Wetter-Seite, bis 0.9.0) + Wetter
     size_t n = strlen(o);
-    if (n != 6 && n != 7)
+    if (n < 6 || n > 8)
         return false;
     uint8_t seen = 0;
     for (size_t i = 0; i < n; i++) {
@@ -121,16 +122,22 @@ bool setOrder(const char *o)
             return false;
         seen |= 1 << (o[i] - '0');
     }
-    memcpy(current.order, o, n);
+    char b[9];
+    memcpy(b, o, n);
     if (n == 6) {
-        current.order[6] = '6';
+        b[n++] = '6';
         current.pages |= 0x40; // neu dazugekommen: erst einmal an
     }
-    current.order[7] = 0;
+    if (n == 7) {
+        b[n++] = '7';
+        current.pages |= 0x80;
+    }
+    b[8] = 0;
     // Einstellungen (5) immer ganz hinten (ab 0.8.7)
-    char *five = strchr(current.order, '5');
+    char *five = strchr(b, '5');
     memmove(five, five + 1, strlen(five + 1));
-    current.order[6] = '5';
+    b[7] = '5';
+    memcpy(current.order, b, sizeof(current.order));
     return true;
 }
 
@@ -280,7 +287,7 @@ Settings &settings()
         strcpy(current.bar, "n|mgwlvcB");
     // 0.8.7: einmalig für alle auf den Standard (nur Nachrichten und Knoten aus), Sven 1.12.
     if (current.pagesMig < 2) {
-        current.pages = 0x6D;
+        current.pages = 0xED;
         current.pagesMig = 2;
     }
     // 0.8.9: SOS so oft wie möglich (Sven 1.12.): alter Standard 60 s einmalig auf 30 s

@@ -20,11 +20,11 @@ struct Settings {
     LightMode light = LIGHT_ALWAYS; // Hintergrundlicht
     bool leds = true;               // LED-Hinweise (Hauptschalter blaue LED)
     uint8_t ledMask = 0x07;         // wann die blaue LED blinkt (KiraLed.h, ab 0.8.26)
-    uint8_t pages = 0x6D;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass); ab 0.8.5 Nachrichten und Knoten aus
+    uint8_t pages = 0xED;           // Seiten ein/aus (Bit 0 = Start … Bit 5 = Einstellungen, Bit 6 = Kompass, Bit 7 = Wetter); ab 0.8.5 Nachrichten und Knoten aus
     uint8_t sosMig = 0;             // 1 = SOS-Wiederholung 60 → 30 s übernommen (0.8.9)
     uint8_t pagesMig = 0;           // 2 = Seiten-Standard 0.8.7 gesetzt
     // Designer (Konfigurator): Reihenfolge der Seiten als Ziffern 0–5, Bausteine der Startseite, Schnellantworten
-    char order[8] = "0126345"; // Seitenreihenfolge, Ziffern 0–6 (6 = Kompass)
+    char order[9] = "01263475"; // Seitenreihenfolge, Ziffern 0–7 (6 = Kompass, 7 = Wetter ab 0.9.1)
     // Startseite, dann „/“ und Einstellungsseite (ab 0.8.25; ohne „/“ = Standard-Einstellungsseite).
     // Start: c Uhr, b Akku, r Laufzeit, v Verbrauch, t Ziel, g GPS, s Signal, k Knoten, n Nachrichten, m Funkmodus,
     //        p Position, l letzte Position (unten mittig), d Datum, h Höhe, w Verbindung, a Energieprofil, u Update, e Sensor
@@ -57,7 +57,8 @@ struct Settings {
     uint16_t liveEvery = 60; // Sekunden, 15–3600
     char liveUrl[160] = "";
     char liveName[40] = ""; // eigener Anzeigename auf der Live-Karte, leer = Gerätename
-    // Wetter-Relais (ab 0.9.0): fragt ein ThinkKiraGAT per Funk (Port 288), holt der M5 das Wetter vom WeatherNow-Server
+    // Wetter-Relais (ab 0.9.0): fragt ein ThinkKiraGAT per Funk (Port 288), holt der M5 das Wetter vom WeatherNow-Server.
+    // wxurl/wxtoken nutzt auch die Wetter-Seite des M5 (ab 0.9.1, unabhängig von wxon).
     uint8_t wxOn = 0;
     char wxUrl[100] = "";  // z. B. https://adresse:8780
     char wxToken[72] = ""; // API-Token aus der AMP-Konsole (apitoken neu thinkkira)

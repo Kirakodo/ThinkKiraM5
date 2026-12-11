@@ -18,6 +18,7 @@ import {
   parseUi,
   uiCommand,
   menuCommands,
+  menuPagesFor,
   tipsCommands,
   tipsToText,
   parseTipsText,
@@ -66,6 +67,7 @@ const legacy = () => !versionAtLeast(live.version, "0.7.2"); // vor 0.7.2: 6 Sei
 const legacyKeys = () => !versionAtLeast(live.version, "0.7.4"); // vor 0.7.4: kein Doppelklick
 const legacyBar = () => !versionAtLeast(live.version, "0.8.7"); // vor 0.8.7: kein Live-Symbol
 const legacyStart = () => !versionAtLeast(live.version, "0.8.25"); // vor 0.8.25: keine Einstellungsseite, weniger Bausteine
+const legacyWx = () => !versionAtLeast(live.version, "0.9.1"); // vor 0.9.1: keine Wetter-Seite (7 Seiten)
 
 function onDeviceText(text) {
   const [kind, a, b] = text.split("|");
@@ -101,8 +103,8 @@ function onDeviceText(text) {
       menus = parseMenu(g.menuText);
     } catch {}
     live.sent = {
-      ui: uiCommand(g.ui, legacy(), legacyKeys(), legacyBar(), legacyStart()),
-      menu: menus ? menuToText(menus, legacy() ? 6 : 7) : g.menuText,
+      ui: uiCommand(g.ui, legacy(), legacyKeys(), legacyBar(), legacyStart(), legacyWx()),
+      menu: menus ? menuToText(menus, menuPagesFor(legacy(), legacyWx())) : g.menuText,
       tips: g.tips ?? "",
       saver: g.saver ? saverCommand(g.saver, legacy()) : "",
       // Bild: nur bekannt, ob eins da ist („device“); ein Bild im Entwurf wird dann einmal übertragen
@@ -138,7 +140,7 @@ function currentDevicePayload() {
   c.menus = menusForVersion(c.menus, live.version);
   if (checkDesign(c)) return null;
   const old = legacy();
-  return { ui: uiCommand(c, old, legacyKeys(), legacyBar(), legacyStart()), menu: menuToText(c.menus, old ? 6 : 7), tips: tipsToText(c.tips), saver: saverCommand(c.saver, old), img: c.saver.image };
+  return { ui: uiCommand(c, old, legacyKeys(), legacyBar(), legacyStart(), legacyWx()), menu: menuToText(c.menus, menuPagesFor(old, legacyWx())), tips: tipsToText(c.tips), saver: saverCommand(c.saver, old), img: c.saver.image };
 }
 
 // Entwurf aufs Gerät: nur die Teile, die sich geändert haben
@@ -153,7 +155,7 @@ function pushToDevice(all = false) {
   const last = all ? {} : (live.sent ?? {});
   const cmds = [];
   if (now.ui !== last.ui) cmds.push(now.ui);
-  if (now.menu !== last.menu) cmds.push(...menuCommands(c.menus, old));
+  if (now.menu !== last.menu) cmds.push(...menuCommands(c.menus, old, legacyWx()));
   if (hasTips() && now.tips !== last.tips) cmds.push(...tipsCommands(c.tips));
   if (hasSaver() && now.saver !== last.saver) cmds.push(now.saver);
   // Bild nur löschen, wenn es hier ausdrücklich entfernt wurde (nicht nur, weil der Entwurf keins hat)

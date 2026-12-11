@@ -26,6 +26,7 @@
 #include "custom/core/KiraGps.h"
 #include "custom/core/KiraLang.h"
 #include "custom/core/KiraLive.h"
+#include "custom/core/KiraWeatherPage.h"
 #include "custom/core/KiraWifi.h"
 #include "custom/core/KiraSaver.h"
 #include "custom/core/KiraLed.h"
@@ -50,7 +51,7 @@ using namespace NicheGraphics;
 
 Shell *Shell::instance = nullptr;
 
-static const char *const PAGE_NAMES[] = {"Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass"};
+static const char *const PAGE_NAMES[] = {"Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass", "Wetter"};
 static constexpr uint32_t LIGHT_MS = 10 * 1000;      // Licht nach Tastendruck
 static constexpr uint32_t OFF_HOLD_MS = 4000;        // Haupttaste halten = Ausschalten
 static constexpr uint32_t SOS_HOLD_MS = 3000;        // Zweittaste halten = SOS
@@ -343,6 +344,17 @@ int32_t Shell::runOnce()
     }
     ThinkKira::updateAutoCheck();
     ThinkKira::liveTick();
+    {
+        // Wetter-Seite: lädt nur, solange sie zu sehen ist (alle 10 min oder nach 2 km), zeichnet bei neuen Daten neu
+        static uint16_t wxRev = 0;
+        const bool wxVisible = isForeground() && stack.empty() && !saverOn && !screenOff && !infoOpen && sos == SOS_OFF && page == P_WEATHER;
+        ThinkKira::weatherTick(wxVisible);
+        if (ThinkKira::weatherRev() != wxRev) {
+            wxRev = ThinkKira::weatherRev();
+            if (wxVisible)
+                redrawPassive();
+        }
+    }
     ThinkKira::wifiTick();
     ThinkKira::batteryTick();
     {
@@ -1002,6 +1014,10 @@ std::string Shell::actionLabel(const std::string &id)
         return "Zur Karte";
     if (id == "page.compass")
         return "Zum Kompass";
+    if (id == "page.weather")
+        return "Zum Wetter";
+    if (id == "weather.refresh")
+        return "Wetter neu laden";
     if (id == "display.refresh") {
         static const char *const R[] = {"Auffrischen: aus", "Auffrischen: selten", "Auffrischen: normal", "Auffrischen: oft"};
         return R[s.refresh % 4];
@@ -1128,10 +1144,18 @@ bool Shell::runAction(const std::string &id)
             kiraNav->setPaused(!kiraNav->paused());
         closeMenus();
         toast(kiraNav && kiraNav->paused() ? "Navigation pausiert" : "Navigation läuft weiter");
-    } else if (id == "page.nav" || id == "page.map" || id == "page.compass") {
+    } else if (id == "page.nav" || id == "page.map" || id == "page.compass" || id == "page.weather") {
         closeMenus();
-        page = id == "page.nav" ? P_NAV : id == "page.map" ? P_MAP : P_COMPASS;
+        page = id == "page.nav" ? P_NAV : id == "page.map" ? P_MAP : id == "page.weather" ? P_WEATHER : P_COMPASS;
         redraw(true);
+    } else if (id == "weather.refresh") {
+        closeMenus();
+        if (!ThinkKira::weatherConfigured())
+            toast("Wetter-Server fehlt (Konfigurator)");
+        else {
+            ThinkKira::weatherRefresh();
+            toast("Wetter wird geladen …");
+        }
     } else if (id == "nav.wpsave") {
         std::string name;
         bool ok = kiraNav && kiraNav->addHere(name);
@@ -1286,7 +1310,7 @@ bool Shell::runAction(const std::string &id)
         showInfo("Funk-Statistik", l);
     } else if (id == "pages") {
         Menu a{"Seiten ein/aus", {}};
-        for (int p : {(int)P_START, (int)P_MSG, (int)P_NAV, (int)P_COMPASS, (int)P_MAP, (int)P_NODES}) {
+        for (int p : {(int)P_START, (int)P_MSG, (int)P_NAV, (int)P_COMPASS, (int)P_MAP, (int)P_NODES, (int)P_WEATHER}) {
             auto label = [p]() {
                 return std::string(PAGE_NAMES[p]) + ((ThinkKira::settings().pages & (1 << p)) ? ": an" : ": aus");
             };
@@ -1835,7 +1859,7 @@ void Shell::onRender(bool)
         Crumb(const char *w) { ThinkKira::diagCrumb(w); }
         ~Crumb() { ThinkKira::diagCrumb(""); }
     };
-    static const char *const PAGE_CRUMB[] = {"Zeichnen Start", "Zeichnen Nachr.", "Zeichnen Nav", "Zeichnen Karte", "Zeichnen Knoten", "Zeichnen Einst.", "Zeichnen Kompass"};
+    static const char *const PAGE_CRUMB[] = {"Zeichnen Start", "Zeichnen Nachr.", "Zeichnen Nav", "Zeichnen Karte", "Zeichnen Knoten", "Zeichnen Einst.", "Zeichnen Kompass", "Zeichnen Wetter"};
     Crumb crumb(saverOn ? "Zeichnen Schoner" : !stack.empty() ? "Zeichnen Menue" : page < P_COUNT ? PAGE_CRUMB[page] : "Zeichnen");
     forceFull = false; // ein verlangtes volles Auffrischen ist mit diesem Bild erledigt
     if (saverOn) {
@@ -1880,6 +1904,9 @@ void Shell::onRender(bool)
             break;
         case P_COMPASS:
             drawCompass();
+            break;
+        case P_WEATHER:
+            drawWeather();
             break;
         default:
             drawSettings();
@@ -2234,6 +2261,130 @@ void Shell::drawNav()
 
 // Kompass-Seite: Rose dreht mit der Laufrichtung (aus dem GPS-Kurs, das Gerät hat keinen Magnetsensor).
 // Oben = wohin man geht; im Stand Norden oben. Ein Ziel erscheint als Raute auf dem Ring.
+// Wetter für die eigene Position vom WeatherNow-Server (ab 0.9.1): Temperatur groß, Beschreibung, Tageswerte,
+// Regen-Ansage und die Regen-Vorhersage der nächsten 2 Stunden als Balken
+void Shell::drawWeather()
+{
+    drawTopBar("Wetter");
+    const int16_t top = fontSmall.lineHeight() + 6, cx = width() / 2;
+    char b[96];
+    const bool imp = imperialUnits();
+    auto deg = [imp](float c) {
+        char t[12];
+        snprintf(t, sizeof(t), "%d°", (int)lroundf(imp ? c * 9 / 5 + 32 : c));
+        return std::string(t);
+    };
+    auto hm = [](const char *s) { // „08:12“ → Uhrzeit nach Einstellung (12/24 h)
+        int h = 0, m = 0;
+        return sscanf(s, "%d:%d", &h, &m) == 2 ? formatClock(h, m) : std::string(s);
+    };
+    const std::string st = ThinkKira::weatherPageStatus();
+    if (!ThinkKira::weatherConfigured()) {
+        setFont(fontMedium);
+        printAt(cx, top + 40, parse("Wetter-Server fehlt"), CENTER, MIDDLE);
+        setFont(fontSmall);
+        printAt(cx, top + 64, parse("Im Konfigurator eintragen:"), CENTER, MIDDLE);
+        printAt(cx, top + 78, parse("GPS → Wetter (WeatherNow)"), CENTER, MIDDLE);
+        return;
+    }
+    const ThinkKira::Weather w = ThinkKira::weatherData();
+    if (!w.have) {
+        setFont(fontMedium);
+        printAt(cx, top + 50, parse(st == "ok" || st == "lädt …" || st == "noch nicht geladen" ? "Wetter wird geladen …" : st), CENTER, MIDDLE);
+        setFont(fontSmall);
+        if (st == "Kein WLAN" || st == "WLAN ist aus")
+            printAt(cx, top + 72, parse("Das Wetter kommt per WLAN"), CENTER, MIDDLE);
+        else if (st == "Keine Position")
+            printAt(cx, top + 72, parse("Warte auf GPS"), CENTER, MIDDLE);
+        return;
+    }
+    int16_t y = top;
+    // Temperatur groß links, Beschreibung und „gefühlt“ rechts daneben
+    setFont(fontLarge);
+    const std::string t = isnan(w.temp) ? "--" : deg(w.temp);
+    const int16_t tw = getTextWidth(parse(t)) + 4;
+    printThick(6 + tw / 2, y + fontLarge.lineHeight() / 2 + 4, parse(t), 2, 2);
+    const int16_t rx = 14 + tw;
+    setFont(fontMedium);
+    std::string d = parse(w.desc[0] ? w.desc : "–");
+    while (d.size() > 1 && getTextWidth(d) > width() - rx - 2)
+        d.pop_back();
+    printAt(rx, y + 2, d);
+    setFont(fontSmall);
+    if (!isnan(w.feel))
+        printAt(rx, y + fontMedium.lineHeight() + 6, parse("gefühlt " + deg(w.feel)));
+    y += fontLarge.lineHeight() + 16;
+    // Tageswerte, Wind, Sonne
+    const int16_t lh = fontSmall.lineHeight() + 3;
+    if (!isnan(w.tmin) && !isnan(w.tmax)) {
+        int n = snprintf(b, sizeof(b), "Heute %s bis %s", deg(w.tmin).c_str(), deg(w.tmax).c_str());
+        if (!isnan(w.rainRisk))
+            snprintf(b + n, sizeof(b) - n, ", Regen %d %%", (int)lroundf(w.rainRisk));
+        printAt(4, y, parse(b));
+        y += lh;
+    }
+    if (!isnan(w.wind)) {
+        int n = snprintf(b, sizeof(b), "Wind %s", formatSpeed(w.wind).c_str());
+        if (!isnan(w.gust) && w.gust >= w.wind + 5)
+            n += snprintf(b + n, sizeof(b) - n, ", Böen %s", formatSpeed(w.gust).c_str());
+        if (!isnan(w.hum))
+            snprintf(b + n, sizeof(b) - n, ", %d %%", (int)lroundf(w.hum));
+        printAt(4, y, parse(b));
+        y += lh;
+    }
+    if (w.sunrise[0] && w.sunset[0]) {
+        snprintf(b, sizeof(b), "Sonne %s – %s", hm(w.sunrise).c_str(), hm(w.sunset).c_str());
+        printAt(4, y, parse(b));
+        y += lh;
+    }
+    // Regen-Ansage und Balken (jetzt bis +2 h, Wurzel-Skala bis 8 mm/h, damit auch leichter Regen sichtbar ist)
+    if (w.rainText[0]) {
+        y += 2;
+        std::string r = parse(w.rainText);
+        setFont(fontMedium);
+        if (getTextWidth(r) > width() - 8)
+            setFont(fontSmall);
+        printAt(cx, y, r, CENTER);
+        y += fontMedium.lineHeight() + 4;
+        setFont(fontSmall);
+    }
+    if (w.rainValid) {
+        const int16_t x0 = 8, cw = width() - 16, ch = 26, base = y + ch;
+        for (int16_t px = 0; px < cw; px++) {
+            const int i = px * (ThinkKira::WX_MINUTES - 1) / (cw - 1);
+            const float v = w.rain[i] / 10.0f;
+            if (v < 0.1f)
+                continue;
+            int16_t h = (int16_t)lroundf(sqrtf(std::min(v, 8.0f) / 8.0f) * ch);
+            drawLine(x0 + px, base, x0 + px, base - std::max<int16_t>(h, 1), BLACK);
+        }
+        drawLine(x0, base, x0 + cw - 1, base, BLACK);
+        for (int k = 0; k <= 4; k++) {
+            const int16_t x = x0 + k * (cw - 1) / 4;
+            drawLine(x, base, x, base + (k % 2 ? 2 : 4), BLACK);
+        }
+        printAt(x0, base + 6, "jetzt");
+        printAt(x0 + (cw - 1) / 2, base + 6, "1 h", CENTER);
+        printAt(x0 + cw - 1, base + 6, "2 h", RIGHT);
+        y = base + 6 + lh;
+    }
+    // Stand (oder Fehler beim letzten Versuch)
+    if (y < height() - 14 - lh) {
+        if (st != "ok" && st != "lädt …")
+            snprintf(b, sizeof(b), "%s", st.c_str());
+        else if (w.at) {
+            const char *where = w.place[0] ? w.place : w.station; // ohne Ortsnamen: nächste DWD-Station
+            snprintf(b, sizeof(b), "Stand %s%s%s", formatClock((w.at / 3600) % 24, (w.at / 60) % 60).c_str(), where[0] ? ", " : "", where);
+        }
+        else
+            b[0] = 0;
+        std::string f = parse(b);
+        while (f.size() > 1 && getTextWidth(f) > width() - 4)
+            f.pop_back();
+        printAt(cx, height() - 14 - lh, f, CENTER);
+    }
+}
+
 void Shell::drawCompass()
 {
     drawTopBar("Kompass");

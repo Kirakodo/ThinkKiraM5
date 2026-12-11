@@ -45,6 +45,9 @@ struct Job {
     bool get = false; // Live-Seite lesen (GET ?data=1) statt melden
     bool geo = false; // WLAN-Ortung: Antwort {"location":{"lat":…,"lng":…},"accuracy":…}
     uint32_t wxTo = 0; // Wetter für dieses Gerät (WeatherNow format=kira), Antwort „W1|…“
+    WebDone done = nullptr; // webGet: Antwort (Code + Text, höchstens 8 KB) an diese Funktion
+    int code = 0;
+    std::string resp;
 };
 
 // Wetter-Relais: Ergebnis des Arbeits-Tasks, abgeholt und gefunkt von KiraWeather (Hauptschleife)
@@ -241,7 +244,7 @@ static void storeDevs(const DevParser &p)
 }
 
 // Eine Anfrage (POST melden oder GET lesen), folgt bis zu 3 Weiterleitungen
-static std::string postOne(const Job &job)
+static std::string postOne(Job &job)
 {
     Url u;
     std::string st;
@@ -298,6 +301,22 @@ static std::string postOne(const Job &job)
             else if (!parseUrl(location.c_str(), u))
                 st = "Adresse ungültig";
             continue;
+        }
+        if (job.done && !head) { // webGet: ganze Antwort lesen (begrenzt)
+            char buf[256];
+            t0 = millis();
+            while ((c->connected() || c->available()) && millis() - t0 < 15000 && job.resp.size() < 8192) {
+                int k = c->available() ? c->read((uint8_t *)buf, sizeof(buf)) : 0;
+                if (k <= 0) {
+                    vTaskDelay(pdMS_TO_TICKS(10));
+                    continue;
+                }
+                job.resp.append(buf, k);
+            }
+            c->stop();
+            job.code = code;
+            st = code == 200 ? "ok" : "Fehler HTTP " + std::to_string(code);
+            break;
         }
         if (job.wxTo && !head) {
             char buf[260];
@@ -394,8 +413,10 @@ static void worker(void *)
         if (xQueueReceive(jobs, &job, portMAX_DELAY) != pdTRUE || !job)
             continue;
         std::string st = postOne(*job);
-        LOG_INFO("[Kira] Webhook %s: %s", job->wxTo ? "Wetter" : job->get ? "Live lesen" : job->live ? "Live" : "SOS", st.c_str());
-        if (job->wxTo) {
+        LOG_INFO("[Kira] Webhook %s: %s", job->done ? "Abruf" : job->wxTo ? "Wetter" : job->get ? "Live lesen" : job->live ? "Live" : "SOS", st.c_str());
+        if (job->done)
+            job->done(job->code, job->resp, st);
+        else if (job->wxTo) {
             uint32_t t = getValidTime(RTCQualityDevice, true);
             wxStatus = t ? st + " " + formatClock(t / 3600 % 24, t / 60 % 60) : st;
             wxBusy = false;
@@ -412,7 +433,8 @@ static void worker(void *)
     }
 }
 
-static bool enqueue(const char *url, const char *body, bool live, bool get = false, bool geo = false, uint32_t wxTo = 0)
+static bool enqueue(const char *url, const char *body, bool live, bool get = false, bool geo = false, uint32_t wxTo = 0,
+                    WebDone done = nullptr)
 {
     if (!jobs) {
         jobs = xQueueCreate(6, sizeof(Job *));
@@ -421,7 +443,7 @@ static bool enqueue(const char *url, const char *body, bool live, bool get = fal
             return false;
         }
     }
-    Job *job = new Job{url, body, live, get, geo, wxTo};
+    Job *job = new Job{url, body, live, get, geo, wxTo, done};
     if (xQueueSend(jobs, &job, 0) != pdTRUE) {
         delete job;
         return false;
@@ -429,6 +451,18 @@ static bool enqueue(const char *url, const char *body, bool live, bool get = fal
     return true;
 }
 #endif
+
+bool webGet(const std::string &url, WebDone done)
+{
+#if HAS_WIFI
+    if (!config.network.wifi_enabled || WiFi.status() != WL_CONNECTED)
+        return false;
+    return enqueue(url.c_str(), "", false, true, false, 0, done);
+#else
+    (void)url, (void)done;
+    return false;
+#endif
+}
 
 #if HAS_WIFI
 // Live-Seite lesen: alle 60 s, beim Folgen oder bei einem SOS alle 10 s (nur mit WLAN und eingetragener Adresse)

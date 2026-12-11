@@ -27,6 +27,8 @@ export const ACTIONS = {
   "page.nav": ["Zur Seite Navigation (ab 0.7.9)", "Zur Navigation"],
   "page.map": ["Zur Seite Karte (ab 0.7.9)", "Zur Karte"],
   "page.compass": ["Zur Seite Kompass (ab 0.7.9)", "Zum Kompass"],
+  "page.weather": ["Zur Seite Wetter (ab 0.9.1)", "Zum Wetter"],
+  "weather.refresh": ["Wetter neu laden (ab 0.9.1)", "Wetter neu laden"],
   "nav.track": ["Track starten/stoppen", "Track starten"],
   "track.manage": ["Tracks verwalten (ab 0.8.3)", "Tracks verwalten"],
   "track.clear": ["Track löschen", "track.clear"],
@@ -109,6 +111,8 @@ STrack
 Inav.track|
 Itrack.manage|Tracks verwalten
 E
+P7
+Iweather.refresh|Neu laden
 P5
 Isys.update|
 Ipages|Seiten ein/aus
@@ -149,7 +153,7 @@ E
 export const MENU_MAX_TEXT = 3000;
 
 // Ab welcher Firmware eine Aktion bekannt ist (ältere Geräte lehnen das ganze Menü sonst ab)
-export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6", "light.onoff": "0.8.17", "light.timeout": "0.8.17", "wifi.toggle": "0.8.17" };
+export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6", "light.onoff": "0.8.17", "light.timeout": "0.8.17", "wifi.toggle": "0.8.17", "page.weather": "0.9.1", "weather.refresh": "0.9.1" };
 const atLeast = (v, min) => {
   const a = String(v ?? "0").split(".").map(Number),
     b = min.split(".").map(Number);
@@ -179,12 +183,12 @@ export function menusForVersion(menus, version) {
   return menus.map(fix);
 }
 
-export const MENU_PAGES = 7; // 0–5 wie bisher, 6 = Kompass (ab ThinkKira 0.7.2)
+export const MENU_PAGES = 8; // 0–5 wie bisher, 6 = Kompass (ab ThinkKira 0.7.2), 7 = Wetter (ab 0.9.1)
 
-// Text → [7 Listen]; Eintrag { action, label } oder Untermenü { label, sub: [...] }
-// Fehlt das Kompass-Menü (ältere Dateien), kommt das Standard-Menü dafür hinein.
+// Text → [8 Listen]; Eintrag { action, label } oder Untermenü { label, sub: [...] }
+// Fehlt das Kompass- oder Wetter-Menü (ältere Dateien), kommt das Standard-Menü dafür hinein.
 export function parseMenu(text) {
-  const menus = [[], [], [], [], [], [], []];
+  const menus = [[], [], [], [], [], [], [], []];
   let page = -1,
     sub = null;
   String(text)
@@ -217,12 +221,13 @@ export function parseMenu(text) {
     });
   if (!menus[5].length) throw new Error("Das Menü der Einstellungen darf nicht leer sein.");
   if (!menus[6].length && text !== DEFAULT_MENU_TEXT) menus[6] = parseMenu(DEFAULT_MENU_TEXT)[6];
+  if (!menus[7].length && text !== DEFAULT_MENU_TEXT) menus[7] = parseMenu(DEFAULT_MENU_TEXT)[7];
   return menus;
 }
 
 const clean = (t) => String(t ?? "").replace(/[\n\r|]/g, "").trim();
 
-// pages = 6 für Geräte vor 0.7.2 (kennen die Kompass-Seite noch nicht)
+// pages = 6 für Geräte vor 0.7.2 (kennen die Kompass-Seite noch nicht), 7 vor 0.9.1 (ohne Wetter-Seite)
 export function menuToText(menus, pages = MENU_PAGES) {
   let t = "";
   menus.slice(0, pages).forEach((m, p) => {

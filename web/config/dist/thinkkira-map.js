@@ -17,6 +17,23 @@ globalThis.process === void 0 && (globalThis.process = {
 }), globalThis.Buffer === void 0 && (globalThis.Buffer = { isBuffer: () => !1 });
 // src/i18n-en.js
 var l = {
+	"Mit dem Schalter holt dieses Gerät zusätzlich das Wetter für ein ThinkKiraGAT (ohne WLAN): Es fragt per Funk nach dem Wetter für seine GPS-Position, dieses Gerät holt es per WLAN und funkt es zurück (je Gerät höchstens alle 5 Min). WLAN muss an und verbunden sein.": "With the switch this device also fetches the weather for a ThinkKiraGAT (no Wi-Fi): it asks by radio for the weather at its GPS position, this device fetches it via Wi-Fi and sends it back by radio (at most every 5 min per device). Wi-Fi must be on and connected.",
+	"Server und Token gelten für die Seite „Wetter“ auf diesem Gerät (ab 0.9.1): Wetter für die eigene Position, geladen per WLAN, nur solange die Seite offen ist (alle 10 Min oder nach 2 km).": "Server and token are used for the “Weather” page on this device (from 0.9.1): weather for its own position, loaded via Wi-Fi only while the page is open (every 10 min or after 2 km).",
+	"Wetter (WeatherNow)": "Weather (WeatherNow)",
+	Wetter: "Weather",
+	"Zur Seite Wetter (ab 0.9.1)": "To the Weather page (from 0.9.1)",
+	"Wetter neu laden (ab 0.9.1)": "Reload weather (from 0.9.1)",
+	"Zum Wetter": "To weather",
+	"Wetter neu laden": "Reload weather",
+	"Neu laden": "Reload",
+	Bedeckt: "Overcast",
+	"gefühlt 3°": "feels 3°",
+	"Heute 2° bis 8°, Regen 60 %": "Today 2° to 8°, rain 60 %",
+	"Wind 12 km/h, Böen 30 km/h, 81 %": "Wind 12 km/h, gusts 30 km/h, 81 %",
+	"Sonne 08:12 – 16:01": "Sun 08:12 – 16:01",
+	"Regen in 25 Min": "Rain in 25 min",
+	jetzt: "now",
+	"Stand 15:42, Potsdam": "Updated 15:42, Potsdam",
 	Töne: "Sounds",
 	"LEDs und Töne": "LEDs and sounds",
 	"LEDs: braucht ThinkKira 0.8.26 oder neuer.": "LEDs: needs ThinkKira 0.8.26 or newer.",

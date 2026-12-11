@@ -1190,14 +1190,15 @@ function liveBox() {
 // Wetter-Relais (ab 0.9.0): ThinkKiraGAT fragt per Funk, der M5 holt das Wetter per WLAN vom WeatherNow-Server
 function weatherBox() {
   const s = state.wx;
-  if (!s) return group("Wetter-Relais für ThinkKiraGAT", hint(state.kira ? "Braucht ThinkKira 0.9.0 oder neuer." : "Gerät verbinden."));
+  if (!s) return group("Wetter (WeatherNow)", hint(state.kira ? "Braucht ThinkKira 0.9.0 oder neuer." : "Gerät verbinden."));
   const on = el("input", { type: "checkbox", class: "form-check-input", id: "tk-wx-on" });
   on.checked = s.on;
   const url = el("input", { type: "url", id: "tk-wx-url", class: "form-control form-control-sm", maxlength: "99", placeholder: "https://adresse:8780", value: s.url });
   const token = el("input", { type: "password", id: "tk-wx-token", class: "form-control form-control-sm", maxlength: "71", autocomplete: "off", placeholder: s.hasToken ? "gespeichert (leer lassen = behalten)" : "wn_…" });
   return group(
-    "Wetter-Relais für ThinkKiraGAT",
-    hint("Ein ThinkKiraGAT (ohne WLAN) fragt per Funk nach dem Wetter für seine GPS-Position. Dieses Gerät holt es per WLAN von deinem WeatherNow-Server und funkt es zurück (je Gerät höchstens alle 5 Min). WLAN muss an und verbunden sein."),
+    "Wetter (WeatherNow)",
+    hint("Server und Token gelten für die Seite „Wetter“ auf diesem Gerät (ab 0.9.1): Wetter für die eigene Position, geladen per WLAN, nur solange die Seite offen ist (alle 10 Min oder nach 2 km)."),
+    hint("Mit dem Schalter holt dieses Gerät zusätzlich das Wetter für ein ThinkKiraGAT (ohne WLAN): Es fragt per Funk nach dem Wetter für seine GPS-Position, dieses Gerät holt es per WLAN und funkt es zurück (je Gerät höchstens alle 5 Min). WLAN muss an und verbunden sein."),
     el("div", { class: "form-check form-switch mb-2" }, on, el("label", { class: "form-check-label", for: "tk-wx-on" }, "Wetter für ThinkKiraGAT holen")),
     el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-wx-url" }, "WeatherNow-Server"), url),
     el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-wx-token" }, "API-Token (AMP-Konsole: apitoken neu thinkkira)"), token),

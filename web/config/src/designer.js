@@ -7,12 +7,14 @@ import { el } from "./form.js";
 import { tr } from "./i18n.js";
 import { ACTIONS, DEFAULT_KEYS, DEFAULT_MENU_TEXT, HOLD_ROLES, KEY_ROLES, KEY_SLOTS, MENU_MAX_TEXT, checkKeys, keysForDevice, normKeys, cloneMenus, menuToText, parseMenu } from "./menu-model.js";
 
-export const PAGES = ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass"];
-// Reihenfolge auf 7 Seiten bringen: ältere Angaben (6 Ziffern, vor dem Kompass) bekommen den Kompass hinten angehängt
+export const PAGES = ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass", "Wetter"];
+// Reihenfolge auf 8 Seiten bringen: ältere Angaben bekommen fehlende Seiten hinten angehängt
+// (6 Ziffern = vor dem Kompass, 7 Ziffern = vor der Wetter-Seite, bis 0.9.0)
 export function normOrder(o) {
   o = String(o ?? "");
-  if (o.length === 6 && [...o].sort().join("") === "012345") o += "6";
-  else if (!(o.length === 7 && [...o].sort().join("") === "0123456")) return null;
+  if (o.length === 6 && [...o].sort().join("") === "012345") o += "67";
+  else if (o.length === 7 && [...o].sort().join("") === "0123456") o += "7";
+  else if (!(o.length === 8 && [...o].sort().join("") === "01234567")) return null;
   return o.replace("5", "") + "5"; // Einstellungen immer ganz hinten (ab 0.8.7)
 }
 const FIXED = [5]; // Einstellungen sind immer an (Start ab 0.8.5 ausblendbar)
@@ -113,8 +115,8 @@ export function checkBar(b) {
 }
 const MAX_REPLIES_LEN = 169;
 export const DEFAULT_UI = {
-  order: "0126345",
-  pages: 109, // ab 0.8.5: Nachrichten und Knoten aus
+  order: "01263475",
+  pages: 237, // ab 0.8.5: Nachrichten und Knoten aus; ab 0.9.1 Wetter an
   start: "cbrgl",
   setp: DEFAULT_SETP,
   replies: ["OK", "Ja", "Nein", "Bin unterwegs", "Komme gleich", "Alles gut", "Wo bist du?", "Brauche Hilfe"],
@@ -255,10 +257,11 @@ export function tipsCommands(tips) {
 export function parseUi(fields) {
   const [order, pages, start, replies, keys] = fields;
   const bar = fields.length > 5 ? fields.slice(5).join("|") : undefined; // Statuszeile enthält selbst ein „|“
-  const old = String(order ?? "").length === 6; // Gerät vor 0.7.2: Kompass gibt es dort nicht, im Entwurf an lassen
+  // Gerät vor 0.7.2 (6 Seiten) kennt den Kompass nicht, vor 0.9.1 (7 Seiten) das Wetter: im Entwurf an lassen
+  const len = String(order ?? "").length;
   return {
     order: normOrder(order) ?? DEFAULT_UI.order,
-    pages: (+pages & 127) | (old ? 64 : 0),
+    pages: (+pages & 255) | (len === 6 ? 64 : 0) | (len < 8 ? 128 : 0),
     start: String(start ?? "").split("/")[0],
     setp: String(start ?? "").includes("/") ? String(start).split("/")[1] : DEFAULT_SETP,
     replies: (replies ?? "").split(";").filter(Boolean),
@@ -271,16 +274,20 @@ export function parseUi(fields) {
 // legacyKeys = Gerät vor 0.7.4 (ohne Doppelklick)
 // legacyBar = Gerät vor 0.8.7 (kennt das Live-Symbol „v“ nicht)
 // legacyStart = Gerät vor 0.8.25 (keine neuen Startseiten-Bausteine, keine Einstellungsseite)
-export function uiCommand(d, legacy = false, legacyKeys = legacy, legacyBar = legacyKeys, legacyStart = legacyBar) {
-  const order = legacy ? d.order.replace("6", "") : d.order;
+// legacyWx = Gerät vor 0.9.1 (keine Wetter-Seite)
+export function uiCommand(d, legacy = false, legacyKeys = legacy, legacyBar = legacyKeys, legacyStart = legacyBar, legacyWx = legacyStart) {
+  let order = legacy ? d.order.replace("6", "") : d.order;
+  if (legacyWx) order = order.replace("7", "");
   const start = legacyStart ? [...d.start].filter((w) => OLD_WIDGETS.includes(w)).join("") : d.start + "/" + (d.setp ?? DEFAULT_SETP);
-  const pages = (legacy ? d.pages & 63 : d.pages & 127) | 0x20;
+  const pages = (legacy ? d.pages & 63 : legacyWx ? d.pages & 127 : d.pages & 255) | 0x20;
   return ["ui", order, String(pages), start, d.replies.join(";"), keysForDevice(d.keys, legacyKeys), legacyBar ? (d.bar ?? DEFAULT_BAR).replace("v", "") : d.bar ?? DEFAULT_BAR].join("|");
 }
 
 // Befehle, um das Menü in Stücken zu übertragen (eine Nachricht höchstens ~230 Byte)
-export function menuCommands(menus, legacy = false) {
-  const t = menuToText(menus, legacy ? 6 : 7);
+// legacy: Gerät vor 0.7.2 (6 Seiten), legacyWx: vor 0.9.1 (7 Seiten)
+export const menuPagesFor = (legacy, legacyWx) => (legacy ? 6 : legacyWx ? 7 : 8);
+export function menuCommands(menus, legacy = false, legacyWx = legacy) {
+  const t = menuToText(menus, menuPagesFor(legacy, legacyWx));
   const cmds = ["mb"];
   for (let i = 0; i < t.length; i += 200) cmds.push("ml|" + t.slice(i, i + 200));
   cmds.push("me");
@@ -336,7 +343,7 @@ export function parseDesign(text) {
   if (j?.format !== "thinkkira-design") throw new Error("Das ist keine ThinkKira-Design-Datei.");
   const order = normOrder(j.order);
   if (!order) throw new Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
-  const oldOrder = String(j.order).length === 6;
+  const oldLen = String(j.order).length;
   const start = String(j.start ?? "").replace(/e/g, ""); // Umweltsensor ab 0.8.31 entfernt
   if (start.length > 20 || [...start].some((w) => !WIDGETS[w])) throw new Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
   const setp = j.setp === undefined ? DEFAULT_SETP : String(j.setp);
@@ -359,7 +366,7 @@ export function parseDesign(text) {
   // Bildschirmschoner gibt es erst ab Version 5
   const saver = j.saver ? cleanSaver(j.saver) : undefined;
   if (saver?.image && atob(saver.image).length !== SAVER_BYTES) throw new Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
-  return { order, pages: (+j.pages & 127) | 0x20 | (oldOrder ? 64 : 0), start, setp, replies, keys, bar, menus, tips, saver };
+  return { order, pages: (+j.pages & 255) | 0x20 | (oldLen === 6 ? 64 : 0) | (oldLen < 8 ? 128 : 0), start, setp, replies, keys, bar, menus, tips, saver };
 }
 
 export function pickFile(accept = ".json,application/json") {
@@ -488,6 +495,34 @@ export function drawPreview(canvas, d, pageIdx, menu) {
       c.fillText(SET_SAMPLE[w] ?? "", 4, y);
       y += 19;
     }
+  } else if (page === 7) {
+    // Wetter (Beispiel): Temperatur groß, Beschreibung, Tageswerte, Regen-Ansage und Balken der nächsten 2 Stunden
+    c.font = "bold 24px sans-serif";
+    c.fillText("6°", 6, 20);
+    c.font = "13px sans-serif";
+    c.fillText("Bedeckt", 50, 22);
+    c.font = "10px sans-serif";
+    c.fillText("gefühlt 3°", 50, 38);
+    ["Heute 2° bis 8°, Regen 60 %", "Wind 12 km/h, Böen 30 km/h, 81 %", "Sonne 08:12 – 16:01"].forEach((t, i) => c.fillText(t, 4, 56 + i * 12));
+    c.font = "13px sans-serif";
+    c.textAlign = "center";
+    c.fillText("Regen in 25 Min", 100, 96);
+    const x0 = 8, cw = 184, base = 140;
+    for (let px = 0; px < cw; px++) {
+      const m = (px * 120) / (cw - 1);
+      const v = m < 25 ? 0 : m < 80 ? 0.5 + 2.5 * Math.sin(((m - 25) / 55) * Math.PI) : 0;
+      if (v >= 0.1) c.fillRect(x0 + px, base - Math.max(1, Math.round(Math.sqrt(Math.min(v, 8) / 8) * 26)), 1, Math.max(1, Math.round(Math.sqrt(Math.min(v, 8) / 8) * 26)));
+    }
+    c.fillRect(x0, base, cw, 1);
+    c.font = "10px sans-serif";
+    c.fillText("1 h", 100, base + 5);
+    c.textAlign = "left";
+    c.fillText("jetzt", x0, base + 5);
+    c.textAlign = "right";
+    c.fillText("2 h", x0 + cw, base + 5);
+    c.textAlign = "center";
+    c.fillText("Stand 15:42, Potsdam", 100, 170);
+    c.textAlign = "left";
   } else if (page === 6) {
     // Kompass: Rose mit Laufrichtung oben (Beispiel: 30°)
     const cx = 100, cy = 92, r = 62, up = 30;

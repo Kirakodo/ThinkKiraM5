@@ -18,7 +18,7 @@ struct MenuEntry {
     std::vector<MenuEntry> sub;
 };
 
-constexpr int MENU_PAGES = 7; // 0–5 wie bisher, 6 = Kompass
+constexpr int MENU_PAGES = 8; // 0–5 wie bisher, 6 = Kompass, 7 = Wetter (ab 0.9.1)
 constexpr size_t MENU_MAX_TEXT = 3000; // Obergrenze für die Datei
 
 extern const char *const DEFAULT_MENU;

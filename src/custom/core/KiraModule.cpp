@@ -22,6 +22,7 @@
 #include "KiraSaver.h"
 #include "KiraLang.h"
 #include "KiraLive.h"
+#include "KiraWeatherPage.h"
 #include "KiraWifi.h"
 #include "PowerStatus.h"
 #include "MeshService.h"
@@ -163,6 +164,7 @@ void KiraModule::handleLocal(char *cmd)
                 if (tok[1])
                     strcpy(s.wxToken, tok + 1);
                 saveSettings();
+                ThinkKira::weatherRefresh(); // Wetter-Seite lädt neu (ab 0.9.1)
             } else
                 reply("err|Wetter-Relais: Angaben ungültig");
         }
@@ -426,8 +428,8 @@ void KiraModule::handleLocal(char *cmd)
         bool ok = true;
         if (f[0] && *f[0])
             ok &= setOrder(f[0]);
-        if (f[1] && *f[1])
-            s.pages = (uint8_t)(atoi(f[1]) | 0x20);
+        if (f[1] && *f[1]) // Designer vor 0.9.1 (7 Seiten) kennt das Wetter-Bit nicht: das bleibt dann wie es ist
+            s.pages = (uint8_t)(atoi(f[1]) | 0x20 | (f[0] && strlen(f[0]) == 7 ? (s.pages & 0x80) : 0));
         if (f[2])
             ok &= setStart(f[2]);
         if (f[3] && *f[3])
