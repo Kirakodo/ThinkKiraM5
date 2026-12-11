@@ -966,6 +966,8 @@ std::string Shell::actionLabel(const std::string &id)
     }
     if (id == "light.onoff")
         return s.light == LIGHT_OFF ? "Beleuchtung: aus" : "Beleuchtung: an";
+    if (id == "weather.toggle")
+        return (s.pages & (1 << P_WEATHER)) ? "Wetter: an" : "Wetter: aus";
     if (id == "light.cycle") {
         static const char *const L[] = {"Licht: aus", "Licht: bei Taste", "Licht: immer"};
         return L[s.light % 3];
@@ -1058,6 +1060,10 @@ bool Shell::runAction(const std::string &id)
         s.lightOff = (s.lightOff + 1) % 6;
         saveSettings();
         lightActivity();
+        return true;
+    } else if (id == "weather.toggle") { // Wetter-Seite ein/aus (ab 0.9.2); aus = kein Abruf
+        s.pages ^= 1 << P_WEATHER;
+        saveSettings();
         return true;
     } else if (id == "light.onoff") {
         // aus ↔ wieder wie vorher (nach Neustart: immer an)
