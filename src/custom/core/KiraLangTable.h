@@ -355,6 +355,8 @@ static const char *const KIRA_EN[][2] = {
     {"alle 2 min", "every 2 min"},
     {"Knoten …", "Nodes …"},
     {"verfügbar", "available"},
+    {"WLAN-Ortung: aus", "Wi-Fi location: off"},
+    {"WLAN-Ortung: an", "Wi-Fi location: on"},
     {"Wetter: aus", "Weather: off"},
     {"Wetter: an", "Weather: on"},
     {"Zum Wetter", "To weather"},

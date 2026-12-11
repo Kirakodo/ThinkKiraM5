@@ -30,6 +30,7 @@ export const ACTIONS = {
   "page.weather": ["Zur Seite Wetter (ab 0.9.1)", "Zum Wetter"],
   "weather.refresh": ["Wetter neu laden (ab 0.9.1)", "Wetter neu laden"],
   "weather.toggle": ["Wetter-Seite an/aus (ab 0.9.2)", "Wetter: an"],
+  "wifiloc.toggle": ["WLAN-Ortung an/aus (ab 0.9.2)", "WLAN-Ortung: aus"],
   "nav.track": ["Track starten/stoppen", "Track starten"],
   "track.manage": ["Tracks verwalten (ab 0.8.3)", "Tracks verwalten"],
   "track.clear": ["Track löschen", "track.clear"],
@@ -144,6 +145,7 @@ SSystem
 Ipower.profile|Energiesparen
 Ialarm.list|Wecker
 Iweather.toggle|
+Iwifiloc.toggle|
 Isys.info|Info
 Isys.time|Uhrzeit & Zeitzone
 Isys.lang|
@@ -155,7 +157,7 @@ E
 export const MENU_MAX_TEXT = 3000;
 
 // Ab welcher Firmware eine Aktion bekannt ist (ältere Geräte lehnen das ganze Menü sonst ab)
-export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6", "light.onoff": "0.8.17", "light.timeout": "0.8.17", "wifi.toggle": "0.8.17", "page.weather": "0.9.1", "weather.refresh": "0.9.1", "weather.toggle": "0.9.2" };
+export const ACTION_SINCE = { "nav.route": "0.7.7", "map.follow": "0.7.8", "nav.pause": "0.7.9", "nav.towp": "0.7.9", "nav.tonode": "0.7.9", "page.nav": "0.7.9", "page.map": "0.7.9", "page.compass": "0.7.9", "track.manage": "0.8.3", "sys.lang": "0.8.3", "live.toggle": "0.8.6", "light.onoff": "0.8.17", "light.timeout": "0.8.17", "wifi.toggle": "0.8.17", "page.weather": "0.9.1", "weather.refresh": "0.9.1", "weather.toggle": "0.9.2", "wifiloc.toggle": "0.9.2" };
 const atLeast = (v, min) => {
   const a = String(v ?? "0").split(".").map(Number),
     b = min.split(".").map(Number);

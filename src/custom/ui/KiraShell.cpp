@@ -966,6 +966,8 @@ std::string Shell::actionLabel(const std::string &id)
     }
     if (id == "light.onoff")
         return s.light == LIGHT_OFF ? "Beleuchtung: aus" : "Beleuchtung: an";
+    if (id == "wifiloc.toggle")
+        return s.wifiLoc ? "WLAN-Ortung: an" : "WLAN-Ortung: aus";
     if (id == "weather.toggle")
         return (s.pages & (1 << P_WEATHER)) ? "Wetter: an" : "Wetter: aus";
     if (id == "light.cycle") {
@@ -1060,6 +1062,10 @@ bool Shell::runAction(const std::string &id)
         s.lightOff = (s.lightOff + 1) % 6;
         saveSettings();
         lightActivity();
+        return true;
+    } else if (id == "wifiloc.toggle") { // WLAN-Ortung ein/aus (ab 0.9.2), wie im Konfigurator
+        s.wifiLoc = s.wifiLoc ? 0 : 1;
+        saveSettings();
         return true;
     } else if (id == "weather.toggle") { // Wetter-Seite ein/aus (ab 0.9.2); aus = kein Abruf
         s.pages ^= 1 << P_WEATHER;

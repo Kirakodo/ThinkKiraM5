@@ -2,6 +2,8 @@
 // und die Gerätevorschau. Teile von Sätzen sind erlaubt: i18n.js ersetzt an Wortgrenzen, der längste Ausdruck gewinnt.
 // SPDX-License-Identifier: GPL-3.0-only
 export default {
+  "WLAN-Ortung an/aus (ab 0.9.2)": "Wi-Fi location on/off (from 0.9.2)",
+  "WLAN-Ortung: aus": "Wi-Fi location: off",
   "Wetter-Seite an/aus (ab 0.9.2)": "Weather page on/off (from 0.9.2)",
   "Wetter: an": "Weather: on",
   "Mit dem Schalter holt dieses Gerät zusätzlich das Wetter für ein ThinkKiraGAT (ohne WLAN): Es fragt per Funk nach dem Wetter für seine GPS-Position, dieses Gerät holt es per WLAN und funkt es zurück (je Gerät höchstens alle 5 Min). WLAN muss an und verbunden sein.": "With the switch this device also fetches the weather for a ThinkKiraGAT (no Wi-Fi): it asks by radio for the weather at its GPS position, this device fetches it via Wi-Fi and sends it back by radio (at most every 5 min per device). Wi-Fi must be on and connected.",

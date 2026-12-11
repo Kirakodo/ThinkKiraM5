@@ -17,7 +17,7 @@ static const char *const ACTIONS[] = {
     "radio.mode", "radio.stats",  "pages",       "bt.toggle",    "wifi",        "sys.info",    "power.profile", "alarm.list", "display.refresh", "display.saver", "display.saverstyle", "display.saverlogo", "display.saverdemo", "display.clean", "sensor.toggle", "sys.time",   "sys.lang",   "live.toggle", "sys.update", "sys.reboot", "sys.off",
     "home",       "sos",          "nav.stop",    "wp.manage",    "track.clear", "map.zoomin", "map.zoomout", "map.move", "map.center", "map.rotate",
     "map.wphere", "map.gohere", "nav.route", "map.follow", "nav.pause", "nav.towp", "nav.tonode", "page.nav", "page.map",
-    "page.compass", "track.manage", "light.onoff", "light.timeout", "wifi.toggle", "page.weather", "weather.refresh", "weather.toggle"};
+    "page.compass", "track.manage", "light.onoff", "light.timeout", "wifi.toggle", "page.weather", "weather.refresh", "weather.toggle", "wifiloc.toggle"};
 
 const char *const DEFAULT_MENU = "P0\n"
                                  "Ipos.send|Position senden\n"
@@ -95,6 +95,7 @@ const char *const DEFAULT_MENU = "P0\n"
                                  "Ipower.profile|Energiesparen\n"
                                  "Ialarm.list|Wecker\n"
                                  "Iweather.toggle|\n"
+                                 "Iwifiloc.toggle|\n"
                                  "Isys.info|Info\n"
                                  "Isys.time|Uhrzeit & Zeitzone\n"
                                  "Isys.lang|\n"
