@@ -204,21 +204,14 @@ static void done(int code, const std::string &body, const std::string &st)
     busy = false;
 }
 
-// Eigene Position: aktuelle GPS-Position, sonst die zuletzt bekannte des eigenen Knotens
+// Eigene Position: letzte bekannte GPS-Position (bleibt nach Fix-Verlust erhalten)
 static bool ownPos(int32_t &lat, int32_t &lon)
 {
-    if (localPosition.latitude_i || localPosition.longitude_i) {
-        lat = localPosition.latitude_i;
-        lon = localPosition.longitude_i;
-        return true;
-    }
-    const meshtastic_NodeInfoLite *n = nodeDB ? nodeDB->getMeshNode(nodeDB->getNodeNum()) : nullptr;
-    if (n && n->has_position && (n->position.latitude_i || n->position.longitude_i)) {
-        lat = n->position.latitude_i;
-        lon = n->position.longitude_i;
-        return true;
-    }
-    return false;
+    if (!localPosition.latitude_i && !localPosition.longitude_i)
+        return false;
+    lat = localPosition.latitude_i;
+    lon = localPosition.longitude_i;
+    return true;
 }
 
 void weatherTick(bool visible)
