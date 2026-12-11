@@ -95,6 +95,12 @@ static void parseLine(char *s)
         strcpy(current.sosUrl3, val);
     else if (!strcmp(key, "livename") && strlen(val) < sizeof(current.liveName))
         strcpy(current.liveName, val);
+    else if (!strcmp(key, "wxon"))
+        current.wxOn = atoi(val) != 0;
+    else if (!strcmp(key, "wxurl") && strlen(val) < sizeof(current.wxUrl))
+        strcpy(current.wxUrl, val);
+    else if (!strcmp(key, "wxtoken") && strlen(val) < sizeof(current.wxToken))
+        strcpy(current.wxToken, val);
     else if (!strcmp(key, "sosmig"))
         current.sosMig = (uint8_t)atoi(val);
     else if (!strcmp(key, "pagemig"))
@@ -315,6 +321,7 @@ bool saveSettings()
     f.printf("lightoff=%u\n", (unsigned)current.lightOff);
     f.printf("live=%u\nliveevery=%u\nliveurl=%s\nlivename=%s\n", (unsigned)current.liveOn, (unsigned)current.liveEvery, current.liveUrl,
              current.liveName);
+    f.printf("wxon=%u\nwxurl=%s\nwxtoken=%s\n", (unsigned)current.wxOn, current.wxUrl, current.wxToken);
     f.close();
     return true;
 #else

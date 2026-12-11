@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.0 (Phasen 1–8 umgesetzt).** Kira-Funk und Meshtastic, eigene E-Ink-Oberfläche, Navigation, Offline-Karten, Live-Standort, SOS, Update per WLAN.
+> **Stand: v0.9.0 (Phasen 1–8 umgesetzt).** Kira-Funk und Meshtastic, eigene E-Ink-Oberfläche, Navigation, Offline-Karten, Live-Standort, SOS, Update per WLAN, Wetter-Relais für ThinkKiraGAT (WeatherNow).
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 

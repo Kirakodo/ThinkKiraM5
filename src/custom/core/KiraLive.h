@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #ifdef THINKKIRA
+#include <stddef.h>
 #include <stdint.h>
 #include <string>
 
@@ -32,5 +33,11 @@ bool liveDevGet(uint32_t id, LiveDev &out);              // ganzer Eintrag (mit 
 void liveFollow(uint32_t id);                            // 0 = keins; beim Folgen alle 10 s lesen statt alle 60 s
 uint16_t liveSosSeq();                                   // zählt neu begonnene SOS anderer Live-Geräte
 uint32_t liveSosFrom();                                  // Gerät des letzten neuen SOS
+
+// Wetter-Relais (ab 0.9.0): Wetter vom WeatherNow-Server (format=kira) für ein anderes Gerät holen (Arbeits-Task, WLAN)
+bool weatherFetch(double lat, double lon, uint32_t to);   // false = aus, kein WLAN oder schon unterwegs
+bool weatherTake(char *line, size_t n, uint32_t &to);     // fertige Zeile „W1|…“ abholen (Hauptschleife)
+std::string weatherStatus();                             // letzter Abruf, z. B. „geholt 12:03“
+void setupWeatherRelay();                                // Funk-Modul Port 288 (KiraWeather.cpp)
 } // namespace ThinkKira
 #endif

@@ -57,6 +57,10 @@ struct Settings {
     uint16_t liveEvery = 60; // Sekunden, 15–3600
     char liveUrl[160] = "";
     char liveName[40] = ""; // eigener Anzeigename auf der Live-Karte, leer = Gerätename
+    // Wetter-Relais (ab 0.9.0): fragt ein ThinkKiraGAT per Funk (Port 288), holt der M5 das Wetter vom WeatherNow-Server
+    uint8_t wxOn = 0;
+    char wxUrl[100] = "";  // z. B. https://adresse:8780
+    char wxToken[72] = ""; // API-Token aus der AMP-Konsole (apitoken neu thinkkira)
     char keys[9] = "nmphosxx"; // Tastenbelegung, siehe KiraShell.cpp (ab 0.7.4: + Doppelklick Haupt/Zweit)
     // Statuszeile oben: links|rechts. n Seitenname, f ThinkKira, c Uhrzeit, b Akku %, B Akku-Symbol, g GPS, w WLAN,
     // l Bluetooth, k Knoten online, m ungelesene Nachrichten, r Funkmodus

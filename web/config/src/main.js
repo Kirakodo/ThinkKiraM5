@@ -544,6 +544,12 @@ function onKiraPacket(p) {
     renderSoon();
     return;
   }
+  if (kind === "wx") {
+    // Wetter-Relais (ab 0.9.0): wx|an|url|token da|status
+    state.wx = { on: a === "1", url: b ?? "", hasToken: rest[0] === "1", status: rest.slice(1).join("|") };
+    renderSoon();
+    return;
+  }
   if (kind === "lv") {
     // Live-Standort: lv|an|sekunden|status|name|url
     state.live = { on: a === "1", every: +b, status: rest[0] ?? "", name: rest[1] ?? "", url: rest.slice(2).join("|") };
@@ -611,6 +617,7 @@ function onKiraPacket(p) {
     state.kira = { mode: a, version: b };
     if (versionAtLeastK("0.7.2") && !state.bootLog) kiraSend("bl");
     if (versionAtLeastK("0.8.6") && !state.live) kiraSend("live");
+    if (versionAtLeastK("0.9.0") && !state.wx) kiraSend("wx");
     if (versionAtLeastK("0.8.14") && !state.wifiLoc) kiraSend("wifiloc");
     if (versionAtLeastK("0.8.26") && !state.led) kiraSend("led");
     renderSoon();
@@ -1173,6 +1180,37 @@ function liveBox() {
         if (on.checked && !u) return toast("Bitte zuerst die Webhook-Adresse eingeben.", true);
         const n = name.value.replace(/[|"\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 39);
         if (await kiraSend(`live|${on.checked ? 1 : 0}|${every.value}|${n}|${u}`)) toast("Live-Standort gespeichert.");
+      },
+      "primary",
+      "fa-save",
+    ),
+  );
+}
+
+// Wetter-Relais (ab 0.9.0): ThinkKiraGAT fragt per Funk, der M5 holt das Wetter per WLAN vom WeatherNow-Server
+function weatherBox() {
+  const s = state.wx;
+  if (!s) return group("Wetter-Relais für ThinkKiraGAT", hint(state.kira ? "Braucht ThinkKira 0.9.0 oder neuer." : "Gerät verbinden."));
+  const on = el("input", { type: "checkbox", class: "form-check-input", id: "tk-wx-on" });
+  on.checked = s.on;
+  const url = el("input", { type: "url", id: "tk-wx-url", class: "form-control form-control-sm", maxlength: "99", placeholder: "https://adresse:8780", value: s.url });
+  const token = el("input", { type: "password", id: "tk-wx-token", class: "form-control form-control-sm", maxlength: "71", autocomplete: "off", placeholder: s.hasToken ? "gespeichert (leer lassen = behalten)" : "wn_…" });
+  return group(
+    "Wetter-Relais für ThinkKiraGAT",
+    hint("Ein ThinkKiraGAT (ohne WLAN) fragt per Funk nach dem Wetter für seine GPS-Position. Dieses Gerät holt es per WLAN von deinem WeatherNow-Server und funkt es zurück (je Gerät höchstens alle 5 Min). WLAN muss an und verbunden sein."),
+    el("div", { class: "form-check form-switch mb-2" }, on, el("label", { class: "form-check-label", for: "tk-wx-on" }, "Wetter für ThinkKiraGAT holen")),
+    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-wx-url" }, "WeatherNow-Server"), url),
+    el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-wx-token" }, "API-Token (AMP-Konsole: apitoken neu thinkkira)"), token),
+    el("div", { class: "small text-muted mb-2" }, "Letzter Abruf: " + (s.status || "–")),
+    btn(
+      "Wetter-Relais speichern",
+      async () => {
+        const u = url.value.trim().replace(/\/+$/, "");
+        const t = token.value.trim();
+        if (u && !/^https?:\/\/[^\s|]+$/.test(u)) return toast("Bitte eine gültige Adresse eingeben (beginnt mit https://).", true);
+        if (t && !/^[A-Za-z0-9_-]+$/.test(t)) return toast("Token ungültig.", true);
+        if (on.checked && (!u || (!t && !s.hasToken))) return toast("Bitte Server-Adresse und API-Token eingeben.", true);
+        if (await kiraSend(`wx|${on.checked ? 1 : 0}|${u}|${t}`)) toast("Wetter-Relais gespeichert.");
       },
       "primary",
       "fa-save",
@@ -1776,7 +1814,7 @@ function pageContent() {
   if (p === "nodes") return pageNodes();
   if (p === "channels") return pageChannels();
   if (p === "cfg:power") return el("div", {}, grid(kiraBoxes().energyBox), pageConfig("power"));
-  if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(navBox(), liveBox(), wifiLocBox()));
+  if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(navBox(), liveBox(), wifiLocBox(), weatherBox()));
   if (p === "cfg:device") return el("div", {}, grid(ledBox()), pageConfig("device"));
   if (p.startsWith("cfg:")) return pageConfig(p.slice(4));
   if (p === "modules") return el("div", {}, pageModules());

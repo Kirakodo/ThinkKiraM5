@@ -152,6 +152,23 @@ void KiraModule::handleLocal(char *cmd)
                         s.liveName + "|" + s.liveUrl;
         reply(r.c_str());
     }
+    else if (!strcmp(cmd, "wx") || !strncmp(cmd, "wx|", 3)) { // Wetter-Relais (ab 0.9.0): wx|an|url|token (Token leer = behalten) → wx|an|url|token da|status
+        Settings &s = settings();
+        if (cmd[2] == '|') {
+            char *on = cmd + 3, *url = strchr(on, '|'), *tok = url ? strchr(url + 1, '|') : nullptr;
+            if (tok && (size_t)(tok - url - 1) < sizeof(s.wxUrl) && strlen(tok + 1) < sizeof(s.wxToken)) {
+                s.wxOn = atoi(on) != 0;
+                memcpy(s.wxUrl, url + 1, tok - url - 1);
+                s.wxUrl[tok - url - 1] = 0;
+                if (tok[1])
+                    strcpy(s.wxToken, tok + 1);
+                saveSettings();
+            } else
+                reply("err|Wetter-Relais: Angaben ungültig");
+        }
+        std::string r = std::string("wx|") + (s.wxOn ? "1" : "0") + "|" + s.wxUrl + "|" + (s.wxToken[0] ? "1" : "0") + "|" + weatherStatus();
+        reply(r.c_str());
+    }
     else if (!strcmp(cmd, "lang") || !strncmp(cmd, "lang|", 5)) { // Sprache (ab 0.8.3): lang|de / lang|en, Antwort lg|de|en
         if (cmd[4] == '|' && (!strcmp(cmd + 5, "en") || !strcmp(cmd + 5, "de")) && ThinkKira::english() != !strcmp(cmd + 5, "en"))
             ThinkKira::setEnglish(!strcmp(cmd + 5, "en"));
@@ -934,6 +951,7 @@ void setupModule()
 #endif
     new KiraNav();
     new KiraWaypointRx();
+    setupWeatherRelay();
 }
 
 } // namespace ThinkKira

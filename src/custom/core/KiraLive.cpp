@@ -44,7 +44,15 @@ struct Job {
     bool live;        // Ergebnis als Live-Status anzeigen
     bool get = false; // Live-Seite lesen (GET ?data=1) statt melden
     bool geo = false; // WLAN-Ortung: Antwort {"location":{"lat":…,"lng":…},"accuracy":…}
+    uint32_t wxTo = 0; // Wetter für dieses Gerät (WeatherNow format=kira), Antwort „W1|…“
 };
+
+// Wetter-Relais: Ergebnis des Arbeits-Tasks, abgeholt und gefunkt von KiraWeather (Hauptschleife)
+static portMUX_TYPE wxMux = portMUX_INITIALIZER_UNLOCKED;
+static char wxLine[260] = {0};
+static uint32_t wxLineTo = 0;
+static volatile bool wxBusy = false;
+static std::string wxStatus = "noch nicht abgefragt";
 
 // WLAN-Ortung (ab 0.8.14, Einstellung wifiloc, Standard aus): ohne GPS-Fix seit 5 min und mit WLAN alle 10 min die
 // WLANs in der Nähe (BSSID + Stärke) an beacondb.net schicken (frei, ohne Schlüssel) und die Antwort als Position nehmen.
@@ -291,6 +299,32 @@ static std::string postOne(const Job &job)
                 st = "Adresse ungültig";
             continue;
         }
+        if (job.wxTo && !head) {
+            char buf[260];
+            size_t n = 0;
+            t0 = millis();
+            while ((c->connected() || c->available()) && millis() - t0 < 15000 && n < sizeof(buf) - 1) {
+                int k = c->available() ? c->read((uint8_t *)buf + n, sizeof(buf) - 1 - n) : 0;
+                if (k <= 0) {
+                    vTaskDelay(pdMS_TO_TICKS(10));
+                    continue;
+                }
+                n += k;
+            }
+            buf[n] = 0;
+            c->stop();
+            while (n && (buf[n - 1] == '\n' || buf[n - 1] == '\r'))
+                buf[--n] = 0;
+            if (code == 200 && !strncmp(buf, "W1|", 3)) {
+                portENTER_CRITICAL(&wxMux);
+                strcpy(wxLine, buf);
+                wxLineTo = job.wxTo;
+                portEXIT_CRITICAL(&wxMux);
+                st = "geholt";
+            } else
+                st = code == 401 ? "Token falsch" : code == 200 ? "Server zu alt (ab 1.3.1)" : "Fehler HTTP " + std::to_string(code);
+            break;
+        }
         if (job.geo && !head) {
             char buf[512];
             size_t n = 0;
@@ -360,8 +394,12 @@ static void worker(void *)
         if (xQueueReceive(jobs, &job, portMAX_DELAY) != pdTRUE || !job)
             continue;
         std::string st = postOne(*job);
-        LOG_INFO("[Kira] Webhook %s: %s", job->get ? "Live lesen" : job->live ? "Live" : "SOS", st.c_str());
-        if (job->geo) {
+        LOG_INFO("[Kira] Webhook %s: %s", job->wxTo ? "Wetter" : job->get ? "Live lesen" : job->live ? "Live" : "SOS", st.c_str());
+        if (job->wxTo) {
+            uint32_t t = getValidTime(RTCQualityDevice, true);
+            wxStatus = t ? st + " " + formatClock(t / 3600 % 24, t / 60 % 60) : st;
+            wxBusy = false;
+        } else if (job->geo) {
             geoStatus = st;
             geoBusy = false;
         } else if (job->get)
@@ -374,7 +412,7 @@ static void worker(void *)
     }
 }
 
-static bool enqueue(const char *url, const char *body, bool live, bool get = false, bool geo = false)
+static bool enqueue(const char *url, const char *body, bool live, bool get = false, bool geo = false, uint32_t wxTo = 0)
 {
     if (!jobs) {
         jobs = xQueueCreate(6, sizeof(Job *));
@@ -383,7 +421,7 @@ static bool enqueue(const char *url, const char *body, bool live, bool get = fal
             return false;
         }
     }
-    Job *job = new Job{url, body, live, get, geo};
+    Job *job = new Job{url, body, live, get, geo, wxTo};
     if (xQueueSend(jobs, &job, 0) != pdTRUE) {
         delete job;
         return false;
@@ -643,6 +681,65 @@ uint16_t liveSosSeq()
 uint32_t liveSosFrom()
 {
     return sosFrom;
+}
+
+// ---------- Wetter-Relais (ab 0.9.0) ----------
+bool weatherFetch(double lat, double lon, uint32_t to)
+{
+#if HAS_WIFI
+    const Settings &s = settings();
+    if (!s.wxOn || !s.wxUrl[0] || !s.wxToken[0] || wxBusy)
+        return false;
+    if (!config.network.wifi_enabled || WiFi.status() != WL_CONNECTED) {
+        wxStatus = "kein WLAN";
+        return false;
+    }
+    std::string url = s.wxUrl;
+    while (!url.empty() && url.back() == '/')
+        url.pop_back();
+    char q[96];
+    snprintf(q, sizeof(q), "/api/v1/weather?format=kira&lat=%.4f&lon=%.4f&token=", lat, lon);
+    url += q;
+    url += s.wxToken;
+    wxBusy = true;
+    if (!enqueue(url.c_str(), "", false, true, false, to)) {
+        wxBusy = false;
+        return false;
+    }
+    return true;
+#else
+    (void)lat, (void)lon, (void)to;
+    return false;
+#endif
+}
+
+bool weatherTake(char *line, size_t n, uint32_t &to)
+{
+#if HAS_WIFI
+    bool got = false;
+    portENTER_CRITICAL(&wxMux);
+    if (wxLine[0]) {
+        strncpy(line, wxLine, n - 1);
+        line[n - 1] = 0;
+        to = wxLineTo;
+        wxLine[0] = 0;
+        got = true;
+    }
+    portEXIT_CRITICAL(&wxMux);
+    return got;
+#else
+    (void)line, (void)n, (void)to;
+    return false;
+#endif
+}
+
+std::string weatherStatus()
+{
+#if HAS_WIFI
+    return wxStatus;
+#else
+    return "kein WLAN";
+#endif
 }
 
 } // namespace ThinkKira
