@@ -412,20 +412,34 @@ for pref in userPrefs:
 current_date = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
 build_epoch = int(current_date.timestamp())
 
-flags = [
+version_flags = [
         "-DAPP_VERSION=" + verObj["long"],
         "-DAPP_VERSION_SHORT=" + verObj["short"],
         "-DAPP_ENV=" + env.get("PIOENV"),
         "-DAPP_REPO=" + repo_owner,
         "-DBUILD_EPOCH=" + str(build_epoch),
-    ] + pref_flags
+    ]
+flags = version_flags + pref_flags
 
 print("Using flags:")
 for flag in flags:
     print(flag)
 
+# ThinkKira (CI-Tempo): Version, Commit und Datum ändern sich bei jedem Bau. Stünden sie in den Flags
+# aller Dateien, wäre jede Datei "neu" und der Bau-Zwischenspeicher (PLATFORMIO_BUILD_CACHE_DIR) nutzlos.
+# Darum: alle Dateien bekommen feste Platzhalter ($THINKKIRA_VER), nur Dateien, die diese Namen selbst
+# benutzen, bekommen die echten Werte ($THINKKIRA_VER_REAL, umgeschaltet in bin/platformio-pre.py).
+projenv["THINKKIRA_VER_REAL"] = version_flags
+projenv["THINKKIRA_VER"] = [
+        "-DAPP_VERSION=0.0.0.cache",
+        "-DAPP_VERSION_SHORT=0.0.0",
+        "-DAPP_ENV=cache",
+        "-DAPP_REPO=cache",
+        "-DBUILD_EPOCH=0",
+    ]
+
 projenv.Append(
-    CCFLAGS=flags,
+    CCFLAGS=["$THINKKIRA_VER"] + pref_flags,
 )
 
 for lb in env.GetLibBuilders():
