@@ -45,6 +45,13 @@ jobs:
           ~/.platformio/penv/bin/pip install "pioarduino==6.2.0"
       - name: Firmware bauen
         run: pio run -e thinknode_m5_custom
+      - name: Echte Version in der Firmware (nicht der Platzhalter aus dem Zwischenspeicher)
+        run: |
+          ELF=".pio/build/thinknode_m5_custom/firmware.elf"
+          SHA=$(git rev-parse --short=7 HEAD)
+          strings "$ELF" | grep -q "$SHA" || { echo "::error::Commit $SHA fehlt in der Firmware"; exit 1; }
+          if strings "$ELF" | grep -q "0.0.0.cache"; then echo "::error::Platzhalter-Version in der Firmware"; exit 1; fi
+          echo "Version mit $SHA in der Firmware, kein Platzhalter."
       - name: Updater bauen (muss in 640 KB passen)
         run: |
           pio run -d updater
