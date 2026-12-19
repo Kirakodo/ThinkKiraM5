@@ -146,6 +146,7 @@ class GPS : private concurrency::OSThread
     void setPowerState(GPSPowerState newState, uint32_t sleepMs = 0);
 #ifdef THINKKIRA
     void kiraWatchdog(); // Empfänger wach, aber stumm: neu aufwecken
+    void kiraResetReceiver(); // Reset-Impuls wie beim Neustart
 #endif
 
     /// Returns true if we have acquired GPS lock.

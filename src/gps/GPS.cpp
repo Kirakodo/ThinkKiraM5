@@ -1661,8 +1661,20 @@ void GPS::setConnected()
 // We want a GPS lock. Wake the hardware
 void GPS::up()
 {
+#ifdef THINKKIRA
+    // ThinkKira: zwei Suchen hintereinander ohne Fix, obwohl der Empfänger Daten schickt: er hängt oft nach dem Standby
+    // (draußen keine Position, erst ein Neustart half). Vor jeder zweiten weiteren Suche Empfänger zurücksetzen.
+    const uint32_t fails = scheduling.failedSearches();
+    const bool kick = fails >= 2 && !(fails & 1) && GPSInitFinished && gnssModel != GNSS_MODEL_UNKNOWN;
+#endif
     scheduling.informSearching();
     setPowerState(GPS_ACTIVE);
+#ifdef THINKKIRA
+    if (kick) {
+        LOG_WARN("[Kira] GPS: %u Suchen ohne Fix, setze Empfänger zurück", (unsigned)fails);
+        kiraResetReceiver();
+    }
+#endif
 }
 
 // We've finished a GPS search cycle (lock or timeout). Enter a low power state, potentially.
@@ -1695,19 +1707,26 @@ void GPS::kiraWatchdog()
         LOG_WARN("[Kira] GPS: 20 s keine Daten, wecke neu (Versuch %u)", (unsigned)tries);
         setPowerState(GPS_HARDSLEEP, 0);
         delay(1000);
-#if defined(ELECROW_ThinkNode_M5) && defined(PIN_GPS_REINIT)
-        if (tries >= 2) { // Reset-Impuls: v1.0 (L76K) low = Reset, v2.0 (AG3352 über Transistor) high = Reset
-            pinMode(PIN_GPS_REINIT, OUTPUT);
-            digitalWrite(PIN_GPS_REINIT, m5HasAg3352 ? HIGH : LOW);
-            delay(20);
-            digitalWrite(PIN_GPS_REINIT, m5HasAg3352 ? LOW : HIGH);
-            if (!m5HasAg3352)
-                pinMode(PIN_GPS_REINIT, INPUT);
-        }
-#endif
         setPowerState(GPS_ACTIVE);
+        if (tries >= 2)
+            kiraResetReceiver();
         clearBuffer();
     }
+}
+
+// Reset-Impuls an den Empfänger (wie beim Neustart): v1.0 (L76K) low = Reset, v2.0 (AG3352 über Transistor) high = Reset.
+// Satellitendaten im Batteriespeicher bleiben erhalten, die gespeicherte Einstellung ($PAIR513) auch.
+void GPS::kiraResetReceiver()
+{
+#if defined(ELECROW_ThinkNode_M5) && defined(PIN_GPS_REINIT)
+    pinMode(PIN_GPS_REINIT, OUTPUT);
+    digitalWrite(PIN_GPS_REINIT, m5HasAg3352 ? HIGH : LOW);
+    delay(20);
+    digitalWrite(PIN_GPS_REINIT, m5HasAg3352 ? LOW : HIGH);
+    if (!m5HasAg3352)
+        pinMode(PIN_GPS_REINIT, INPUT);
+    clearBuffer();
+#endif
 }
 #endif
 
