@@ -2,6 +2,7 @@
 // und die Gerätevorschau. Teile von Sätzen sind erlaubt: i18n.js ersetzt an Wortgrenzen, der längste Ausdruck gewinnt.
 // SPDX-License-Identifier: GPL-3.0-only
 export default {
+  "Anleitung und Hinweise": "Instructions and notes",
   "WLAN-Ortung an/aus (ab 0.9.2)": "Wi-Fi location on/off (from 0.9.2)",
   "WLAN-Ortung: aus": "Wi-Fi location: off",
   "Wetter-Seite an/aus (ab 0.9.2)": "Weather page on/off (from 0.9.2)",

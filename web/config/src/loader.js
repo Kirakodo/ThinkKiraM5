@@ -579,9 +579,12 @@ export function mount(target = "#tk-loader") {
     el("option", { value: "en" }, "English"),
   );
   ui.lang.value = getLang();
+  // Im ThinkKira-Programm (App-Stil): Anleitung und lange Hinweise eingeklappt, die Sprache kommt vom Programm
+  const inApp = !!window.ThinkKiraHost;
+  const hilfe = (...k) => (inApp ? el("details", { class: "tk-hilfe mb-3" }, el("summary", {}, icon("info-circle"), " Anleitung und Hinweise"), ...k.filter(Boolean)) : k);
   const kids = [
     ui.bar0,
-    el(
+    inApp ? null : el(
       "div",
       { class: "mb-2" },
       el("label", { for: "tk-lang", class: "form-label mb-0", "data-no-tr": "" }, "Sprache / Language"),
@@ -592,14 +595,14 @@ export function mount(target = "#tk-loader") {
       ? el("div", { class: "alert alert-warning" }, icon("exclamation-triangle"), "Dieser Browser kann keine USB-Geräte ansprechen. Bitte Chrome oder Edge am PC nutzen.")
       : null,
     el("p", { class: "text-muted" }, "aktuelle Version ", ui.version, " · ", ui.gh),
-    el(
+    hilfe(el(
       "ol",
       {},
       el("li", {}, "Chrome oder Edge am PC verwenden."),
       el("li", {}, "ThinkNode M5 per USB-C anschließen, oben „USB“ klicken und den Port wählen."),
       el("li", {}, "Vor dem ersten Aufspielen am besten „Backup erstellen“."),
       el("li", {}, "Firmware wählen (normalerweise die neueste ThinkKira), dann oben „Installieren / Aktualisieren“ klicken."),
-    ),
+    ), inApp && kidsHinweis()),
     el("label", { class: "form-label", for: "tk-src" }, "Firmware"),
     ui.src,
     el("div", { class: "mt-2" }, ui.ownBox),
@@ -612,17 +615,18 @@ export function mount(target = "#tk-loader") {
       ui.eraseHint,
     ),
 
-    el(
-      "p",
-      { class: "form-text mb-0 mt-2" },
-      "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät).",
-    ),
+    inApp ? null : kidsHinweis(),
     ui.file,
     ui.progress,
     ui.status,
     ui.logBox,
     ui.info,
-  ];
+  ].flat();
+  function kidsHinweis() { return el(
+      "p",
+      { class: "form-text mb-0 mt-2" },
+      "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät).",
+    ); }
   root.replaceChildren(...kids.filter(Boolean));
   renderBar();
   setBusy(false);
