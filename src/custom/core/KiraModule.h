@@ -70,6 +70,9 @@ class KiraModule : public SinglePortModule
 };
 
 extern KiraModule *kiraModule;
+// Gerät suchen (Ortung im ThinkKira-Programm): Befehl find|sekunden, find|0 = aus (ab 0.9.6)
+uint16_t findSeq();     // zählt Anfragen; die Oberfläche piept und blinkt bei einer neuen
+uint32_t findSeconds(); // Dauer der letzten Anfrage, 0 = Suchen beenden
 void setupModule();
 void renameDefaultOwner(); // „Meshtastic abcd“ → „ThinkKira abcd“
 } // namespace ThinkKira

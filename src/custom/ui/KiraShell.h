@@ -147,6 +147,8 @@ class Shell : public NicheGraphics::InkHUD::Applet, private concurrency::OSThrea
     uint32_t sosStart = 0, sosLastSend = 0, sosHookSend = 0;
     uint32_t sosCount = 0;
     int alarmRing = -1; // klingelnder Wecker
+    uint32_t findUntil = 0, findBeep = 0; // Gerät suchen (Befehl find): piepen bis dann
+    uint16_t findSeen = 0;
     uint32_t alarmStart = 0, alarmBeep = 0;
     uint16_t sosInSeen = 0; // zuletzt angezeigtes fremdes SOS
     bool sosInWasActive = false;

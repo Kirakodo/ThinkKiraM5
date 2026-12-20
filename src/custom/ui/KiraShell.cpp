@@ -97,6 +97,12 @@ bool Shell::consumeSpecial()
         redraw();
         return true;
     }
+    if (findUntil) {
+        findUntil = 0;
+        infoOpen = false;
+        redraw();
+        return true;
+    }
     if (sos != SOS_OFF) {
         stopSos();
         return true;
@@ -361,7 +367,7 @@ int32_t Shell::runOnce()
         static uint32_t ledAt = 0;
         if (now - ledAt >= 1000) {
             ledAt = now;
-            ThinkKira::ledTick(sos == SOS_ACTIVE || (kiraMessages && kiraMessages->sos().active && millis() - kiraMessages->sos().atMs < 30 * 60 * 1000UL), kiraNav && kiraNav->tracking());
+            ThinkKira::ledTick(sos == SOS_ACTIVE || findUntil || (kiraMessages && kiraMessages->sos().active && millis() - kiraMessages->sos().atMs < 30 * 60 * 1000UL), kiraNav && kiraNav->tracking());
         }
     }
     // Energie-Menü offen: Akku-Zeilen alle 30 s auffrischen (nur neu zeichnen, wenn sich ein Text geändert hat)
@@ -433,6 +439,37 @@ int32_t Shell::runOnce()
         } else if (now - alarmBeep >= 3000) {
             alarmBeep = now;
             playLongBeep();
+        }
+    }
+
+    // Gerät suchen (Ortung im Programm): piepen auch bei stummen Tönen, LED blinkt wie bei SOS
+    if (ThinkKira::findSeq() != findSeen) {
+        findSeen = ThinkKira::findSeq();
+        uint32_t sek = ThinkKira::findSeconds();
+        if (sek) {
+            findUntil = now + sek * 1000;
+            findBeep = 0;
+            saverOn = false;
+            screenOff = false;
+            lightActivity();
+            showInfo("Gerät wird gesucht", {"", "Taste drücken = aus"});
+        } else if (findUntil) {
+            findUntil = 0;
+            infoOpen = false;
+            redraw();
+        }
+    }
+    if (findUntil) {
+        if ((int32_t)(now - findUntil) >= 0) {
+            findUntil = 0;
+            infoOpen = false;
+            redraw();
+        } else if (now - findBeep >= 1500) {
+            findBeep = now;
+            meshtastic_Config_DeviceConfig_BuzzerMode alt = config.device.buzzer_mode;
+            config.device.buzzer_mode = meshtastic_Config_DeviceConfig_BuzzerMode_ALL_ENABLED;
+            playLongBeep();
+            config.device.buzzer_mode = alt;
         }
     }
 

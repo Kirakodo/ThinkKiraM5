@@ -129,6 +129,7 @@ static const char *const KIRA_EN[][2] = {
     {"Zur eigenen Position", "To own position"},
     {"Lädt: GPS alle 30 s", "Charging: GPS every 30 s"},
     {"Taste drücken = aus", "Press button = off"},
+    {"Gerät wird gesucht", "Finding this device"},
     {"Dauert 2–4 Minuten", "Takes 2–4 minutes"},
     {"Ruhe: GPS alle 2 min", "Idle: GPS every 2 min"},
     {"Ruhe: GPS alle 5 min", "Idle: GPS every 5 min"},
