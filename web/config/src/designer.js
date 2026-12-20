@@ -6,6 +6,7 @@
 import { el } from "./form.js";
 import { tr } from "./i18n.js";
 import { ACTIONS, DEFAULT_KEYS, DEFAULT_MENU_TEXT, HOLD_ROLES, KEY_ROLES, KEY_SLOTS, MENU_MAX_TEXT, checkKeys, keysForDevice, normKeys, cloneMenus, menuToText, parseMenu } from "./menu-model.js";
+import { appTeile } from "./devicebar.js";
 
 export const PAGES = ["Start", "Nachrichten", "Navigation", "Karte", "Knoten", "Einstellungen", "Kompass", "Wetter"];
 // Reihenfolge auf 8 Seiten bringen: ältere Angaben bekommen fehlende Seiten hinten angehängt
@@ -1171,7 +1172,9 @@ export function designerView(v) {
     v.actions?.length ? el("div", { class: "card-footer d-flex flex-wrap gap-2" }, ...v.actions) : null,
   );
 
-  return el(
+  return window.ThinkKiraHost
+      ? appTeile([pagesBox, startBox, setBox, barBox, keysBox, menuBox, repliesBox, tipsBox, saverBox], previewBox)
+      : el(
     "div",
     { class: "row g-3" },
     el("div", { class: "col-lg-7" }, pagesBox, startBox, setBox, barBox, keysBox, menuBox, repliesBox, tipsBox, saverBox),
