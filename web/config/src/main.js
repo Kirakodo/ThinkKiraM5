@@ -1884,7 +1884,7 @@ function render() {
   if (!hasSerial && !hasBle)
     kids.push(el("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden."));
 
-  if (!connected) {
+  if (!connected && !window.ThinkKiraHost) {
     kids.push(
       el(
         "p",
@@ -1892,7 +1892,7 @@ function render() {
         "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web.",
       ),
     );
-  } else {
+  } else if (connected) {
     kids.push(infoRow());
     // Am Handy eine Auswahlliste statt 17 Knöpfen
     const go = (id) => {

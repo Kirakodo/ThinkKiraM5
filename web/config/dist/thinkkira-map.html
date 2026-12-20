@@ -13739,21 +13739,17 @@ function Cd() {
 	}));
 }
 function wd(e) {
-	let { connected: t, busy: n } = e, r = (e.kinds ?? [
+	let { connected: t, busy: n } = e;
+	if ((e.kinds ?? [
 		"serial",
 		"ble",
 		"wlan"
-	]).some((e) => e !== "serial") ? vd() : null;
-	if (r) {
+	]).some((e) => e !== "serial") && vd()) {
 		Cd(), xd(e);
-		let n = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : r.verbunden ? "verbinde …" : "nicht verbunden";
-		return S("div", { class: "card card-body mb-3 tk-devbar" }, S("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, S("span", { class: "fw-bold me-1" }, gd("fa-microchip"), "Gerät:"), t && r.name ? S("span", {}, r.name) : null, t ? null : S("button", {
-			type: "button",
-			class: "btn btn-sm btn-primary",
-			onclick: () => r.verbunden ? e.connect("host") : r.verbindenZeigen()
-		}, gd("fa-link"), "Verbinden"), S("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, n)), ...Td(e, t), t ? null : S("div", { class: "form-text" }, "Das Gerät verbindest du einmal im ThinkKira-Programm unter Start. Dieses Werkzeug nutzt die Verbindung dann automatisch."));
+		let n = t ? Td(e, t).filter(Boolean) : [];
+		return S("div", { class: "card card-body mb-3 tk-devbar tk-devbar-app" + (n.length ? "" : " d-none") }, ...n);
 	}
-	let i = S("input", {
+	let r = S("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		placeholder: "Adresse im WLAN",
@@ -13761,24 +13757,24 @@ function wd(e) {
 		"aria-label": "Adresse des Geräts im WLAN",
 		inputmode: "url"
 	});
-	i.addEventListener("input", () => e.onHost?.(i.value)), i.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
-	let a = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), o = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, s = e.kinds ?? [
+	r.addEventListener("input", () => e.onHost?.(r.value)), r.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
+	let i = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), a = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, o = e.kinds ?? [
 		"serial",
 		"ble",
 		"wlan"
 	];
 	return S("div", { class: "card card-body mb-3 tk-devbar" }, S("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, S("span", { class: "fw-bold me-1" }, gd("fa-microchip"), "Gerät:"), ...t || n ? [] : [
-		s.includes("serial") ? S("button", {
+		o.includes("serial") ? S("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
-			onclick: a("serial", "serial")
+			onclick: i("serial", "serial")
 		}, gd("fa-plug"), "USB") : null,
-		s.includes("ble") ? S("button", {
+		o.includes("ble") ? S("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
-			onclick: a("bluetooth", "ble")
+			onclick: i("bluetooth", "ble")
 		}, gd("fa-broadcast-tower"), "Bluetooth") : null,
-		s.includes("wlan") ? S("div", { class: "input-group input-group-sm w-auto" }, i, S("button", {
+		o.includes("wlan") ? S("div", { class: "input-group input-group-sm w-auto" }, r, S("button", {
 			type: "button",
 			class: "btn btn-primary",
 			onclick: () => e.connect("wlan")
@@ -13787,7 +13783,7 @@ function wd(e) {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
 		onclick: () => e.disconnect()
-	}, gd("fa-times"), "Trennen") : null, S("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, o)), ...Td(e, t), !t && e.hint ? S("div", { class: "form-text" }, e.hint) : null);
+	}, gd("fa-times"), "Trennen") : null, S("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, a)), ...Td(e, t), !t && e.hint ? S("div", { class: "form-text" }, e.hint) : null);
 }
 function Td(e, t) {
 	let n = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, r = e.panelOpen !== !1;

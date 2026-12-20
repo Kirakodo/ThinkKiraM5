@@ -14327,21 +14327,17 @@ function Qh() {
 	}));
 }
 function $h(e) {
-	let { connected: t, busy: n } = e, r = (e.kinds ?? [
+	let { connected: t, busy: n } = e;
+	if ((e.kinds ?? [
 		"serial",
 		"ble",
 		"wlan"
-	]).some((e) => e !== "serial") ? qh() : null;
-	if (r) {
+	]).some((e) => e !== "serial") && qh()) {
 		Qh(), Xh(e);
-		let n = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : r.verbunden ? "verbinde …" : "nicht verbunden";
-		return U("div", { class: "card card-body mb-3 tk-devbar" }, U("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, U("span", { class: "fw-bold me-1" }, Kh("fa-microchip"), "Gerät:"), t && r.name ? U("span", {}, r.name) : null, t ? null : U("button", {
-			type: "button",
-			class: "btn btn-sm btn-primary",
-			onclick: () => r.verbunden ? e.connect("host") : r.verbindenZeigen()
-		}, Kh("fa-link"), "Verbinden"), U("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, n)), ...eg(e, t), t ? null : U("div", { class: "form-text" }, "Das Gerät verbindest du einmal im ThinkKira-Programm unter Start. Dieses Werkzeug nutzt die Verbindung dann automatisch."));
+		let n = t ? eg(e, t).filter(Boolean) : [];
+		return U("div", { class: "card card-body mb-3 tk-devbar tk-devbar-app" + (n.length ? "" : " d-none") }, ...n);
 	}
-	let i = U("input", {
+	let r = U("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		placeholder: "Adresse im WLAN",
@@ -14349,24 +14345,24 @@ function $h(e) {
 		"aria-label": "Adresse des Geräts im WLAN",
 		inputmode: "url"
 	});
-	i.addEventListener("input", () => e.onHost?.(i.value)), i.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
-	let a = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), o = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, s = e.kinds ?? [
+	r.addEventListener("input", () => e.onHost?.(r.value)), r.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
+	let i = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), a = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, o = e.kinds ?? [
 		"serial",
 		"ble",
 		"wlan"
 	];
 	return U("div", { class: "card card-body mb-3 tk-devbar" }, U("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, U("span", { class: "fw-bold me-1" }, Kh("fa-microchip"), "Gerät:"), ...t || n ? [] : [
-		s.includes("serial") ? U("button", {
+		o.includes("serial") ? U("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
-			onclick: a("serial", "serial")
+			onclick: i("serial", "serial")
 		}, Kh("fa-plug"), "USB") : null,
-		s.includes("ble") ? U("button", {
+		o.includes("ble") ? U("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
-			onclick: a("bluetooth", "ble")
+			onclick: i("bluetooth", "ble")
 		}, Kh("fa-broadcast-tower"), "Bluetooth") : null,
-		s.includes("wlan") ? U("div", { class: "input-group input-group-sm w-auto" }, i, U("button", {
+		o.includes("wlan") ? U("div", { class: "input-group input-group-sm w-auto" }, r, U("button", {
 			type: "button",
 			class: "btn btn-primary",
 			onclick: () => e.connect("wlan")
@@ -14375,7 +14371,7 @@ function $h(e) {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
 		onclick: () => e.disconnect()
-	}, Kh("fa-times"), "Trennen") : null, U("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, o)), ...eg(e, t), !t && e.hint ? U("div", { class: "form-text" }, e.hint) : null);
+	}, Kh("fa-times"), "Trennen") : null, U("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, a)), ...eg(e, t), !t && e.hint ? U("div", { class: "form-text" }, e.hint) : null);
 }
 function eg(e, t) {
 	let n = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, r = e.panelOpen !== !1;
@@ -16345,8 +16341,8 @@ function $() {
 		disconnect: Ng,
 		onError: (e) => Q(e, !0)
 	})];
-	if (!e && K.wlanHelp && r.push(Y_()), !t && !n && r.push(U("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden.")), !e) r.push(U("p", { class: "text-muted" }, "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
-	else {
+	if (!e && K.wlanHelp && r.push(Y_()), !t && !n && r.push(U("div", { class: "alert alert-warning" }, "Dein Browser kann nicht auf USB oder Bluetooth zugreifen. Bitte Chrome oder Edge am Computer verwenden.")), !e && !window.ThinkKiraHost) r.push(U("p", { class: "text-muted" }, "Gerät per USB-Kabel, Bluetooth oder WLAN verbinden. Danach lassen sich alle Einstellungen ändern. Für WLAN muss das Gerät im selben Netz sein; seine Adresse steht auf dem Gerät unter Menü → WLAN & Web."));
+	else if (e) {
 		r.push(c_());
 		let e = (e) => {
 			K.page = e, $();
