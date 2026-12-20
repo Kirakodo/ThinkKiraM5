@@ -28,6 +28,7 @@ import {
 import { menuToText, parseMenu, menusForVersion } from "./menu-model.js";
 import { KiraLink, cleanHost } from "./live.js";
 import { deviceBar, barButton, showMsg } from "./devicebar.js";
+import { fuerAlleKnopf } from "./fueralle.js";
 
 const KEY = "thinkkira-design";
 let root,
@@ -143,6 +144,21 @@ function currentDevicePayload() {
   return { ui: uiCommand(c, old, legacyKeys(), legacyBar(), legacyStart(), legacyWx()), menu: menuToText(c.menus, menuPagesFor(old, legacyWx())), tips: tipsToText(c.tips), saver: saverCommand(c.saver, old), img: c.saver.image };
 }
 
+// Ganzer Entwurf als Befehle (für „Für alle übernehmen“: andere Geräte desselben Typs)
+function alleBefehle() {
+  const c = copy(d);
+  c.menus = menusForVersion(c.menus, live.version);
+  const err = checkDesign(c);
+  if (err) throw new Error(err);
+  const old = legacy();
+  const now = currentDevicePayload();
+  const cmds = [now.ui, ...menuCommands(c.menus, old, legacyWx())];
+  if (hasTips()) cmds.push(...tipsCommands(c.tips));
+  if (hasSaver()) cmds.push(now.saver);
+  if (hasSaver() && now.img) cmds.push(...saverImageCommands(now.img));
+  return cmds;
+}
+
 // Entwurf aufs Gerät: nur die Teile, die sich geändert haben
 function pushToDevice(all = false) {
   if (!link.connected) return;
@@ -221,6 +237,18 @@ function liveBar() {
         })
       : null,
     connected ? barButton("Aufs Gerät übertragen", "fa-upload", "primary", () => pushToDevice(true)) : null,
+    connected
+      ? fuerAlleKnopf({
+          was: "Design (Seiten, Menü, Leiste, Start-Tipps, Bildschirmschoner)",
+          gleicherTyp: true,
+          klasse: "me-2 mt-2",
+          hier: async () => {
+            alleBefehle(); // prüft den Entwurf, wirft bei Fehler
+            pushToDevice(true);
+          },
+          senden: (dev, kira) => alleBefehle().forEach(kira),
+        })
+      : null,
     connected
       ? barButton("Gerät auf Standard", "fa-undo", "outline-secondary", () => {
           if (!confirm("Gerät und Entwurf auf das Standard-Design zurücksetzen?")) return;

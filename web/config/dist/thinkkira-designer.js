@@ -1749,7 +1749,7 @@ var h = (e, t = {}, ...n) => {
 	for (let [e, n] of Object.entries(t)) e === "class" ? r.className = n : e.startsWith("on") ? r.addEventListener(e.slice(2), n) : n != null && r.setAttribute(e, n);
 	for (let e of n) e != null && r.append(e);
 	return r;
-}, pe = (e) => Object.assign(Error(e), { de: !0 }), g = {
+}, pe = (e) => Object.assign(Error(e), { de: !0 }), me = {
 	"pos.send": ["Position senden", "Position senden"],
 	"light.toggle": ["Licht: immer an ↔ bei Taste", "Licht: bei Taste"],
 	"light.cycle": ["Licht: aus / bei Taste / immer", "Licht: bei Taste"],
@@ -1814,7 +1814,7 @@ var h = (e, t = {}, ...n) => {
 	"sys.off": ["Ausschalten", "sys.off"],
 	home: ["Zur Startseite", "Zur Startseite"],
 	sos: ["SOS auslösen", "SOS auslösen"]
-}, me = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP7\nIweather.refresh|Neu laden\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIweather.toggle|\nIwifiloc.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n", he = {
+}, he = "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP7\nIweather.refresh|Neu laden\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIweather.toggle|\nIwifiloc.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n", ge = {
 	"nav.route": "0.7.7",
 	"map.follow": "0.7.8",
 	"nav.pause": "0.7.9",
@@ -1833,14 +1833,14 @@ var h = (e, t = {}, ...n) => {
 	"weather.refresh": "0.9.1",
 	"weather.toggle": "0.9.2",
 	"wifiloc.toggle": "0.9.2"
-}, ge = (e, t) => {
+}, _e = (e, t) => {
 	let n = String(e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
 };
-function _e(e, t) {
+function ve(e, t) {
 	if (!t) return e;
-	let n = (e) => !he[e] || ge(t, he[e]), r = (e) => {
+	let n = (e) => !ge[e] || _e(t, ge[e]), r = (e) => {
 		let t = [];
 		for (let i of e) {
 			if (i.sub) {
@@ -1861,7 +1861,7 @@ function _e(e, t) {
 	};
 	return e.map(r);
 }
-function ve(e) {
+function ye(e) {
 	let t = [
 		[],
 		[],
@@ -1886,30 +1886,30 @@ function ve(e) {
 				label: e < 0 ? "" : s.slice(e + 1)
 			};
 			if (i.action === "sensor.toggle") return;
-			g[i.action] || c("unbekannte Aktion " + i.action), (r ? r.sub : t[n]).push(i);
+			me[i.action] || c("unbekannte Aktion " + i.action), (r ? r.sub : t[n]).push(i);
 		} else o === "S" ? (r && c("höchstens 2 Menü-Ebenen"), r = {
 			label: s || "Untermenü",
 			sub: []
 		}, t[n].push(r)) : o === "E" ? r = null : c("unbekannter Zeilentyp");
 	}), !t[5].length) throw Error("Das Menü der Einstellungen darf nicht leer sein.");
-	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP7\nIweather.refresh|Neu laden\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIweather.toggle|\nIwifiloc.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = ve(me)[6]), !t[7].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP7\nIweather.refresh|Neu laden\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIweather.toggle|\nIwifiloc.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[7] = ve(me)[7]), t;
+	return !t[6].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP7\nIweather.refresh|Neu laden\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIweather.toggle|\nIwifiloc.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[6] = ye(he)[6]), !t[7].length && e !== "P0\nIpos.send|Position senden\nIlight.toggle|\nIsound.toggle|\nIscreen.off|Bildschirm aus\nP1\nImsg.reply|Antworten\nImsg.new|Neue Nachricht (alle)\nImsg.chats|Alle Chats\nImsg.clear|Löschen\nP2\nSNavigation zu …\nInav.towp|\nInav.tonode|\nInav.route|\nE\nInav.pause|\nInav.stop|\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP3\nImap.move|Karte verschieben\nImap.zoomin|Hineinzoomen\nImap.zoomout|Herauszoomen\nImap.center|Zur eigenen Position\nImap.rotate|\nImap.follow|\nImap.wphere|Wegpunkt in Kartenmitte\nImap.gohere|Hierhin navigieren\nImap.offline|Karten-Info\nP4\nInodes.list|Knoten wählen …\nIping|Reichweitentest (Ping)\nP6\nInav.wpsave|Wegpunkt hier speichern\nIwp.manage|Wegpunkte verwalten\nSTrack\nInav.track|\nItrack.manage|Tracks verwalten\nE\nP7\nIweather.refresh|Neu laden\nP5\nIsys.update|\nIpages|Seiten ein/aus\nIlight.onoff|\nIlive.toggle|\nSFunk\nIradio.mode|\nIradio.stats|Statistik\nIping|Reichweitentest (Ping)\nE\nSAnzeige & Töne\nIlight.cycle|\nIlight.timeout|\nIleds.toggle|\nIsound.toggle|\nIdisplay.saver|\nIdisplay.saverstyle|\nIdisplay.saverlogo|\nIdisplay.refresh|\nIdisplay.clean|Bildschirm auffrischen\nE\nSVerbindungen\nIbt.toggle|\nIwifi.toggle|\nIwifi|WLAN & Web\nE\nSSystem\nIpower.profile|Energiesparen\nIalarm.list|Wecker\nIweather.toggle|\nIwifiloc.toggle|\nIsys.info|Info\nIsys.time|Uhrzeit & Zeitzone\nIsys.lang|\nIsys.reboot|Neustart\nIsys.off|Ausschalten\nE\n" && (t[7] = ye(he)[7]), t;
 }
-var ye = (e) => String(e ?? "").replace(/[\n\r|]/g, "").trim();
-function be(e, t = 8) {
+var be = (e) => String(e ?? "").replace(/[\n\r|]/g, "").trim();
+function xe(e, t = 8) {
 	let n = "";
 	return e.slice(0, t).forEach((e, t) => {
 		n += "P" + t + "\n";
 		for (let t of e) if (t.sub) {
-			n += "S" + (ye(t.label) || "Untermenü") + "\n";
-			for (let e of t.sub) n += "I" + e.action + "|" + (ye(e.label) || (g[e.action][1] === e.action ? g[e.action][0] : "")) + "\n";
+			n += "S" + (be(t.label) || "Untermenü") + "\n";
+			for (let e of t.sub) n += "I" + e.action + "|" + (be(e.label) || (me[e.action][1] === e.action ? me[e.action][0] : "")) + "\n";
 			n += "E\n";
-		} else n += "I" + t.action + "|" + (ye(t.label) || (g[t.action][1] === t.action ? g[t.action][0] : "")) + "\n";
+		} else n += "I" + t.action + "|" + (be(t.label) || (me[t.action][1] === t.action ? me[t.action][0] : "")) + "\n";
 	}), n;
 }
-var xe = (e) => e.map((e) => e.map((e) => e.sub ? {
+var Se = (e) => e.map((e) => e.map((e) => e.sub ? {
 	label: e.label,
 	sub: e.sub.map((e) => ({ ...e }))
-} : { ...e })), Se = "nmphosxx", Ce = [
+} : { ...e })), Ce = "nmphosxx", we = [
 	"Haupttaste kurz",
 	"Haupttaste lang (0,5 s)",
 	"Zweittaste kurz",
@@ -1918,7 +1918,7 @@ var xe = (e) => e.map((e) => e.map((e) => e.sub ? {
 	"Zweittaste 3 s halten",
 	"Haupttaste doppelt",
 	"Zweittaste doppelt"
-], we = {
+], Te = {
 	n: "Weiter / nächster Eintrag",
 	p: "Zurück / eine Ebene zurück",
 	m: "Menü öffnen / auswählen",
@@ -1931,45 +1931,45 @@ var xe = (e) => e.map((e) => e.map((e) => e.sub ? {
 	w: "Wegpunkt hier speichern",
 	x: "nichts"
 };
-function _(e, t) {
+function g(e, t) {
 	return t ? [...e.slice(0, 6)].map((e, t) => t < 4 && !"nmphlx".includes(e) ? "x" : e).join("") : e;
 }
-var Te = (e) => typeof e == "string" && e.length === 6 ? e + "xx" : e, Ee = {
+var Ee = (e) => typeof e == "string" && e.length === 6 ? e + "xx" : e, De = {
 	o: "Ausschalten",
 	s: "SOS (5 s Countdown)",
 	x: "nichts"
 };
-function De(e) {
-	return typeof e != "string" || e.length !== 6 && e.length !== 8 || [...e].some((e, t) => !(t === 4 || t === 5 ? Ee[e] : we[e])) ? "Tastenbelegung ungültig." : e.slice(0, 4).includes("m") ? e.slice(0, 4).includes("n") ? null : "„Weiter / nächster Eintrag“ muss auf einer Taste liegen." : "„Menü öffnen / auswählen“ muss auf einer Taste liegen.";
+function Oe(e) {
+	return typeof e != "string" || e.length !== 6 && e.length !== 8 || [...e].some((e, t) => !(t === 4 || t === 5 ? De[e] : Te[e])) ? "Tastenbelegung ungültig." : e.slice(0, 4).includes("m") ? e.slice(0, 4).includes("n") ? null : "„Weiter / nächster Eintrag“ muss auf einer Taste liegen." : "„Menü öffnen / auswählen“ muss auf einer Taste liegen.";
 }
 // src/devicebar.js
-var v = (e) => h("i", { class: "fas " + e + " me-1" }), Oe = (e, t, n, r, i = !1, a = "") => h("button", {
+var _ = (e) => h("i", { class: "fas " + e + " me-1" }), ke = (e, t, n, r, i = !1, a = "") => h("button", {
 	type: "button",
 	class: "btn btn-sm btn-" + n + " me-2 mt-2",
 	onclick: r,
 	disabled: i ? "" : null,
 	title: a || null
-}, v(t), e), y = () => typeof window < "u" && window.ThinkKiraHost?.version >= 1 ? window.ThinkKiraHost : null, ke = null, Ae = 0;
-function je(e) {
-	let t = y();
-	ke = e, !t || !t.verbunden || e.connected || e.busy || Date.now() - Ae < 8e3 || (Ae = Date.now(), queueMicrotask(() => e.connect("host")));
+}, _(t), e), v = () => typeof window < "u" && window.ThinkKiraHost?.version >= 1 ? window.ThinkKiraHost : null, Ae = null, je = 0;
+function Me(e) {
+	let t = v();
+	Ae = e, !t || !t.verbunden || e.connected || e.busy || Date.now() - je < 8e3 || (je = Date.now(), queueMicrotask(() => e.connect("host")));
 }
-var Me = !1;
-function Ne() {
-	let e = y();
-	e && !Me && (Me = !0, e.beiAenderung((e) => {
-		e.verbunden && ke && !ke.connected && !ke.busy ? (Ae = 0, je(ke)) : !e.verbunden && ke?.connected && ke.disconnect?.();
+var Ne = !1;
+function Pe() {
+	let e = v();
+	e && !Ne && (Ne = !0, e.beiAenderung((e) => {
+		e.verbunden && Ae && !Ae.connected && !Ae.busy ? (je = 0, Me(Ae)) : !e.verbunden && Ae?.connected && Ae.disconnect?.();
 	}));
 }
-function Pe(e) {
+function Fe(e) {
 	let { connected: t, busy: n } = e;
 	if ((e.kinds ?? [
 		"serial",
 		"ble",
 		"wlan"
-	]).some((e) => e !== "serial") && y()) {
-		Ne(), je(e);
-		let n = t ? Fe(e, t).filter(Boolean) : [];
+	]).some((e) => e !== "serial") && v()) {
+		Pe(), Me(e);
+		let n = t ? Ie(e, t).filter(Boolean) : [];
 		return h("div", { class: "card card-body mb-3 tk-devbar tk-devbar-app" + (n.length ? "" : " d-none") }, ...n);
 	}
 	let r = h("input", {
@@ -1986,29 +1986,29 @@ function Pe(e) {
 		"ble",
 		"wlan"
 	];
-	return h("div", { class: "card card-body mb-3 tk-devbar" }, h("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, h("span", { class: "fw-bold me-1" }, v("fa-microchip"), "Gerät:"), ...t || n ? [] : [
+	return h("div", { class: "card card-body mb-3 tk-devbar" }, h("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, h("span", { class: "fw-bold me-1" }, _("fa-microchip"), "Gerät:"), ...t || n ? [] : [
 		o.includes("serial") ? h("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
 			onclick: i("serial", "serial")
-		}, v("fa-plug"), "USB") : null,
+		}, _("fa-plug"), "USB") : null,
 		o.includes("ble") ? h("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
 			onclick: i("bluetooth", "ble")
-		}, v("fa-broadcast-tower"), "Bluetooth") : null,
+		}, _("fa-broadcast-tower"), "Bluetooth") : null,
 		o.includes("wlan") ? h("div", { class: "input-group input-group-sm w-auto" }, r, h("button", {
 			type: "button",
 			class: "btn btn-primary",
 			onclick: () => e.connect("wlan")
-		}, v("fa-wifi"), "WLAN")) : null
+		}, _("fa-wifi"), "WLAN")) : null
 	], t || n ? h("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
 		onclick: () => e.disconnect()
-	}, v("fa-times"), "Trennen") : null, h("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, a)), ...Fe(e, t), !t && e.hint ? h("div", { class: "form-text" }, e.hint) : null);
+	}, _("fa-times"), "Trennen") : null, h("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, a)), ...Ie(e, t), !t && e.hint ? h("div", { class: "form-text" }, e.hint) : null);
 }
-function Fe(e, t) {
+function Ie(e, t) {
 	let n = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, r = e.panelOpen !== !1;
 	return [n ? h("div", { class: "border-top mt-2 pt-1" }, h("button", {
 		type: "button",
@@ -2016,32 +2016,32 @@ function Fe(e, t) {
 		style: "color:inherit",
 		"aria-expanded": r ? "true" : "false",
 		onclick: () => e.onPanel?.(!r)
-	}, v("fa-exchange-alt"), e.panelTitle ?? "Mit dem Gerät", h("i", { class: "fas " + (r ? "fa-chevron-up" : "fa-chevron-down") + " small text-muted ms-1" })), r ? h("div", { class: "d-flex flex-wrap align-items-center" }, ...n) : null) : null];
+	}, _("fa-exchange-alt"), e.panelTitle ?? "Mit dem Gerät", h("i", { class: "fas " + (r ? "fa-chevron-up" : "fa-chevron-down") + " small text-muted ms-1" })), r ? h("div", { class: "d-flex flex-wrap align-items-center" }, ...n) : null) : null];
 }
-var b, Ie;
-function Le(e, t = !1) {
-	b && b.isConnected || (b = h("div", {
+var y, Le;
+function Re(e, t = !1) {
+	y && y.isConnected || (y = h("div", {
 		class: "position-fixed bottom-0 end-0 p-3 tk-toast",
 		style: "z-index:2000;max-width:min(32rem,100vw)",
 		role: "status",
 		"aria-live": "polite"
-	}), document.body.append(b));
+	}), document.body.append(y));
 	let n = h("button", {
 		type: "button",
 		class: "btn-close ms-2",
 		"aria-label": "Schließen",
-		onclick: () => b.replaceChildren()
+		onclick: () => y.replaceChildren()
 	});
-	b.replaceChildren(h("div", { class: "alert shadow py-2 mb-0 d-flex align-items-start " + (t ? "alert-danger" : "alert-success") }, h("div", { class: "flex-grow-1" }, e), n)), clearTimeout(Ie), Ie = setTimeout(() => b.replaceChildren(), t ? 15e3 : 6e3);
+	y.replaceChildren(h("div", { class: "alert shadow py-2 mb-0 d-flex align-items-start " + (t ? "alert-danger" : "alert-success") }, h("div", { class: "flex-grow-1" }, e), n)), clearTimeout(Le), Le = setTimeout(() => y.replaceChildren(), t ? 15e3 : 6e3);
 }
-var Re = 0;
-function ze(e, t) {
-	e = e.filter(Boolean), Re >= e.length && (Re = 0);
+var ze = 0;
+function Be(e, t) {
+	e = e.filter(Boolean), ze >= e.length && (ze = 0);
 	let n = h("div", {
 		class: "tk-a-chips",
 		role: "tablist"
 	}), r = (t) => {
-		Re = t, e.forEach((e, n) => e.hidden = n !== t), n.querySelectorAll(".tk-a-chip").forEach((e, n) => {
+		ze = t, e.forEach((e, n) => e.hidden = n !== t), n.querySelectorAll(".tk-a-chip").forEach((e, n) => {
 			e.classList.toggle("aktiv", n === t), e.setAttribute("aria-selected", String(n === t));
 		});
 	};
@@ -2053,10 +2053,10 @@ function ze(e, t) {
 			class: "tk-a-chip",
 			onclick: () => r(t)
 		}, i));
-	}), r(Re), h("div", { class: "tk-a-designer" }, h("div", { class: "tk-a-vorschau" }, t), h("div", { class: "tk-a-teile" }, n, ...e));
+	}), r(ze), h("div", { class: "tk-a-designer" }, h("div", { class: "tk-a-vorschau" }, t), h("div", { class: "tk-a-teile" }, n, ...e));
 }
 // src/designer.js
-var Be = [
+var Ve = [
 	"Start",
 	"Nachrichten",
 	"Navigation",
@@ -2066,13 +2066,13 @@ var Be = [
 	"Kompass",
 	"Wetter"
 ];
-function Ve(e) {
+function He(e) {
 	if (e = String(e ?? ""), e.length === 6 && [...e].sort().join("") === "012345") e += "67";
 	else if (e.length === 7 && [...e].sort().join("") === "0123456") e += "7";
 	else if (e.length !== 8 || [...e].sort().join("") !== "01234567") return null;
 	return e.replace("5", "") + "5";
 }
-var He = [5], Ue = {
+var Ue = [5], We = {
 	c: "Uhr (groß)",
 	b: "Akku",
 	r: "Akku-Laufzeit (ungefähr, ab 0.8.25)",
@@ -2090,7 +2090,7 @@ var He = [5], Ue = {
 	w: "Verbindung WLAN/Bluetooth (ab 0.8.25)",
 	a: "Energieprofil (ab 0.8.25)",
 	u: "Update verfügbar (nur wenn es eins gibt, ab 0.8.25)"
-}, We = "cbtgsknmpe", Ge = {
+}, Ge = "cbtgsknmpe", Ke = {
 	f: "Funkmodus",
 	l: "Licht",
 	t: "Töne",
@@ -2103,7 +2103,7 @@ var He = [5], Ue = {
 	n: "Gerätename",
 	u: "Update",
 	h: "Hinweis „Lang drücken öffnet das Menü“"
-}, Ke = "fltbwh", qe = {
+}, qe = "fltbwh", Je = {
 	t: "→ WP03 1,2 km",
 	b: "Akku 87%",
 	r: "Reicht noch ~31 h",
@@ -2119,7 +2119,7 @@ var He = [5], Ue = {
 	w: "WLAN: Zuhause",
 	a: "Energie: Tour",
 	u: "Update 0.8.26 verfügbar"
-}, Je = {
+}, Ye = {
 	f: "Funk: Meshtastic",
 	l: "Licht: immer",
 	t: "Töne: aus",
@@ -2131,7 +2131,7 @@ var He = [5], Ue = {
 	v: "ThinkKira 0.8.25",
 	n: "ThinkKira 1a2b",
 	u: "Kein Update"
-}, Ye = {
+}, Xe = {
 	n: "Seitenname",
 	f: "Schriftzug „ThinkKira“",
 	c: "Uhrzeit (sobald gestellt)",
@@ -2144,18 +2144,18 @@ var He = [5], Ue = {
 	k: "Knoten online",
 	r: "Funkmodus (M = Meshtastic, K = Kira-Funk)",
 	v: "Live-Standort (Punkt im Ring, nur wenn an, ab 0.8.7)"
-}, Xe = "n|mgwlvcB", Ze = (e) => !e || e === "n" || e === "n|mgwlcB" ? Xe : e, Qe = 15, $e = (e) => {
+}, Ze = "n|mgwlvcB", Qe = (e) => !e || e === "n" || e === "n|mgwlcB" ? Ze : e, $e = 15, et = (e) => {
 	let [t, n = ""] = (e ?? "n|mgwlvcB").split("|");
 	return [t, n];
 };
-function et(e) {
-	return typeof e != "string" || e.length > Qe || e.split("|").length > 2 || [...e.replace("|", "")].some((e) => !Ye[e]) ? "Die Statuszeile ist ungültig." : null;
+function tt(e) {
+	return typeof e != "string" || e.length > $e || e.split("|").length > 2 || [...e.replace("|", "")].some((e) => !Xe[e]) ? "Die Statuszeile ist ungültig." : null;
 }
-var tt = 169, x = {
+var nt = 169, b = {
 	order: "01263475",
 	pages: 237,
 	start: "cbrgl",
-	setp: Ke,
+	setp: qe,
 	replies: [
 		"OK",
 		"Ja",
@@ -2166,9 +2166,9 @@ var tt = 169, x = {
 		"Wo bist du?",
 		"Brauche Hilfe"
 	],
-	keys: Se,
-	bar: Xe,
-	menus: ve(me),
+	keys: Ce,
+	bar: Ze,
+	menus: ye(he),
 	tips: [],
 	saver: {
 		timeout: 0,
@@ -2178,13 +2178,13 @@ var tt = 169, x = {
 		image: "",
 		logo: 1
 	}
-}, nt = [
+}, rt = [
 	"aus",
 	"nach 1 min",
 	"nach 5 min",
 	"nach 15 min",
 	"nach 30 min"
-], rt = [
+], it = [
 	"Uhr (groß, mit Datum)",
 	"Logo",
 	"Logo + Uhr",
@@ -2194,28 +2194,28 @@ var tt = 169, x = {
 	"Eigenes Bild + Uhr",
 	"Infos (Uhr, Akku, Nachrichten, GPS, Wecker)",
 	"Eigener Text"
-], it = (e) => e.style === 1 ? 1 + ((e.logo ?? 1) & 3) : e.style === 0 ? 0 : Math.min(8, e.style + 3), at = (e, t) => {
+], at = (e) => e.style === 1 ? 1 + ((e.logo ?? 1) & 3) : e.style === 0 ? 0 : Math.min(8, e.style + 3), ot = (e, t) => {
 	t >= 1 && t <= 4 ? (e.style = 1, e.logo = (e.logo ?? 1) & 16 | t - 1) : e.style = t === 0 ? 0 : t - 3;
-}, ot = [
+}, st = [
 	"aus (nie blinken)",
 	"selten (alle 30 Bildwechsel)",
 	"normal (alle 10)",
 	"oft (alle 5)"
-], st = 5e3, ct = (e) => ({
+], ct = 5e3, lt = (e) => ({
 	timeout: Math.min(4, Math.max(0, +e?.timeout || 0)),
 	style: Math.min(5, Math.max(0, +e?.style || 0)),
 	refresh: Math.min(3, Math.max(0, e?.refresh === void 0 ? 0 : +e.refresh || 0)),
 	text: String(e?.text ?? "").replace(/[|\n\r]/g, " ").slice(0, 63),
 	image: typeof e?.image == "string" ? e.image : "",
 	logo: (+e?.logo || +(e?.logo === void 0)) & 19
-}), lt = (e, t = !1) => `ss|${e.timeout}|${e.style}|${e.refresh}|${e.text}` + (t ? "" : `|${e.logo ?? 1}`);
-function ut(e) {
+}), ut = (e, t = !1) => `ss|${e.timeout}|${e.style}|${e.refresh}|${e.text}` + (t ? "" : `|${e.logo ?? 1}`);
+function dt(e) {
 	if (!e) return ["six"];
 	let t = Uint8Array.from(atob(e), (e) => e.charCodeAt(0)), n = ["sib"];
 	for (let e = 0; e < t.length; e += 120) n.push(`sid|${e}|${btoa(String.fromCharCode(...t.subarray(e, e + 120)))}`);
 	return n.push("sie"), n;
 }
-function dt(e, { invert: t = !1, contrast: n = 0, fit: r = "cover" } = {}) {
+function ft(e, { invert: t = !1, contrast: n = 0, fit: r = "cover" } = {}) {
 	let i = document.createElement("canvas");
 	i.width = i.height = 200;
 	let a = i.getContext("2d");
@@ -2227,28 +2227,28 @@ function dt(e, { invert: t = !1, contrast: n = 0, fit: r = "cover" } = {}) {
 		let n = .299 * l[e * 4] + .587 * l[e * 4 + 1] + .114 * l[e * 4 + 2];
 		n = d * (n - 128) + 128, u[e] = t ? 255 - n : n;
 	}
-	let f = new Uint8Array(st);
+	let f = new Uint8Array(ct);
 	for (let e = 0; e < 200; e++) for (let t = 0; t < 200; t++) {
 		let n = e * 200 + t, r = u[n], i = r < 128, a = r - (i ? 0 : 255);
 		i && (f[e * 25 + (t >> 3)] |= 128 >> (t & 7)), t + 1 < 200 && (u[n + 1] += a * 7 / 16), e + 1 < 200 && (t > 0 && (u[n + 200 - 1] += a * 3 / 16), u[n + 200] += a * 5 / 16, t + 1 < 200 && (u[n + 200 + 1] += a / 16));
 	}
 	return btoa(String.fromCharCode(...f));
 }
-function ft(e, t) {
+function pt(e, t) {
 	let n = e.getContext("2d");
 	if (n.fillStyle = "#fff", n.fillRect(0, 0, e.width, e.height), !t) return;
 	let r = Uint8Array.from(atob(t), (e) => e.charCodeAt(0)), i = e.width / 200;
 	n.fillStyle = "#000";
 	for (let e = 0; e < 200; e++) for (let t = 0; t < 200; t++) r[e * 25 + (t >> 3)] & 128 >> (t & 7) && n.fillRect(t * i, e * i, i, i);
 }
-var pt = 2e3, mt = (e) => ({
+var mt = 2e3, ht = (e) => ({
 	title: String(e?.title ?? "").replace(/[\r\n]/g, " ").trim(),
 	text: String(e?.text ?? "").replace(/\r/g, "").trim()
 });
-function ht(e) {
+function gt(e) {
 	return e.map((e) => "T" + e.title + "\n" + (e.text ? e.text.split("\n").map((e) => "L" + e + "\n").join("") : "")).join("");
 }
-function gt(e) {
+function _t(e) {
 	let t = [];
 	for (let n of e.split("\n")) n[0] === "T" ? t.push({
 		title: n.slice(1),
@@ -2256,7 +2256,7 @@ function gt(e) {
 	}) : n[0] === "L" && t.length && (t.at(-1).text += (t.at(-1).text ? "\n" : "") + n.slice(1));
 	return t;
 }
-function _t(e) {
+function vt(e) {
 	if (!Array.isArray(e)) return "Die Tipps sind ungültig.";
 	if (e.length > 8) return "Höchstens 8 Tipps.";
 	for (let [t, n] of e.entries()) {
@@ -2264,62 +2264,62 @@ function _t(e) {
 		if (n.title.length > 40) return `Die Überschrift von Tipp ${t + 1} ist zu lang (höchstens 40 Zeichen).`;
 		if (n.text.length > 300) return `Der Text von Tipp ${t + 1} ist zu lang (höchstens 300 Zeichen).`;
 	}
-	return new TextEncoder().encode(ht(e)).length > pt ? "Die Tipps sind zusammen zu lang. Bitte kürzen." : null;
+	return new TextEncoder().encode(gt(e)).length > mt ? "Die Tipps sind zusammen zu lang. Bitte kürzen." : null;
 }
-function vt(e) {
-	let t = ht(e.map(mt)), n = ["tb"];
+function yt(e) {
+	let t = gt(e.map(ht)), n = ["tb"];
 	for (let e = 0; e < t.length; e += 70) n.push("tl|" + t.slice(e, e + 70));
 	return n.push("te"), n;
 }
-function yt(e) {
+function bt(e) {
 	let [t, n, r, i, a] = e, o = e.length > 5 ? e.slice(5).join("|") : void 0, s = String(t ?? "").length;
 	return {
-		order: Ve(t) ?? x.order,
+		order: He(t) ?? b.order,
 		pages: n & 255 | (s === 6 ? 64 : 0) | (s < 8 ? 128 : 0),
 		start: String(r ?? "").split("/")[0],
-		setp: String(r ?? "").includes("/") ? String(r).split("/")[1] : Ke,
+		setp: String(r ?? "").includes("/") ? String(r).split("/")[1] : qe,
 		replies: (i ?? "").split(";").filter(Boolean),
-		keys: Te(a || "nmphosxx"),
-		bar: Ze(o)
+		keys: Ee(a || "nmphosxx"),
+		bar: Qe(o)
 	};
 }
-function bt(e, t = !1, n = t, r = n, i = r, a = i) {
+function xt(e, t = !1, n = t, r = n, i = r, a = i) {
 	let o = t ? e.order.replace("6", "") : e.order;
 	a && (o = o.replace("7", ""));
-	let s = i ? [...e.start].filter((e) => We.includes(e)).join("") : e.start + "/" + (e.setp ?? "fltbwh"), c = (t ? e.pages & 63 : a ? e.pages & 127 : e.pages & 255) | 32;
+	let s = i ? [...e.start].filter((e) => Ge.includes(e)).join("") : e.start + "/" + (e.setp ?? "fltbwh"), c = (t ? e.pages & 63 : a ? e.pages & 127 : e.pages & 255) | 32;
 	return [
 		"ui",
 		o,
 		String(c),
 		s,
 		e.replies.join(";"),
-		_(e.keys, n),
+		g(e.keys, n),
 		r ? (e.bar ?? "n|mgwlvcB").replace("v", "") : e.bar ?? "n|mgwlvcB"
 	].join("|");
 }
-var xt = (e, t) => e ? 6 : t ? 7 : 8;
-function St(e, t = !1, n = t) {
-	let r = be(e, xt(t, n)), i = ["mb"];
+var St = (e, t) => e ? 6 : t ? 7 : 8;
+function Ct(e, t = !1, n = t) {
+	let r = xe(e, St(t, n)), i = ["mb"];
 	for (let e = 0; e < r.length; e += 200) i.push("ml|" + r.slice(e, e + 200));
 	return i.push("me"), i;
 }
-var S = (e) => ({
+var x = (e) => ({
 	order: e.order,
 	pages: e.pages,
-	start: e.start === "cbgspt" ? x.start : e.start.replace(/e/g, ""),
+	start: e.start === "cbgspt" ? b.start : e.start.replace(/e/g, ""),
 	setp: e.setp ?? "fltbwh",
 	replies: [...e.replies],
-	keys: Te(e.keys ?? "nmphosxx"),
+	keys: Ee(e.keys ?? "nmphosxx"),
 	bar: e.bar ?? "n|mgwlvcB",
-	menus: xe(e.menus ?? x.menus),
+	menus: Se(e.menus ?? b.menus),
 	tips: (e.tips ?? []).map((e) => ({
 		title: e.title,
 		text: e.text
 	})),
-	saver: ct(e.saver ?? x.saver)
+	saver: lt(e.saver ?? b.saver)
 });
-function Ct(e) {
-	let t = S(e);
+function wt(e) {
+	let t = x(e);
 	return {
 		format: "thinkkira-design",
 		version: 6,
@@ -2330,19 +2330,19 @@ function Ct(e) {
 		replies: t.replies,
 		keys: t.keys,
 		bar: t.bar,
-		menu: be(t.menus).split("\n").filter(Boolean),
-		tips: t.tips.map(mt),
+		menu: xe(t.menus).split("\n").filter(Boolean),
+		tips: t.tips.map(ht),
 		saver: t.saver
 	};
 }
-function wt(e, t = "thinkkira-design.json") {
-	let n = JSON.stringify(Ct(e), null, 2), r = h("a", {
+function Tt(e, t = "thinkkira-design.json") {
+	let n = JSON.stringify(wt(e), null, 2), r = h("a", {
 		href: URL.createObjectURL(new Blob([n], { type: "application/json" })),
 		download: t
 	});
 	r.click(), setTimeout(() => URL.revokeObjectURL(r.href), 1e3);
 }
-function Tt(e) {
+function Et(e) {
 	let t;
 	try {
 		t = JSON.parse(e);
@@ -2350,24 +2350,24 @@ function Tt(e) {
 		throw Error("Die Datei ist keine gültige Design-Datei (kein JSON).");
 	}
 	if (t?.format !== "thinkkira-design") throw Error("Das ist keine ThinkKira-Design-Datei.");
-	let n = Ve(t.order);
+	let n = He(t.order);
 	if (!n) throw Error("Die Seiten-Reihenfolge in der Datei ist ungültig.");
 	let r = String(t.order).length, i = String(t.start ?? "").replace(/e/g, "");
-	if (i.length > 20 || [...i].some((e) => !Ue[e])) throw Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
-	let a = t.setp === void 0 ? Ke : String(t.setp);
-	if (a.length > 12 || [...a].some((e) => !Ge[e])) throw Error("Die Bausteine der Einstellungsseite in der Datei sind ungültig.");
+	if (i.length > 20 || [...i].some((e) => !We[e])) throw Error("Die Startseiten-Bausteine in der Datei sind ungültig.");
+	let a = t.setp === void 0 ? qe : String(t.setp);
+	if (a.length > 12 || [...a].some((e) => !Ke[e])) throw Error("Die Bausteine der Einstellungsseite in der Datei sind ungültig.");
 	let o = (Array.isArray(t.replies) ? t.replies : []).map((e) => String(e).replace(/[;|\n]/g, "").trim()).filter(Boolean);
-	if (!o.length || o.join(";").length > tt) throw Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
-	let s = Te(t.keys ?? "nmphosxx"), c = De(s);
+	if (!o.length || o.join(";").length > nt) throw Error("Die Schnellantworten in der Datei fehlen oder sind zu lang.");
+	let s = Ee(t.keys ?? "nmphosxx"), c = Oe(s);
 	if (c) throw Error(c);
-	let l = t.menu ? ve(Array.isArray(t.menu) ? t.menu.join("\n") : t.menu) : ve(me), u = Ze(t.bar), d = et(u);
+	let l = t.menu ? ye(Array.isArray(t.menu) ? t.menu.join("\n") : t.menu) : ye(he), u = Qe(t.bar), d = tt(u);
 	if (d) throw Error(d);
-	let f = Array.isArray(t.tips) ? t.tips.map(mt) : void 0;
+	let f = Array.isArray(t.tips) ? t.tips.map(ht) : void 0;
 	if (f) {
-		let e = _t(f);
+		let e = vt(f);
 		if (e) throw Error(e);
 	}
-	let p = t.saver ? ct(t.saver) : void 0;
+	let p = t.saver ? lt(t.saver) : void 0;
 	if (p?.image && atob(p.image).length !== 5e3) throw Error("Das Bild des Bildschirmschoners in der Datei ist ungültig.");
 	return {
 		order: n,
@@ -2382,7 +2382,7 @@ function Tt(e) {
 		saver: p
 	};
 }
-function Et(e = ".json,application/json") {
+function Dt(e = ".json,application/json") {
 	return new Promise((t) => {
 		let n = h("input", {
 			type: "file",
@@ -2391,15 +2391,15 @@ function Et(e = ".json,application/json") {
 		n.addEventListener("change", () => t(n.files[0] ?? null)), n.click();
 	});
 }
-function Dt(e) {
-	return e.replies = e.replies.map((e) => e.trim()).filter(Boolean), e.replies.length ? e.replies.join(";").length > tt ? "Die Schnellantworten sind zusammen zu lang. Bitte kürzen." : De(e.keys) || et(e.bar ?? "n|mgwlvcB") || (e.menus[5].length ? e.menus.some((e) => e.some((e) => e.sub && !e.sub.length)) ? "Ein Untermenü ist leer. Bitte Einträge hinzufügen oder es löschen." : be(e.menus).length > 3e3 ? "Die Menüs sind zu groß. Bitte Einträge entfernen." : (e.tips = (e.tips ?? []).map(mt), _t(e.tips)) : "Das Menü der Einstellungen darf nicht leer sein.") : "Mindestens eine Schnellantwort wird gebraucht.";
+function Ot(e) {
+	return e.replies = e.replies.map((e) => e.trim()).filter(Boolean), e.replies.length ? e.replies.join(";").length > nt ? "Die Schnellantworten sind zusammen zu lang. Bitte kürzen." : Oe(e.keys) || tt(e.bar ?? "n|mgwlvcB") || (e.menus[5].length ? e.menus.some((e) => e.some((e) => e.sub && !e.sub.length)) ? "Ein Untermenü ist leer. Bitte Einträge hinzufügen oder es löschen." : xe(e.menus).length > 3e3 ? "Die Menüs sind zu groß. Bitte Einträge entfernen." : (e.tips = (e.tips ?? []).map(ht), vt(e.tips)) : "Das Menü der Einstellungen darf nicht leer sein.") : "Mindestens eine Schnellantwort wird gebraucht.";
 }
-var C = (e, t, n) => {
+var S = (e, t, n) => {
 	let r = t + n;
 	if (r < 0 || r >= e.length) return e;
 	let i = [...e];
 	return [i[t], i[r]] = [i[r], i[t]], i;
-}, w = (e, t, n, r) => h("button", {
+}, C = (e, t, n, r) => h("button", {
 	type: "button",
 	class: "btn btn-sm btn-outline-secondary",
 	title: t,
@@ -2411,11 +2411,11 @@ if (typeof document < "u" && !document.getElementById("tk-designer-css")) {
 	let e = document.createElement("style");
 	e.id = "tk-designer-css", e.textContent = "@media (min-width:992px){.tk-sticky{position:sticky;top:1rem}}", document.head.append(e);
 }
-var Ot = (e, t, ...n) => h("div", { class: "card mb-3" }, h("div", { class: "card-header fw-bold" }, h("i", { class: "fas " + e + " me-1" }), t), h("div", { class: "card-body" }, ...n));
-function kt(e) {
-	return e.sub ? e.label || "Untermenü" : e.label || g[e.action][1];
+var kt = (e, t, ...n) => h("div", { class: "card mb-3" }, h("div", { class: "card-header fw-bold" }, h("i", { class: "fas " + e + " me-1" }), t), h("div", { class: "card-body" }, ...n));
+function At(e) {
+	return e.sub ? e.label || "Untermenü" : e.label || me[e.action][1];
 }
-function At(e, t, n, r) {
+function jt(e, t, n, r) {
 	let i = e.getContext("2d");
 	if (!i.tkTr) {
 		let e = i.fillText.bind(i), t = i.measureText.bind(i);
@@ -2423,23 +2423,23 @@ function At(e, t, n, r) {
 	}
 	i.setTransform(2, 0, 0, 2, 0, 0), i.fillStyle = "#fff", i.fillRect(0, 0, 200, 200), i.fillStyle = "#000", i.strokeStyle = "#000", i.lineWidth = 1, i.textBaseline = "top";
 	let a = +t.order[n];
-	i.font = "9px sans-serif", jt(i, t.bar ?? "n|mgwlvcB", a === 0 ? "ThinkKira" : Be[a]), i.beginPath(), i.moveTo(0, 14.5), i.lineTo(200, 14.5), i.stroke();
+	i.font = "9px sans-serif", Mt(i, t.bar ?? "n|mgwlvcB", a === 0 ? "ThinkKira" : Ve[a]), i.beginPath(), i.moveTo(0, 14.5), i.lineTo(200, 14.5), i.stroke();
 	let o = 20;
 	if (r) {
 		let e = t.menus[a];
 		i.font = "13px sans-serif", i.textBaseline = "middle", e.slice(0, 8).forEach((e, t) => {
 			let n = 16 + t * 22;
-			t === 0 && (i.fillRect(0, n, 200, 22), i.fillStyle = "#fff"), i.fillText(kt(e) + (e.sub ? "  ›" : ""), 6, n + 11), i.fillStyle = "#000";
+			t === 0 && (i.fillRect(0, n, 200, 22), i.fillStyle = "#fff"), i.fillText(At(e) + (e.sub ? "  ›" : ""), 6, n + 11), i.fillStyle = "#000";
 		}), e.length || i.fillText("(kein Menü)", 6, 30);
 		return;
 	}
 	if (a === 0) for (let e of t.start) {
 		if (o > 184) break;
-		e === "l" ? (i.font = "10px sans-serif", i.textAlign = "center", i.fillText("52.39061 N  13.06452 O", 100, 160), i.fillText("Letzte Position: vor 3m", 100, 173), i.textAlign = "left") : e === "c" ? (i.font = "bold 34px sans-serif", i.textAlign = "center", i.fillText("12:34", 100, o), i.textAlign = "left", o += 42) : (i.font = "13px sans-serif", i.fillText(qe[e] ?? "", 4, o), o += 18);
+		e === "l" ? (i.font = "10px sans-serif", i.textAlign = "center", i.fillText("52.39061 N  13.06452 O", 100, 160), i.fillText("Letzte Position: vor 3m", 100, 173), i.textAlign = "left") : e === "c" ? (i.font = "bold 34px sans-serif", i.textAlign = "center", i.fillText("12:34", 100, o), i.textAlign = "left", o += 42) : (i.font = "13px sans-serif", i.fillText(Je[e] ?? "", 4, o), o += 18);
 	}
 	else if (a === 5) for (let e of t.setp ?? "fltbwh") {
 		if (o > 184) break;
-		e === "h" ? (i.font = "10px sans-serif", i.fillText("Lang drücken öffnet das Menü.", 4, o + 2), o += 26) : (i.font = "13px sans-serif", i.fillText(Je[e] ?? "", 4, o), o += 19);
+		e === "h" ? (i.font = "10px sans-serif", i.fillText("Lang drücken öffnet das Menü.", 4, o + 2), o += 26) : (i.font = "13px sans-serif", i.fillText(Ye[e] ?? "", 4, o), o += 19);
 	}
 	else if (a === 7) {
 		i.font = "bold 24px sans-serif", i.fillText("6°", 6, 20), i.font = "13px sans-serif", i.fillText("Bedeckt", 50, 22), i.font = "10px sans-serif", i.fillText("gefühlt 3°", 50, 38), [
@@ -2467,12 +2467,12 @@ function At(e, t, n, r) {
 			let n = (t * 90 - 30) * Math.PI / 180;
 			i.font = t ? "12px sans-serif" : "bold 16px sans-serif", i.fillText(e, 100 + 42 * Math.sin(n), 92 - 42 * Math.cos(n));
 		}), i.beginPath(), i.moveTo(93, 21), i.lineTo(107, 21), i.lineTo(100, 32), i.fill(), i.font = "bold 20px sans-serif", i.fillText("30°", 100, 86), i.font = "13px sans-serif", i.fillText("NO", 100, 106), i.font = "10px sans-serif", i.fillText("4,2 km/h  ·  Richtung aus GPS", 100, 168), i.textAlign = "left", i.textBaseline = "top";
-	} else i.font = "13px sans-serif", i.textAlign = "center", i.fillText(Be[a], 100, 90), i.font = "10px sans-serif", i.fillText("(Inhalt wie auf dem Gerät)", 100, 108), i.textAlign = "left";
-	let s = [...t.order].map(Number).filter((e) => t.pages & 1 << e || He.includes(e)), c = 100 - (s.length - 1) * 12 / 2;
+	} else i.font = "13px sans-serif", i.textAlign = "center", i.fillText(Ve[a], 100, 90), i.font = "10px sans-serif", i.fillText("(Inhalt wie auf dem Gerät)", 100, 108), i.textAlign = "left";
+	let s = [...t.order].map(Number).filter((e) => t.pages & 1 << e || Ue.includes(e)), c = 100 - (s.length - 1) * 12 / 2;
 	for (let e of s) i.beginPath(), i.arc(c, 194, 3, 0, Math.PI * 2), e === a ? i.fill() : i.stroke(), c += 12;
 }
-function jt(e, t, n) {
-	let [r, i] = $e(t), a = (t, r, i) => {
+function Mt(e, t, n) {
+	let [r, i] = et(t), a = (t, r, i) => {
 		let a = (e) => i ? r - e : r, o = (t) => {
 			let n = e.measureText(t).width;
 			return e.fillText(t, a(n), 3), n;
@@ -2516,14 +2516,14 @@ function jt(e, t, n) {
 	let s = 198;
 	for (let e of [...i].reverse()) s -= a(e, s, !0) + 4;
 }
-var Mt = {
+var Nt = {
 	invert: !1,
 	contrast: 0,
 	fit: "cover"
-}, Nt = null;
-function Pt(e) {
+}, Pt = null;
+function Ft(e) {
 	let { d: t, changed: n, hint: r } = e, i = { uiPreview: e.preview }, a = [...t.order].map((r, a) => {
-		let o = +r, s = He.includes(o), c = h("input", {
+		let o = +r, s = Ue.includes(o), c = h("input", {
 			type: "checkbox",
 			class: "form-check-input",
 			role: "switch",
@@ -2534,17 +2534,17 @@ function Pt(e) {
 		}), h("li", { class: "list-group-item d-flex align-items-center gap-2 py-1" + (a === i.uiPreview ? " active" : "") }, h("span", { class: "badge text-bg-secondary" }, String(a + 1)), h("div", { class: "form-check form-switch mb-0 flex-grow-1" }, c, h("label", {
 			class: "form-check-label",
 			for: "tk-pg" + o
-		}, Be[o] + " "), h("span", { class: "badge " + (s || t.pages & 1 << o ? "text-bg-success" : "text-bg-secondary") }, s ? "immer an" : t.pages & 1 << o ? "an" : "aus")), w("fa-eye", "Vorschau", () => e.setPreview(a)), w("fa-arrow-up", "Nach oben", () => {
-			t.order = C([...t.order], a, -1).join(""), n();
-		}, a === 0 || o === 5), w("fa-arrow-down", "Nach unten", () => {
-			t.order = C([...t.order], a, 1).join(""), n();
+		}, Ve[o] + " "), h("span", { class: "badge " + (s || t.pages & 1 << o ? "text-bg-success" : "text-bg-secondary") }, s ? "immer an" : t.pages & 1 << o ? "an" : "aus")), C("fa-eye", "Vorschau", () => e.setPreview(a)), C("fa-arrow-up", "Nach oben", () => {
+			t.order = S([...t.order], a, -1).join(""), n();
+		}, a === 0 || o === 5), C("fa-arrow-down", "Nach unten", () => {
+			t.order = S([...t.order], a, 1).join(""), n();
 		}, a >= t.order.length - 2 || o === 5));
-	}), o = Ot("fa-layer-group", "Seiten & Reihenfolge", r("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus. Einstellungen bleiben immer ganz hinten."), h("ul", { class: "list-group mb-0" }, ...a)), s = (e, i, a, o, s, c) => {
-		let l = t[e] ?? "", u = [...l].map((r, a) => h("li", { class: "list-group-item d-flex align-items-center gap-2 py-1" }, h("span", { class: "flex-grow-1" }, i[r]), w("fa-arrow-up", "Nach oben", () => {
-			t[e] = C([...l], a, -1).join(""), n();
-		}, a === 0), w("fa-arrow-down", "Nach unten", () => {
-			t[e] = C([...l], a, 1).join(""), n();
-		}, a === l.length - 1), w("fa-trash", "Entfernen", () => {
+	}), o = kt("fa-layer-group", "Seiten & Reihenfolge", r("Mit „Weiter“ blätterst du in dieser Reihenfolge, mit „Zurück“ rückwärts (Tasten siehe unten). Mit dem Schalter vor jeder Seite schaltest du sie an oder aus. Einstellungen bleiben immer ganz hinten."), h("ul", { class: "list-group mb-0" }, ...a)), s = (e, i, a, o, s, c) => {
+		let l = t[e] ?? "", u = [...l].map((r, a) => h("li", { class: "list-group-item d-flex align-items-center gap-2 py-1" }, h("span", { class: "flex-grow-1" }, i[r]), C("fa-arrow-up", "Nach oben", () => {
+			t[e] = S([...l], a, -1).join(""), n();
+		}, a === 0), C("fa-arrow-down", "Nach unten", () => {
+			t[e] = S([...l], a, 1).join(""), n();
+		}, a === l.length - 1), C("fa-trash", "Entfernen", () => {
 			t[e] = l.slice(0, a) + l.slice(a + 1), n();
 		}))), d = Object.keys(i).filter((e) => !l.includes(e)), f = h("select", {
 			class: "form-select form-select-sm",
@@ -2552,22 +2552,22 @@ function Pt(e) {
 		}, h("option", { value: "" }, "Baustein hinzufügen …"), ...d.map((e) => h("option", { value: e }, i[e])));
 		return f.addEventListener("change", () => {
 			f.value && (t[e] = l + f.value, n());
-		}), Ot(a, o, r(s), h("ul", { class: "list-group mb-2" }, ...u.length ? u : [h("li", { class: "list-group-item text-muted" }, "Keine Bausteine")]), d.length && l.length < c ? f : null);
-	}, c = s("start", Ue, "fa-house", "Startseite", "Was auf der Startseite steht, von oben nach unten. „Letzte Position“ steht immer unten mittig. Was nicht mehr auf den Bildschirm passt, wird weggelassen.", 20), l = s("setp", Ge, "fa-sliders-h", "Einstellungsseite (ab 0.8.25)", "Was auf der Seite „Einstellungen“ steht, von oben nach unten. Das Menü (lang drücken) bleibt gleich.", 12), [u, d] = $e(t.bar), f = (e, r) => {
+		}), kt(a, o, r(s), h("ul", { class: "list-group mb-2" }, ...u.length ? u : [h("li", { class: "list-group-item text-muted" }, "Keine Bausteine")]), d.length && l.length < c ? f : null);
+	}, c = s("start", We, "fa-house", "Startseite", "Was auf der Startseite steht, von oben nach unten. „Letzte Position“ steht immer unten mittig. Was nicht mehr auf den Bildschirm passt, wird weggelassen.", 20), l = s("setp", Ke, "fa-sliders-h", "Einstellungsseite (ab 0.8.25)", "Was auf der Seite „Einstellungen“ steht, von oben nach unten. Das Menü (lang drücken) bleibt gleich.", 12), [u, d] = et(t.bar), f = (e, r) => {
 		t.bar = e + "|" + r, n();
 	}, p = (e) => {
 		let t = e === 0 ? u : d, n = (t) => e === 0 ? f(t, d) : f(u, t);
-		return [...t].map((r, i) => h("li", { class: "list-group-item d-flex align-items-center gap-2 py-1" }, h("span", { class: "flex-grow-1" }, Ye[r]), w("fa-arrow-up", "Nach vorne", () => n(C([...t], i, -1).join("")), i === 0), w("fa-arrow-down", "Nach hinten", () => n(C([...t], i, 1).join("")), i === t.length - 1), w("fa-exchange-alt", e === 0 ? "Nach rechts" : "Nach links", () => e === 0 ? f(u.slice(0, i) + u.slice(i + 1), r + d) : f(u + r, d.slice(0, i) + d.slice(i + 1))), w("fa-trash", "Entfernen", () => n(t.slice(0, i) + t.slice(i + 1)))));
-	}, ee = Object.keys(Ye).filter((e) => !t.bar.includes(e)), te = h("select", {
+		return [...t].map((r, i) => h("li", { class: "list-group-item d-flex align-items-center gap-2 py-1" }, h("span", { class: "flex-grow-1" }, Xe[r]), C("fa-arrow-up", "Nach vorne", () => n(S([...t], i, -1).join("")), i === 0), C("fa-arrow-down", "Nach hinten", () => n(S([...t], i, 1).join("")), i === t.length - 1), C("fa-exchange-alt", e === 0 ? "Nach rechts" : "Nach links", () => e === 0 ? f(u.slice(0, i) + u.slice(i + 1), r + d) : f(u + r, d.slice(0, i) + d.slice(i + 1))), C("fa-trash", "Entfernen", () => n(t.slice(0, i) + t.slice(i + 1)))));
+	}, ee = Object.keys(Xe).filter((e) => !t.bar.includes(e)), te = h("select", {
 		class: "form-select form-select-sm",
 		"aria-label": "Statuszeile: hinzufügen"
-	}, h("option", { value: "" }, "Hinzufügen (rechts) …"), ...ee.map((e) => h("option", { value: e }, Ye[e])));
+	}, h("option", { value: "" }, "Hinzufügen (rechts) …"), ...ee.map((e) => h("option", { value: e }, Xe[e])));
 	te.addEventListener("change", () => {
 		te.value && f(u, d + te.value);
 	});
-	let ne = h("li", { class: "list-group-item text-muted py-1" }, "leer"), re = Ot("fa-grip-lines", "Statuszeile oben", r("Steht auf jeder Seite ganz oben. WLAN- und Bluetooth-Symbol erscheinen nur, solange eine Verbindung besteht."), h("div", { class: "small fw-semibold mb-1" }, "Links"), h("ul", { class: "list-group mb-2" }, ...u ? p(0) : [ne.cloneNode(!0)]), h("div", { class: "small fw-semibold mb-1" }, "Rechts"), h("ul", { class: "list-group mb-2" }, ...d ? p(1) : [ne.cloneNode(!0)]), ee.length && t.bar.length < Qe ? te : null, h("div", {}, w("fa-undo", "Standard", () => (t.bar = Xe, n())))), ie = () => t.replies.join(";").length, ae = h("div", { class: "form-text" }), oe = () => {
+	let ne = h("li", { class: "list-group-item text-muted py-1" }, "leer"), re = kt("fa-grip-lines", "Statuszeile oben", r("Steht auf jeder Seite ganz oben. WLAN- und Bluetooth-Symbol erscheinen nur, solange eine Verbindung besteht."), h("div", { class: "small fw-semibold mb-1" }, "Links"), h("ul", { class: "list-group mb-2" }, ...u ? p(0) : [ne.cloneNode(!0)]), h("div", { class: "small fw-semibold mb-1" }, "Rechts"), h("ul", { class: "list-group mb-2" }, ...d ? p(1) : [ne.cloneNode(!0)]), ee.length && t.bar.length < $e ? te : null, h("div", {}, C("fa-undo", "Standard", () => (t.bar = Ze, n())))), ie = () => t.replies.join(";").length, ae = h("div", { class: "form-text" }), oe = () => {
 		let e = ie();
-		ae.textContent = e + " von 169 Zeichen", ae.className = "form-text" + (e > tt ? " text-danger" : "");
+		ae.textContent = e + " von 169 Zeichen", ae.className = "form-text" + (e > nt ? " text-danger" : "");
 	};
 	oe();
 	let se = t.replies.map((r, i) => {
@@ -2580,14 +2580,14 @@ function Pt(e) {
 		});
 		return a.addEventListener("input", () => {
 			t.replies[i] = a.value.replace(/[;|]/g, ""), e.typed?.(), oe();
-		}), h("div", { class: "input-group input-group-sm mb-1" }, a, w("fa-arrow-up", "Nach oben", () => {
-			t.replies = C(t.replies, i, -1), n();
-		}, i === 0), w("fa-arrow-down", "Nach unten", () => {
-			t.replies = C(t.replies, i, 1), n();
-		}, i === t.replies.length - 1), w("fa-trash", "Löschen", () => {
+		}), h("div", { class: "input-group input-group-sm mb-1" }, a, C("fa-arrow-up", "Nach oben", () => {
+			t.replies = S(t.replies, i, -1), n();
+		}, i === 0), C("fa-arrow-down", "Nach unten", () => {
+			t.replies = S(t.replies, i, 1), n();
+		}, i === t.replies.length - 1), C("fa-trash", "Löschen", () => {
 			t.replies.splice(i, 1), n();
 		}));
-	}), ce = Ot("fa-reply", "Schnellantworten", r("Erscheinen auf dem Gerät unter Nachrichten → Antworten. Zeichen ; und | sind nicht erlaubt."), ...se, ae, t.replies.length < 12 ? h("button", {
+	}), ce = kt("fa-reply", "Schnellantworten", r("Erscheinen auf dem Gerät unter Nachrichten → Antworten. Zeichen ; und | sind nicht erlaubt."), ...se, ae, t.replies.length < 12 ? h("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary mt-2",
 		onclick: () => {
@@ -2598,7 +2598,7 @@ function Pt(e) {
 			class: "form-select form-select-sm",
 			"aria-label": n
 		});
-		for (let [e, [t]] of Object.entries(g)) r.append(h("option", { value: e }, t));
+		for (let [e, [t]] of Object.entries(me)) r.append(h("option", { value: e }, t));
 		return r.value = e, r.addEventListener("change", () => t(r.value)), r;
 	}, fe = (t, n, r) => {
 		let i = h("input", {
@@ -2614,19 +2614,19 @@ function Pt(e) {
 		}), i;
 	}, m = (e, t, r) => {
 		let i = e[t], a = [
-			w("fa-arrow-up", "Nach oben", () => {
+			C("fa-arrow-up", "Nach oben", () => {
 				e.splice(t - 1, 0, ...e.splice(t, 1)), n();
 			}, t === 0),
-			w("fa-arrow-down", "Nach unten", () => {
+			C("fa-arrow-down", "Nach unten", () => {
 				e.splice(t + 1, 0, ...e.splice(t, 1)), n();
 			}, t === e.length - 1),
-			w("fa-trash", "Löschen", () => {
+			C("fa-trash", "Löschen", () => {
 				e.splice(t, 1), n();
 			})
 		];
 		if (i.sub) return h("li", { class: "list-group-item py-2" }, h("div", { class: "input-group input-group-sm mb-2" }, h("span", { class: "input-group-text" }, h("i", { class: "fas fa-folder" })), fe(i, "Untermenü", "Name des Untermenüs"), ...a), h("ul", { class: "list-group ms-4" }, ...i.sub.map((e, t) => m(i.sub, t, 2))), pe(i.sub, 2));
-		let o = g[i.action][1];
-		return h("li", { class: "list-group-item py-1" }, h("div", { class: "input-group input-group-sm" }, fe(i, o === i.action ? g[i.action][0] : o + " (automatisch)", "Text des Eintrags"), de(i.action, (e) => {
+		let o = me[i.action][1];
+		return h("li", { class: "list-group-item py-1" }, h("div", { class: "input-group input-group-sm" }, fe(i, o === i.action ? me[i.action][0] : o + " (automatisch)", "Text des Eintrags"), de(i.action, (e) => {
 			i.action = e, n();
 		}, "Aktion"), ...a));
 	};
@@ -2655,15 +2655,15 @@ function Pt(e) {
 			}
 		}, h("i", { class: "fas fa-folder-plus me-1" }), "Untermenü")), h("div", { class: t === 2 ? "ms-4" : "" }, ...r);
 	}
-	let he = Ot("fa-bars", "Menü der Seite „" + Be[le] + "“", r("Gilt für die Seite in der Vorschau (Auge-Symbol links wählt die Seite). Leerer Text = Standardtext; Schalter zeigen dann automatisch ihren Zustand. Höchstens 2 Ebenen."), h("ul", { class: "list-group mb-2" }, ...ue.length ? ue.map((e, t) => m(ue, t, 1)) : [h("li", { class: "list-group-item text-muted" }, "Kein Menü – langes Drücken zeigt dann einen Hinweis")]), pe(ue, 1), h("button", {
+	let ge = kt("fa-bars", "Menü der Seite „" + Ve[le] + "“", r("Gilt für die Seite in der Vorschau (Auge-Symbol links wählt die Seite). Leerer Text = Standardtext; Schalter zeigen dann automatisch ihren Zustand. Höchstens 2 Ebenen."), h("ul", { class: "list-group mb-2" }, ...ue.length ? ue.map((e, t) => m(ue, t, 1)) : [h("li", { class: "list-group-item text-muted" }, "Kein Menü – langes Drücken zeigt dann einen Hinweis")]), pe(ue, 1), h("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary mt-1",
 		title: "Menü dieser Seite auf den Standard zurücksetzen",
 		onclick: () => {
-			t.menus[le] = xe(ve(me))[le], n();
+			t.menus[le] = Se(ye(he))[le], n();
 		}
-	}, h("i", { class: "fas fa-undo me-1" }), "Standard für diese Seite"), ue.some((e) => e.action === "nav.goto") ? r("„Navigieren zu …“ ist eine feste Liste vom Gerät und lässt sich nicht bearbeiten. Für eine eigene Auswahl ein Untermenü anlegen und dort z. B. „Navigieren zu Wegpunkt …“, „… Knoten …“ und „Route …“ eintragen (ab 0.7.9), oder „Standard für diese Seite“ drücken.") : null), ge = Ce.map((e, r) => {
-		let i = r === 4 || r === 5 ? Ee : we, a = h("select", {
+	}, h("i", { class: "fas fa-undo me-1" }), "Standard für diese Seite"), ue.some((e) => e.action === "nav.goto") ? r("„Navigieren zu …“ ist eine feste Liste vom Gerät und lässt sich nicht bearbeiten. Für eine eigene Auswahl ein Untermenü anlegen und dort z. B. „Navigieren zu Wegpunkt …“, „… Knoten …“ und „Route …“ eintragen (ab 0.7.9), oder „Standard für diese Seite“ drücken.") : null), _e = we.map((e, r) => {
+		let i = r === 4 || r === 5 ? De : Te, a = h("select", {
 			class: "form-select form-select-sm",
 			id: "tk-key" + r
 		});
@@ -2674,9 +2674,9 @@ function Pt(e) {
 			class: "col-6 col-form-label col-form-label-sm",
 			for: "tk-key" + r
 		}, e), h("div", { class: "col-6" }, a));
-	}), _e = De(t.keys), ye = Ot("fa-keyboard", "Tasten", r("Auf den Seiten und in den Menüs gleich: Weiter = nächste Seite bzw. nächster Eintrag, Zurück = vorige Seite bzw. eine Ebene zurück. Ist ein Doppelklick belegt, wartet das Gerät nach einem kurzen Druck einen Moment auf den zweiten (ab ThinkKira 0.7.4)."), ...ge, _e ? h("div", { class: "alert alert-danger py-1 px-2 mt-2 mb-0 small" }, _e) : null);
+	}), ve = Oe(t.keys), be = kt("fa-keyboard", "Tasten", r("Auf den Seiten und in den Menüs gleich: Weiter = nächste Seite bzw. nächster Eintrag, Zurück = vorige Seite bzw. eine Ebene zurück. Ist ein Doppelklick belegt, wartet das Gerät nach einem kurzen Druck einen Moment auf den zweiten (ab ThinkKira 0.7.4)."), ..._e, ve ? h("div", { class: "alert alert-danger py-1 px-2 mt-2 mb-0 small" }, ve) : null);
 	t.tips ??= [];
-	let be = t.tips.map((r, i) => {
+	let xe = t.tips.map((r, i) => {
 		let a = h("input", {
 			type: "text",
 			class: "form-control form-control-sm mb-1",
@@ -2697,14 +2697,14 @@ function Pt(e) {
 		});
 		return o.value = r.text, o.addEventListener("input", () => {
 			r.text = o.value, e.typed?.();
-		}), h("li", { class: "list-group-item px-0" }, h("div", { class: "d-flex align-items-center gap-1 mb-1" }, h("span", { class: "badge text-bg-secondary me-auto" }, "Tipp " + (i + 1)), w("fa-arrow-up", "Nach oben", () => {
-			t.tips = C(t.tips, i, -1), n();
-		}, i === 0), w("fa-arrow-down", "Nach unten", () => {
-			t.tips = C(t.tips, i, 1), n();
-		}, i === t.tips.length - 1), w("fa-trash", "Löschen", () => {
+		}), h("li", { class: "list-group-item px-0" }, h("div", { class: "d-flex align-items-center gap-1 mb-1" }, h("span", { class: "badge text-bg-secondary me-auto" }, "Tipp " + (i + 1)), C("fa-arrow-up", "Nach oben", () => {
+			t.tips = S(t.tips, i, -1), n();
+		}, i === 0), C("fa-arrow-down", "Nach unten", () => {
+			t.tips = S(t.tips, i, 1), n();
+		}, i === t.tips.length - 1), C("fa-trash", "Löschen", () => {
 			t.tips.splice(i, 1), n();
 		})), a, o);
-	}), Se = Ot("fa-lightbulb", "Tipps nach dem Start", r("Das Gerät zeigt diese Tipps nach jedem Start nacheinander an, weiter mit einer Taste. Ohne Tipps startet es direkt. Die Meshtastic-Tipps sind entfernt."), be.length ? h("ul", { class: "list-group list-group-flush" }, ...be) : h("div", { class: "small text-muted" }, "Keine Tipps angelegt."), t.tips.length < 8 ? h("button", {
+	}), Ce = kt("fa-lightbulb", "Tipps nach dem Start", r("Das Gerät zeigt diese Tipps nach jedem Start nacheinander an, weiter mit einer Taste. Ohne Tipps startet es direkt. Die Meshtastic-Tipps sind entfernt."), xe.length ? h("ul", { class: "list-group list-group-flush" }, ...xe) : h("div", { class: "small text-muted" }, "Keine Tipps angelegt."), t.tips.length < 8 ? h("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary mt-2",
 		onclick: () => {
@@ -2713,7 +2713,7 @@ function Pt(e) {
 				text: ""
 			}), n();
 		}
-	}, h("i", { class: "fas fa-plus me-1" }), "Tipp hinzufügen") : null), _ = t.saver, Te = (e, t, r, i, a) => {
+	}, h("i", { class: "fas fa-plus me-1" }), "Tipp hinzufügen") : null), g = t.saver, Ee = (e, t, r, i, a) => {
 		let o = h("select", {
 			id: e,
 			class: "form-select form-select-sm"
@@ -2724,78 +2724,78 @@ function Pt(e) {
 			class: "form-label small mb-1",
 			for: e
 		}, t), o);
-	}, v = h("input", {
+	}, _ = h("input", {
 		id: "tk-sv-text",
 		type: "text",
 		class: "form-control form-control-sm",
 		maxlength: "63",
-		value: _.text,
+		value: g.text,
 		placeholder: "z. B. Gehört Sven; Tel. 0170 …"
 	});
-	v.addEventListener("input", () => {
-		_.text = v.value.replace(/[|\n\r]/g, " "), e.typed();
+	_.addEventListener("input", () => {
+		g.text = _.value.replace(/[|\n\r]/g, " "), e.typed();
 	});
-	let Oe = h("canvas", {
+	let ke = h("canvas", {
 		width: "200",
 		height: "200",
 		class: "border rounded d-block mb-2",
 		"aria-label": "Bild des Bildschirmschoners"
 	});
-	ft(Oe, _.image);
-	let y = Mt, ke = async () => {
-		let e = await Et("image/*");
+	pt(ke, g.image);
+	let v = Nt, Ae = async () => {
+		let e = await Dt("image/*");
 		if (!e) return;
 		let t = new Image();
-		t.src = URL.createObjectURL(e), await t.decode(), Nt = t, _.image = dt(t, y), _.removed = !1, n();
-	}, Ae = () => {
-		Nt && (_.image = dt(Nt, y), n());
-	}, je = h("input", {
+		t.src = URL.createObjectURL(e), await t.decode(), Pt = t, g.image = ft(t, v), g.removed = !1, n();
+	}, je = () => {
+		Pt && (g.image = ft(Pt, v), n());
+	}, Me = h("input", {
 		type: "checkbox",
 		class: "form-check-input",
 		id: "tk-sv-inv"
 	});
-	je.checked = y.invert, je.addEventListener("change", () => {
-		y.invert = je.checked, Ae();
+	Me.checked = v.invert, Me.addEventListener("change", () => {
+		v.invert = Me.checked, je();
 	});
-	let Me = h("input", {
+	let Ne = h("input", {
 		type: "range",
 		class: "form-range",
 		id: "tk-sv-con",
 		min: "-120",
 		max: "120",
 		step: "10",
-		value: String(y.contrast)
+		value: String(v.contrast)
 	});
-	Me.addEventListener("change", () => {
-		y.contrast = +Me.value, Ae();
+	Ne.addEventListener("change", () => {
+		v.contrast = +Ne.value, je();
 	});
-	let Ne = Ot("fa-display", "Bildschirm & Bildschirmschoner", Te("tk-sv-ref", "Volles Auffrischen (kurzes Schwarz-Weiß-Blinken gegen Schlieren)", ot, _.refresh, (e) => _.refresh = e), Te("tk-sv-to", "Bildschirmschoner", nt, _.timeout, (e) => _.timeout = e), Te("tk-sv-st", "Was der Schoner zeigt", rt, it(_), (e) => at(_, e)), Te("tk-sv-li", "Schoner hell oder dunkel", ["hell (schwarz auf weiß)", "dunkel (weiß auf schwarz)"], (_.logo ?? 1) & 16 ? 1 : 0, (e) => _.logo = (_.logo ?? 1) & 3 | (e ? 16 : 0)), r("E-Paper leuchtet nicht selbst und lässt sich nicht dimmen; „dunkel“ zeigt den Schoner mit schwarzem Hintergrund. Das Bild bleibt auch ohne Strom stehen, der Schoner braucht also keinen Akku."), h("div", { class: "mb-2" }, h("label", {
+	let Pe = kt("fa-display", "Bildschirm & Bildschirmschoner", Ee("tk-sv-ref", "Volles Auffrischen (kurzes Schwarz-Weiß-Blinken gegen Schlieren)", st, g.refresh, (e) => g.refresh = e), Ee("tk-sv-to", "Bildschirmschoner", rt, g.timeout, (e) => g.timeout = e), Ee("tk-sv-st", "Was der Schoner zeigt", it, at(g), (e) => ot(g, e)), Ee("tk-sv-li", "Schoner hell oder dunkel", ["hell (schwarz auf weiß)", "dunkel (weiß auf schwarz)"], (g.logo ?? 1) & 16 ? 1 : 0, (e) => g.logo = (g.logo ?? 1) & 3 | (e ? 16 : 0)), r("E-Paper leuchtet nicht selbst und lässt sich nicht dimmen; „dunkel“ zeigt den Schoner mit schwarzem Hintergrund. Das Bild bleibt auch ohne Strom stehen, der Schoner braucht also keinen Akku."), h("div", { class: "mb-2" }, h("label", {
 		class: "form-label small mb-1",
 		for: "tk-sv-text"
-	}, "Eigener Text (für „Eigener Text“, ; = neue Zeile)"), v), h("div", { class: "small fw-bold mb-1" }, "Eigenes Bild (200 × 200, schwarz/weiß)"), Oe, h("div", { class: "d-flex flex-wrap gap-2 align-items-center mb-1" }, h("button", {
+	}, "Eigener Text (für „Eigener Text“, ; = neue Zeile)"), _), h("div", { class: "small fw-bold mb-1" }, "Eigenes Bild (200 × 200, schwarz/weiß)"), ke, h("div", { class: "d-flex flex-wrap gap-2 align-items-center mb-1" }, h("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
-		onclick: ke
-	}, h("i", { class: "fas fa-image me-1" }), _.image ? "Anderes Bild" : "Bild wählen"), _.image ? h("button", {
+		onclick: Ae
+	}, h("i", { class: "fas fa-image me-1" }), g.image ? "Anderes Bild" : "Bild wählen"), g.image ? h("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-danger",
 		onclick: () => {
-			_.image = "", _.removed = !0, Nt = null, n();
+			g.image = "", g.removed = !0, Pt = null, n();
 		}
-	}, h("i", { class: "fas fa-trash me-1" }), "Bild entfernen") : null, h("div", { class: "form-check mb-0" }, je, h("label", {
+	}, h("i", { class: "fas fa-trash me-1" }), "Bild entfernen") : null, h("div", { class: "form-check mb-0" }, Me, h("label", {
 		class: "form-check-label small",
 		for: "tk-sv-inv"
-	}, "Umkehren"))), Nt ? h("div", {}, h("label", {
+	}, "Umkehren"))), Pt ? h("div", {}, h("label", {
 		class: "form-label small mb-0",
 		for: "tk-sv-con"
-	}, "Kontrast"), Me) : null, r("Jede Taste beendet den Bildschirmschoner. Am Gerät: Einstellungen → Anzeige & Töne.")), Pe = [...t.order].map((e, t) => [t, +e]).filter(([, e]) => t.pages & 1 << e || He.includes(e)).map(([e]) => e), Fe = Math.max(0, Pe.indexOf(i.uiPreview)), b = h("canvas", {
+	}, "Kontrast"), Ne) : null, r("Jede Taste beendet den Bildschirmschoner. Am Gerät: Einstellungen → Anzeige & Töne.")), Fe = [...t.order].map((e, t) => [t, +e]).filter(([, e]) => t.pages & 1 << e || Ue.includes(e)).map(([e]) => e), Ie = Math.max(0, Fe.indexOf(i.uiPreview)), y = h("canvas", {
 		width: "400",
 		height: "400",
 		class: "border rounded d-block mx-auto mw-100",
 		"aria-label": "Vorschau des Bildschirms"
 	});
-	At(b, t, i.uiPreview, e.previewMenu);
-	let Ie = (t) => e.setPreview(Pe[(Fe + t + Pe.length) % Pe.length]), Le = h("div", { class: "card mb-3 tk-sticky" }, h("div", { class: "card-header fw-bold" }, h("i", { class: "fas fa-display me-1" }), "Vorschau"), h("div", { class: "card-body" }, b, h("div", { class: "d-flex justify-content-center align-items-center gap-2 mt-3" }, w("fa-chevron-left", "Vorige Seite", () => Ie(-1)), h("span", { class: "text-muted small" }, Be[+t.order[i.uiPreview]] + (Pe.includes(i.uiPreview) ? ` (${Fe + 1}/${Pe.length})` : " (aus)")), w("fa-chevron-right", "Nächste Seite", () => Ie(1))), h("div", {
+	jt(y, t, i.uiPreview, e.previewMenu);
+	let Le = (t) => e.setPreview(Fe[(Ie + t + Fe.length) % Fe.length]), Re = h("div", { class: "card mb-3 tk-sticky" }, h("div", { class: "card-header fw-bold" }, h("i", { class: "fas fa-display me-1" }), "Vorschau"), h("div", { class: "card-body" }, y, h("div", { class: "d-flex justify-content-center align-items-center gap-2 mt-3" }, C("fa-chevron-left", "Vorige Seite", () => Le(-1)), h("span", { class: "text-muted small" }, Ve[+t.order[i.uiPreview]] + (Fe.includes(i.uiPreview) ? ` (${Ie + 1}/${Fe.length})` : " (aus)")), C("fa-chevron-right", "Nächste Seite", () => Le(1))), h("div", {
 		class: "btn-group btn-group-sm d-flex mt-2",
 		role: "group"
 	}, h("button", {
@@ -2807,44 +2807,44 @@ function Pt(e) {
 		class: "btn " + (e.previewMenu ? "btn-secondary" : "btn-outline-secondary"),
 		onclick: () => e.setPreviewMenu(!0)
 	}, "Menü")), h("div", { class: "form-text text-center" }, e.previewMenu ? "Menü dieser Seite (lang drücken)." : "Beispieldaten. Schrift am Gerät kann leicht abweichen.")), e.actions?.length ? h("div", { class: "card-footer d-flex flex-wrap gap-2" }, ...e.actions) : null);
-	return window.ThinkKiraHost ? ze([
+	return window.ThinkKiraHost ? Be([
 		o,
 		c,
 		l,
 		re,
-		ye,
-		he,
+		be,
+		ge,
 		ce,
-		Se,
-		Ne
-	], Le) : h("div", { class: "row g-3" }, h("div", { class: "col-lg-7" }, o, c, l, re, ye, he, ce, Se, Ne), h("div", { class: "col-lg-5" }, Le));
+		Ce,
+		Pe
+	], Re) : h("div", { class: "row g-3" }, h("div", { class: "col-lg-7" }, o, c, l, re, be, ge, ce, Ce, Pe), h("div", { class: "col-lg-5" }, Re));
 }
 // node_modules/@meshtastic/core/dist/chunk-DbKvDyjX.js
-var Ft = Object.create, It = Object.defineProperty, Lt = Object.getOwnPropertyDescriptor, Rt = Object.getOwnPropertyNames, zt = Object.getPrototypeOf, Bt = Object.prototype.hasOwnProperty, T = (e, t) => function() {
-	return t || (0, e[Rt(e)[0]])((t = { exports: {} }).exports, t), t.exports;
-}, Vt = (e) => {
+var It = Object.create, Lt = Object.defineProperty, Rt = Object.getOwnPropertyDescriptor, zt = Object.getOwnPropertyNames, Bt = Object.getPrototypeOf, Vt = Object.prototype.hasOwnProperty, w = (e, t) => function() {
+	return t || (0, e[zt(e)[0]])((t = { exports: {} }).exports, t), t.exports;
+}, Ht = (e) => {
 	let t = {};
-	for (var n in e) It(t, n, {
+	for (var n in e) Lt(t, n, {
 		get: e[n],
 		enumerable: !0
 	});
 	return t;
-}, Ht = (e, t, n, r) => {
-	if (t && typeof t == "object" || typeof t == "function") for (var i = Rt(t), a = 0, o = i.length, s; a < o; a++) s = i[a], !Bt.call(e, s) && s !== n && It(e, s, {
+}, Ut = (e, t, n, r) => {
+	if (t && typeof t == "object" || typeof t == "function") for (var i = zt(t), a = 0, o = i.length, s; a < o; a++) s = i[a], !Vt.call(e, s) && s !== n && Lt(e, s, {
 		get: ((e) => t[e]).bind(null, s),
-		enumerable: !(r = Lt(t, s)) || r.enumerable
+		enumerable: !(r = Rt(t, s)) || r.enumerable
 	});
 	return e;
-}, Ut = (e, t, n) => (n = e == null ? {} : Ft(zt(e)), Ht(t || !e || !e.__esModule ? It(n, "default", {
+}, Wt = (e, t, n) => (n = e == null ? {} : It(Bt(e)), Ut(t || !e || !e.__esModule ? Lt(n, "default", {
 	value: e,
 	enumerable: !0
-}) : n, e)), Wt = () => "browser", Gt = (e) => String(e), Kt = (e) => typeof e == "string" ? e : e instanceof Error ? e.stack || e.message : (() => {
+}) : n, e)), Gt = () => "browser", Kt = (e) => String(e), qt = (e) => typeof e == "string" ? e : e instanceof Error ? e.stack || e.message : (() => {
 	try {
 		return JSON.stringify(e);
 	} catch {
 		return String(e);
 	}
-})(), qt = (e, ...t) => t.map(Kt).join(" "), Jt = { isNativeError: (e) => e instanceof Error }, Yt = [
+})(), Jt = (e, ...t) => t.map(qt).join(" "), Yt = { isNativeError: (e) => e instanceof Error }, Xt = [
 	0,
 	4129,
 	8258,
@@ -3102,20 +3102,20 @@ var Ft = Object.create, It = Object.defineProperty, Lt = Object.getOwnPropertyDe
 	3793,
 	7920
 ];
-typeof Int32Array < "u" && (Yt = new Int32Array(Yt));
-var Xt = (e, t) => {
+typeof Int32Array < "u" && (Xt = new Int32Array(Xt));
+var Zt = (e, t) => {
 	let n = t === void 0 ? 65535 : ~~t;
-	for (let t = 0; t < e.length; t++) n = (Yt[(n >> 8 ^ e[t]) & 255] ^ n << 8) & 65535;
+	for (let t = 0; t < e.length; t++) n = (Xt[(n >> 8 ^ e[t]) & 255] ^ n << 8) & 65535;
 	return n;
-}, Zt = Object.defineProperty, E = (e) => {
+}, Qt = Object.defineProperty, T = (e) => {
 	let t = {};
-	for (var n in e) Zt(t, n, {
+	for (var n in e) Qt(t, n, {
 		get: e[n],
 		enumerable: !0
 	});
 	return t;
 };
-function Qt(e) {
+function $t(e) {
 	let t = !1, n = [];
 	for (let r = 0; r < e.length; r++) {
 		let i = e.charAt(r);
@@ -3140,16 +3140,16 @@ function Qt(e) {
 	}
 	return n.join("");
 }
-var $t = /* @__PURE__ */ new Set([
+var en = /* @__PURE__ */ new Set([
 	"constructor",
 	"toString",
 	"toJSON",
 	"valueOf"
 ]);
-function en(e) {
-	return $t.has(e) ? e + "$" : e;
+function tn(e) {
+	return en.has(e) ? e + "$" : e;
 }
-function tn() {
+function nn() {
 	let e = 0, t = 0;
 	for (let n = 0; n < 28; n += 7) {
 		let r = this.buf[this.pos++];
@@ -3163,7 +3163,7 @@ function tn() {
 	}
 	throw Error("invalid varint");
 }
-function nn(e, t, n) {
+function rn(e, t, n) {
 	for (let r = 0; r < 28; r += 7) {
 		let i = e >>> r, a = !(!(i >>> 7) && t == 0), o = (a ? i | 128 : i) & 255;
 		if (n.push(o), !a) return;
@@ -3177,48 +3177,48 @@ function nn(e, t, n) {
 		n.push(t >>> 31 & 1);
 	}
 }
-var rn = 4294967296;
-function an(e) {
+var an = 4294967296;
+function on(e) {
 	let t = e[0] === "-";
 	t && (e = e.slice(1));
 	let n = 1e6, r = 0, i = 0;
 	function a(t, a) {
 		let o = Number(e.slice(t, a));
-		i *= n, r = r * n + o, r >= rn && (i += r / rn | 0, r %= rn);
+		i *= n, r = r * n + o, r >= an && (i += r / an | 0, r %= an);
 	}
-	return a(-24, -18), a(-18, -12), a(-12, -6), a(-6), t ? un(r, i) : ln(r, i);
-}
-function on(e, t) {
-	let n = ln(e, t), r = n.hi & 0x80000000;
-	r && (n = un(n.lo, n.hi));
-	let i = sn(n.lo, n.hi);
-	return r ? "-" + i : i;
+	return a(-24, -18), a(-18, -12), a(-12, -6), a(-6), t ? dn(r, i) : un(r, i);
 }
 function sn(e, t) {
-	if ({lo: e, hi: t} = cn(e, t), t <= 2097151) return String(rn * t + e);
-	let n = e & 0xffffff, r = (e >>> 24 | t << 8) & 0xffffff, i = t >> 16 & 65535, a = n + r * 6777216 + i * 6710656, o = r + i * 8147497, s = i * 2, c = 1e7;
-	return a >= c && (o += Math.floor(a / c), a %= c), o >= c && (s += Math.floor(o / c), o %= c), s.toString() + dn(o) + dn(a);
+	let n = un(e, t), r = n.hi & 0x80000000;
+	r && (n = dn(n.lo, n.hi));
+	let i = cn(n.lo, n.hi);
+	return r ? "-" + i : i;
 }
 function cn(e, t) {
+	if ({lo: e, hi: t} = ln(e, t), t <= 2097151) return String(an * t + e);
+	let n = e & 0xffffff, r = (e >>> 24 | t << 8) & 0xffffff, i = t >> 16 & 65535, a = n + r * 6777216 + i * 6710656, o = r + i * 8147497, s = i * 2, c = 1e7;
+	return a >= c && (o += Math.floor(a / c), a %= c), o >= c && (s += Math.floor(o / c), o %= c), s.toString() + fn(o) + fn(a);
+}
+function ln(e, t) {
 	return {
 		lo: e >>> 0,
 		hi: t >>> 0
 	};
 }
-function ln(e, t) {
+function un(e, t) {
 	return {
 		lo: e | 0,
 		hi: t | 0
 	};
 }
-function un(e, t) {
-	return t = ~t, e ? e = ~e + 1 : t += 1, ln(e, t);
+function dn(e, t) {
+	return t = ~t, e ? e = ~e + 1 : t += 1, un(e, t);
 }
-var dn = (e) => {
+var fn = (e) => {
 	let t = String(e);
 	return "0000000".slice(t.length) + t;
 };
-function fn(e, t) {
+function pn(e, t) {
 	if (e >= 0) {
 		for (; e > 127;) t.push(e & 127 | 128), e >>>= 7;
 		t.push(e);
@@ -3227,7 +3227,7 @@ function fn(e, t) {
 		t.push(1);
 	}
 }
-function pn() {
+function mn() {
 	let e = this.buf[this.pos++], t = e & 127;
 	if (!(e & 128) || (e = this.buf[this.pos++], t |= (e & 127) << 7, !(e & 128)) || (e = this.buf[this.pos++], t |= (e & 127) << 14, !(e & 128)) || (e = this.buf[this.pos++], t |= (e & 127) << 21, !(e & 128))) return this.assertBounds(), t;
 	e = this.buf[this.pos++], t |= (e & 15) << 28;
@@ -3235,8 +3235,8 @@ function pn() {
 	if (e & 128) throw Error("invalid varint");
 	return this.assertBounds(), t >>> 0;
 }
-var D = /* @__PURE__ */ mn();
-function mn() {
+var E = /* @__PURE__ */ hn();
+function hn() {
 	let e = /* @__PURE__ */ new DataView(/* @__PURE__ */ new ArrayBuffer(8));
 	if (typeof BigInt == "function" && typeof e.getBigInt64 == "function" && typeof e.getBigUint64 == "function" && typeof e.setBigInt64 == "function" && typeof e.setBigUint64 == "function" && (typeof process != "object" || typeof process.env != "object" || process.env.BUF_BIGINT_DISABLE !== "1")) {
 		let t = BigInt("-9223372036854775808"), n = BigInt("9223372036854775807"), r = BigInt("0"), i = BigInt("18446744073709551615");
@@ -3277,59 +3277,59 @@ function mn() {
 		zero: "0",
 		supported: !1,
 		parse(e) {
-			return typeof e != "string" && (e = e.toString()), hn(e), e;
-		},
-		uParse(e) {
 			return typeof e != "string" && (e = e.toString()), gn(e), e;
 		},
+		uParse(e) {
+			return typeof e != "string" && (e = e.toString()), _n(e), e;
+		},
 		enc(e) {
-			return typeof e != "string" && (e = e.toString()), hn(e), an(e);
+			return typeof e != "string" && (e = e.toString()), gn(e), on(e);
 		},
 		uEnc(e) {
-			return typeof e != "string" && (e = e.toString()), gn(e), an(e);
+			return typeof e != "string" && (e = e.toString()), _n(e), on(e);
 		},
 		dec(e, t) {
-			return on(e, t);
+			return sn(e, t);
 		},
 		uDec(e, t) {
-			return sn(e, t);
+			return cn(e, t);
 		}
 	};
 }
-function hn(e) {
+function gn(e) {
 	if (!/^-?[0-9]+$/.test(e)) throw Error("invalid int64: " + e);
 }
-function gn(e) {
+function _n(e) {
 	if (!/^[0-9]+$/.test(e)) throw Error("invalid uint64: " + e);
 }
-var O;
+var D;
 (function(e) {
 	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
-})(O ||= {});
-function _n(e, t) {
+})(D ||= {});
+function vn(e, t) {
 	switch (e) {
-		case O.STRING: return "";
-		case O.BOOL: return !1;
-		case O.DOUBLE:
-		case O.FLOAT: return 0;
-		case O.INT64:
-		case O.UINT64:
-		case O.SFIXED64:
-		case O.FIXED64:
-		case O.SINT64: return t ? "0" : D.zero;
-		case O.BYTES: return /* @__PURE__ */ new Uint8Array();
+		case D.STRING: return "";
+		case D.BOOL: return !1;
+		case D.DOUBLE:
+		case D.FLOAT: return 0;
+		case D.INT64:
+		case D.UINT64:
+		case D.SFIXED64:
+		case D.FIXED64:
+		case D.SINT64: return t ? "0" : E.zero;
+		case D.BYTES: return /* @__PURE__ */ new Uint8Array();
 		default: return 0;
 	}
 }
-function vn(e, t) {
+function yn(e, t) {
 	switch (e) {
-		case O.BOOL: return t === !1;
-		case O.STRING: return t === "";
-		case O.BYTES: return t instanceof Uint8Array && !t.byteLength;
+		case D.BOOL: return t === !1;
+		case D.STRING: return t === "";
+		case D.BYTES: return t instanceof Uint8Array && !t.byteLength;
 		default: return t == 0;
 	}
 }
-var yn = 2, bn = Symbol.for("reflect unsafe local");
+var bn = 2, O = Symbol.for("reflect unsafe local");
 function xn(e, t) {
 	let n = e[t.localName].case;
 	return n === void 0 ? n : t.fields.find((e) => e.localName === n);
@@ -3337,11 +3337,11 @@ function xn(e, t) {
 function Sn(e, t) {
 	let n = t.localName;
 	if (t.oneof) return e[t.oneof.localName].case === n;
-	if (t.presence != yn) return e[n] !== void 0 && Object.prototype.hasOwnProperty.call(e, n);
+	if (t.presence != bn) return e[n] !== void 0 && Object.prototype.hasOwnProperty.call(e, n);
 	switch (t.fieldKind) {
 		case "list": return e[n].length > 0;
 		case "map": return Object.keys(e[n]).length > 0;
-		case "scalar": return !vn(t.scalar, e[n]);
+		case "scalar": return !yn(t.scalar, e[n]);
 		case "enum": return e[n] !== t.enum.values[0].number;
 	}
 	throw Error("message field with implicit presence");
@@ -3367,7 +3367,7 @@ function En(e, t) {
 	if (t.oneof) {
 		let r = t.oneof.localName;
 		e[r].case === n && (e[r] = { case: void 0 });
-	} else if (t.presence != yn) delete e[n];
+	} else if (t.presence != bn) delete e[n];
 	else switch (t.fieldKind) {
 		case "map":
 			e[n] = {};
@@ -3378,11 +3378,11 @@ function En(e, t) {
 		case "enum":
 			e[n] = t.enum.values[0].number;
 			break;
-		case "scalar": e[n] = _n(t.scalar, t.longAsString);
+		case "scalar": e[n] = vn(t.scalar, t.longAsString);
 	}
 }
 function Dn(e) {
-	for (let t of e.field) Cn(t, "jsonName") || (t.jsonName = Qt(t.name));
+	for (let t of e.field) Cn(t, "jsonName") || (t.jsonName = $t(t.name));
 	e.nestedType.forEach(Dn);
 }
 function On(e, t) {
@@ -3392,30 +3392,30 @@ function On(e, t) {
 }
 function kn(e, t) {
 	switch (e) {
-		case O.STRING: return t;
-		case O.BYTES: {
+		case D.STRING: return t;
+		case D.BYTES: {
 			let n = An(t);
-			if (n === !1) throw Error(`cannot parse ${O[e]} default value: ${t}`);
+			if (n === !1) throw Error(`cannot parse ${D[e]} default value: ${t}`);
 			return n;
 		}
-		case O.INT64:
-		case O.SFIXED64:
-		case O.SINT64: return D.parse(t);
-		case O.UINT64:
-		case O.FIXED64: return D.uParse(t);
-		case O.DOUBLE:
-		case O.FLOAT: switch (t) {
+		case D.INT64:
+		case D.SFIXED64:
+		case D.SINT64: return E.parse(t);
+		case D.UINT64:
+		case D.FIXED64: return E.uParse(t);
+		case D.DOUBLE:
+		case D.FLOAT: switch (t) {
 			case "inf": return 1e400;
 			case "-inf": return -1e400;
 			case "nan": return NaN;
 			default: return parseFloat(t);
 		}
-		case O.BOOL: return t === "true";
-		case O.INT32:
-		case O.UINT32:
-		case O.SINT32:
-		case O.FIXED32:
-		case O.SFIXED32: return parseInt(t, 10);
+		case D.BOOL: return t === "true";
+		case D.INT32:
+		case D.UINT32:
+		case D.SINT32:
+		case D.FIXED32:
+		case D.SFIXED32: return parseInt(t, 10);
 	}
 }
 function An(e) {
@@ -3491,7 +3491,7 @@ function An(e) {
 			case "U": {
 				let e = n.c, r = n.take(8);
 				if (r === !1) return !1;
-				let i = D.uEnc(e + r), a = /* @__PURE__ */ new Uint8Array(8), o = new DataView(a.buffer);
+				let i = E.uEnc(e + r), a = /* @__PURE__ */ new Uint8Array(8), o = new DataView(a.buffer);
 				o.setInt32(0, i.lo, !0), o.setInt32(4, i.hi, !0), t.push(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]);
 				break;
 			}
@@ -3707,7 +3707,7 @@ function tr(e, t, n, r) {
 			deprecated: t.options?.deprecated ?? !1,
 			parent: a,
 			name: e,
-			localName: en(i == null ? e : e.substring(i.length)),
+			localName: tn(i == null ? e : e.substring(i.length)),
 			number: t.number,
 			toString() {
 				return `enum value ${a.typeName}.${e}`;
@@ -3772,7 +3772,7 @@ function ir(e, t, n) {
 		deprecated: e.options?.deprecated ?? !1,
 		parent: t,
 		name: o,
-		localName: en(o.length ? en(o[0].toLowerCase() + o.substring(1)) : o),
+		localName: tn(o.length ? tn(o[0].toLowerCase() + o.substring(1)) : o),
 		methodKind: r,
 		input: i,
 		output: a,
@@ -3790,7 +3790,7 @@ function ar(e, t) {
 		parent: t,
 		fields: [],
 		name: e.name,
-		localName: en(Qt(e.name)),
+		localName: tn($t(e.name)),
 		toString() {
 			return `oneof ${t.typeName}.${this.name}`;
 		}
@@ -3822,7 +3822,7 @@ function or(e, t, n, r, i) {
 		k(s, `invalid FieldDescriptorProto: extendee ${e.extendee} not found`), o.extendee = s;
 	} else {
 		let n = t;
-		k(n.kind == "message"), o.parent = n, o.oneof = r, o.localName = r ? Qt(e.name) : en(Qt(e.name)), o.jsonName = e.jsonName, o.toString = () => `field ${n.typeName}.${e.name}`;
+		k(n.kind == "message"), o.parent = n, o.oneof = r, o.localName = r ? $t(e.name) : tn($t(e.name)), o.jsonName = e.jsonName, o.toString = () => `field ${n.typeName}.${e.name}`;
 	}
 	let s = e.label, c = e.type, l = e.options?.jstype;
 	if (s === Vn) {
@@ -3926,7 +3926,7 @@ function hr(e, t) {
 }
 function gr(e) {
 	let t = e.fields.find((e) => e.number === 1), n = e.fields.find((e) => e.number === 2);
-	return k(t && t.fieldKind == "scalar" && t.scalar != O.BYTES && t.scalar != O.FLOAT && t.scalar != O.DOUBLE && n && n.fieldKind != "list" && n.fieldKind != "map"), {
+	return k(t && t.fieldKind == "scalar" && t.scalar != D.BYTES && t.scalar != D.FLOAT && t.scalar != D.DOUBLE && n && n.fieldKind != "list" && n.fieldKind != "map"), {
 		key: t,
 		value: n
 	};
@@ -4086,7 +4086,7 @@ function Pr(e) {
 	return typeof e == "object" && !!e && !Array.isArray(e);
 }
 function Fr(e, t) {
-	if (Pr(e) && bn in e && "add" in e && "field" in e && typeof e.field == "function") {
+	if (Pr(e) && O in e && "add" in e && "field" in e && typeof e.field == "function") {
 		if (t !== void 0) {
 			let n = t, r = e.field();
 			return n.listKind == r.listKind && n.scalar === r.scalar && n.message?.typeName === r.message?.typeName && n.enum?.typeName === r.enum?.typeName;
@@ -4096,7 +4096,7 @@ function Fr(e, t) {
 	return !1;
 }
 function Ir(e, t) {
-	if (Pr(e) && bn in e && "has" in e && "field" in e && typeof e.field == "function") {
+	if (Pr(e) && O in e && "has" in e && "field" in e && typeof e.field == "function") {
 		if (t !== void 0) {
 			let n = t, r = e.field();
 			return n.mapKey === r.mapKey && n.mapKind == r.mapKind && n.scalar === r.scalar && n.message?.typeName === r.message?.typeName && n.enum?.typeName === r.enum?.typeName;
@@ -4106,7 +4106,7 @@ function Ir(e, t) {
 	return !1;
 }
 function Lr(e, t) {
-	return Pr(e) && bn in e && "desc" in e && Pr(e.desc) && e.desc.kind === "message" && (t === void 0 || e.desc.typeName == t.typeName);
+	return Pr(e) && O in e && "desc" in e && Pr(e.desc) && e.desc.kind === "message" && (t === void 0 || e.desc.typeName == t.typeName);
 }
 var Rr = Symbol.for("@bufbuild/protobuf/text-encoding");
 function zr() {
@@ -4168,7 +4168,7 @@ var Br = 34028234663852886e22, Vr = -34028234663852886e22, Hr = 0xffffffff, Ur =
 		return this.buf.push(e), this;
 	}
 	int32(e) {
-		return qr(e), fn(e, this.buf), this;
+		return qr(e), pn(e, this.buf), this;
 	}
 	bool(e) {
 		return this.buf.push(+!!e), this;
@@ -4200,31 +4200,31 @@ var Br = 34028234663852886e22, Vr = -34028234663852886e22, Hr = 0xffffffff, Ur =
 		return new DataView(t.buffer).setInt32(0, e, !0), this.raw(t);
 	}
 	sint32(e) {
-		return qr(e), e = (e << 1 ^ e >> 31) >>> 0, fn(e, this.buf), this;
+		return qr(e), e = (e << 1 ^ e >> 31) >>> 0, pn(e, this.buf), this;
 	}
 	sfixed64(e) {
-		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = D.enc(e);
+		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = E.enc(e);
 		return n.setInt32(0, r.lo, !0), n.setInt32(4, r.hi, !0), this.raw(t);
 	}
 	fixed64(e) {
-		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = D.uEnc(e);
+		let t = /* @__PURE__ */ new Uint8Array(8), n = new DataView(t.buffer), r = E.uEnc(e);
 		return n.setInt32(0, r.lo, !0), n.setInt32(4, r.hi, !0), this.raw(t);
 	}
 	int64(e) {
-		let t = D.enc(e);
-		return nn(t.lo, t.hi, this.buf), this;
+		let t = E.enc(e);
+		return rn(t.lo, t.hi, this.buf), this;
 	}
 	sint64(e) {
-		let t = D.enc(e), n = t.hi >> 31;
-		return nn(t.lo << 1 ^ n, (t.hi << 1 | t.lo >>> 31) ^ n, this.buf), this;
+		let t = E.enc(e), n = t.hi >> 31;
+		return rn(t.lo << 1 ^ n, (t.hi << 1 | t.lo >>> 31) ^ n, this.buf), this;
 	}
 	uint64(e) {
-		let t = D.uEnc(e);
-		return nn(t.lo, t.hi, this.buf), this;
+		let t = E.uEnc(e);
+		return rn(t.lo, t.hi, this.buf), this;
 	}
 }, Kr = class {
 	constructor(e, t = zr().decodeUtf8) {
-		this.decodeUtf8 = t, this.varint64 = tn, this.uint32 = pn, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength);
+		this.decodeUtf8 = t, this.varint64 = nn, this.uint32 = mn, this.buf = e, this.len = e.length, this.pos = 0, this.view = new DataView(e.buffer, e.byteOffset, e.byteLength);
 	}
 	tag() {
 		let e = this.uint32(), t = e >>> 3, n = e & 7;
@@ -4270,14 +4270,14 @@ var Br = 34028234663852886e22, Vr = -34028234663852886e22, Hr = 0xffffffff, Ur =
 		return e >>> 1 ^ -(e & 1);
 	}
 	int64() {
-		return D.dec(...this.varint64());
+		return E.dec(...this.varint64());
 	}
 	uint64() {
-		return D.uDec(...this.varint64());
+		return E.uDec(...this.varint64());
 	}
 	sint64() {
 		let [e, t] = this.varint64(), n = -(e & 1);
-		return e = (e >>> 1 | (t & 1) << 31) ^ n, t = t >>> 1 ^ n, D.dec(e, t);
+		return e = (e >>> 1 | (t & 1) << 31) ^ n, t = t >>> 1 ^ n, E.dec(e, t);
 	}
 	bool() {
 		let [e, t] = this.varint64();
@@ -4290,10 +4290,10 @@ var Br = 34028234663852886e22, Vr = -34028234663852886e22, Hr = 0xffffffff, Ur =
 		return this.view.getInt32((this.pos += 4) - 4, !0);
 	}
 	fixed64() {
-		return D.uDec(this.sfixed32(), this.sfixed32());
+		return E.uDec(this.sfixed32(), this.sfixed32());
 	}
 	sfixed64() {
-		return D.dec(this.sfixed32(), this.sfixed32());
+		return E.dec(this.sfixed32(), this.sfixed32());
 	}
 	float() {
 		return this.view.getFloat32((this.pos += 4) - 4, !0);
@@ -4356,29 +4356,29 @@ function $r(e, t) {
 }
 function ei(e, t) {
 	switch (t) {
-		case O.DOUBLE: return typeof e == "number";
-		case O.FLOAT: return typeof e == "number" ? Number.isNaN(e) || !Number.isFinite(e) ? !0 : e > Br || e < Vr ? `${e.toFixed()} out of range` : !0 : !1;
-		case O.INT32:
-		case O.SFIXED32:
-		case O.SINT32: return typeof e != "number" || !Number.isInteger(e) ? !1 : e > Ur || e < Wr ? `${e.toFixed()} out of range` : !0;
-		case O.FIXED32:
-		case O.UINT32: return typeof e != "number" || !Number.isInteger(e) ? !1 : e > Hr || e < 0 ? `${e.toFixed()} out of range` : !0;
-		case O.BOOL: return typeof e == "boolean";
-		case O.STRING: return typeof e == "string" ? zr().checkUtf8(e) || "invalid UTF8" : !1;
-		case O.BYTES: return e instanceof Uint8Array;
-		case O.INT64:
-		case O.SFIXED64:
-		case O.SINT64:
+		case D.DOUBLE: return typeof e == "number";
+		case D.FLOAT: return typeof e == "number" ? Number.isNaN(e) || !Number.isFinite(e) ? !0 : e > Br || e < Vr ? `${e.toFixed()} out of range` : !0 : !1;
+		case D.INT32:
+		case D.SFIXED32:
+		case D.SINT32: return typeof e != "number" || !Number.isInteger(e) ? !1 : e > Ur || e < Wr ? `${e.toFixed()} out of range` : !0;
+		case D.FIXED32:
+		case D.UINT32: return typeof e != "number" || !Number.isInteger(e) ? !1 : e > Hr || e < 0 ? `${e.toFixed()} out of range` : !0;
+		case D.BOOL: return typeof e == "boolean";
+		case D.STRING: return typeof e == "string" ? zr().checkUtf8(e) || "invalid UTF8" : !1;
+		case D.BYTES: return e instanceof Uint8Array;
+		case D.INT64:
+		case D.SFIXED64:
+		case D.SINT64:
 			if (typeof e == "bigint" || typeof e == "number" || typeof e == "string" && e.length > 0) try {
-				return D.parse(e), !0;
+				return E.parse(e), !0;
 			} catch {
 				return `${e} out of range`;
 			}
 			return !1;
-		case O.FIXED64:
-		case O.UINT64:
+		case D.FIXED64:
+		case D.UINT64:
 			if (typeof e == "bigint" || typeof e == "number" || typeof e == "string" && e.length > 0) try {
-				return D.uParse(e), !0;
+				return E.uParse(e), !0;
 			} catch {
 				return `${e} out of range`;
 			}
@@ -4405,33 +4405,33 @@ function ii(e) {
 	switch (e.listKind) {
 		case "message": return `ReflectList (${e.message.toString()})`;
 		case "enum": return `ReflectList (${e.enum.toString()})`;
-		case "scalar": return `ReflectList (${O[e.scalar]})`;
+		case "scalar": return `ReflectList (${D[e.scalar]})`;
 	}
 }
 function ai(e) {
 	switch (e.mapKind) {
-		case "message": return `ReflectMap (${O[e.mapKey]}, ${e.message.toString()})`;
-		case "enum": return `ReflectMap (${O[e.mapKey]}, ${e.enum.toString()})`;
-		case "scalar": return `ReflectMap (${O[e.mapKey]}, ${O[e.scalar]})`;
+		case "message": return `ReflectMap (${D[e.mapKey]}, ${e.message.toString()})`;
+		case "enum": return `ReflectMap (${D[e.mapKey]}, ${e.enum.toString()})`;
+		case "scalar": return `ReflectMap (${D[e.mapKey]}, ${D[e.scalar]})`;
 	}
 }
 function oi(e) {
 	switch (e) {
-		case O.STRING: return "string";
-		case O.BOOL: return "boolean";
-		case O.INT64:
-		case O.SINT64:
-		case O.SFIXED64: return "bigint (int64)";
-		case O.UINT64:
-		case O.FIXED64: return "bigint (uint64)";
-		case O.BYTES: return "Uint8Array";
-		case O.DOUBLE: return "number (float64)";
-		case O.FLOAT: return "number (float32)";
-		case O.FIXED32:
-		case O.UINT32: return "number (uint32)";
-		case O.INT32:
-		case O.SFIXED32:
-		case O.SINT32: return "number (int32)";
+		case D.STRING: return "string";
+		case D.BOOL: return "boolean";
+		case D.INT64:
+		case D.SINT64:
+		case D.SFIXED64: return "bigint (int64)";
+		case D.UINT64:
+		case D.FIXED64: return "bigint (uint64)";
+		case D.BYTES: return "Uint8Array";
+		case D.DOUBLE: return "number (float64)";
+		case D.FLOAT: return "number (float32)";
+		case D.FIXED32:
+		case D.UINT32: return "number (uint32)";
+		case D.INT32:
+		case D.SFIXED32:
+		case D.SINT32: return "number (int32)";
 	}
 }
 function si(e) {
@@ -4487,18 +4487,18 @@ function pi(e, t, n) {
 	return t;
 }
 function mi(e, t) {
-	return e.scalar == O.BYTES ? vi(t) : t;
+	return e.scalar == D.BYTES ? vi(t) : t;
 }
 function hi(e, t) {
 	if (Pr(t)) {
-		if (e.scalar == O.BYTES) return yi(t, vi);
+		if (e.scalar == D.BYTES) return yi(t, vi);
 		if (e.mapKind == "message") return yi(t, (t) => _i(e, t));
 	}
 	return t;
 }
 function gi(e, t) {
 	if (Array.isArray(t)) {
-		if (e.scalar == O.BYTES) return t.map(vi);
+		if (e.scalar == D.BYTES) return t.map(vi);
 		if (e.listKind == "message") return t.map((t) => _i(e, t));
 	}
 	return t;
@@ -4554,7 +4554,7 @@ function wi(e) {
 	if (e.fieldKind == "map") return {};
 	if (e.fieldKind == "message") return bi;
 	let t = e.getDefaultValue();
-	return t === void 0 ? e.fieldKind == "scalar" ? _n(e.scalar, e.longAsString) : e.enum.values[0].number : e.fieldKind == "scalar" && e.longAsString ? t.toString() : t;
+	return t === void 0 ? e.fieldKind == "scalar" ? vn(e.scalar, e.longAsString) : e.enum.values[0].number : e.fieldKind == "scalar" && e.longAsString ? t.toString() : t;
 }
 function Ti(e, t, n = !0) {
 	return new Ei(e, t, n);
@@ -4564,7 +4564,7 @@ var Ei = class {
 		return this._sortedFields ??= this.desc.fields.concat().sort((e, t) => e.number - t.number);
 	}
 	constructor(e, t, n = !0) {
-		this.lists = /* @__PURE__ */ new Map(), this.maps = /* @__PURE__ */ new Map(), this.check = n, this.desc = e, this.message = this[bn] = t ?? j(e), this.fields = e.fields, this.oneofs = e.oneofs, this.members = e.members;
+		this.lists = /* @__PURE__ */ new Map(), this.maps = /* @__PURE__ */ new Map(), this.check = n, this.desc = e, this.message = this[O] = t ?? j(e), this.fields = e.fields, this.oneofs = e.oneofs, this.members = e.members;
 	}
 	findNumber(e) {
 		return this._fieldsByNumber ||= new Map(this.desc.fields.map((e) => [e.number, e])), this._fieldsByNumber.get(e);
@@ -4584,12 +4584,12 @@ var Ei = class {
 		switch (e.fieldKind) {
 			case "list":
 				let n = this.lists.get(e);
-				return n && n[bn] === t || this.lists.set(e, n = new Oi(e, t, this.check)), n;
+				return n && n[O] === t || this.lists.set(e, n = new Oi(e, t, this.check)), n;
 			case "map":
 				let r = this.maps.get(e);
-				return r && r[bn] === t || this.maps.set(e, r = new ki(e, t, this.check)), r;
+				return r && r[O] === t || this.maps.set(e, r = new ki(e, t, this.check)), r;
 			case "message": return ji(e, t, this.check);
-			case "scalar": return t === void 0 ? _n(e.scalar, !1) : Ri(e, t);
+			case "scalar": return t === void 0 ? vn(e.scalar, !1) : Ri(e, t);
 			case "enum": return t ?? e.enum.values[0].number;
 		}
 	}
@@ -4599,7 +4599,7 @@ var Ei = class {
 			if (n) throw n;
 		}
 		let n;
-		n = e.fieldKind == "message" ? Ai(e, t) : Ir(t) || Fr(t) ? t[bn] : zi(e, t), Tn(this.message, e, n);
+		n = e.fieldKind == "message" ? Ai(e, t) : Ir(t) || Fr(t) ? t[O] : zi(e, t), Tn(this.message, e, n);
 	}
 	getUnknown() {
 		return this.message.$unknown;
@@ -4619,7 +4619,7 @@ var Oi = class {
 		return this._arr.length;
 	}
 	constructor(e, t, n) {
-		this._field = e, this._arr = this[bn] = t, this.check = n;
+		this._field = e, this._arr = this[O] = t, this.check = n;
 	}
 	get(e) {
 		let t = this._arr[e];
@@ -4657,7 +4657,7 @@ var Oi = class {
 	}
 }, ki = class {
 	constructor(e, t, n = !0) {
-		this.obj = this[bn] = t ?? {}, this.check = n, this._field = e;
+		this.obj = this[O] = t ?? {}, this.check = n, this._field = e;
 	}
 	field() {
 		return this._field;
@@ -4728,55 +4728,55 @@ function Ii(e) {
 }
 function Li(e, t) {
 	switch (t) {
-		case O.STRING: return e;
-		case O.INT32:
-		case O.FIXED32:
-		case O.UINT32:
-		case O.SFIXED32:
-		case O.SINT32: {
+		case D.STRING: return e;
+		case D.INT32:
+		case D.FIXED32:
+		case D.UINT32:
+		case D.SFIXED32:
+		case D.SINT32: {
 			let t = Number.parseInt(e);
 			if (Number.isFinite(t)) return t;
 			break;
 		}
-		case O.BOOL:
+		case D.BOOL:
 			switch (e) {
 				case "true": return !0;
 				case "false": return !1;
 			}
 			break;
-		case O.UINT64:
-		case O.FIXED64:
+		case D.UINT64:
+		case D.FIXED64:
 			try {
-				return D.uParse(e);
+				return E.uParse(e);
 			} catch {}
 			break;
 		default: try {
-			return D.parse(e);
+			return E.parse(e);
 		} catch {}
 	}
 	return e;
 }
 function Ri(e, t) {
 	switch (e.scalar) {
-		case O.INT64:
-		case O.SFIXED64:
-		case O.SINT64:
-			"longAsString" in e && e.longAsString && typeof t == "string" && (t = D.parse(t));
+		case D.INT64:
+		case D.SFIXED64:
+		case D.SINT64:
+			"longAsString" in e && e.longAsString && typeof t == "string" && (t = E.parse(t));
 			break;
-		case O.FIXED64:
-		case O.UINT64: "longAsString" in e && e.longAsString && typeof t == "string" && (t = D.uParse(t));
+		case D.FIXED64:
+		case D.UINT64: "longAsString" in e && e.longAsString && typeof t == "string" && (t = E.uParse(t));
 	}
 	return t;
 }
 function zi(e, t) {
 	switch (e.scalar) {
-		case O.INT64:
-		case O.SFIXED64:
-		case O.SINT64:
-			"longAsString" in e && e.longAsString ? t = String(t) : (typeof t == "string" || typeof t == "number") && (t = D.parse(t));
+		case D.INT64:
+		case D.SFIXED64:
+		case D.SINT64:
+			"longAsString" in e && e.longAsString ? t = String(t) : (typeof t == "string" || typeof t == "number") && (t = E.parse(t));
 			break;
-		case O.FIXED64:
-		case O.UINT64: "longAsString" in e && e.longAsString ? t = String(t) : (typeof t == "string" || typeof t == "number") && (t = D.uParse(t));
+		case D.FIXED64:
+		case D.UINT64: "longAsString" in e && e.longAsString ? t = String(t) : (typeof t == "string" || typeof t == "number") && (t = E.uParse(t));
 	}
 	return t;
 }
@@ -4864,7 +4864,7 @@ function Ji(e, t, n, r) {
 	switch (r.fieldKind) {
 		case "scalar":
 		case "enum":
-			Yi(e, n.desc.typeName, r.name, r.scalar ?? O.INT32, r.number, n.get(r));
+			Yi(e, n.desc.typeName, r.name, r.scalar ?? D.INT32, r.number, n.get(r));
 			break;
 		case "list":
 			Zi(e, t, r, n.get(r));
@@ -4886,7 +4886,7 @@ function Zi(e, t, n, r) {
 		for (let i of r) Xi(e, t, n, i);
 		return;
 	}
-	let i = n.scalar ?? O.INT32;
+	let i = n.scalar ?? D.INT32;
 	if (n.packed) {
 		if (!r.size) return;
 		e.tag(n.number, A.LengthDelimited).fork();
@@ -4898,7 +4898,7 @@ function Qi(e, t, n, r, i) {
 	switch (e.tag(n.number, A.LengthDelimited).fork(), Yi(e, n.parent.typeName, n.name, n.mapKey, 1, r), n.mapKind) {
 		case "scalar":
 		case "enum":
-			Yi(e, n.parent.typeName, n.name, n.scalar ?? O.INT32, 2, i);
+			Yi(e, n.parent.typeName, n.name, n.scalar ?? D.INT32, 2, i);
 			break;
 		case "message": qi(e.tag(2, A.LengthDelimited).fork(), t, i).join();
 	}
@@ -4907,49 +4907,49 @@ function Qi(e, t, n, r, i) {
 function $i(e, t, n, r, i) {
 	try {
 		switch (r) {
-			case O.STRING:
+			case D.STRING:
 				e.string(i);
 				break;
-			case O.BOOL:
+			case D.BOOL:
 				e.bool(i);
 				break;
-			case O.DOUBLE:
+			case D.DOUBLE:
 				e.double(i);
 				break;
-			case O.FLOAT:
+			case D.FLOAT:
 				e.float(i);
 				break;
-			case O.INT32:
+			case D.INT32:
 				e.int32(i);
 				break;
-			case O.INT64:
+			case D.INT64:
 				e.int64(i);
 				break;
-			case O.UINT64:
+			case D.UINT64:
 				e.uint64(i);
 				break;
-			case O.FIXED64:
+			case D.FIXED64:
 				e.fixed64(i);
 				break;
-			case O.BYTES:
+			case D.BYTES:
 				e.bytes(i);
 				break;
-			case O.FIXED32:
+			case D.FIXED32:
 				e.fixed32(i);
 				break;
-			case O.SFIXED32:
+			case D.SFIXED32:
 				e.sfixed32(i);
 				break;
-			case O.SFIXED64:
+			case D.SFIXED64:
 				e.sfixed64(i);
 				break;
-			case O.SINT64:
+			case D.SINT64:
 				e.sint64(i);
 				break;
-			case O.UINT32:
+			case D.UINT32:
 				e.uint32(i);
 				break;
-			case O.SINT32: e.sint32(i);
+			case D.SINT32: e.sint32(i);
 		}
 	} catch (e) {
 		throw e instanceof Error ? Error(`cannot encode field ${t}.${n} to binary: ${e.message}`) : e;
@@ -4957,14 +4957,14 @@ function $i(e, t, n, r, i) {
 }
 function ea(e) {
 	switch (e) {
-		case O.BYTES:
-		case O.STRING: return A.LengthDelimited;
-		case O.DOUBLE:
-		case O.FIXED64:
-		case O.SFIXED64: return A.Bit64;
-		case O.FIXED32:
-		case O.SFIXED32:
-		case O.FLOAT: return A.Bit32;
+		case D.BYTES:
+		case D.STRING: return A.LengthDelimited;
+		case D.DOUBLE:
+		case D.FIXED64:
+		case D.SFIXED64: return A.Bit64;
+		case D.FIXED32:
+		case D.SFIXED32:
+		case D.FLOAT: return A.Bit32;
 		default: return A.Varint;
 	}
 }
@@ -7036,12 +7036,12 @@ function Ea(e, t, n, r, i) {
 			e.set(n, Aa(t, n.scalar));
 			break;
 		case "enum":
-			let a = Aa(t, O.INT32);
+			let a = Aa(t, D.INT32);
 			if (n.enum.open) e.set(n, a);
 			else if (n.enum.values.some((e) => e.number === a)) e.set(n, a);
 			else if (i.readUnknownFields) {
 				let t = [];
-				fn(a, t);
+				pn(a, t);
 				let i = e.getUnknown() ?? [];
 				i.push({
 					no: n.number,
@@ -7078,9 +7078,9 @@ function Da(e, t, n) {
 			}
 		}
 	}
-	if (i === void 0 && (i = _n(r.mapKey, !1)), a === void 0) switch (r.mapKind) {
+	if (i === void 0 && (i = vn(r.mapKey, !1)), a === void 0) switch (r.mapKind) {
 		case "scalar":
-			a = _n(r.scalar, !1);
+			a = vn(r.scalar, !1);
 			break;
 		case "enum":
 			a = r.enum.values[0].number;
@@ -7095,8 +7095,8 @@ function Oa(e, t, n, r) {
 		n.add(ka(e, r, i));
 		return;
 	}
-	let a = i.scalar ?? O.INT32;
-	if (t != A.LengthDelimited || a == O.STRING || a == O.BYTES) {
+	let a = i.scalar ?? D.INT32;
+	if (t != A.LengthDelimited || a == D.STRING || a == D.BYTES) {
 		n.add(Aa(e, a));
 		return;
 	}
@@ -7109,21 +7109,21 @@ function ka(e, t, n, r) {
 }
 function Aa(e, t) {
 	switch (t) {
-		case O.STRING: return e.string();
-		case O.BOOL: return e.bool();
-		case O.DOUBLE: return e.double();
-		case O.FLOAT: return e.float();
-		case O.INT32: return e.int32();
-		case O.INT64: return e.int64();
-		case O.UINT64: return e.uint64();
-		case O.FIXED64: return e.fixed64();
-		case O.BYTES: return e.bytes();
-		case O.FIXED32: return e.fixed32();
-		case O.SFIXED32: return e.sfixed32();
-		case O.SFIXED64: return e.sfixed64();
-		case O.SINT64: return e.sint64();
-		case O.UINT32: return e.uint32();
-		case O.SINT32: return e.sint32();
+		case D.STRING: return e.string();
+		case D.BOOL: return e.bool();
+		case D.DOUBLE: return e.double();
+		case D.FLOAT: return e.float();
+		case D.INT32: return e.int32();
+		case D.INT64: return e.int64();
+		case D.UINT64: return e.uint64();
+		case D.FIXED64: return e.fixed64();
+		case D.BYTES: return e.bytes();
+		case D.FIXED32: return e.fixed32();
+		case D.SFIXED32: return e.sfixed32();
+		case D.SFIXED64: return e.sfixed64();
+		case D.SINT64: return e.sint64();
+		case D.UINT32: return e.uint32();
+		case D.SINT32: return e.sint32();
 	}
 }
 function F(e, t) {
@@ -7133,7 +7133,7 @@ function F(e, t) {
 function I(e, t, ...n) {
 	return n.reduce((e, t) => e.nestedMessages[t], e.messages[t]);
 }
-Vt({
+Ht({
 	ATAK: () => Wc,
 	Admin: () => W,
 	AppOnly: () => Vc,
@@ -7155,7 +7155,7 @@ Vt({
 	Telemetry: () => ms,
 	Xmodem: () => V
 });
-var ja = E({
+var ja = T({
 	ChannelSchema: () => Fa,
 	ChannelSettingsSchema: () => Na,
 	Channel_Role: () => Ia,
@@ -7164,7 +7164,7 @@ var ja = E({
 	file_channel: () => Ma
 }), Ma = /* @__PURE__ */ F("Cg1jaGFubmVsLnByb3RvEgptZXNodGFzdGljIrgBCg9DaGFubmVsU2V0dGluZ3MSFwoLY2hhbm5lbF9udW0YASABKA1CAhgBEgsKA3BzaxgCIAEoDBIMCgRuYW1lGAMgASgJEgoKAmlkGAQgASgHEhYKDnVwbGlua19lbmFibGVkGAUgASgIEhgKEGRvd25saW5rX2VuYWJsZWQYBiABKAgSMwoPbW9kdWxlX3NldHRpbmdzGAcgASgLMhoubWVzaHRhc3RpYy5Nb2R1bGVTZXR0aW5ncyJFCg5Nb2R1bGVTZXR0aW5ncxIaChJwb3NpdGlvbl9wcmVjaXNpb24YASABKA0SFwoPaXNfY2xpZW50X211dGVkGAIgASgIIqEBCgdDaGFubmVsEg0KBWluZGV4GAEgASgFEi0KCHNldHRpbmdzGAIgASgLMhsubWVzaHRhc3RpYy5DaGFubmVsU2V0dGluZ3MSJgoEcm9sZRgDIAEoDjIYLm1lc2h0YXN0aWMuQ2hhbm5lbC5Sb2xlIjAKBFJvbGUSDAoIRElTQUJMRUQQABILCgdQUklNQVJZEAESDQoJU0VDT05EQVJZEAJCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQ2hhbm5lbFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), Na = /* @__PURE__ */ I(Ma, 0), Pa = /* @__PURE__ */ I(Ma, 1), Fa = /* @__PURE__ */ I(Ma, 2), Ia = /* @__PURE__ */ function(e) {
 	return e[e.DISABLED = 0] = "DISABLED", e[e.PRIMARY = 1] = "PRIMARY", e[e.SECONDARY = 2] = "SECONDARY", e;
-}({}), La = /* @__PURE__ */ N(Ma, 2, 0), Ra = /* @__PURE__ */ F("Cg9kZXZpY2VfdWkucHJvdG8SCm1lc2h0YXN0aWMivgMKDkRldmljZVVJQ29uZmlnEg8KB3ZlcnNpb24YASABKA0SGQoRc2NyZWVuX2JyaWdodG5lc3MYAiABKA0SFgoOc2NyZWVuX3RpbWVvdXQYAyABKA0SEwoLc2NyZWVuX2xvY2sYBCABKAgSFQoNc2V0dGluZ3NfbG9jaxgFIAEoCBIQCghwaW5fY29kZRgGIAEoDRIgCgV0aGVtZRgHIAEoDjIRLm1lc2h0YXN0aWMuVGhlbWUSFQoNYWxlcnRfZW5hYmxlZBgIIAEoCBIWCg5iYW5uZXJfZW5hYmxlZBgJIAEoCBIUCgxyaW5nX3RvbmVfaWQYCiABKA0SJgoIbGFuZ3VhZ2UYCyABKA4yFC5tZXNodGFzdGljLkxhbmd1YWdlEisKC25vZGVfZmlsdGVyGAwgASgLMhYubWVzaHRhc3RpYy5Ob2RlRmlsdGVyEjEKDm5vZGVfaGlnaGxpZ2h0GA0gASgLMhkubWVzaHRhc3RpYy5Ob2RlSGlnaGxpZ2h0EhgKEGNhbGlicmF0aW9uX2RhdGEYDiABKAwSIQoIbWFwX2RhdGEYDyABKAsyDy5tZXNodGFzdGljLk1hcCKnAQoKTm9kZUZpbHRlchIWCg51bmtub3duX3N3aXRjaBgBIAEoCBIWCg5vZmZsaW5lX3N3aXRjaBgCIAEoCBIZChFwdWJsaWNfa2V5X3N3aXRjaBgDIAEoCBIRCglob3BzX2F3YXkYBCABKAUSFwoPcG9zaXRpb25fc3dpdGNoGAUgASgIEhEKCW5vZGVfbmFtZRgGIAEoCRIPCgdjaGFubmVsGAcgASgFIn4KDU5vZGVIaWdobGlnaHQSEwoLY2hhdF9zd2l0Y2gYASABKAgSFwoPcG9zaXRpb25fc3dpdGNoGAIgASgIEhgKEHRlbGVtZXRyeV9zd2l0Y2gYAyABKAgSEgoKaWFxX3N3aXRjaBgEIAEoCBIRCglub2RlX25hbWUYBSABKAkiPQoIR2VvUG9pbnQSDAoEem9vbRgBIAEoBRIQCghsYXRpdHVkZRgCIAEoBRIRCglsb25naXR1ZGUYAyABKAUiTAoDTWFwEiIKBGhvbWUYASABKAsyFC5tZXNodGFzdGljLkdlb1BvaW50Eg0KBXN0eWxlGAIgASgJEhIKCmZvbGxvd19ncHMYAyABKAgqJQoFVGhlbWUSCAoEREFSSxAAEgkKBUxJR0hUEAESBwoDUkVEEAIqqQIKCExhbmd1YWdlEgsKB0VOR0xJU0gQABIKCgZGUkVOQ0gQARIKCgZHRVJNQU4QAhILCgdJVEFMSUFOEAMSDgoKUE9SVFVHVUVTRRAEEgsKB1NQQU5JU0gQBRILCgdTV0VESVNIEAYSCwoHRklOTklTSBAHEgoKBlBPTElTSBAIEgsKB1RVUktJU0gQCRILCgdTRVJCSUFOEAoSCwoHUlVTU0lBThALEgkKBURVVENIEAwSCQoFR1JFRUsQDRINCglOT1JXRUdJQU4QDhINCglTTE9WRU5JQU4QDxINCglVS1JBSU5JQU4QEBINCglCVUxHQVJJQU4QERIWChJTSU1QTElGSUVEX0NISU5FU0UQHhIXChNUUkFESVRJT05BTF9DSElORVNFEB9CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIORGV2aWNlVUlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), za = E({
+}({}), La = /* @__PURE__ */ N(Ma, 2, 0), Ra = /* @__PURE__ */ F("Cg9kZXZpY2VfdWkucHJvdG8SCm1lc2h0YXN0aWMivgMKDkRldmljZVVJQ29uZmlnEg8KB3ZlcnNpb24YASABKA0SGQoRc2NyZWVuX2JyaWdodG5lc3MYAiABKA0SFgoOc2NyZWVuX3RpbWVvdXQYAyABKA0SEwoLc2NyZWVuX2xvY2sYBCABKAgSFQoNc2V0dGluZ3NfbG9jaxgFIAEoCBIQCghwaW5fY29kZRgGIAEoDRIgCgV0aGVtZRgHIAEoDjIRLm1lc2h0YXN0aWMuVGhlbWUSFQoNYWxlcnRfZW5hYmxlZBgIIAEoCBIWCg5iYW5uZXJfZW5hYmxlZBgJIAEoCBIUCgxyaW5nX3RvbmVfaWQYCiABKA0SJgoIbGFuZ3VhZ2UYCyABKA4yFC5tZXNodGFzdGljLkxhbmd1YWdlEisKC25vZGVfZmlsdGVyGAwgASgLMhYubWVzaHRhc3RpYy5Ob2RlRmlsdGVyEjEKDm5vZGVfaGlnaGxpZ2h0GA0gASgLMhkubWVzaHRhc3RpYy5Ob2RlSGlnaGxpZ2h0EhgKEGNhbGlicmF0aW9uX2RhdGEYDiABKAwSIQoIbWFwX2RhdGEYDyABKAsyDy5tZXNodGFzdGljLk1hcCKnAQoKTm9kZUZpbHRlchIWCg51bmtub3duX3N3aXRjaBgBIAEoCBIWCg5vZmZsaW5lX3N3aXRjaBgCIAEoCBIZChFwdWJsaWNfa2V5X3N3aXRjaBgDIAEoCBIRCglob3BzX2F3YXkYBCABKAUSFwoPcG9zaXRpb25fc3dpdGNoGAUgASgIEhEKCW5vZGVfbmFtZRgGIAEoCRIPCgdjaGFubmVsGAcgASgFIn4KDU5vZGVIaWdobGlnaHQSEwoLY2hhdF9zd2l0Y2gYASABKAgSFwoPcG9zaXRpb25fc3dpdGNoGAIgASgIEhgKEHRlbGVtZXRyeV9zd2l0Y2gYAyABKAgSEgoKaWFxX3N3aXRjaBgEIAEoCBIRCglub2RlX25hbWUYBSABKAkiPQoIR2VvUG9pbnQSDAoEem9vbRgBIAEoBRIQCghsYXRpdHVkZRgCIAEoBRIRCglsb25naXR1ZGUYAyABKAUiTAoDTWFwEiIKBGhvbWUYASABKAsyFC5tZXNodGFzdGljLkdlb1BvaW50Eg0KBXN0eWxlGAIgASgJEhIKCmZvbGxvd19ncHMYAyABKAgqJQoFVGhlbWUSCAoEREFSSxAAEgkKBUxJR0hUEAESBwoDUkVEEAIqqQIKCExhbmd1YWdlEgsKB0VOR0xJU0gQABIKCgZGUkVOQ0gQARIKCgZHRVJNQU4QAhILCgdJVEFMSUFOEAMSDgoKUE9SVFVHVUVTRRAEEgsKB1NQQU5JU0gQBRILCgdTV0VESVNIEAYSCwoHRklOTklTSBAHEgoKBlBPTElTSBAIEgsKB1RVUktJU0gQCRILCgdTRVJCSUFOEAoSCwoHUlVTU0lBThALEgkKBURVVENIEAwSCQoFR1JFRUsQDRINCglOT1JXRUdJQU4QDhINCglTTE9WRU5JQU4QDxINCglVS1JBSU5JQU4QEBINCglCVUxHQVJJQU4QERIWChJTSU1QTElGSUVEX0NISU5FU0UQHhIXChNUUkFESVRJT05BTF9DSElORVNFEB9CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIORGV2aWNlVUlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), za = T({
 	ConfigSchema: () => Ba,
 	Config_BluetoothConfigSchema: () => Co,
 	Config_BluetoothConfig_PairingMode: () => wo,
@@ -7237,7 +7237,7 @@ var ja = E({
 	return e[e.LONG_FAST = 0] = "LONG_FAST", e[e.LONG_SLOW = 1] = "LONG_SLOW", e[e.VERY_LONG_SLOW = 2] = "VERY_LONG_SLOW", e[e.MEDIUM_SLOW = 3] = "MEDIUM_SLOW", e[e.MEDIUM_FAST = 4] = "MEDIUM_FAST", e[e.SHORT_SLOW = 5] = "SHORT_SLOW", e[e.SHORT_FAST = 6] = "SHORT_FAST", e[e.LONG_MODERATE = 7] = "LONG_MODERATE", e[e.SHORT_TURBO = 8] = "SHORT_TURBO", e;
 }({}), So = /* @__PURE__ */ N(L, 0, 5, 1), Co = /* @__PURE__ */ I(L, 0, 6), wo = /* @__PURE__ */ function(e) {
 	return e[e.RANDOM_PIN = 0] = "RANDOM_PIN", e[e.FIXED_PIN = 1] = "FIXED_PIN", e[e.NO_PIN = 2] = "NO_PIN", e;
-}({}), To = /* @__PURE__ */ N(L, 0, 6, 0), Eo = /* @__PURE__ */ I(L, 0, 7), Do = /* @__PURE__ */ I(L, 0, 8), Oo = E({
+}({}), To = /* @__PURE__ */ N(L, 0, 6, 0), Eo = /* @__PURE__ */ I(L, 0, 7), Do = /* @__PURE__ */ I(L, 0, 8), Oo = T({
 	BluetoothConnectionStatusSchema: () => Po,
 	DeviceConnectionStatusSchema: () => Ao,
 	EthernetConnectionStatusSchema: () => Mo,
@@ -7245,7 +7245,7 @@ var ja = E({
 	SerialConnectionStatusSchema: () => Fo,
 	WifiConnectionStatusSchema: () => jo,
 	file_connection_status: () => ko
-}), ko = /* @__PURE__ */ F("Chdjb25uZWN0aW9uX3N0YXR1cy5wcm90bxIKbWVzaHRhc3RpYyKxAgoWRGV2aWNlQ29ubmVjdGlvblN0YXR1cxIzCgR3aWZpGAEgASgLMiAubWVzaHRhc3RpYy5XaWZpQ29ubmVjdGlvblN0YXR1c0gAiAEBEjsKCGV0aGVybmV0GAIgASgLMiQubWVzaHRhc3RpYy5FdGhlcm5ldENvbm5lY3Rpb25TdGF0dXNIAYgBARI9CglibHVldG9vdGgYAyABKAsyJS5tZXNodGFzdGljLkJsdWV0b290aENvbm5lY3Rpb25TdGF0dXNIAogBARI3CgZzZXJpYWwYBCABKAsyIi5tZXNodGFzdGljLlNlcmlhbENvbm5lY3Rpb25TdGF0dXNIA4gBAUIHCgVfd2lmaUILCglfZXRoZXJuZXRCDAoKX2JsdWV0b290aEIJCgdfc2VyaWFsImcKFFdpZmlDb25uZWN0aW9uU3RhdHVzEjMKBnN0YXR1cxgBIAEoCzIjLm1lc2h0YXN0aWMuTmV0d29ya0Nvbm5lY3Rpb25TdGF0dXMSDAoEc3NpZBgCIAEoCRIMCgRyc3NpGAMgASgFIk8KGEV0aGVybmV0Q29ubmVjdGlvblN0YXR1cxIzCgZzdGF0dXMYASABKAsyIy5tZXNodGFzdGljLk5ldHdvcmtDb25uZWN0aW9uU3RhdHVzInsKF05ldHdvcmtDb25uZWN0aW9uU3RhdHVzEhIKCmlwX2FkZHJlc3MYASABKAcSFAoMaXNfY29ubmVjdGVkGAIgASgIEhkKEWlzX21xdHRfY29ubmVjdGVkGAMgASgIEhsKE2lzX3N5c2xvZ19jb25uZWN0ZWQYBCABKAgiTAoZQmx1ZXRvb3RoQ29ubmVjdGlvblN0YXR1cxILCgNwaW4YASABKA0SDAoEcnNzaRgCIAEoBRIUCgxpc19jb25uZWN0ZWQYAyABKAgiPAoWU2VyaWFsQ29ubmVjdGlvblN0YXR1cxIMCgRiYXVkGAEgASgNEhQKDGlzX2Nvbm5lY3RlZBgCIAEoCEJlChNjb20uZ2Vla3N2aWxsZS5tZXNoQhBDb25uU3RhdHVzUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Ao = /* @__PURE__ */ I(ko, 0), jo = /* @__PURE__ */ I(ko, 1), Mo = /* @__PURE__ */ I(ko, 2), No = /* @__PURE__ */ I(ko, 3), Po = /* @__PURE__ */ I(ko, 4), Fo = /* @__PURE__ */ I(ko, 5), Io = E({
+}), ko = /* @__PURE__ */ F("Chdjb25uZWN0aW9uX3N0YXR1cy5wcm90bxIKbWVzaHRhc3RpYyKxAgoWRGV2aWNlQ29ubmVjdGlvblN0YXR1cxIzCgR3aWZpGAEgASgLMiAubWVzaHRhc3RpYy5XaWZpQ29ubmVjdGlvblN0YXR1c0gAiAEBEjsKCGV0aGVybmV0GAIgASgLMiQubWVzaHRhc3RpYy5FdGhlcm5ldENvbm5lY3Rpb25TdGF0dXNIAYgBARI9CglibHVldG9vdGgYAyABKAsyJS5tZXNodGFzdGljLkJsdWV0b290aENvbm5lY3Rpb25TdGF0dXNIAogBARI3CgZzZXJpYWwYBCABKAsyIi5tZXNodGFzdGljLlNlcmlhbENvbm5lY3Rpb25TdGF0dXNIA4gBAUIHCgVfd2lmaUILCglfZXRoZXJuZXRCDAoKX2JsdWV0b290aEIJCgdfc2VyaWFsImcKFFdpZmlDb25uZWN0aW9uU3RhdHVzEjMKBnN0YXR1cxgBIAEoCzIjLm1lc2h0YXN0aWMuTmV0d29ya0Nvbm5lY3Rpb25TdGF0dXMSDAoEc3NpZBgCIAEoCRIMCgRyc3NpGAMgASgFIk8KGEV0aGVybmV0Q29ubmVjdGlvblN0YXR1cxIzCgZzdGF0dXMYASABKAsyIy5tZXNodGFzdGljLk5ldHdvcmtDb25uZWN0aW9uU3RhdHVzInsKF05ldHdvcmtDb25uZWN0aW9uU3RhdHVzEhIKCmlwX2FkZHJlc3MYASABKAcSFAoMaXNfY29ubmVjdGVkGAIgASgIEhkKEWlzX21xdHRfY29ubmVjdGVkGAMgASgIEhsKE2lzX3N5c2xvZ19jb25uZWN0ZWQYBCABKAgiTAoZQmx1ZXRvb3RoQ29ubmVjdGlvblN0YXR1cxILCgNwaW4YASABKA0SDAoEcnNzaRgCIAEoBRIUCgxpc19jb25uZWN0ZWQYAyABKAgiPAoWU2VyaWFsQ29ubmVjdGlvblN0YXR1cxIMCgRiYXVkGAEgASgNEhQKDGlzX2Nvbm5lY3RlZBgCIAEoCEJlChNjb20uZ2Vla3N2aWxsZS5tZXNoQhBDb25uU3RhdHVzUHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), Ao = /* @__PURE__ */ I(ko, 0), jo = /* @__PURE__ */ I(ko, 1), Mo = /* @__PURE__ */ I(ko, 2), No = /* @__PURE__ */ I(ko, 3), Po = /* @__PURE__ */ I(ko, 4), Fo = /* @__PURE__ */ I(ko, 5), Io = T({
 	ModuleConfigSchema: () => Lo,
 	ModuleConfig_AmbientLightingConfigSchema: () => ss,
 	ModuleConfig_AudioConfigSchema: () => Go,
@@ -7287,13 +7287,13 @@ var ja = E({
 	return e[e.NONE = 0] = "NONE", e[e.UP = 17] = "UP", e[e.DOWN = 18] = "DOWN", e[e.LEFT = 19] = "LEFT", e[e.RIGHT = 20] = "RIGHT", e[e.SELECT = 10] = "SELECT", e[e.BACK = 27] = "BACK", e[e.CANCEL = 24] = "CANCEL", e;
 }({}), os = /* @__PURE__ */ N(R, 0, 12, 0), ss = /* @__PURE__ */ I(R, 0, 13), cs = /* @__PURE__ */ I(R, 1), ls = /* @__PURE__ */ function(e) {
 	return e[e.UNKNOWN = 0] = "UNKNOWN", e[e.DIGITAL_READ = 1] = "DIGITAL_READ", e[e.DIGITAL_WRITE = 2] = "DIGITAL_WRITE", e;
-}({}), us = /* @__PURE__ */ N(R, 0), z = E({
+}({}), us = /* @__PURE__ */ N(R, 0), z = T({
 	PortNum: () => fs,
 	PortNumSchema: () => ps,
 	file_portnums: () => ds
 }), ds = /* @__PURE__ */ F("Cg5wb3J0bnVtcy5wcm90bxIKbWVzaHRhc3RpYyrlBAoHUG9ydE51bRIPCgtVTktOT1dOX0FQUBAAEhQKEFRFWFRfTUVTU0FHRV9BUFAQARIXChNSRU1PVEVfSEFSRFdBUkVfQVBQEAISEAoMUE9TSVRJT05fQVBQEAMSEAoMTk9ERUlORk9fQVBQEAQSDwoLUk9VVElOR19BUFAQBRINCglBRE1JTl9BUFAQBhIfChtURVhUX01FU1NBR0VfQ09NUFJFU1NFRF9BUFAQBxIQCgxXQVlQT0lOVF9BUFAQCBINCglBVURJT19BUFAQCRIYChRERVRFQ1RJT05fU0VOU09SX0FQUBAKEg0KCUFMRVJUX0FQUBALEhgKFEtFWV9WRVJJRklDQVRJT05fQVBQEAwSDQoJUkVQTFlfQVBQECASEQoNSVBfVFVOTkVMX0FQUBAhEhIKDlBBWENPVU5URVJfQVBQECISDgoKU0VSSUFMX0FQUBBAEhUKEVNUT1JFX0ZPUldBUkRfQVBQEEESEgoOUkFOR0VfVEVTVF9BUFAQQhIRCg1URUxFTUVUUllfQVBQEEMSCwoHWlBTX0FQUBBEEhEKDVNJTVVMQVRPUl9BUFAQRRISCg5UUkFDRVJPVVRFX0FQUBBGEhQKEE5FSUdIQk9SSU5GT19BUFAQRxIPCgtBVEFLX1BMVUdJThBIEhIKDk1BUF9SRVBPUlRfQVBQEEkSEwoPUE9XRVJTVFJFU1NfQVBQEEoSGAoUUkVUSUNVTFVNX1RVTk5FTF9BUFAQTBIQCgtQUklWQVRFX0FQUBCAAhITCg5BVEFLX0ZPUldBUkRFUhCBAhIICgNNQVgQ/wNCXQoTY29tLmdlZWtzdmlsbGUubWVzaEIIUG9ydG51bXNaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), fs = /* @__PURE__ */ function(e) {
 	return e[e.UNKNOWN_APP = 0] = "UNKNOWN_APP", e[e.TEXT_MESSAGE_APP = 1] = "TEXT_MESSAGE_APP", e[e.REMOTE_HARDWARE_APP = 2] = "REMOTE_HARDWARE_APP", e[e.POSITION_APP = 3] = "POSITION_APP", e[e.NODEINFO_APP = 4] = "NODEINFO_APP", e[e.ROUTING_APP = 5] = "ROUTING_APP", e[e.ADMIN_APP = 6] = "ADMIN_APP", e[e.TEXT_MESSAGE_COMPRESSED_APP = 7] = "TEXT_MESSAGE_COMPRESSED_APP", e[e.WAYPOINT_APP = 8] = "WAYPOINT_APP", e[e.AUDIO_APP = 9] = "AUDIO_APP", e[e.DETECTION_SENSOR_APP = 10] = "DETECTION_SENSOR_APP", e[e.ALERT_APP = 11] = "ALERT_APP", e[e.KEY_VERIFICATION_APP = 12] = "KEY_VERIFICATION_APP", e[e.REPLY_APP = 32] = "REPLY_APP", e[e.IP_TUNNEL_APP = 33] = "IP_TUNNEL_APP", e[e.PAXCOUNTER_APP = 34] = "PAXCOUNTER_APP", e[e.SERIAL_APP = 64] = "SERIAL_APP", e[e.STORE_FORWARD_APP = 65] = "STORE_FORWARD_APP", e[e.RANGE_TEST_APP = 66] = "RANGE_TEST_APP", e[e.TELEMETRY_APP = 67] = "TELEMETRY_APP", e[e.ZPS_APP = 68] = "ZPS_APP", e[e.SIMULATOR_APP = 69] = "SIMULATOR_APP", e[e.TRACEROUTE_APP = 70] = "TRACEROUTE_APP", e[e.NEIGHBORINFO_APP = 71] = "NEIGHBORINFO_APP", e[e.ATAK_PLUGIN = 72] = "ATAK_PLUGIN", e[e.MAP_REPORT_APP = 73] = "MAP_REPORT_APP", e[e.POWERSTRESS_APP = 74] = "POWERSTRESS_APP", e[e.RETICULUM_TUNNEL_APP = 76] = "RETICULUM_TUNNEL_APP", e[e.PRIVATE_APP = 256] = "PRIVATE_APP", e[e.ATAK_FORWARDER = 257] = "ATAK_FORWARDER", e[e.MAX = 511] = "MAX", e;
-}({}), ps = /* @__PURE__ */ N(ds, 0), ms = E({
+}({}), ps = /* @__PURE__ */ N(ds, 0), ms = T({
 	AirQualityMetricsSchema: () => vs,
 	DeviceMetricsSchema: () => hs,
 	EnvironmentMetricsSchema: () => gs,
@@ -7308,14 +7308,14 @@ var ja = E({
 	file_telemetry: () => B
 }), B = /* @__PURE__ */ F("Cg90ZWxlbWV0cnkucHJvdG8SCm1lc2h0YXN0aWMi8wEKDURldmljZU1ldHJpY3MSGgoNYmF0dGVyeV9sZXZlbBgBIAEoDUgAiAEBEhQKB3ZvbHRhZ2UYAiABKAJIAYgBARIgChNjaGFubmVsX3V0aWxpemF0aW9uGAMgASgCSAKIAQESGAoLYWlyX3V0aWxfdHgYBCABKAJIA4gBARIbCg51cHRpbWVfc2Vjb25kcxgFIAEoDUgEiAEBQhAKDl9iYXR0ZXJ5X2xldmVsQgoKCF92b2x0YWdlQhYKFF9jaGFubmVsX3V0aWxpemF0aW9uQg4KDF9haXJfdXRpbF90eEIRCg9fdXB0aW1lX3NlY29uZHMiggcKEkVudmlyb25tZW50TWV0cmljcxIYCgt0ZW1wZXJhdHVyZRgBIAEoAkgAiAEBEh4KEXJlbGF0aXZlX2h1bWlkaXR5GAIgASgCSAGIAQESIAoTYmFyb21ldHJpY19wcmVzc3VyZRgDIAEoAkgCiAEBEhsKDmdhc19yZXNpc3RhbmNlGAQgASgCSAOIAQESFAoHdm9sdGFnZRgFIAEoAkgEiAEBEhQKB2N1cnJlbnQYBiABKAJIBYgBARIQCgNpYXEYByABKA1IBogBARIVCghkaXN0YW5jZRgIIAEoAkgHiAEBEhAKA2x1eBgJIAEoAkgIiAEBEhYKCXdoaXRlX2x1eBgKIAEoAkgJiAEBEhMKBmlyX2x1eBgLIAEoAkgKiAEBEhMKBnV2X2x1eBgMIAEoAkgLiAEBEhsKDndpbmRfZGlyZWN0aW9uGA0gASgNSAyIAQESFwoKd2luZF9zcGVlZBgOIAEoAkgNiAEBEhMKBndlaWdodBgPIAEoAkgOiAEBEhYKCXdpbmRfZ3VzdBgQIAEoAkgPiAEBEhYKCXdpbmRfbHVsbBgRIAEoAkgQiAEBEhYKCXJhZGlhdGlvbhgSIAEoAkgRiAEBEhgKC3JhaW5mYWxsXzFoGBMgASgCSBKIAQESGQoMcmFpbmZhbGxfMjRoGBQgASgCSBOIAQESGgoNc29pbF9tb2lzdHVyZRgVIAEoDUgUiAEBEh0KEHNvaWxfdGVtcGVyYXR1cmUYFiABKAJIFYgBAUIOCgxfdGVtcGVyYXR1cmVCFAoSX3JlbGF0aXZlX2h1bWlkaXR5QhYKFF9iYXJvbWV0cmljX3ByZXNzdXJlQhEKD19nYXNfcmVzaXN0YW5jZUIKCghfdm9sdGFnZUIKCghfY3VycmVudEIGCgRfaWFxQgsKCV9kaXN0YW5jZUIGCgRfbHV4QgwKCl93aGl0ZV9sdXhCCQoHX2lyX2x1eEIJCgdfdXZfbHV4QhEKD193aW5kX2RpcmVjdGlvbkINCgtfd2luZF9zcGVlZEIJCgdfd2VpZ2h0QgwKCl93aW5kX2d1c3RCDAoKX3dpbmRfbHVsbEIMCgpfcmFkaWF0aW9uQg4KDF9yYWluZmFsbF8xaEIPCg1fcmFpbmZhbGxfMjRoQhAKDl9zb2lsX21vaXN0dXJlQhMKEV9zb2lsX3RlbXBlcmF0dXJlIooCCgxQb3dlck1ldHJpY3MSGAoLY2gxX3ZvbHRhZ2UYASABKAJIAIgBARIYCgtjaDFfY3VycmVudBgCIAEoAkgBiAEBEhgKC2NoMl92b2x0YWdlGAMgASgCSAKIAQESGAoLY2gyX2N1cnJlbnQYBCABKAJIA4gBARIYCgtjaDNfdm9sdGFnZRgFIAEoAkgEiAEBEhgKC2NoM19jdXJyZW50GAYgASgCSAWIAQFCDgoMX2NoMV92b2x0YWdlQg4KDF9jaDFfY3VycmVudEIOCgxfY2gyX3ZvbHRhZ2VCDgoMX2NoMl9jdXJyZW50Qg4KDF9jaDNfdm9sdGFnZUIOCgxfY2gzX2N1cnJlbnQihQUKEUFpclF1YWxpdHlNZXRyaWNzEhoKDXBtMTBfc3RhbmRhcmQYASABKA1IAIgBARIaCg1wbTI1X3N0YW5kYXJkGAIgASgNSAGIAQESGwoOcG0xMDBfc3RhbmRhcmQYAyABKA1IAogBARIfChJwbTEwX2Vudmlyb25tZW50YWwYBCABKA1IA4gBARIfChJwbTI1X2Vudmlyb25tZW50YWwYBSABKA1IBIgBARIgChNwbTEwMF9lbnZpcm9ubWVudGFsGAYgASgNSAWIAQESGwoOcGFydGljbGVzXzAzdW0YByABKA1IBogBARIbCg5wYXJ0aWNsZXNfMDV1bRgIIAEoDUgHiAEBEhsKDnBhcnRpY2xlc18xMHVtGAkgASgNSAiIAQESGwoOcGFydGljbGVzXzI1dW0YCiABKA1ICYgBARIbCg5wYXJ0aWNsZXNfNTB1bRgLIAEoDUgKiAEBEhwKD3BhcnRpY2xlc18xMDB1bRgMIAEoDUgLiAEBEhAKA2NvMhgNIAEoDUgMiAEBQhAKDl9wbTEwX3N0YW5kYXJkQhAKDl9wbTI1X3N0YW5kYXJkQhEKD19wbTEwMF9zdGFuZGFyZEIVChNfcG0xMF9lbnZpcm9ubWVudGFsQhUKE19wbTI1X2Vudmlyb25tZW50YWxCFgoUX3BtMTAwX2Vudmlyb25tZW50YWxCEQoPX3BhcnRpY2xlc18wM3VtQhEKD19wYXJ0aWNsZXNfMDV1bUIRCg9fcGFydGljbGVzXzEwdW1CEQoPX3BhcnRpY2xlc18yNXVtQhEKD19wYXJ0aWNsZXNfNTB1bUISChBfcGFydGljbGVzXzEwMHVtQgYKBF9jbzIi0gIKCkxvY2FsU3RhdHMSFgoOdXB0aW1lX3NlY29uZHMYASABKA0SGwoTY2hhbm5lbF91dGlsaXphdGlvbhgCIAEoAhITCgthaXJfdXRpbF90eBgDIAEoAhIWCg5udW1fcGFja2V0c190eBgEIAEoDRIWCg5udW1fcGFja2V0c19yeBgFIAEoDRIaChJudW1fcGFja2V0c19yeF9iYWQYBiABKA0SGAoQbnVtX29ubGluZV9ub2RlcxgHIAEoDRIXCg9udW1fdG90YWxfbm9kZXMYCCABKA0SEwoLbnVtX3J4X2R1cGUYCSABKA0SFAoMbnVtX3R4X3JlbGF5GAogASgNEh0KFW51bV90eF9yZWxheV9jYW5jZWxlZBgLIAEoDRIYChBoZWFwX3RvdGFsX2J5dGVzGAwgASgNEhcKD2hlYXBfZnJlZV9ieXRlcxgNIAEoDSJ7Cg1IZWFsdGhNZXRyaWNzEhYKCWhlYXJ0X2JwbRgBIAEoDUgAiAEBEhEKBHNwTzIYAiABKA1IAYgBARIYCgt0ZW1wZXJhdHVyZRgDIAEoAkgCiAEBQgwKCl9oZWFydF9icG1CBwoFX3NwTzJCDgoMX3RlbXBlcmF0dXJlIpECCgtIb3N0TWV0cmljcxIWCg51cHRpbWVfc2Vjb25kcxgBIAEoDRIVCg1mcmVlbWVtX2J5dGVzGAIgASgEEhcKD2Rpc2tmcmVlMV9ieXRlcxgDIAEoBBIcCg9kaXNrZnJlZTJfYnl0ZXMYBCABKARIAIgBARIcCg9kaXNrZnJlZTNfYnl0ZXMYBSABKARIAYgBARINCgVsb2FkMRgGIAEoDRINCgVsb2FkNRgHIAEoDRIOCgZsb2FkMTUYCCABKA0SGAoLdXNlcl9zdHJpbmcYCSABKAlIAogBAUISChBfZGlza2ZyZWUyX2J5dGVzQhIKEF9kaXNrZnJlZTNfYnl0ZXNCDgoMX3VzZXJfc3RyaW5nIp4DCglUZWxlbWV0cnkSDAoEdGltZRgBIAEoBxIzCg5kZXZpY2VfbWV0cmljcxgCIAEoCzIZLm1lc2h0YXN0aWMuRGV2aWNlTWV0cmljc0gAEj0KE2Vudmlyb25tZW50X21ldHJpY3MYAyABKAsyHi5tZXNodGFzdGljLkVudmlyb25tZW50TWV0cmljc0gAEjwKE2Fpcl9xdWFsaXR5X21ldHJpY3MYBCABKAsyHS5tZXNodGFzdGljLkFpclF1YWxpdHlNZXRyaWNzSAASMQoNcG93ZXJfbWV0cmljcxgFIAEoCzIYLm1lc2h0YXN0aWMuUG93ZXJNZXRyaWNzSAASLQoLbG9jYWxfc3RhdHMYBiABKAsyFi5tZXNodGFzdGljLkxvY2FsU3RhdHNIABIzCg5oZWFsdGhfbWV0cmljcxgHIAEoCzIZLm1lc2h0YXN0aWMuSGVhbHRoTWV0cmljc0gAEi8KDGhvc3RfbWV0cmljcxgIIAEoCzIXLm1lc2h0YXN0aWMuSG9zdE1ldHJpY3NIAEIJCgd2YXJpYW50Ij4KDU5hdTc4MDJDb25maWcSEgoKemVyb09mZnNldBgBIAEoBRIZChFjYWxpYnJhdGlvbkZhY3RvchgCIAEoAiqsBAoTVGVsZW1ldHJ5U2Vuc29yVHlwZRIQCgxTRU5TT1JfVU5TRVQQABIKCgZCTUUyODAQARIKCgZCTUU2ODAQAhILCgdNQ1A5ODA4EAMSCgoGSU5BMjYwEAQSCgoGSU5BMjE5EAUSCgoGQk1QMjgwEAYSCQoFU0hUQzMQBxIJCgVMUFMyMhAIEgsKB1FNQzYzMTAQCRILCgdRTUk4NjU4EAoSDAoIUU1DNTg4M0wQCxIJCgVTSFQzMRAMEgwKCFBNU0EwMDNJEA0SCwoHSU5BMzIyMRAOEgoKBkJNUDA4NRAPEgwKCFJDV0w5NjIwEBASCQoFU0hUNFgQERIMCghWRU1MNzcwMBASEgwKCE1MWDkwNjMyEBMSCwoHT1BUMzAwMRAUEgwKCExUUjM5MFVWEBUSDgoKVFNMMjU5MTFGThAWEgkKBUFIVDEwEBcSEAoMREZST0JPVF9MQVJLEBgSCwoHTkFVNzgwMhAZEgoKBkJNUDNYWBAaEgwKCElDTTIwOTQ4EBsSDAoITUFYMTcwNDgQHBIRCg1DVVNUT01fU0VOU09SEB0SDAoITUFYMzAxMDIQHhIMCghNTFg5MDYxNBAfEgkKBVNDRDRYECASCwoHUkFEU0VOUxAhEgoKBklOQTIyNhAiEhAKDERGUk9CT1RfUkFJThAjEgoKBkRQUzMxMBAkEgwKCFJBSzEyMDM1ECUSDAoITUFYMTcyNjEQJhILCgdQQ1QyMDc1ECdCZAoTY29tLmdlZWtzdmlsbGUubWVzaEIPVGVsZW1ldHJ5UHJvdG9zWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), hs = /* @__PURE__ */ I(B, 0), gs = /* @__PURE__ */ I(B, 1), _s = /* @__PURE__ */ I(B, 2), vs = /* @__PURE__ */ I(B, 3), ys = /* @__PURE__ */ I(B, 4), bs = /* @__PURE__ */ I(B, 5), xs = /* @__PURE__ */ I(B, 6), Ss = /* @__PURE__ */ I(B, 7), Cs = /* @__PURE__ */ I(B, 8), ws = /* @__PURE__ */ function(e) {
 	return e[e.SENSOR_UNSET = 0] = "SENSOR_UNSET", e[e.BME280 = 1] = "BME280", e[e.BME680 = 2] = "BME680", e[e.MCP9808 = 3] = "MCP9808", e[e.INA260 = 4] = "INA260", e[e.INA219 = 5] = "INA219", e[e.BMP280 = 6] = "BMP280", e[e.SHTC3 = 7] = "SHTC3", e[e.LPS22 = 8] = "LPS22", e[e.QMC6310 = 9] = "QMC6310", e[e.QMI8658 = 10] = "QMI8658", e[e.QMC5883L = 11] = "QMC5883L", e[e.SHT31 = 12] = "SHT31", e[e.PMSA003I = 13] = "PMSA003I", e[e.INA3221 = 14] = "INA3221", e[e.BMP085 = 15] = "BMP085", e[e.RCWL9620 = 16] = "RCWL9620", e[e.SHT4X = 17] = "SHT4X", e[e.VEML7700 = 18] = "VEML7700", e[e.MLX90632 = 19] = "MLX90632", e[e.OPT3001 = 20] = "OPT3001", e[e.LTR390UV = 21] = "LTR390UV", e[e.TSL25911FN = 22] = "TSL25911FN", e[e.AHT10 = 23] = "AHT10", e[e.DFROBOT_LARK = 24] = "DFROBOT_LARK", e[e.NAU7802 = 25] = "NAU7802", e[e.BMP3XX = 26] = "BMP3XX", e[e.ICM20948 = 27] = "ICM20948", e[e.MAX17048 = 28] = "MAX17048", e[e.CUSTOM_SENSOR = 29] = "CUSTOM_SENSOR", e[e.MAX30102 = 30] = "MAX30102", e[e.MLX90614 = 31] = "MLX90614", e[e.SCD4X = 32] = "SCD4X", e[e.RADSENS = 33] = "RADSENS", e[e.INA226 = 34] = "INA226", e[e.DFROBOT_RAIN = 35] = "DFROBOT_RAIN", e[e.DPS310 = 36] = "DPS310", e[e.RAK12035 = 37] = "RAK12035", e[e.MAX17261 = 38] = "MAX17261", e[e.PCT2075 = 39] = "PCT2075", e;
-}({}), Ts = /* @__PURE__ */ N(B, 0), V = E({
+}({}), Ts = /* @__PURE__ */ N(B, 0), V = T({
 	XModemSchema: () => Ds,
 	XModem_Control: () => Os,
 	XModem_ControlSchema: () => ks,
 	file_xmodem: () => Es
 }), Es = /* @__PURE__ */ F("Cgx4bW9kZW0ucHJvdG8SCm1lc2h0YXN0aWMitgEKBlhNb2RlbRIrCgdjb250cm9sGAEgASgOMhoubWVzaHRhc3RpYy5YTW9kZW0uQ29udHJvbBILCgNzZXEYAiABKA0SDQoFY3JjMTYYAyABKA0SDgoGYnVmZmVyGAQgASgMIlMKB0NvbnRyb2wSBwoDTlVMEAASBwoDU09IEAESBwoDU1RYEAISBwoDRU9UEAQSBwoDQUNLEAYSBwoDTkFLEBUSBwoDQ0FOEBgSCQoFQ1RSTFoQGkJhChNjb20uZ2Vla3N2aWxsZS5tZXNoQgxYbW9kZW1Qcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), Ds = /* @__PURE__ */ I(Es, 0), Os = /* @__PURE__ */ function(e) {
 	return e[e.NUL = 0] = "NUL", e[e.SOH = 1] = "SOH", e[e.STX = 2] = "STX", e[e.EOT = 4] = "EOT", e[e.ACK = 6] = "ACK", e[e.NAK = 21] = "NAK", e[e.CAN = 24] = "CAN", e[e.CTRLZ = 26] = "CTRLZ", e;
-}({}), ks = /* @__PURE__ */ N(Es, 0, 0), H = E({
+}({}), ks = /* @__PURE__ */ N(Es, 0, 0), H = T({
 	ChunkedPayloadResponseSchema: () => vc,
 	ChunkedPayloadSchema: () => gc,
 	ClientNotificationSchema: () => nc,
@@ -7396,7 +7396,7 @@ var ja = E({
 	return e[e.NONE = 0] = "NONE", e[e.TX_WATCHDOG = 1] = "TX_WATCHDOG", e[e.SLEEP_ENTER_WAIT = 2] = "SLEEP_ENTER_WAIT", e[e.NO_RADIO = 3] = "NO_RADIO", e[e.UNSPECIFIED = 4] = "UNSPECIFIED", e[e.UBLOX_UNIT_FAILED = 5] = "UBLOX_UNIT_FAILED", e[e.NO_AXP192 = 6] = "NO_AXP192", e[e.INVALID_RADIO_SETTING = 7] = "INVALID_RADIO_SETTING", e[e.TRANSMIT_FAILED = 8] = "TRANSMIT_FAILED", e[e.BROWNOUT = 9] = "BROWNOUT", e[e.SX1262_FAILURE = 10] = "SX1262_FAILURE", e[e.RADIO_SPI_BUG = 11] = "RADIO_SPI_BUG", e[e.FLASH_CORRUPTION_RECOVERABLE = 12] = "FLASH_CORRUPTION_RECOVERABLE", e[e.FLASH_CORRUPTION_UNRECOVERABLE = 13] = "FLASH_CORRUPTION_UNRECOVERABLE", e;
 }({}), wc = /* @__PURE__ */ N(U, 2), Tc = /* @__PURE__ */ function(e) {
 	return e[e.EXCLUDED_NONE = 0] = "EXCLUDED_NONE", e[e.MQTT_CONFIG = 1] = "MQTT_CONFIG", e[e.SERIAL_CONFIG = 2] = "SERIAL_CONFIG", e[e.EXTNOTIF_CONFIG = 4] = "EXTNOTIF_CONFIG", e[e.STOREFORWARD_CONFIG = 8] = "STOREFORWARD_CONFIG", e[e.RANGETEST_CONFIG = 16] = "RANGETEST_CONFIG", e[e.TELEMETRY_CONFIG = 32] = "TELEMETRY_CONFIG", e[e.CANNEDMSG_CONFIG = 64] = "CANNEDMSG_CONFIG", e[e.AUDIO_CONFIG = 128] = "AUDIO_CONFIG", e[e.REMOTEHARDWARE_CONFIG = 256] = "REMOTEHARDWARE_CONFIG", e[e.NEIGHBORINFO_CONFIG = 512] = "NEIGHBORINFO_CONFIG", e[e.AMBIENTLIGHTING_CONFIG = 1024] = "AMBIENTLIGHTING_CONFIG", e[e.DETECTIONSENSOR_CONFIG = 2048] = "DETECTIONSENSOR_CONFIG", e[e.PAXCOUNTER_CONFIG = 4096] = "PAXCOUNTER_CONFIG", e[e.BLUETOOTH_CONFIG = 8192] = "BLUETOOTH_CONFIG", e[e.NETWORK_CONFIG = 16384] = "NETWORK_CONFIG", e;
-}({}), Ec = /* @__PURE__ */ N(U, 3), W = E({
+}({}), Ec = /* @__PURE__ */ N(U, 3), W = T({
 	AdminMessageSchema: () => Dc,
 	AdminMessage_BackupLocation: () => Nc,
 	AdminMessage_BackupLocationSchema: () => Pc,
@@ -7427,10 +7427,10 @@ var ja = E({
 	return e[e.FLASH = 0] = "FLASH", e[e.SD = 1] = "SD", e;
 }({}), Pc = /* @__PURE__ */ N(G, 0, 2), Fc = /* @__PURE__ */ I(G, 1), Ic = /* @__PURE__ */ I(G, 2), Lc = /* @__PURE__ */ I(G, 3), Rc = /* @__PURE__ */ I(G, 4), zc = /* @__PURE__ */ function(e) {
 	return e[e.INITIATE_VERIFICATION = 0] = "INITIATE_VERIFICATION", e[e.PROVIDE_SECURITY_NUMBER = 1] = "PROVIDE_SECURITY_NUMBER", e[e.DO_VERIFY = 2] = "DO_VERIFY", e[e.DO_NOT_VERIFY = 3] = "DO_NOT_VERIFY", e;
-}({}), Bc = /* @__PURE__ */ N(G, 4, 0), Vc = E({
+}({}), Bc = /* @__PURE__ */ N(G, 4, 0), Vc = T({
 	ChannelSetSchema: () => Uc,
 	file_apponly: () => Hc
-}), Hc = /* @__PURE__ */ F("Cg1hcHBvbmx5LnByb3RvEgptZXNodGFzdGljIm8KCkNoYW5uZWxTZXQSLQoIc2V0dGluZ3MYASADKAsyGy5tZXNodGFzdGljLkNoYW5uZWxTZXR0aW5ncxIyCgtsb3JhX2NvbmZpZxgCIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWdCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQXBwT25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [Ma, L]), Uc = /* @__PURE__ */ I(Hc, 0), Wc = E({
+}), Hc = /* @__PURE__ */ F("Cg1hcHBvbmx5LnByb3RvEgptZXNodGFzdGljIm8KCkNoYW5uZWxTZXQSLQoIc2V0dGluZ3MYASADKAsyGy5tZXNodGFzdGljLkNoYW5uZWxTZXR0aW5ncxIyCgtsb3JhX2NvbmZpZxgCIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWdCYgoTY29tLmdlZWtzdmlsbGUubWVzaEINQXBwT25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [Ma, L]), Uc = /* @__PURE__ */ I(Hc, 0), Wc = T({
 	ContactSchema: () => Xc,
 	GeoChatSchema: () => qc,
 	GroupSchema: () => Jc,
@@ -7446,24 +7446,24 @@ var ja = E({
 	return e[e.Unspecifed_Color = 0] = "Unspecifed_Color", e[e.White = 1] = "White", e[e.Yellow = 2] = "Yellow", e[e.Orange = 3] = "Orange", e[e.Magenta = 4] = "Magenta", e[e.Red = 5] = "Red", e[e.Maroon = 6] = "Maroon", e[e.Purple = 7] = "Purple", e[e.Dark_Blue = 8] = "Dark_Blue", e[e.Blue = 9] = "Blue", e[e.Cyan = 10] = "Cyan", e[e.Teal = 11] = "Teal", e[e.Green = 12] = "Green", e[e.Dark_Green = 13] = "Dark_Green", e[e.Brown = 14] = "Brown", e;
 }({}), $c = /* @__PURE__ */ N(Gc, 0), el = /* @__PURE__ */ function(e) {
 	return e[e.Unspecifed = 0] = "Unspecifed", e[e.TeamMember = 1] = "TeamMember", e[e.TeamLead = 2] = "TeamLead", e[e.HQ = 3] = "HQ", e[e.Sniper = 4] = "Sniper", e[e.Medic = 5] = "Medic", e[e.ForwardObserver = 6] = "ForwardObserver", e[e.RTO = 7] = "RTO", e[e.K9 = 8] = "K9", e;
-}({}), tl = /* @__PURE__ */ N(Gc, 1), nl = E({
+}({}), tl = /* @__PURE__ */ N(Gc, 1), nl = T({
 	CannedMessageModuleConfigSchema: () => il,
 	file_cannedmessages: () => rl
-}), rl = /* @__PURE__ */ F("ChRjYW5uZWRtZXNzYWdlcy5wcm90bxIKbWVzaHRhc3RpYyItChlDYW5uZWRNZXNzYWdlTW9kdWxlQ29uZmlnEhAKCG1lc3NhZ2VzGAEgASgJQm4KE2NvbS5nZWVrc3ZpbGxlLm1lc2hCGUNhbm5lZE1lc3NhZ2VDb25maWdQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), il = /* @__PURE__ */ I(rl, 0), al = E({
+}), rl = /* @__PURE__ */ F("ChRjYW5uZWRtZXNzYWdlcy5wcm90bxIKbWVzaHRhc3RpYyItChlDYW5uZWRNZXNzYWdlTW9kdWxlQ29uZmlnEhAKCG1lc3NhZ2VzGAEgASgJQm4KE2NvbS5nZWVrc3ZpbGxlLm1lc2hCGUNhbm5lZE1lc3NhZ2VDb25maWdQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), il = /* @__PURE__ */ I(rl, 0), al = T({
 	LocalConfigSchema: () => sl,
 	LocalModuleConfigSchema: () => cl,
 	file_localonly: () => ol
-}), ol = /* @__PURE__ */ F("Cg9sb2NhbG9ubHkucHJvdG8SCm1lc2h0YXN0aWMisgMKC0xvY2FsQ29uZmlnEi8KBmRldmljZRgBIAEoCzIfLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZxIzCghwb3NpdGlvbhgCIAEoCzIhLm1lc2h0YXN0aWMuQ29uZmlnLlBvc2l0aW9uQ29uZmlnEi0KBXBvd2VyGAMgASgLMh4ubWVzaHRhc3RpYy5Db25maWcuUG93ZXJDb25maWcSMQoHbmV0d29yaxgEIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLk5ldHdvcmtDb25maWcSMQoHZGlzcGxheRgFIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWcSKwoEbG9yYRgGIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcSNQoJYmx1ZXRvb3RoGAcgASgLMiIubWVzaHRhc3RpYy5Db25maWcuQmx1ZXRvb3RoQ29uZmlnEg8KB3ZlcnNpb24YCCABKA0SMwoIc2VjdXJpdHkYCSABKAsyIS5tZXNodGFzdGljLkNvbmZpZy5TZWN1cml0eUNvbmZpZyL7BgoRTG9jYWxNb2R1bGVDb25maWcSMQoEbXF0dBgBIAEoCzIjLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk1RVFRDb25maWcSNQoGc2VyaWFsGAIgASgLMiUubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuU2VyaWFsQ29uZmlnElIKFWV4dGVybmFsX25vdGlmaWNhdGlvbhgDIAEoCzIzLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkV4dGVybmFsTm90aWZpY2F0aW9uQ29uZmlnEkIKDXN0b3JlX2ZvcndhcmQYBCABKAsyKy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TdG9yZUZvcndhcmRDb25maWcSPAoKcmFuZ2VfdGVzdBgFIAEoCzIoLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlJhbmdlVGVzdENvbmZpZxI7Cgl0ZWxlbWV0cnkYBiABKAsyKC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5UZWxlbWV0cnlDb25maWcSRAoOY2FubmVkX21lc3NhZ2UYByABKAsyLC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5DYW5uZWRNZXNzYWdlQ29uZmlnEjMKBWF1ZGlvGAkgASgLMiQubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQXVkaW9Db25maWcSRgoPcmVtb3RlX2hhcmR3YXJlGAogASgLMi0ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuUmVtb3RlSGFyZHdhcmVDb25maWcSQgoNbmVpZ2hib3JfaW5mbxgLIAEoCzIrLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk5laWdoYm9ySW5mb0NvbmZpZxJIChBhbWJpZW50X2xpZ2h0aW5nGAwgASgLMi4ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQW1iaWVudExpZ2h0aW5nQ29uZmlnEkgKEGRldGVjdGlvbl9zZW5zb3IYDSABKAsyLi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5EZXRlY3Rpb25TZW5zb3JDb25maWcSPQoKcGF4Y291bnRlchgOIAEoCzIpLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlBheGNvdW50ZXJDb25maWcSDwoHdmVyc2lvbhgIIAEoDUJkChNjb20uZ2Vla3N2aWxsZS5tZXNoQg9Mb2NhbE9ubHlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z", [L, R]), sl = /* @__PURE__ */ I(ol, 0), cl = /* @__PURE__ */ I(ol, 1), ll = E({
+}), ol = /* @__PURE__ */ F("Cg9sb2NhbG9ubHkucHJvdG8SCm1lc2h0YXN0aWMisgMKC0xvY2FsQ29uZmlnEi8KBmRldmljZRgBIAEoCzIfLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZxIzCghwb3NpdGlvbhgCIAEoCzIhLm1lc2h0YXN0aWMuQ29uZmlnLlBvc2l0aW9uQ29uZmlnEi0KBXBvd2VyGAMgASgLMh4ubWVzaHRhc3RpYy5Db25maWcuUG93ZXJDb25maWcSMQoHbmV0d29yaxgEIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLk5ldHdvcmtDb25maWcSMQoHZGlzcGxheRgFIAEoCzIgLm1lc2h0YXN0aWMuQ29uZmlnLkRpc3BsYXlDb25maWcSKwoEbG9yYRgGIAEoCzIdLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcSNQoJYmx1ZXRvb3RoGAcgASgLMiIubWVzaHRhc3RpYy5Db25maWcuQmx1ZXRvb3RoQ29uZmlnEg8KB3ZlcnNpb24YCCABKA0SMwoIc2VjdXJpdHkYCSABKAsyIS5tZXNodGFzdGljLkNvbmZpZy5TZWN1cml0eUNvbmZpZyL7BgoRTG9jYWxNb2R1bGVDb25maWcSMQoEbXF0dBgBIAEoCzIjLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk1RVFRDb25maWcSNQoGc2VyaWFsGAIgASgLMiUubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuU2VyaWFsQ29uZmlnElIKFWV4dGVybmFsX25vdGlmaWNhdGlvbhgDIAEoCzIzLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLkV4dGVybmFsTm90aWZpY2F0aW9uQ29uZmlnEkIKDXN0b3JlX2ZvcndhcmQYBCABKAsyKy5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5TdG9yZUZvcndhcmRDb25maWcSPAoKcmFuZ2VfdGVzdBgFIAEoCzIoLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlJhbmdlVGVzdENvbmZpZxI7Cgl0ZWxlbWV0cnkYBiABKAsyKC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5UZWxlbWV0cnlDb25maWcSRAoOY2FubmVkX21lc3NhZ2UYByABKAsyLC5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5DYW5uZWRNZXNzYWdlQ29uZmlnEjMKBWF1ZGlvGAkgASgLMiQubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQXVkaW9Db25maWcSRgoPcmVtb3RlX2hhcmR3YXJlGAogASgLMi0ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuUmVtb3RlSGFyZHdhcmVDb25maWcSQgoNbmVpZ2hib3JfaW5mbxgLIAEoCzIrLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLk5laWdoYm9ySW5mb0NvbmZpZxJIChBhbWJpZW50X2xpZ2h0aW5nGAwgASgLMi4ubWVzaHRhc3RpYy5Nb2R1bGVDb25maWcuQW1iaWVudExpZ2h0aW5nQ29uZmlnEkgKEGRldGVjdGlvbl9zZW5zb3IYDSABKAsyLi5tZXNodGFzdGljLk1vZHVsZUNvbmZpZy5EZXRlY3Rpb25TZW5zb3JDb25maWcSPQoKcGF4Y291bnRlchgOIAEoCzIpLm1lc2h0YXN0aWMuTW9kdWxlQ29uZmlnLlBheGNvdW50ZXJDb25maWcSDwoHdmVyc2lvbhgIIAEoDUJkChNjb20uZ2Vla3N2aWxsZS5tZXNoQg9Mb2NhbE9ubHlQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z", [L, R]), sl = /* @__PURE__ */ I(ol, 0), cl = /* @__PURE__ */ I(ol, 1), ll = T({
 	DeviceProfileSchema: () => dl,
 	file_clientonly: () => ul
-}), ul = /* @__PURE__ */ F("ChBjbGllbnRvbmx5LnByb3RvEgptZXNodGFzdGljIqkDCg1EZXZpY2VQcm9maWxlEhYKCWxvbmdfbmFtZRgBIAEoCUgAiAEBEhcKCnNob3J0X25hbWUYAiABKAlIAYgBARIYCgtjaGFubmVsX3VybBgDIAEoCUgCiAEBEiwKBmNvbmZpZxgEIAEoCzIXLm1lc2h0YXN0aWMuTG9jYWxDb25maWdIA4gBARI5Cg1tb2R1bGVfY29uZmlnGAUgASgLMh0ubWVzaHRhc3RpYy5Mb2NhbE1vZHVsZUNvbmZpZ0gEiAEBEjEKDmZpeGVkX3Bvc2l0aW9uGAYgASgLMhQubWVzaHRhc3RpYy5Qb3NpdGlvbkgFiAEBEhUKCHJpbmd0b25lGAcgASgJSAaIAQESHAoPY2FubmVkX21lc3NhZ2VzGAggASgJSAeIAQFCDAoKX2xvbmdfbmFtZUINCgtfc2hvcnRfbmFtZUIOCgxfY2hhbm5lbF91cmxCCQoHX2NvbmZpZ0IQCg5fbW9kdWxlX2NvbmZpZ0IRCg9fZml4ZWRfcG9zaXRpb25CCwoJX3Jpbmd0b25lQhIKEF9jYW5uZWRfbWVzc2FnZXNCZQoTY29tLmdlZWtzdmlsbGUubWVzaEIQQ2xpZW50T25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [ol, U]), dl = /* @__PURE__ */ I(ul, 0), fl = E({
+}), ul = /* @__PURE__ */ F("ChBjbGllbnRvbmx5LnByb3RvEgptZXNodGFzdGljIqkDCg1EZXZpY2VQcm9maWxlEhYKCWxvbmdfbmFtZRgBIAEoCUgAiAEBEhcKCnNob3J0X25hbWUYAiABKAlIAYgBARIYCgtjaGFubmVsX3VybBgDIAEoCUgCiAEBEiwKBmNvbmZpZxgEIAEoCzIXLm1lc2h0YXN0aWMuTG9jYWxDb25maWdIA4gBARI5Cg1tb2R1bGVfY29uZmlnGAUgASgLMh0ubWVzaHRhc3RpYy5Mb2NhbE1vZHVsZUNvbmZpZ0gEiAEBEjEKDmZpeGVkX3Bvc2l0aW9uGAYgASgLMhQubWVzaHRhc3RpYy5Qb3NpdGlvbkgFiAEBEhUKCHJpbmd0b25lGAcgASgJSAaIAQESHAoPY2FubmVkX21lc3NhZ2VzGAggASgJSAeIAQFCDAoKX2xvbmdfbmFtZUINCgtfc2hvcnRfbmFtZUIOCgxfY2hhbm5lbF91cmxCCQoHX2NvbmZpZ0IQCg5fbW9kdWxlX2NvbmZpZ0IRCg9fZml4ZWRfcG9zaXRpb25CCwoJX3Jpbmd0b25lQhIKEF9jYW5uZWRfbWVzc2FnZXNCZQoTY29tLmdlZWtzdmlsbGUubWVzaEIQQ2xpZW50T25seVByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [ol, U]), dl = /* @__PURE__ */ I(ul, 0), fl = T({
 	MapReportSchema: () => hl,
 	ServiceEnvelopeSchema: () => ml,
 	file_mqtt: () => pl
-}), pl = /* @__PURE__ */ F("CgptcXR0LnByb3RvEgptZXNodGFzdGljImEKD1NlcnZpY2VFbnZlbG9wZRImCgZwYWNrZXQYASABKAsyFi5tZXNodGFzdGljLk1lc2hQYWNrZXQSEgoKY2hhbm5lbF9pZBgCIAEoCRISCgpnYXRld2F5X2lkGAMgASgJIt8DCglNYXBSZXBvcnQSEQoJbG9uZ19uYW1lGAEgASgJEhIKCnNob3J0X25hbWUYAiABKAkSMgoEcm9sZRgDIAEoDjIkLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZy5Sb2xlEisKCGh3X21vZGVsGAQgASgOMhkubWVzaHRhc3RpYy5IYXJkd2FyZU1vZGVsEhgKEGZpcm13YXJlX3ZlcnNpb24YBSABKAkSOAoGcmVnaW9uGAYgASgOMigubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZy5SZWdpb25Db2RlEj8KDG1vZGVtX3ByZXNldBgHIAEoDjIpLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcuTW9kZW1QcmVzZXQSGwoTaGFzX2RlZmF1bHRfY2hhbm5lbBgIIAEoCBISCgpsYXRpdHVkZV9pGAkgASgPEhMKC2xvbmdpdHVkZV9pGAogASgPEhAKCGFsdGl0dWRlGAsgASgFEhoKEnBvc2l0aW9uX3ByZWNpc2lvbhgMIAEoDRIeChZudW1fb25saW5lX2xvY2FsX25vZGVzGA0gASgNEiEKGWhhc19vcHRlZF9yZXBvcnRfbG9jYXRpb24YDiABKAhCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKTVFUVFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [L, U]), ml = /* @__PURE__ */ I(pl, 0), hl = /* @__PURE__ */ I(pl, 1), gl = E({
+}), pl = /* @__PURE__ */ F("CgptcXR0LnByb3RvEgptZXNodGFzdGljImEKD1NlcnZpY2VFbnZlbG9wZRImCgZwYWNrZXQYASABKAsyFi5tZXNodGFzdGljLk1lc2hQYWNrZXQSEgoKY2hhbm5lbF9pZBgCIAEoCRISCgpnYXRld2F5X2lkGAMgASgJIt8DCglNYXBSZXBvcnQSEQoJbG9uZ19uYW1lGAEgASgJEhIKCnNob3J0X25hbWUYAiABKAkSMgoEcm9sZRgDIAEoDjIkLm1lc2h0YXN0aWMuQ29uZmlnLkRldmljZUNvbmZpZy5Sb2xlEisKCGh3X21vZGVsGAQgASgOMhkubWVzaHRhc3RpYy5IYXJkd2FyZU1vZGVsEhgKEGZpcm13YXJlX3ZlcnNpb24YBSABKAkSOAoGcmVnaW9uGAYgASgOMigubWVzaHRhc3RpYy5Db25maWcuTG9SYUNvbmZpZy5SZWdpb25Db2RlEj8KDG1vZGVtX3ByZXNldBgHIAEoDjIpLm1lc2h0YXN0aWMuQ29uZmlnLkxvUmFDb25maWcuTW9kZW1QcmVzZXQSGwoTaGFzX2RlZmF1bHRfY2hhbm5lbBgIIAEoCBISCgpsYXRpdHVkZV9pGAkgASgPEhMKC2xvbmdpdHVkZV9pGAogASgPEhAKCGFsdGl0dWRlGAsgASgFEhoKEnBvc2l0aW9uX3ByZWNpc2lvbhgMIAEoDRIeChZudW1fb25saW5lX2xvY2FsX25vZGVzGA0gASgNEiEKGWhhc19vcHRlZF9yZXBvcnRfbG9jYXRpb24YDiABKAhCXwoTY29tLmdlZWtzdmlsbGUubWVzaEIKTVFUVFByb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM", [L, U]), ml = /* @__PURE__ */ I(pl, 0), hl = /* @__PURE__ */ I(pl, 1), gl = T({
 	PaxcountSchema: () => vl,
 	file_paxcount: () => _l
-}), _l = /* @__PURE__ */ F("Cg5wYXhjb3VudC5wcm90bxIKbWVzaHRhc3RpYyI1CghQYXhjb3VudBIMCgR3aWZpGAEgASgNEgsKA2JsZRgCIAEoDRIOCgZ1cHRpbWUYAyABKA1CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIOUGF4Y291bnRQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), vl = /* @__PURE__ */ I(_l, 0), yl = E({
+}), _l = /* @__PURE__ */ F("Cg5wYXhjb3VudC5wcm90bxIKbWVzaHRhc3RpYyI1CghQYXhjb3VudBIMCgR3aWZpGAEgASgNEgsKA2JsZRgCIAEoDRIOCgZ1cHRpbWUYAyABKA1CYwoTY29tLmdlZWtzdmlsbGUubWVzaEIOUGF4Y291bnRQcm90b3NaImdpdGh1Yi5jb20vbWVzaHRhc3RpYy9nby9nZW5lcmF0ZWSqAhRNZXNodGFzdGljLlByb3RvYnVmc7oCAGIGcHJvdG8z"), vl = /* @__PURE__ */ I(_l, 0), yl = T({
 	PowerMonSchema: () => xl,
 	PowerMon_State: () => Sl,
 	PowerMon_StateSchema: () => Cl,
@@ -7475,17 +7475,17 @@ var ja = E({
 	return e[e.None = 0] = "None", e[e.CPU_DeepSleep = 1] = "CPU_DeepSleep", e[e.CPU_LightSleep = 2] = "CPU_LightSleep", e[e.Vext1_On = 4] = "Vext1_On", e[e.Lora_RXOn = 8] = "Lora_RXOn", e[e.Lora_TXOn = 16] = "Lora_TXOn", e[e.Lora_RXActive = 32] = "Lora_RXActive", e[e.BT_On = 64] = "BT_On", e[e.LED_On = 128] = "LED_On", e[e.Screen_On = 256] = "Screen_On", e[e.Screen_Drawing = 512] = "Screen_Drawing", e[e.Wifi_On = 1024] = "Wifi_On", e[e.GPS_Active = 2048] = "GPS_Active", e;
 }({}), Cl = /* @__PURE__ */ N(bl, 0, 0), wl = /* @__PURE__ */ I(bl, 1), Tl = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.PRINT_INFO = 1] = "PRINT_INFO", e[e.FORCE_QUIET = 2] = "FORCE_QUIET", e[e.END_QUIET = 3] = "END_QUIET", e[e.SCREEN_ON = 16] = "SCREEN_ON", e[e.SCREEN_OFF = 17] = "SCREEN_OFF", e[e.CPU_IDLE = 32] = "CPU_IDLE", e[e.CPU_DEEPSLEEP = 33] = "CPU_DEEPSLEEP", e[e.CPU_FULLON = 34] = "CPU_FULLON", e[e.LED_ON = 48] = "LED_ON", e[e.LED_OFF = 49] = "LED_OFF", e[e.LORA_OFF = 64] = "LORA_OFF", e[e.LORA_TX = 65] = "LORA_TX", e[e.LORA_RX = 66] = "LORA_RX", e[e.BT_OFF = 80] = "BT_OFF", e[e.BT_ON = 81] = "BT_ON", e[e.WIFI_OFF = 96] = "WIFI_OFF", e[e.WIFI_ON = 97] = "WIFI_ON", e[e.GPS_OFF = 112] = "GPS_OFF", e[e.GPS_ON = 113] = "GPS_ON", e;
-}({}), El = /* @__PURE__ */ N(bl, 1, 0), Dl = E({
+}({}), El = /* @__PURE__ */ N(bl, 1, 0), Dl = T({
 	HardwareMessageSchema: () => kl,
 	HardwareMessage_Type: () => Al,
 	HardwareMessage_TypeSchema: () => jl,
 	file_remote_hardware: () => Ol
 }), Ol = /* @__PURE__ */ F("ChVyZW1vdGVfaGFyZHdhcmUucHJvdG8SCm1lc2h0YXN0aWMi1gEKD0hhcmR3YXJlTWVzc2FnZRIuCgR0eXBlGAEgASgOMiAubWVzaHRhc3RpYy5IYXJkd2FyZU1lc3NhZ2UuVHlwZRIRCglncGlvX21hc2sYAiABKAQSEgoKZ3Bpb192YWx1ZRgDIAEoBCJsCgRUeXBlEgkKBVVOU0VUEAASDwoLV1JJVEVfR1BJT1MQARIPCgtXQVRDSF9HUElPUxACEhEKDUdQSU9TX0NIQU5HRUQQAxIOCgpSRUFEX0dQSU9TEAQSFAoQUkVBRF9HUElPU19SRVBMWRAFQmMKE2NvbS5nZWVrc3ZpbGxlLm1lc2hCDlJlbW90ZUhhcmR3YXJlWiJnaXRodWIuY29tL21lc2h0YXN0aWMvZ28vZ2VuZXJhdGVkqgIUTWVzaHRhc3RpYy5Qcm90b2J1ZnO6AgBiBnByb3RvMw"), kl = /* @__PURE__ */ I(Ol, 0), Al = /* @__PURE__ */ function(e) {
 	return e[e.UNSET = 0] = "UNSET", e[e.WRITE_GPIOS = 1] = "WRITE_GPIOS", e[e.WATCH_GPIOS = 2] = "WATCH_GPIOS", e[e.GPIOS_CHANGED = 3] = "GPIOS_CHANGED", e[e.READ_GPIOS = 4] = "READ_GPIOS", e[e.READ_GPIOS_REPLY = 5] = "READ_GPIOS_REPLY", e;
-}({}), jl = /* @__PURE__ */ N(Ol, 0, 0), Ml = E({
+}({}), jl = /* @__PURE__ */ N(Ol, 0, 0), Ml = T({
 	RTTTLConfigSchema: () => Pl,
 	file_rtttl: () => Nl
-}), Nl = /* @__PURE__ */ F("CgtydHR0bC5wcm90bxIKbWVzaHRhc3RpYyIfCgtSVFRUTENvbmZpZxIQCghyaW5ndG9uZRgBIAEoCUJmChNjb20uZ2Vla3N2aWxsZS5tZXNoQhFSVFRUTENvbmZpZ1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), Pl = /* @__PURE__ */ I(Nl, 0), Fl = E({
+}), Nl = /* @__PURE__ */ F("CgtydHR0bC5wcm90bxIKbWVzaHRhc3RpYyIfCgtSVFRUTENvbmZpZxIQCghyaW5ndG9uZRgBIAEoCUJmChNjb20uZ2Vla3N2aWxsZS5tZXNoQhFSVFRUTENvbmZpZ1Byb3Rvc1oiZ2l0aHViLmNvbS9tZXNodGFzdGljL2dvL2dlbmVyYXRlZKoCFE1lc2h0YXN0aWMuUHJvdG9idWZzugIAYgZwcm90bzM"), Pl = /* @__PURE__ */ I(Nl, 0), Fl = T({
 	StoreAndForwardSchema: () => Ll,
 	StoreAndForward_HeartbeatSchema: () => Bl,
 	StoreAndForward_HistorySchema: () => zl,
@@ -7583,7 +7583,7 @@ var ql = {
 }, Jl = {
 	runtime: "Nodejs",
 	runtimeVersion: process?.version,
-	hostname: Wt ? Wt() : void 0
+	hostname: Gt ? Gt() : void 0
 };
 function Yl(e, t, n, r, i, a) {
 	return Object.assign({}, Jl, {
@@ -7614,13 +7614,13 @@ function Ql(e) {
 	};
 	if (e != null && e.includes("    at ")) {
 		e = e.replace(/^\s+at\s+/gm, "");
-		let n = e.split(" ("), r = e?.slice(-1) === ")" ? e?.match(/\(([^)]+)\)/)?.[1] : e, i = r?.includes(":") ? r?.replace("file://", "")?.replace(process.cwd(), "")?.split(":") : void 0, a = i?.pop(), o = i?.pop(), s = i?.pop(), c = Gt(`${s}:${o}`), l = s?.split("/")?.pop(), u = `${l}:${o}`;
+		let n = e.split(" ("), r = e?.slice(-1) === ")" ? e?.match(/\(([^)]+)\)/)?.[1] : e, i = r?.includes(":") ? r?.replace("file://", "")?.replace(process.cwd(), "")?.split(":") : void 0, a = i?.pop(), o = i?.pop(), s = i?.pop(), c = Kt(`${s}:${o}`), l = s?.split("/")?.pop(), u = `${l}:${o}`;
 		s != null && s.length > 0 && (t.fullFilePath = r, t.fileName = l, t.fileNameWithLine = u, t.fileColumn = a, t.fileLine = o, t.filePath = s, t.filePathWithLine = c, t.method = n?.[1] == null ? void 0 : n?.[0]);
 	}
 	return t;
 }
 function $l(e) {
-	return Jt?.isNativeError == null ? e instanceof Error : Jt.isNativeError(e);
+	return Yt?.isNativeError == null ? e instanceof Error : Yt.isNativeError(e);
 }
 function eu(e, t) {
 	return e.reduce((e, n) => ($l(n) ? e.errors.push(tu(n, t)) : e.args.push(n), e), {
@@ -7638,7 +7638,7 @@ function tu(e, t) {
 }
 function nu(e, t, n, r) {
 	let i = (n.length > 0 && t.length > 0 ? "\n" : "") + n.join("\n");
-	r.prettyInspectOptions.colors = r.stylePrettyLogs, console.log(e + qt(r.prettyInspectOptions, ...t) + i);
+	r.prettyInspectOptions.colors = r.stylePrettyLogs, console.log(e + Jt(r.prettyInspectOptions, ...t) + i);
 }
 function ru(e) {
 	console.log(t(e));
@@ -7869,7 +7869,7 @@ var au = class {
 	getSubLogger(e, t) {
 		return super.getSubLogger(e, t);
 	}
-}, q = Vt({
+}, q = Ht({
 	ChannelNumber: () => lu,
 	DeviceStatusEnum: () => su,
 	Emitter: () => J,
@@ -7882,7 +7882,7 @@ var au = class {
 	return e[e.Constructor = 0] = "Constructor", e[e.SendText = 1] = "SendText", e[e.SendWaypoint = 2] = "SendWaypoint", e[e.SendPacket = 3] = "SendPacket", e[e.SendRaw = 4] = "SendRaw", e[e.SetConfig = 5] = "SetConfig", e[e.SetModuleConfig = 6] = "SetModuleConfig", e[e.ConfirmSetConfig = 7] = "ConfirmSetConfig", e[e.SetOwner = 8] = "SetOwner", e[e.SetChannel = 9] = "SetChannel", e[e.ConfirmSetChannel = 10] = "ConfirmSetChannel", e[e.ClearChannel = 11] = "ClearChannel", e[e.GetChannel = 12] = "GetChannel", e[e.GetAllChannels = 13] = "GetAllChannels", e[e.GetConfig = 14] = "GetConfig", e[e.GetModuleConfig = 15] = "GetModuleConfig", e[e.GetOwner = 16] = "GetOwner", e[e.Configure = 17] = "Configure", e[e.HandleFromRadio = 18] = "HandleFromRadio", e[e.HandleMeshPacket = 19] = "HandleMeshPacket", e[e.Connect = 20] = "Connect", e[e.Ping = 21] = "Ping", e[e.ReadFromRadio = 22] = "ReadFromRadio", e[e.WriteToRadio = 23] = "WriteToRadio", e[e.SetDebugMode = 24] = "SetDebugMode", e[e.GetMetadata = 25] = "GetMetadata", e[e.ResetNodes = 26] = "ResetNodes", e[e.Shutdown = 27] = "Shutdown", e[e.Reboot = 28] = "Reboot", e[e.RebootOta = 29] = "RebootOta", e[e.FactoryReset = 30] = "FactoryReset", e[e.EnterDfuMode = 31] = "EnterDfuMode", e[e.RemoveNodeByNum = 32] = "RemoveNodeByNum", e[e.SetCannedMessages = 33] = "SetCannedMessages", e[e.Disconnect = 34] = "Disconnect", e[e.ConnectionStatus = 35] = "ConnectionStatus", e;
 }({}), lu = /* @__PURE__ */ function(e) {
 	return e[e.Primary = 0] = "Primary", e[e.Channel1 = 1] = "Channel1", e[e.Channel2 = 2] = "Channel2", e[e.Channel3 = 3] = "Channel3", e[e.Channel4 = 4] = "Channel4", e[e.Channel5 = 5] = "Channel5", e[e.Channel6 = 6] = "Channel6", e[e.Admin = 7] = "Admin", e;
-}({}), uu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherWrapper.js": ((e) => {
+}({}), uu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherWrapper.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DispatcherWrapper = class {
 		constructor(e) {
 			this._subscribe = (t) => e.subscribe(t), this._unsubscribe = (t) => e.unsubscribe(t), this._one = (t) => e.one(t), this._has = (t) => e.has(t), this._clear = () => e.clear(), this._count = () => e.count, this._onSubscriptionChange = () => e.onSubscriptionChange;
@@ -7915,7 +7915,7 @@ var au = class {
 			this._clear();
 		}
 	};
-}) }), du = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/Subscription.js": ((e) => {
+}) }), du = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/Subscription.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.Subscription = class {
 		constructor(e, t) {
 			this.handler = e, this.isOnce = t, this.isExecuted = !1;
@@ -7930,7 +7930,7 @@ var au = class {
 			}
 		}
 	};
-}) }), fu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/management/EventManagement.js": ((e) => {
+}) }), fu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/management/EventManagement.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.EventManagement = class {
 		constructor(e) {
 			this.unsub = e, this.propagationStopped = !1;
@@ -7939,7 +7939,7 @@ var au = class {
 			this.propagationStopped = !0;
 		}
 	};
-}) }), pu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherBase.js": ((e) => {
+}) }), pu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatcherBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
 	let t = uu(), n = du(), r = fu();
 	var i = class {
@@ -8015,13 +8015,13 @@ var au = class {
 		}
 	};
 	e.SubscriptionChangeEventDispatcher = a;
-}) }), mu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatchError.js": ((e) => {
+}) }), mu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/DispatchError.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.DispatchError = class extends Error {
 		constructor(e) {
 			super(e);
 		}
 	};
-}) }), hu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/EventListBase.js": ((e) => {
+}) }), hu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/EventListBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.EventListBase = class {
 		constructor() {
 			this._events = {};
@@ -8034,7 +8034,7 @@ var au = class {
 			delete this._events[e];
 		}
 	};
-}) }), gu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/handling/HandlingBase.js": ((e) => {
+}) }), gu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/handling/HandlingBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.HandlingBase = class {
 		constructor(e) {
 			this.events = e;
@@ -8058,7 +8058,7 @@ var au = class {
 			this.unsubscribe(e, t);
 		}
 	};
-}) }), _u = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/PromiseSubscription.js": ((e) => {
+}) }), _u = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/events/PromiseSubscription.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.PromiseSubscription = class {
 		constructor(e, t) {
 			this.handler = e, this.isOnce = t, this.isExecuted = !1;
@@ -8077,7 +8077,7 @@ var au = class {
 			}
 		}
 	};
-}) }), vu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/PromiseDispatcherBase.js": ((e) => {
+}) }), vu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/dispatching/PromiseDispatcherBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
 	let t = _u(), n = fu(), r = pu(), i = mu();
 	e.PromiseDispatcherBase = class extends r.DispatcherBase {
@@ -8095,7 +8095,7 @@ var au = class {
 			return e ? null : { propagationStopped: !1 };
 		}
 	};
-}) }), yu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/index.js": ((e) => {
+}) }), yu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-core@3.0.11/node_modules/ste-core/dist/index.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.SubscriptionChangeEventDispatcher = e.HandlingBase = e.PromiseDispatcherBase = e.PromiseSubscription = e.DispatchError = e.EventManagement = e.EventListBase = e.DispatcherWrapper = e.DispatcherBase = e.Subscription = void 0;
 	let t = pu();
 	Object.defineProperty(e, "DispatcherBase", {
@@ -8165,7 +8165,7 @@ var au = class {
 			return l.Subscription;
 		}
 	});
-}) }), bu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventDispatcher.js": ((e) => {
+}) }), bu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventDispatcher.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
 	let t = yu();
 	e.SimpleEventDispatcher = class extends t.DispatcherBase {
@@ -8184,7 +8184,7 @@ var au = class {
 			return super.asEvent();
 		}
 	};
-}) }), xu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventList.js": ((e) => {
+}) }), xu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventList.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
 	let t = yu(), n = bu();
 	e.SimpleEventList = class extends t.EventListBase {
@@ -8195,7 +8195,7 @@ var au = class {
 			return new n.SimpleEventDispatcher();
 		}
 	};
-}) }), Su = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventHandlingBase.js": ((e) => {
+}) }), Su = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/SimpleEventHandlingBase.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
 	let t = yu(), n = xu();
 	e.SimpleEventHandlingBase = class extends t.HandlingBase {
@@ -8203,7 +8203,7 @@ var au = class {
 			super(new n.SimpleEventList());
 		}
 	};
-}) }), Cu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/NonUniformSimpleEventList.js": ((e) => {
+}) }), Cu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/NonUniformSimpleEventList.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 });
 	let t = bu();
 	e.NonUniformSimpleEventList = class {
@@ -8222,7 +8222,7 @@ var au = class {
 			return new t.SimpleEventDispatcher();
 		}
 	};
-}) }), wu = /* @__PURE__ */ T({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/index.js": ((e) => {
+}) }), wu = /* @__PURE__ */ w({ "../../node_modules/.pnpm/ste-simple-events@3.0.11/node_modules/ste-simple-events/dist/index.js": ((e) => {
 	Object.defineProperty(e, "__esModule", { value: !0 }), e.NonUniformSimpleEventList = e.SimpleEventList = e.SimpleEventHandlingBase = e.SimpleEventDispatcher = void 0;
 	let t = bu();
 	Object.defineProperty(e, "SimpleEventDispatcher", {
@@ -8252,11 +8252,11 @@ var au = class {
 			return i.SimpleEventList;
 		}
 	});
-}) }), Y = /* @__PURE__ */ Ut(wu(), 1), Tu = class {
+}) }), Y = /* @__PURE__ */ Wt(wu(), 1), Tu = class {
 	constructor() {
 		this.onLogEvent = new Y.SimpleEventDispatcher(), this.onFromRadio = new Y.SimpleEventDispatcher(), this.onMeshPacket = new Y.SimpleEventDispatcher(), this.onMyNodeInfo = new Y.SimpleEventDispatcher(), this.onNodeInfoPacket = new Y.SimpleEventDispatcher(), this.onChannelPacket = new Y.SimpleEventDispatcher(), this.onConfigPacket = new Y.SimpleEventDispatcher(), this.onModuleConfigPacket = new Y.SimpleEventDispatcher(), this.onAtakPacket = new Y.SimpleEventDispatcher(), this.onMessagePacket = new Y.SimpleEventDispatcher(), this.onRemoteHardwarePacket = new Y.SimpleEventDispatcher(), this.onPositionPacket = new Y.SimpleEventDispatcher(), this.onUserPacket = new Y.SimpleEventDispatcher(), this.onRoutingPacket = new Y.SimpleEventDispatcher(), this.onDeviceMetadataPacket = new Y.SimpleEventDispatcher(), this.onCannedMessageModulePacket = new Y.SimpleEventDispatcher(), this.onWaypointPacket = new Y.SimpleEventDispatcher(), this.onAudioPacket = new Y.SimpleEventDispatcher(), this.onDetectionSensorPacket = new Y.SimpleEventDispatcher(), this.onPingPacket = new Y.SimpleEventDispatcher(), this.onIpTunnelPacket = new Y.SimpleEventDispatcher(), this.onPaxcounterPacket = new Y.SimpleEventDispatcher(), this.onSerialPacket = new Y.SimpleEventDispatcher(), this.onStoreForwardPacket = new Y.SimpleEventDispatcher(), this.onRangeTestPacket = new Y.SimpleEventDispatcher(), this.onTelemetryPacket = new Y.SimpleEventDispatcher(), this.onZpsPacket = new Y.SimpleEventDispatcher(), this.onSimulatorPacket = new Y.SimpleEventDispatcher(), this.onTraceRoutePacket = new Y.SimpleEventDispatcher(), this.onNeighborInfoPacket = new Y.SimpleEventDispatcher(), this.onAtakPluginPacket = new Y.SimpleEventDispatcher(), this.onMapReportPacket = new Y.SimpleEventDispatcher(), this.onPrivatePacket = new Y.SimpleEventDispatcher(), this.onAtakForwarderPacket = new Y.SimpleEventDispatcher(), this.onClientNotificationPacket = new Y.SimpleEventDispatcher(), this.onDeviceStatus = new Y.SimpleEventDispatcher(), this.onLogRecord = new Y.SimpleEventDispatcher(), this.onMeshHeartbeat = new Y.SimpleEventDispatcher(), this.onDeviceDebugLog = new Y.SimpleEventDispatcher(), this.onPendingSettingsChange = new Y.SimpleEventDispatcher(), this.onQueueStatus = new Y.SimpleEventDispatcher();
 	}
-}, Eu = /* @__PURE__ */ Ut(wu(), 1), Du = class {
+}, Eu = /* @__PURE__ */ Wt(wu(), 1), Du = class {
 	constructor() {
 		this.queue = [], this.lock = !1, this.ackNotifier = new Eu.SimpleEventDispatcher(), this.errorNotifier = new Eu.SimpleEventDispatcher(), this.timeout = 6e4;
 	}
@@ -8390,11 +8390,11 @@ var au = class {
 			case V.XModem_Control.STX:
 			case V.XModem_Control.EOT: break;
 			case V.XModem_Control.ACK:
-				if (this.counter++, this.txBuffer[this.counter - 1]) return this.sendCommand(V.XModem_Control.SOH, this.txBuffer[this.counter - 1], this.counter, Xt(this.txBuffer[this.counter - 1] ?? /* @__PURE__ */ new Uint8Array()));
+				if (this.counter++, this.txBuffer[this.counter - 1]) return this.sendCommand(V.XModem_Control.SOH, this.txBuffer[this.counter - 1], this.counter, Zt(this.txBuffer[this.counter - 1] ?? /* @__PURE__ */ new Uint8Array()));
 				if (this.counter === this.txBuffer.length + 1) return this.sendCommand(V.XModem_Control.EOT);
 				this.clear();
 				break;
-			case V.XModem_Control.NAK: return this.sendCommand(V.XModem_Control.SOH, this.txBuffer[this.counter], this.counter, Xt(this.txBuffer[this.counter - 1] ?? /* @__PURE__ */ new Uint8Array()));
+			case V.XModem_Control.NAK: return this.sendCommand(V.XModem_Control.SOH, this.txBuffer[this.counter], this.counter, Zt(this.txBuffer[this.counter - 1] ?? /* @__PURE__ */ new Uint8Array()));
 			case V.XModem_Control.CAN:
 				this.clear();
 				break;
@@ -8403,12 +8403,12 @@ var au = class {
 		return Promise.resolve(0);
 	}
 	validateCrc16(e) {
-		return Xt(e.buffer) === e.crc16;
+		return Zt(e.buffer) === e.crc16;
 	}
 	clear() {
 		this.counter = 0, this.rxBuffer = [], this.txBuffer = [];
 	}
-}, ju = Vt({
+}, ju = Ht({
 	EventSystem: () => Tu,
 	Queue: () => Du,
 	Xmodem: () => Au,
@@ -9433,7 +9433,115 @@ var ed = (e, t) => {
 	async disconnect() {
 		this.closing = !0, await this.cleanup(this.device, this.transport), this.closing = !1, this.onStatus("nicht verbunden", !1);
 	}
-}, nd = "thinkkira-design", rd, X, id = 0, ad = !1, Z = {
+}, nd = 287, rd = 7, id = (e) => new Promise((t) => setTimeout(t, e)), ad = (e) => h("i", {
+	class: "fas " + e,
+	"aria-hidden": "true"
+}), od = (e) => ({
+	m5: "M5",
+	sx: "SX",
+	gat: "GAT"
+})[e] ?? e ?? "";
+function sd() {
+	let e = v();
+	if (!e?.alle) return [];
+	let t = e.alle();
+	return t.length > 1 ? t : [];
+}
+async function cd(e, t) {
+	let n = await v().transport(e), r = new Nu(n);
+	try {
+		await new Promise((e, t) => {
+			let n = setTimeout(() => t(/* @__PURE__ */ Error("Gerät antwortet nicht.")), 3e4);
+			r.events.onDeviceStatus.subscribe((t) => t === rd && (clearTimeout(n), e())), r.configure().catch(() => {});
+		}), ((e) => e?.catch?.((e) => console.warn("Für alle:", e)))(t(r, (e) => r.sendPacket(new TextEncoder().encode(e), nd, "self", 0, !1, !1).catch((e) => console.warn(e))));
+		let e = Date.now();
+		for (; r.queue?.queue?.some((e) => !e.sent);) {
+			if (Date.now() - e > 6e4) throw Error("Das Gerät nimmt keine Daten an.");
+			await id(100);
+		}
+		await id(300);
+	} finally {
+		try {
+			r.complete?.();
+		} catch {}
+		try {
+			await n.disconnect();
+		} catch {}
+	}
+}
+function ld(e) {
+	let t = v(), n = sd();
+	return !n.length || e.gleicherTyp && !n.some((e) => e.id !== t.id && e.geraet === t.geraet) ? null : h("button", {
+		type: "button",
+		class: "btn btn-sm btn-outline-info tk-fa-knopf " + (e.klasse ?? "ms-2 mt-2"),
+		onclick: () => ud(e)
+	}, ad("fa-layer-group me-1"), "Für alle übernehmen");
+}
+function ud(e) {
+	let t = v(), n = sd();
+	if (!n.length) return;
+	let r = t.geraet, i = n.map((n) => {
+		let i = n.id === t.id, a = !e.gleicherTyp || n.geraet === r, o = h("input", {
+			type: "checkbox",
+			class: "form-check-input",
+			checked: a ? "" : null,
+			disabled: a ? null : ""
+		}), c = h("small", {}, [
+			od(n.geraet),
+			i ? "dieses Gerät" : null,
+			a ? null : "anderer Typ – wird übersprungen"
+		].filter(Boolean).join(" · ")), l = h("span", { class: "tk-fa-ende" }), u = h("label", { class: "tk-fa-zeile" + (a ? "" : " aus") }, o, h("span", { class: "tk-fa-text" }, h("b", {}, n.name || n.id), c), l);
+		return o.addEventListener("change", s), {
+			g: n,
+			hier: i,
+			box: o,
+			ende: l,
+			zeile: u
+		};
+	}), a = h("button", {
+		type: "button",
+		class: "btn btn-primary"
+	}), o = h("button", {
+		type: "button",
+		class: "btn btn-outline-secondary",
+		onclick: () => l.remove()
+	}, "Schließen");
+	function s() {
+		let e = i.filter((e) => e.box.checked).length;
+		a.disabled = !e, a.replaceChildren(ad("fa-paper-plane me-1"), e === 1 ? "An 1 Gerät senden" : `An ${e} Geräte senden`);
+	}
+	s(), a.addEventListener("click", async () => {
+		a.disabled = !0, o.disabled = !0, i.forEach((e) => e.box.disabled = !0);
+		let t = 0, n = 0;
+		for (let r of i) if (r.box.checked) {
+			r.ende.replaceChildren(h("span", {
+				class: "spinner-border spinner-border-sm",
+				"aria-hidden": "true"
+			}));
+			try {
+				r.hier ? (document.activeElement?.blur?.(), await Promise.race([e.hier(), id(1e4)])) : await cd(r.g.id, e.senden), r.ende.replaceChildren(ad("fa-check text-success")), t++;
+			} catch (e) {
+				r.ende.replaceChildren(h("span", {
+					class: "text-danger small",
+					title: String(e?.message ?? e)
+				}, ad("fa-times me-1"), "Fehler")), n++;
+			}
+		}
+		c.replaceChildren(h("div", { class: "small " + (n ? "text-warning" : "text-success") }, n ? `${t} übernommen, ${n} mit Fehler.` : `An ${t} ${t === 1 ? "Gerät" : "Geräte"} übertragen.`), o), o.disabled = !1;
+	});
+	let c = h("div", { class: "tk-fa-fuss" }, o, a), l = h("div", {
+		class: "tk-fa-huelle",
+		onclick: (e) => e.target === l && !o.disabled && l.remove()
+	}, h("div", {
+		class: "tk-fa-blatt",
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Für alle übernehmen"
+	}, h("div", { class: "tk-fa-kopf" }, ad("fa-layer-group"), h("b", {}, "Für alle übernehmen")), h("div", { class: "tk-fa-was" }, e.was), h("div", { class: "small text-muted" }, "Diese Geräte bekommen die Einstellung:"), h("div", { class: "tk-fa-liste" }, ...i.map((e) => e.zeile)), c));
+	document.body.append(l), a.focus();
+}
+// src/designer-main.js
+var dd = "thinkkira-design", fd, X, pd = 0, md = !1, Z = {
 	status: "nicht verbunden",
 	on: localStorage.getItem("tk-designer-live") !== "0",
 	host: localStorage.getItem("tk-wlan-host") ?? "",
@@ -9445,25 +9553,25 @@ var ed = (e, t) => {
 	},
 	sent: null,
 	timer: null
-}, od = new td(hd, (e, t) => {
+}, hd = new td(wd, (e, t) => {
 	Z.status = e, t && (Z.dev = {}, Z.sent = null, [
 		"get",
 		"ui",
 		"mg",
 		"tg"
-	].forEach((e) => od.send(e))), $();
-}), sd = (e, t) => {
+	].forEach((e) => hd.send(e))), $();
+}), gd = (e, t) => {
 	let n = (e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
-}, cd = () => sd(Z.version, "0.4.4"), ld = () => sd(Z.version, "0.7.0"), ud = () => !sd(Z.version, "0.7.2"), dd = () => !sd(Z.version, "0.7.4"), fd = () => !sd(Z.version, "0.8.7"), pd = () => !sd(Z.version, "0.8.25"), md = () => !sd(Z.version, "0.9.1");
-function hd(e) {
+}, _d = () => gd(Z.version, "0.4.4"), vd = () => gd(Z.version, "0.7.0"), yd = () => !gd(Z.version, "0.7.2"), bd = () => !gd(Z.version, "0.7.4"), xd = () => !gd(Z.version, "0.8.7"), Sd = () => !gd(Z.version, "0.8.25"), Cd = () => !gd(Z.version, "0.9.1");
+function wd(e) {
 	let [t, n, r] = e.split("|"), i = e.slice(2);
 	if (t === "m") Z.version = r;
-	else if (t === "u") Z.dev.ui = yt(e.split("|").slice(1));
+	else if (t === "u") Z.dev.ui = bt(e.split("|").slice(1));
 	else if (t === "Z" && n === "ia") return;
 	else if (t === "Z") {
-		let t = e.split("|"), n = !ud() && t.length >= 7;
+		let t = e.split("|"), n = !yd() && t.length >= 7;
 		Z.dev.saver = {
 			timeout: +t[1],
 			style: +t[2],
@@ -9477,16 +9585,16 @@ function hd(e) {
 	else if (t === "err") Q("Gerät meldet: " + n, !0);
 	else return;
 	let a = Z.dev;
-	if (!Z.sent && a.ui && a.menuText !== void 0 && (a.tips !== void 0 || !cd()) && (a.saver || !ld())) {
+	if (!Z.sent && a.ui && a.menuText !== void 0 && (a.tips !== void 0 || !_d()) && (a.saver || !vd())) {
 		let e = null;
 		try {
-			e = ve(a.menuText);
+			e = ye(a.menuText);
 		} catch {}
 		if (Z.sent = {
-			ui: bt(a.ui, ud(), dd(), fd(), pd(), md()),
-			menu: e ? be(e, xt(ud(), md())) : a.menuText,
+			ui: xt(a.ui, yd(), bd(), xd(), Sd(), Cd()),
+			menu: e ? xe(e, St(yd(), Cd())) : a.menuText,
 			tips: a.tips ?? "",
-			saver: a.saver ? lt(a.saver, ud()) : "",
+			saver: a.saver ? ut(a.saver, yd()) : "",
 			img: a.saver?.hasImage ? "device" : ""
 		}, a.saver) {
 			let { timeout: e, style: t, refresh: n, text: r, logo: i } = a.saver;
@@ -9496,18 +9604,18 @@ function hd(e) {
 				style: t,
 				refresh: n,
 				text: r,
-				...ud() ? {} : { logo: i }
-			}, wd();
+				...yd() ? {} : { logo: i }
+			}, Pd();
 		}
 	}
 	$();
 }
-function gd() {
+function Td() {
 	let e = Z.dev;
 	if (!e.ui) return null;
 	let t;
 	try {
-		t = ve(e.menuText ?? "");
+		t = ye(e.menuText ?? "");
 	} catch {
 		t = null;
 	}
@@ -9517,162 +9625,179 @@ function gd() {
 	} : X.saver;
 	return {
 		...e.ui,
-		menus: t && t[5]?.length ? t : S(x).menus,
-		tips: gt(e.tips ?? ""),
+		menus: t && t[5]?.length ? t : x(b).menus,
+		tips: _t(e.tips ?? ""),
 		saver: n
 	};
 }
-function _d() {
-	let e = S(X);
-	if (e.menus = _e(e.menus, Z.version), Dt(e)) return null;
-	let t = ud();
+function Ed() {
+	let e = x(X);
+	if (e.menus = ve(e.menus, Z.version), Ot(e)) return null;
+	let t = yd();
 	return {
-		ui: bt(e, t, dd(), fd(), pd(), md()),
-		menu: be(e.menus, xt(t, md())),
-		tips: ht(e.tips),
-		saver: lt(e.saver, t),
+		ui: xt(e, t, bd(), xd(), Sd(), Cd()),
+		menu: xe(e.menus, St(t, Cd())),
+		tips: gt(e.tips),
+		saver: ut(e.saver, t),
 		img: e.saver.image
 	};
 }
-function vd(e = !1) {
-	if (!od.connected) return;
-	let t = S(X);
-	t.menus = _e(t.menus, Z.version);
-	let n = Dt(t);
+function Dd() {
+	let e = x(X);
+	e.menus = ve(e.menus, Z.version);
+	let t = Ot(e);
+	if (t) throw Error(t);
+	let n = yd(), r = Ed(), i = [r.ui, ...Ct(e.menus, n, Cd())];
+	return _d() && i.push(...yt(e.tips)), vd() && i.push(r.saver), vd() && r.img && i.push(...dt(r.img)), i;
+}
+function Od(e = !1) {
+	if (!hd.connected) return;
+	let t = x(X);
+	t.menus = ve(t.menus, Z.version);
+	let n = Ot(t);
 	if (n) return Q("Nicht übertragen: " + n, !0);
-	let r = ud(), i = _d(), a = e ? {} : Z.sent ?? {}, o = [];
-	if (i.ui !== a.ui && o.push(i.ui), i.menu !== a.menu && o.push(...St(t.menus, r, md())), cd() && i.tips !== a.tips && o.push(...vt(t.tips)), ld() && i.saver !== a.saver && o.push(i.saver), ld() && i.img && i.img !== a.img ? o.push(...ut(i.img)) : ld() && !i.img && a.img && X.saver.removed && (o.push("six"), X.saver.removed = !1), !o.length) return e ? Q("Das Gerät hat schon diesen Stand.") : null;
-	o.forEach((e) => od.send(e)), Z.sent = i, i.ui !== a.ui && i.menu === a.menu && Q("Gerät: Änderung übertragen.");
+	let r = yd(), i = Ed(), a = e ? {} : Z.sent ?? {}, o = [];
+	if (i.ui !== a.ui && o.push(i.ui), i.menu !== a.menu && o.push(...Ct(t.menus, r, Cd())), _d() && i.tips !== a.tips && o.push(...yt(t.tips)), vd() && i.saver !== a.saver && o.push(i.saver), vd() && i.img && i.img !== a.img ? o.push(...dt(i.img)) : vd() && !i.img && a.img && X.saver.removed && (o.push("six"), X.saver.removed = !1), !o.length) return e ? Q("Das Gerät hat schon diesen Stand.") : null;
+	o.forEach((e) => hd.send(e)), Z.sent = i, i.ui !== a.ui && i.menu === a.menu && Q("Gerät: Änderung übertragen.");
 }
-function yd() {
-	Z.on && od.connected && (clearTimeout(Z.timer), Z.timer = setTimeout(() => vd(), 800));
+function kd() {
+	Z.on && hd.connected && (clearTimeout(Z.timer), Z.timer = setTimeout(() => Od(), 800));
 }
-var bd = !0;
-function xd(e) {
+var Ad = !0;
+function jd(e) {
 	return (async () => {
 		try {
-			e === "wlan" && localStorage.setItem("tk-wlan-host", Z.host = qu(Z.host)), await od.connect(e, Z.host);
+			e === "wlan" && localStorage.setItem("tk-wlan-host", Z.host = qu(Z.host)), await hd.connect(e, Z.host);
 		} catch (e) {
 			Q(e.unreachable ? e.message + " Gerät und Computer im selben WLAN, WLAN am Gerät an? Fragt der Browser nach „Geräten im lokalen Netzwerk“: Zulassen. Wurde das abgelehnt: Schloss-Symbol links neben der Adresszeile → Lokales Netzwerk → Zulassen, dann nochmal verbinden." : "Verbindung fehlgeschlagen: " + (e.message ?? e), !0);
 		}
 	})();
 }
-function Sd() {
-	let e = od.connected, t = h("input", {
+function Md() {
+	let e = hd.connected, t = h("input", {
 		type: "checkbox",
 		class: "form-check-input",
 		role: "switch",
 		id: "tk-live"
 	});
 	t.checked = Z.on, t.addEventListener("change", () => {
-		Z.on = t.checked, localStorage.setItem("tk-designer-live", Z.on ? "1" : "0"), Z.on && vd(), $();
+		Z.on = t.checked, localStorage.setItem("tk-designer-live", Z.on ? "1" : "0"), Z.on && Od(), $();
 	});
-	let n = _d(), r = !!Z.sent && !!n && [
+	let n = Ed(), r = !!Z.sent && !!n && [
 		"ui",
 		"menu",
 		"tips",
 		"saver"
-	].every((e) => e === "tips" && !cd() || e === "saver" && !ld() || n[e] === Z.sent[e]), i = [
+	].every((e) => e === "tips" && !_d() || e === "saver" && !vd() || n[e] === Z.sent[e]), i = [
 		e && Z.dev.ui ? h("span", { class: "badge mt-2 me-2 " + (r ? "text-bg-success" : "text-bg-warning") }, r ? "Gerät aktuell" : "Gerät weicht ab") : null,
-		e ? Oe("Vom Gerät laden", "fa-download", "outline-primary", () => {
-			let e = gd();
+		e ? ke("Vom Gerät laden", "fa-download", "outline-primary", () => {
+			let e = Td();
 			if (!e) return Q("Das Gerät hat sein Design noch nicht geschickt. Bitte kurz warten.", !0);
-			X = S(e), id = 0, wd(), $(), Q("Design vom Gerät geladen.");
+			X = x(e), pd = 0, Pd(), $(), Q("Design vom Gerät geladen.");
 		}) : null,
-		e ? Oe("Aufs Gerät übertragen", "fa-upload", "primary", () => vd(!0)) : null,
-		e ? Oe("Gerät auf Standard", "fa-undo", "outline-secondary", () => {
-			confirm("Gerät und Entwurf auf das Standard-Design zurücksetzen?") && (X = S(x), id = 0, wd(), vd(!0), $());
+		e ? ke("Aufs Gerät übertragen", "fa-upload", "primary", () => Od(!0)) : null,
+		e ? ld({
+			was: "Design (Seiten, Menü, Leiste, Start-Tipps, Bildschirmschoner)",
+			gleicherTyp: !0,
+			klasse: "me-2 mt-2",
+			hier: async () => {
+				Dd(), Od(!0);
+			},
+			senden: (e, t) => Dd().forEach(t)
+		}) : null,
+		e ? ke("Gerät auf Standard", "fa-undo", "outline-secondary", () => {
+			confirm("Gerät und Entwurf auf das Standard-Design zurücksetzen?") && (X = x(b), pd = 0, Pd(), Od(!0), $());
 		}) : null,
 		e ? h("div", { class: "form-check form-switch mt-2 ms-2 mb-0" }, t, h("label", {
 			class: "form-check-label",
 			for: "tk-live"
 		}, "Änderungen sofort übertragen")) : null,
-		e && !cd() && Z.version ? h("div", { class: "form-text w-100 mt-1" }, "Tipps brauchen ThinkKira 0.4.4 oder neuer.") : null
+		e && !_d() && Z.version ? h("div", { class: "form-text w-100 mt-1" }, "Tipps brauchen ThinkKira 0.4.4 oder neuer.") : null
 	];
-	return Pe({
+	return Fe({
 		connected: e,
-		busy: !!od.device && !e,
+		busy: !!hd.device && !e,
 		status: Z.status,
 		version: Z.version,
 		host: Z.host,
 		onHost: (e) => Z.host = e,
-		connect: xd,
-		disconnect: () => od.disconnect(),
+		connect: jd,
+		disconnect: () => hd.disconnect(),
 		onError: (e) => Q(e, !0),
 		hint: "Ohne Gerät: Entwurf bleibt im Browser gespeichert. Mit Gerät (USB, Bluetooth oder WLAN) Design laden und Änderungen sofort übertragen. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web.",
 		panel: i,
 		panelTitle: "Design",
-		panelOpen: bd,
+		panelOpen: Ad,
 		onPanel: (e) => {
-			bd = e, $();
+			Ad = e, $();
 		}
 	});
 }
-function Cd() {
+function Nd() {
 	try {
-		let e = localStorage.getItem(nd);
-		if (e) return S(Tt(e));
+		let e = localStorage.getItem(dd);
+		if (e) return x(Et(e));
 	} catch {}
-	return S(x);
+	return x(b);
 }
-function wd() {
+function Pd() {
 	try {
-		localStorage.setItem(nd, JSON.stringify(Ct(X)));
+		localStorage.setItem(dd, JSON.stringify(wt(X)));
 	} catch {}
 }
-var Q = (e, t = !1) => Le(e, t);
+var Q = (e, t = !1) => Re(e, t);
 function $() {
-	let e = Pt({
+	let e = Ft({
 		d: X,
-		preview: id,
+		preview: pd,
 		hint: (e) => h("div", { class: "form-text mb-2" }, e),
 		changed: () => {
-			wd(), $(), yd();
+			Pd(), $(), kd();
 		},
 		typed: () => {
-			wd(), yd();
+			Pd(), kd();
 		},
 		setPreview: (e) => {
-			id = e, $();
+			pd = e, $();
 		},
-		previewMenu: ad,
+		previewMenu: md,
 		setPreviewMenu: (e) => {
-			ad = e, $();
+			md = e, $();
 		},
 		actions: [
-			Oe("Exportieren", "fa-file-export", "outline-primary", () => {
-				let e = Dt(X);
+			ke("Exportieren", "fa-file-export", "outline-primary", () => {
+				let e = Ot(X);
 				if (e) return Q(e, !0);
-				wd(), wt(X), Q("Design-Datei gespeichert.");
+				Pd(), Tt(X), Q("Design-Datei gespeichert.");
 			}),
-			Oe("Importieren", "fa-file-import", "outline-primary", async () => {
-				let e = await Et();
+			ke("Importieren", "fa-file-import", "outline-primary", async () => {
+				let e = await Dt();
 				if (e) try {
-					let t = Tt(await e.text());
-					X = S({
+					let t = Et(await e.text());
+					X = x({
 						...t,
 						tips: t.tips ?? X.tips,
 						saver: t.saver ?? X.saver
-					}), id = 0, wd(), $(), yd(), Q("Design „" + e.name + "“ geladen.");
+					}), pd = 0, Pd(), $(), kd(), Q("Design „" + e.name + "“ geladen.");
 				} catch (e) {
 					Q(e.message, !0);
 				}
 			}),
-			Oe("Standard", "fa-undo", "outline-secondary", () => {
-				confirm("Den Entwurf auf das Standard-Design zurücksetzen?" + (od.connected && Z.on ? " Mit „Änderungen sofort übertragen“ geht das auch aufs Gerät." : "")) && (X = S(x), id = 0, wd(), $(), yd());
+			ke("Standard", "fa-undo", "outline-secondary", () => {
+				confirm("Den Entwurf auf das Standard-Design zurücksetzen?" + (hd.connected && Z.on ? " Mit „Änderungen sofort übertragen“ geht das auch aufs Gerät." : "")) && (X = x(b), pd = 0, Pd(), $(), kd());
 			})
 		]
 	});
-	rd.replaceChildren(h("p", { class: "text-muted" }, "Hier stellst du die Oberfläche des ThinkKira ein, mit oder ohne Gerät. Der Entwurf bleibt in diesem Browser gespeichert."), Sd(), e);
+	fd.replaceChildren(h("p", { class: "text-muted" }, "Hier stellst du die Oberfläche des ThinkKira ein, mit oder ohne Gerät. Der Entwurf bleibt in diesem Browser gespeichert."), Md(), e);
 }
-function Td() {
-	if (rd = document.getElementById("tk-designer"), rd) {
-		X = Cd();
+function Fd() {
+	if (fd = document.getElementById("tk-designer"), fd) {
+		X = Nd();
 		try {
 			$();
 		} catch (e) {
-			console.error("ThinkKira Designer:", e), X = S(x), wd(), $(), Q("Der gespeicherte Entwurf ließ sich nicht öffnen. Der Designer startet mit dem Standard-Design.", !0);
+			console.error("ThinkKira Designer:", e), X = x(b), Pd(), $(), Q("Der gespeicherte Entwurf ließ sich nicht öffnen. Der Designer startet mit dem Standard-Design.", !0);
 		}
 	}
 }
-document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Td) : Td(), c();
+document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Fd) : Fd(), c();
