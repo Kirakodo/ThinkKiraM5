@@ -14326,7 +14326,11 @@ function Qh() {
 	}));
 }
 function $h(e) {
-	let { connected: t, busy: n } = e, r = qh();
+	let { connected: t, busy: n } = e, r = (e.kinds ?? [
+		"serial",
+		"ble",
+		"wlan"
+	]).some((e) => e !== "serial") ? qh() : null;
 	if (r) {
 		Qh(), Xh(e);
 		let n = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : r.verbunden ? "verbinde …" : "nicht verbunden";

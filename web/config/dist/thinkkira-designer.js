@@ -9328,7 +9328,11 @@ function Yu() {
 	}));
 }
 function Xu(e) {
-	let { connected: t, busy: n } = e, r = Wu();
+	let { connected: t, busy: n } = e, r = (e.kinds ?? [
+		"serial",
+		"ble",
+		"wlan"
+	]).some((e) => e !== "serial") ? Wu() : null;
 	if (r) {
 		Yu(), qu(e);
 		let n = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : r.verbunden ? "verbinde …" : "nicht verbunden";

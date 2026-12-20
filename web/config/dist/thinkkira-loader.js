@@ -13327,7 +13327,11 @@ function F1() {
 	}));
 }
 function I1(e) {
-	let { connected: t, busy: n } = e, r = A1();
+	let { connected: t, busy: n } = e, r = (e.kinds ?? [
+		"serial",
+		"ble",
+		"wlan"
+	]).some((e) => e !== "serial") ? A1() : null;
 	if (r) {
 		F1(), N1(e);
 		let n = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : r.verbunden ? "verbinde …" : "nicht verbunden";
