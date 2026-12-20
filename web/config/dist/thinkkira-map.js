@@ -15385,7 +15385,7 @@ function lh(e) {
 		type: "button",
 		class: "btn btn-danger btn-sm shadow tk-aim-btn",
 		onclick: () => U && Jm(U.getCenter())
-	}, S("i", { class: "fas fa-crosshairs me-1" }), "")), S("div", { class: "tk-jump" }), S("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), S("div", { class: "col-lg-4 tk-side" }))), U = g.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), g.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+	}, S("i", { class: "fas fa-crosshairs me-1" }), "")), S("div", { class: "tk-jump" }), S("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), S("div", { class: "col-lg-4 tk-side" }))), window.ThinkKiraHost && (gf.classList.add("tk-a-karte"), n.closest(".tk-mapbox").append(t.parentElement)), U = g.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), g.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 		maxZoom: 19,
 		attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
 	}).addTo(U), _f = g.default.layerGroup().addTo(U), U.on("click", (e) => Jm(e.latlng)), zf(), ym(), J && !dp.hidden ? Hp(!0) : W.length && Vf(), $(), J && hp && Up(hp), uh(gf), window.addEventListener("storage", (e) => {
