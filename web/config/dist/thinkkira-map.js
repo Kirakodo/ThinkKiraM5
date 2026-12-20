@@ -13658,7 +13658,7 @@ var md = (e, t) => {
 	async connect(e, t) {
 		this.device && await this.disconnect(), this.onStatus("verbinde …", !1);
 		try {
-			let n = e === "serial" ? await Zu.create(115200) : e === "wlan" ? await dd(t) : await $u.create(), r = new qu(n);
+			let n = e === "host" ? await window.ThinkKiraHost.transport() : e === "serial" ? await Zu.create(115200) : e === "wlan" ? await dd(t) : await $u.create(), r = new qu(n);
 			this.device = r, this.transport = n, this.kind = e, this.ready = !1, r.events.onMeshPacket.subscribe((e) => {
 				let t = e?.payloadVariant?.case === "decoded" ? e.payloadVariant.value : null;
 				if (t && t.portnum === 287) {
@@ -13710,9 +13710,30 @@ var md = (e, t) => {
 	onclick: r,
 	disabled: i ? "" : null,
 	title: a || null
-}, gd(t), e);
-function vd(e) {
-	let { connected: t, busy: n } = e, r = S("input", {
+}, gd(t), e), vd = () => typeof window < "u" && window.ThinkKiraHost?.version >= 1 ? window.ThinkKiraHost : null, yd = null, bd = 0;
+function xd(e) {
+	let t = vd();
+	yd = e, !t || !t.verbunden || e.connected || e.busy || Date.now() - bd < 8e3 || (bd = Date.now(), queueMicrotask(() => e.connect("host")));
+}
+var Sd = !1;
+function Cd() {
+	let e = vd();
+	e && !Sd && (Sd = !0, e.beiAenderung((e) => {
+		e.verbunden && yd && !yd.connected && !yd.busy ? (bd = 0, xd(yd)) : !e.verbunden && yd?.connected && yd.disconnect?.();
+	}));
+}
+function wd(e) {
+	let { connected: t, busy: n } = e, r = vd();
+	if (r) {
+		Cd(), xd(e);
+		let n = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : r.verbunden ? "verbinde …" : "nicht verbunden";
+		return S("div", { class: "card card-body mb-3 tk-devbar" }, S("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, S("span", { class: "fw-bold me-1" }, gd("fa-microchip"), "Gerät:"), t && r.name ? S("span", {}, r.name) : null, t ? null : S("button", {
+			type: "button",
+			class: "btn btn-sm btn-primary",
+			onclick: () => r.verbunden ? e.connect("host") : r.verbindenZeigen()
+		}, gd("fa-link"), "Verbinden"), S("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, n)), ...Td(e, t), t ? null : S("div", { class: "form-text" }, "Das Gerät verbindest du einmal im ThinkKira-Programm unter Start. Dieses Werkzeug nutzt die Verbindung dann automatisch."));
+	}
+	let i = S("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		placeholder: "Adresse im WLAN",
@@ -13720,24 +13741,24 @@ function vd(e) {
 		"aria-label": "Adresse des Geräts im WLAN",
 		inputmode: "url"
 	});
-	r.addEventListener("input", () => e.onHost?.(r.value)), r.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
-	let i = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), a = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, o = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, s = e.panelOpen !== !1, c = e.kinds ?? [
+	i.addEventListener("input", () => e.onHost?.(i.value)), i.addEventListener("keydown", (t) => t.key === "Enter" && e.connect("wlan"));
+	let a = (t, n) => t in navigator ? () => e.connect(n) : () => e.onError?.((n === "ble" ? "Bluetooth" : "USB") + " geht nur in Chrome oder Edge am Computer. Alternativ per WLAN verbinden."), o = t ? e.status + (e.version ? " · ThinkKira " + e.version : "") : e.status === "getrennt" ? "nicht verbunden" : e.status, s = e.kinds ?? [
 		"serial",
 		"ble",
 		"wlan"
 	];
 	return S("div", { class: "card card-body mb-3 tk-devbar" }, S("div", { class: "d-flex flex-wrap gap-2 align-items-center" }, S("span", { class: "fw-bold me-1" }, gd("fa-microchip"), "Gerät:"), ...t || n ? [] : [
-		c.includes("serial") ? S("button", {
+		s.includes("serial") ? S("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
-			onclick: i("serial", "serial")
+			onclick: a("serial", "serial")
 		}, gd("fa-plug"), "USB") : null,
-		c.includes("ble") ? S("button", {
+		s.includes("ble") ? S("button", {
 			type: "button",
 			class: "btn btn-sm btn-primary",
-			onclick: i("bluetooth", "ble")
+			onclick: a("bluetooth", "ble")
 		}, gd("fa-broadcast-tower"), "Bluetooth") : null,
-		c.includes("wlan") ? S("div", { class: "input-group input-group-sm w-auto" }, r, S("button", {
+		s.includes("wlan") ? S("div", { class: "input-group input-group-sm w-auto" }, i, S("button", {
 			type: "button",
 			class: "btn btn-primary",
 			onclick: () => e.connect("wlan")
@@ -13746,127 +13767,131 @@ function vd(e) {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary",
 		onclick: () => e.disconnect()
-	}, gd("fa-times"), "Trennen") : null, S("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, a)), o ? S("div", { class: "border-top mt-2 pt-1" }, S("button", {
+	}, gd("fa-times"), "Trennen") : null, S("span", { class: "badge " + (t ? "text-bg-success" : "text-bg-secondary") }, o)), ...Td(e, t), !t && e.hint ? S("div", { class: "form-text" }, e.hint) : null);
+}
+function Td(e, t) {
+	let n = (t || e.panelOffline) && e.panel?.filter(Boolean).length ? e.panel.filter(Boolean) : null, r = e.panelOpen !== !1;
+	return [n ? S("div", { class: "border-top mt-2 pt-1" }, S("button", {
 		type: "button",
 		class: "btn btn-link btn-sm p-0 text-decoration-none fw-bold d-flex align-items-center gap-1",
 		style: "color:inherit",
-		"aria-expanded": s ? "true" : "false",
-		onclick: () => e.onPanel?.(!s)
-	}, gd("fa-exchange-alt"), e.panelTitle ?? "Mit dem Gerät", S("i", { class: "fas " + (s ? "fa-chevron-up" : "fa-chevron-down") + " small text-muted ms-1" })), s ? S("div", { class: "d-flex flex-wrap align-items-center" }, ...o) : null) : null, !t && e.hint ? S("div", { class: "form-text" }, e.hint) : null);
+		"aria-expanded": r ? "true" : "false",
+		onclick: () => e.onPanel?.(!r)
+	}, gd("fa-exchange-alt"), e.panelTitle ?? "Mit dem Gerät", S("i", { class: "fas " + (r ? "fa-chevron-up" : "fa-chevron-down") + " small text-muted ms-1" })), r ? S("div", { class: "d-flex flex-wrap align-items-center" }, ...n) : null) : null];
 }
-var yd, bd;
-function xd(e, t = !1) {
-	yd && yd.isConnected || (yd = S("div", {
+var Ed, Dd;
+function Od(e, t = !1) {
+	Ed && Ed.isConnected || (Ed = S("div", {
 		class: "position-fixed bottom-0 end-0 p-3 tk-toast",
 		style: "z-index:2000;max-width:min(32rem,100vw)",
 		role: "status",
 		"aria-live": "polite"
-	}), document.body.append(yd));
+	}), document.body.append(Ed));
 	let n = S("button", {
 		type: "button",
 		class: "btn-close ms-2",
 		"aria-label": "Schließen",
-		onclick: () => yd.replaceChildren()
+		onclick: () => Ed.replaceChildren()
 	});
-	yd.replaceChildren(S("div", { class: "alert shadow py-2 mb-0 d-flex align-items-start " + (t ? "alert-danger" : "alert-success") }, S("div", { class: "flex-grow-1" }, e), n)), clearTimeout(bd), bd = setTimeout(() => yd.replaceChildren(), t ? 15e3 : 6e3);
+	Ed.replaceChildren(S("div", { class: "alert shadow py-2 mb-0 d-flex align-items-start " + (t ? "alert-danger" : "alert-success") }, S("div", { class: "flex-grow-1" }, e), n)), clearTimeout(Dd), Dd = setTimeout(() => Ed.replaceChildren(), t ? 15e3 : 6e3);
 }
 // src/mapgen.js
-var Sd = .01, Cd = .015, wd = 1e-5, Td = 1, Ed = 2, Dd = 3, Od = 4, kd = 5, Ad = 6, jd = 7, Md = 8, Nd = 20, Pd = 21, Fd = 22, Id = 23, Ld = 24, Rd = {
-	motorway: [Td, 1],
-	trunk: [Td, 1],
-	primary: [Td, 1],
-	secondary: [Td, 1],
-	motorway_link: [Td, 1],
-	trunk_link: [Td, 1],
-	primary_link: [Td, 1],
-	tertiary: [Ed, 1],
-	secondary_link: [Ed, 1],
-	tertiary_link: [Ed, 1],
-	unclassified: [Dd, 2],
-	residential: [Dd, 2],
-	living_street: [Dd, 2],
-	service: [Dd, 3],
-	track: [Od, 2],
-	pedestrian: [kd, 3],
-	footway: [kd, 3],
-	path: [kd, 3],
-	cycleway: [kd, 3],
-	bridleway: [kd, 3],
-	steps: [kd, 3]
-}, zd = {
-	city: [Nd, 1],
-	town: [Pd, 1],
-	village: [Fd, 1],
-	suburb: [Id, 1],
-	hamlet: [Fd, 2]
-}, Bd = /* @__PURE__ */ new Set([
-	Td,
-	Ad,
-	jd,
+var kd = .01, Ad = .015, jd = 1e-5, Md = 1, Nd = 2, Pd = 3, Fd = 4, Id = 5, Ld = 6, Rd = 7, zd = 8, Bd = 20, Vd = 21, Hd = 22, Ud = 23, Wd = 24, Gd = {
+	motorway: [Md, 1],
+	trunk: [Md, 1],
+	primary: [Md, 1],
+	secondary: [Md, 1],
+	motorway_link: [Md, 1],
+	trunk_link: [Md, 1],
+	primary_link: [Md, 1],
+	tertiary: [Nd, 1],
+	secondary_link: [Nd, 1],
+	tertiary_link: [Nd, 1],
+	unclassified: [Pd, 2],
+	residential: [Pd, 2],
+	living_street: [Pd, 2],
+	service: [Pd, 3],
+	track: [Fd, 2],
+	pedestrian: [Id, 3],
+	footway: [Id, 3],
+	path: [Id, 3],
+	cycleway: [Id, 3],
+	bridleway: [Id, 3],
+	steps: [Id, 3]
+}, Kd = {
+	city: [Bd, 1],
+	town: [Vd, 1],
+	village: [Hd, 1],
+	suburb: [Ud, 1],
+	hamlet: [Hd, 2]
+}, qd = /* @__PURE__ */ new Set([
 	Md,
-	Nd,
-	Pd
-]), Vd = {
+	Ld,
+	Rd,
+	zd,
+	Bd,
+	Vd
+]), Jd = {
 	lat: .8,
 	lon: 1.2
-}, Hd = [
+}, Yd = [
 	{
 		key: "major",
 		label: "Haupt- und Landstraßen",
-		types: [Td, Ed]
+		types: [Md, Nd]
 	},
 	{
 		key: "res",
 		label: "Wohn- und Seitenstraßen",
-		types: [Dd]
+		types: [Pd]
 	},
 	{
 		key: "track",
 		label: "Feld- und Waldwege",
-		types: [Od]
+		types: [Fd]
 	},
 	{
 		key: "path",
 		label: "Wander-, Fuß- und Radwege",
-		types: [kd]
+		types: [Id]
 	},
 	{
 		key: "rail",
 		label: "Bahnstrecken",
-		types: [Ad]
+		types: [Ld]
 	},
 	{
 		key: "water",
 		label: "Flüsse, Bäche und Seen",
-		types: [jd, Md]
+		types: [Rd, zd]
 	},
 	{
 		key: "place",
 		label: "Ortsnamen",
 		types: [
-			Nd,
-			Pd,
-			Fd,
-			Id
+			Bd,
+			Vd,
+			Hd,
+			Ud
 		]
 	},
 	{
 		key: "poi",
 		label: "Bahnhöfe, Apotheken, Kliniken",
-		types: [Ld]
+		types: [Wd]
 	}
-], Ud = Hd.map((e) => e.key), Wd = {
+], Xd = Yd.map((e) => e.key), Zd = {
 	major: "motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link",
 	res: "unclassified|residential|living_street|service",
 	track: "track",
 	path: "pedestrian|footway|path|cycleway|bridleway|steps"
-}, Gd = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
-async function Kd([e, t, n, r], i = () => {}, a = Ud) {
-	let o = new Set(a), s = `(${e},${t},${n},${r})`, c = Object.keys(Wd).filter((e) => o.has(e)).map((e) => Wd[e]).join("|"), l = [];
+}, Qd = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+async function $d([e, t, n, r], i = () => {}, a = Xd) {
+	let o = new Set(a), s = `(${e},${t},${n},${r})`, c = Object.keys(Zd).filter((e) => o.has(e)).map((e) => Zd[e]).join("|"), l = [];
 	if (c && l.push(`way["highway"~"^(${c})$"]${s};`), o.has("rail") && l.push(`way["railway"~"^(rail|light_rail|subway|tram)$"]${s};`), o.has("water") && l.push(`way["waterway"~"^(river|canal|stream)$"]${s};`, `way["natural"="water"]${s};`), o.has("place") && l.push(`node["place"~"^(city|town|village|suburb|hamlet)$"]${s};`), o.has("poi") && l.push(`node["amenity"~"^(hospital|pharmacy|police|fire_station)$"]${s};`, `node["railway"="station"]${s};`), !l.length) throw Error("Bitte mindestens einen Inhalt auswählen.");
 	let u = `[out:json][timeout:180];\n(\n  ${l.join("\n  ")}\n);\nout geom;`, d;
 	for (let e = 0; e < 4; e++) {
-		let t = Gd[e % Gd.length];
+		let t = Qd[e % Qd.length];
 		try {
 			i(e ? `OpenStreetMap-Server ausgelastet, neuer Versuch (${e + 1}/4) …` : "Lade OpenStreetMap-Daten …");
 			let n = await fetch(t, {
@@ -13881,31 +13906,31 @@ async function Kd([e, t, n, r], i = () => {}, a = Ud) {
 	}
 	throw Error("OpenStreetMap-Daten nicht erreichbar (" + (d?.message ?? d) + "). Bitte später nochmal versuchen.");
 }
-function qd(e) {
+function ef(e) {
 	let t = e.tags ?? {};
-	return e.type === "node" ? zd[t.place] && t.name ? [...zd[t.place], t.name] : t.name && (t.amenity || t.railway === "station") ? [
-		Ld,
+	return e.type === "node" ? Kd[t.place] && t.name ? [...Kd[t.place], t.name] : t.name && (t.amenity || t.railway === "station") ? [
+		Wd,
 		3,
 		t.name
-	] : null : Rd[t.highway] ? t.area === "yes" ? null : [...Rd[t.highway], null] : t.railway ? [
-		Ad,
+	] : null : Gd[t.highway] ? t.area === "yes" ? null : [...Gd[t.highway], null] : t.railway ? [
+		Ld,
 		1,
 		null
 	] : t.waterway === "river" || t.waterway === "canal" ? [
-		jd,
+		Rd,
 		1,
 		null
 	] : t.waterway === "stream" ? [
-		jd,
+		Rd,
 		3,
 		null
 	] : t.natural === "water" ? [
-		Md,
+		zd,
 		1,
 		null
 	] : null;
 }
-function Jd(e, t, n) {
+function tf(e, t, n) {
 	if (e.length < 3) return e;
 	let r = Math.cos(n * Math.PI / 180), i = e.map(([e, t]) => [t * 111320 * r, e * 110540]), a = Array(e.length).fill(!1);
 	a[0] = a[e.length - 1] = !0;
@@ -13920,7 +13945,7 @@ function Jd(e, t, n) {
 	}
 	return e.filter((e, t) => a[t]);
 }
-function Yd(e, t, n) {
+function nf(e, t, n) {
 	let r = [e[0]];
 	for (let i = 1; i < e.length; i++) {
 		let [a, o] = e[i - 1], [s, c] = e[i], l = Math.floor(Math.max(Math.abs(s - a) / t, Math.abs(c - o) / n));
@@ -13929,20 +13954,20 @@ function Yd(e, t, n) {
 	}
 	return r;
 }
-var Xd = class {
+var rf = class {
 	constructor([e, t, n, r]) {
 		Object.assign(this, {
 			s: e,
 			w: t,
 			n,
 			e: r
-		}), this.nx = Math.max(1, Math.ceil((r - t) / Cd)), this.ny = Math.max(1, Math.ceil((n - e) / Sd)), this.tiles = Array.from({ length: this.nx * this.ny }, () => []);
+		}), this.nx = Math.max(1, Math.ceil((r - t) / Ad)), this.ny = Math.max(1, Math.ceil((n - e) / kd)), this.tiles = Array.from({ length: this.nx * this.ny }, () => []);
 	}
 	tileOf(e, t) {
-		return [Math.min(this.nx - 1, Math.max(0, Math.floor((t - this.w) / Cd))), Math.min(this.ny - 1, Math.max(0, Math.floor((e - this.s) / Sd)))];
+		return [Math.min(this.nx - 1, Math.max(0, Math.floor((t - this.w) / Ad))), Math.min(this.ny - 1, Math.max(0, Math.floor((e - this.s) / kd)))];
 	}
 	put(e, t, n, r, i = null) {
-		let a = this.s + t * Sd, o = this.w + e * Cd, s = r.map(([e, t]) => [Math.round((e - a) / wd), Math.round((t - o) / wd)]), c = s.map((e, t) => t ? [e[0] - s[t - 1][0], e[1] - s[t - 1][1]] : e);
+		let a = this.s + t * kd, o = this.w + e * Ad, s = r.map(([e, t]) => [Math.round((e - a) / jd), Math.round((t - o) / jd)]), c = s.map((e, t) => t ? [e[0] - s[t - 1][0], e[1] - s[t - 1][1]] : e);
 		if (c.some((e) => e.some((e) => e < -32768 || e > 32767))) return;
 		let l = [c[0], ...c.slice(1).filter((e) => e[0] || e[1])];
 		if (i === null && l.length < 2) return;
@@ -13956,7 +13981,7 @@ var Xd = class {
 	}
 	addLine(e, t) {
 		if (t.filter(([e, t]) => e >= this.s - .02 && e <= this.n + .02 && t >= this.w - .03 && t <= this.e + .03).length < 2) return;
-		t = Yd(t, Sd / 2, Cd / 2);
+		t = nf(t, kd / 2, Ad / 2);
 		let n = [], r = null;
 		for (let i = 0; i < t.length; i++) {
 			let a = this.tileOf(...t[i]);
@@ -13986,31 +14011,31 @@ var Xd = class {
 		}), r;
 	}
 };
-function Zd(e, t, n, r, i = null) {
-	let a = new Xd(t), o = (t[0] + t[2]) / 2;
+function af(e, t, n, r, i = null) {
+	let a = new rf(t), o = (t[0] + t[2]) / 2;
 	for (let t of e.elements) {
-		let e = qd(t);
+		let e = ef(t);
 		if (!e || e[1] > Math.max(n, 1)) continue;
 		let [s, , c] = e;
-		if ((n !== 0 || Bd.has(s)) && (!i || i.has(s))) {
+		if ((n !== 0 || qd.has(s)) && (!i || i.has(s))) {
 			if (t.type === "node") a.addPoint(s, t.lat, t.lon, c);
 			else if (t.geometry) {
 				let e = t.geometry.filter(Boolean).map((e) => [e.lat, e.lon]);
-				e.length >= 2 && a.addLine(s, Jd(e, r, o));
+				e.length >= 2 && a.addLine(s, tf(e, r, o));
 			}
 		}
 	}
 	return a.build(n);
 }
-async function Qd(e, t, n = 700, r = Ud, i = () => {}) {
-	let a = new Set(r), o = new Set(Hd.filter((e) => a.has(e.key)).flatMap((e) => e.types)), s = null;
+async function of(e, t, n = 700, r = Xd, i = () => {}) {
+	let a = new Set(r), o = new Set(Yd.filter((e) => a.has(e.key)).flatMap((e) => e.types)), s = null;
 	for (let r of [
 		6,
 		10,
 		15,
 		20
 	]) if (i(`Baue Karte (Vereinfachung ${r} m) …`), await new Promise((e) => setTimeout(e, 0)), s = {
-		bytes: Zd(e, t, 3, r, o),
+		bytes: af(e, t, 3, r, o),
 		level: 3,
 		tol: r
 	}, s.bytes.length / 1024 <= n) return {
@@ -14023,7 +14048,7 @@ async function Qd(e, t, n = 700, r = Ud, i = () => {}) {
 	};
 }
 // src/mapupload.js
-var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e.length >= 40 && new TextDecoder().decode(e.subarray(0, 4)) === "TKM1", af = class {
+var sf = za, cf = 287, lf = 162, uf = (e) => Math.round(e / 1024), df = (e) => e.length >= 40 && new TextDecoder().decode(e.subarray(0, 4)) === "TKM1", ff = class {
 	constructor(e, t) {
 		this.getDevice = e, this.getMyNode = t, this.waiter = null, this.log = [], this.t0 = 0, this.resume = null;
 	}
@@ -14061,12 +14086,12 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 		try {
 			i = t.transport.toDevice.getWriter();
 			for (let t of e) {
-				let e = He($d.Mesh.MeshPacketSchema, {
+				let e = He(sf.Mesh.MeshPacketSchema, {
 					payloadVariant: {
 						case: "decoded",
 						value: {
 							payload: new TextEncoder().encode(t),
-							portnum: ef
+							portnum: cf
 						}
 					},
 					from: this.getMyNode(),
@@ -14074,7 +14099,7 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 					id: Math.floor(Math.random() * 0x7fffffff) + 1,
 					wantAck: !1
 				});
-				await i.write(Ot($d.Mesh.ToRadioSchema, He($d.Mesh.ToRadioSchema, { payloadVariant: {
+				await i.write(Ot(sf.Mesh.ToRadioSchema, He(sf.Mesh.ToRadioSchema, { payloadVariant: {
 					case: "packet",
 					value: e
 				} })));
@@ -14108,7 +14133,7 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 	}
 	async upload(e, t = {}) {
 		let n = t.label ?? "Karte", r = t.cancelled ?? (() => !1);
-		if (!rf(e)) throw Vt("Das ist keine ThinkKira-Kartendatei (.tkm).");
+		if (!df(e)) throw Vt("Das ist keine ThinkKira-Kartendatei (.tkm).");
 		this.log.length = 0, this.t0 = Date.now(), this.mlog("Start", n, e.length, "Byte");
 		let i = 0, a = await this.query();
 		if (this.mlog("Stand im Gerät:", a ? `${a.got}/${a.expected} läuft=${a.up} ${a.diag ?? ""}` : "keine Antwort"), a?.up && a.expected === e.length && a.got > 0 && a.got < e.length && this.resume === n) i = a.got, this.mlog("Setze fort bei", i);
@@ -14127,7 +14152,7 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 		for (; i < e.length;) {
 			if (r()) throw Vt("Abgebrochen.");
 			let n = "";
-			for (let t of e.subarray(i, i + tf)) n += String.fromCharCode(t);
+			for (let t of e.subarray(i, i + lf)) n += String.fromCharCode(t);
 			let a = this.wait(2500, "keine Quittung", (e) => typeof e == "number" && e > i);
 			await this.fastSend(["mapd|" + i + "|" + btoa(n)]);
 			let c;
@@ -14135,7 +14160,7 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 				c = await a;
 			} catch (t) {
 				if (this.mlog("keine Quittung bei", i, "Versuch", o + 1), t.message !== "keine Quittung") throw t;
-				if (++o > 36) throw Vt(`Das Gerät quittiert seit 90 Sekunden nicht mehr (bei ${nf(i)} von ${nf(e.length)} KB). Gerät neu starten, neu verbinden und nochmal übertragen – es geht dann an dieser Stelle weiter.`);
+				if (++o > 36) throw Vt(`Das Gerät quittiert seit 90 Sekunden nicht mehr (bei ${uf(i)} von ${uf(e.length)} KB). Gerät neu starten, neu verbinden und nochmal übertragen – es geht dann an dieser Stelle weiter.`);
 				if (o % 3 == 0) {
 					let e = await this.query();
 					if (this.mlog("Stand im Gerät:", e ? `${e.got}/${e.expected} läuft=${e.up} ${e.diag ?? ""}` : "keine Antwort"), e && !e.up) throw Vt("Das Gerät hat den Kartenempfang abgebrochen. Bitte nochmal übertragen.");
@@ -14158,99 +14183,99 @@ var $d = za, ef = 287, tf = 162, nf = (e) => Math.round(e / 1024), rf = (e) => e
 		}
 		this.resume = null;
 		let l = await this.info();
-		if (l ||= await this.info(), this.mlog("Karte im Gerät:", l ? l.info ? l.size + " Byte" : "keine" : "keine Antwort"), l && (!l.info || l.size !== e.length)) throw Vt(l.info ? `Die Karte im Gerät ist unvollständig (${nf(l.size)} von ${nf(e.length)} KB). Bitte nochmal übertragen.` : "Das Gerät hat die Karte nicht gespeichert. Bitte nochmal übertragen – hilft das nicht, auf dem Gerät Tracks löschen (Platz) und neu starten.");
+		if (l ||= await this.info(), this.mlog("Karte im Gerät:", l ? l.info ? l.size + " Byte" : "keine" : "keine Antwort"), l && (!l.info || l.size !== e.length)) throw Vt(l.info ? `Die Karte im Gerät ist unvollständig (${uf(l.size)} von ${uf(e.length)} KB). Bitte nochmal übertragen.` : "Das Gerät hat die Karte nicht gespeichert. Bitte nochmal übertragen – hilft das nicht, auf dem Gerät Tracks löschen (Platz) und neu starten.");
 		if (!c && !l) throw Vt("Alle Daten sind übertragen, aber das Gerät hat den Abschluss nicht bestätigt. Gerät trennen, neu verbinden und unter Karte nachsehen.");
 		return this.mlog("fertig"), !0;
 	}
-}, of = "thinkkira-waypoints", sf = 64, cf = 19, lf, U, uf, W = Sf(), df = null, ff = !1, pf = !0, G = {
+}, pf = "thinkkira-waypoints", mf = 64, hf = 19, gf, U, _f, W = kf(), vf = null, yf = !1, bf = !0, G = {
 	status: "nicht verbunden",
 	host: localStorage.getItem("tk-wlan-host") ?? "",
 	version: null,
 	dev: null,
 	buf: [],
 	uploading: !1
-}, K = new hd(mf, (e, t) => {
-	G.status = e, G.dev = null, em = null, tm = !1, nm = [], sp = null, gf = null, G.wpImport = !1, t || Zm(), Wm(), t && ["get", "wpl"].forEach((e) => K.send(e)), $(), e.startsWith("Verbindung verloren") && Z(e + " Bitte neu verbinden.", !0);
+}, K = new hd(xf, (e, t) => {
+	G.status = e, G.dev = null, sm = null, cm = !1, lm = [], mp = null, Cf = null, G.wpImport = !1, t || ih(), Zm(), t && ["get", "wpl"].forEach((e) => K.send(e)), $(), e.startsWith("Verbindung verloren") && Z(e + " Bitte neu verbinden.", !0);
 });
-function mf(e) {
-	mp = Date.now();
+function xf(e) {
+	xp = Date.now();
 	let t = e.split("|");
 	if (t[0] === "m") G.version = t[2];
-	else if (t[0] === "p" && t[1] === "end") G.dev = G.buf, G.buf = [], G.wpImport && (G.wpImport = !1, xf());
+	else if (t[0] === "p" && t[1] === "end") G.dev = G.buf, G.buf = [], G.wpImport && (G.wpImport = !1, Of());
 	else if (t[0] === "p") G.buf.push({
 		name: t[2],
 		lat: t[3] * 1e-7,
 		lon: t[4] * 1e-7
 	});
-	else if (t[0] === "t") return Sp(e.slice(2));
-	else if (t[0] === "tk") return Vp(t);
-	else if (t[0] === "P") return Ym(t);
+	else if (t[0] === "t") return kp(e.slice(2));
+	else if (t[0] === "tk") return Jp(t);
+	else if (t[0] === "P") return nh(t);
 	else if (t[0] === "k") {
-		Zf.onText(e);
+		ip.onText(e);
 		return;
-	} else if (t[0] === "R") return ym(t);
-	else if (t[0] === "err" && t[1]?.startsWith("Karte") && q.up) return void Zf.onText(e);
-	else if (t[0] === "err") tm = !1, nm = [], Z("Gerät meldet: " + t[1], !0);
+	} else if (t[0] === "R") return Em(t);
+	else if (t[0] === "err" && t[1]?.startsWith("Karte") && q.up) return void ip.onText(e);
+	else if (t[0] === "err") cm = !1, lm = [], Z("Gerät meldet: " + t[1], !0);
 	else return;
 	$();
 }
-var hf = (e, t) => {
+var Sf = (e, t) => {
 	let n = (e ?? "0").split(".").map(Number), r = t.split(".").map(Number);
 	for (let e = 0; e < 3; e++) if ((n[e] || 0) !== r[e]) return (n[e] || 0) > r[e];
 	return !0;
-}, gf = null;
-function _f(e, t, n = !1) {
-	if (!gf?.wait.has(e)) return Z(t, n);
-	if (gf.wait.delete(e), gf.out.push(t), gf.bad ||= n, gf.wait.size) return;
-	let r = gf;
-	gf = null, Z(r.out.join(" "), r.bad), $();
+}, Cf = null;
+function wf(e, t, n = !1) {
+	if (!Cf?.wait.has(e)) return Z(t, n);
+	if (Cf.wait.delete(e), Cf.out.push(t), Cf.bad ||= n, Cf.wait.size) return;
+	let r = Cf;
+	Cf = null, Z(r.out.join(" "), r.bad), $();
 }
-function vf(e) {
-	let t = gf = e.length ? {
+function Tf(e) {
+	let t = Cf = e.length ? {
 		wait: new Set(e),
 		out: [],
 		bad: !1
 	} : null;
 	setTimeout(() => {
-		gf === t && (gf = null, Z([...t.out, "Das Gerät hat nicht auf alles geantwortet. Bitte nochmal versuchen."].join(" "), !0), $());
+		Cf === t && (Cf = null, Z([...t.out, "Das Gerät hat nicht auf alles geantwortet. Bitte nochmal versuchen."].join(" "), !0), $());
 	}, 3e4);
 }
-var yf = (e, t) => e.name === t.name && Math.abs(e.lat - t.lat) < 2e-6 && Math.abs(e.lon - t.lon) < 2e-6;
-async function bf() {
-	if (!G.dev) return _f("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
-	let e = W.filter((e) => !G.dev.some((t) => yf(t, e)));
-	if (!e.length) return _f("wp", W.length ? "Alle Wegpunkte sind schon auf dem Gerät." : "Keine Wegpunkte zum Hochladen.");
-	let t = sf - G.dev.length;
-	if (e.length > t) return _f("wp", `Auf dem Gerät ist nur Platz für ${t} weitere Wegpunkte (höchstens ${sf}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, !0);
-	let n = hf(G.version, "0.5.1");
+var Ef = (e, t) => e.name === t.name && Math.abs(e.lat - t.lat) < 2e-6 && Math.abs(e.lon - t.lon) < 2e-6;
+async function Df() {
+	if (!G.dev) return wf("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
+	let e = W.filter((e) => !G.dev.some((t) => Ef(t, e)));
+	if (!e.length) return wf("wp", W.length ? "Alle Wegpunkte sind schon auf dem Gerät." : "Keine Wegpunkte zum Hochladen.");
+	let t = mf - G.dev.length;
+	if (e.length > t) return wf("wp", `Auf dem Gerät ist nur Platz für ${t} weitere Wegpunkte (höchstens ${mf}). Bitte auf dem Gerät welche löschen oder weniger auswählen.`, !0);
+	let n = Sf(G.version, "0.5.1");
 	G.uploading = !0, $();
-	for (let t of e) K.send(`${n ? "wpq" : "wpa"}|${Tf(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`), await new Promise((e) => setTimeout(e, n ? 150 : 600));
-	G.dev = null, K.send("wpl"), G.uploading = !1, _f("wp", `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} aufs Gerät geladen.`), $();
+	for (let t of e) K.send(`${n ? "wpq" : "wpa"}|${Mf(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`), await new Promise((e) => setTimeout(e, n ? 150 : 600));
+	G.dev = null, K.send("wpl"), G.uploading = !1, wf("wp", `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} aufs Gerät geladen.`), $();
 }
-function xf() {
-	if (!G.dev) return _f("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
-	let e = G.dev.filter((e) => !W.some((t) => yf(e, t)));
+function Of() {
+	if (!G.dev) return wf("wp", "Das Gerät hat seine Wegpunkte noch nicht geschickt. Bitte kurz warten.", !0);
+	let e = G.dev.filter((e) => !W.some((t) => Ef(e, t)));
 	e.forEach((e) => W.push({
-		id: wf(),
+		id: jf(),
 		...e
-	})), Cf(), Mf(), e.length && Pf(), _f("wp", e.length ? `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät."), $();
+	})), Af(), zf(), e.length && Vf(), wf("wp", e.length ? `${e.length} Wegpunkt${e.length === 1 ? "" : "e"} vom Gerät übernommen.` : "Keine neuen Wegpunkte auf dem Gerät."), $();
 }
-function Sf() {
+function kf() {
 	try {
-		let e = JSON.parse(localStorage.getItem(of) ?? "[]");
+		let e = JSON.parse(localStorage.getItem(pf) ?? "[]");
 		return Array.isArray(e) ? e.filter((e) => isFinite(e.lat) && isFinite(e.lon)) : [];
 	} catch {
 		return [];
 	}
 }
-function Cf() {
-	localStorage.setItem(of, JSON.stringify(W));
+function Af() {
+	localStorage.setItem(pf, JSON.stringify(W));
 }
-var wf = () => Math.random().toString(36).slice(2, 10), Tf = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").trim().slice(0, cf) || "WP";
-function Ef() {
+var jf = () => Math.random().toString(36).slice(2, 10), Mf = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").trim().slice(0, hf) || "WP";
+function Nf() {
 	for (let e = 1;; e++) if (!W.some((t) => t.name === "WP " + e)) return "WP " + e;
 }
-function Df(e) {
+function Pf(e) {
 	let t = (e) => String(e).replace(/[<>&"]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
@@ -14259,25 +14284,25 @@ function Df(e) {
 	})[e]);
 	return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n${e.map((e) => `  <wpt lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${t(e.name)}</name></wpt>`).join("\n")}\n</gpx>\n`;
 }
-function Of(e) {
+function Ff(e) {
 	let t = new DOMParser().parseFromString(e, "application/xml");
 	if (t.querySelector("parsererror")) throw Error("Die Datei ist keine gültige GPX-Datei.");
 	return [...t.querySelectorAll("wpt")].map((e) => ({
-		id: wf(),
+		id: jf(),
 		lat: parseFloat(e.getAttribute("lat")),
 		lon: parseFloat(e.getAttribute("lon")),
-		name: Tf(e.querySelector("name")?.textContent)
+		name: Mf(e.querySelector("name")?.textContent)
 	})).filter((e) => isFinite(e.lat) && isFinite(e.lon) && Math.abs(e.lat) <= 90 && Math.abs(e.lon) <= 180);
 }
-function kf() {
+function If() {
 	if (!W.length) return Z("Es sind noch keine Wegpunkte gesetzt.", !0);
 	let e = S("a", {
-		href: URL.createObjectURL(new Blob([Df(W)], { type: "application/gpx+xml" })),
+		href: URL.createObjectURL(new Blob([Pf(W)], { type: "application/gpx+xml" })),
 		download: "thinkkira-wegpunkte.gpx"
 	});
 	document.body.append(e), e.click(), e.remove(), setTimeout(() => URL.revokeObjectURL(e.href), 5e3);
 }
-function Af() {
+function Lf() {
 	let e = S("input", {
 		type: "file",
 		accept: ".gpx,application/gpx+xml,application/xml"
@@ -14285,17 +14310,17 @@ function Af() {
 	e.addEventListener("change", async () => {
 		let t = e.files[0];
 		if (t) try {
-			let e = await t.text(), n = Of(e), r = bp(e);
-			if (r.length >= 2 && xp(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Z(`Track mit ${r.length} Punkten geladen.`) : Z("In der Datei sind keine Wegpunkte und kein Track.", !0);
-			let i = n.filter((e) => !W.some((t) => yf(t, e)));
-			W.push(...i), Cf(), Mf(), Pf(), $(), Z(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
+			let e = await t.text(), n = Ff(e), r = Dp(e);
+			if (r.length >= 2 && Op(r, t.name.replace(/\.gpx$/i, "")), !n.length) return r.length >= 2 ? Z(`Track mit ${r.length} Punkten geladen.`) : Z("In der Datei sind keine Wegpunkte und kein Track.", !0);
+			let i = n.filter((e) => !W.some((t) => Ef(t, e)));
+			W.push(...i), Af(), zf(), Vf(), $(), Z(`${i.length} Wegpunkt${i.length === 1 ? "" : "e"} aus der Datei geladen.` + (r.length >= 2 ? ` Dazu ein Track mit ${r.length} Punkten.` : ""));
 		} catch (e) {
 			Z(e.message, !0);
 		}
 	}), e.click();
 }
-function jf(e) {
-	let t = e.id === df ? "#dc3545" : "#0d6efd";
+function Rf(e) {
+	let t = e.id === vf ? "#dc3545" : "#0d6efd";
 	return g.default.divIcon({
 		className: "",
 		html: `<i class="fas fa-map-marker-alt" style="font-size:28px;color:${t};text-shadow:0 0 2px #fff"></i>`,
@@ -14304,10 +14329,10 @@ function jf(e) {
 		tooltipAnchor: [0, -26]
 	});
 }
-function Mf() {
-	if (uf.clearLayers(), !ff) for (let e of W) {
+function zf() {
+	if (_f.clearLayers(), !yf) for (let e of W) {
 		let t = g.default.marker([e.lat, e.lon], {
-			icon: jf(e),
+			icon: Rf(e),
 			draggable: !0,
 			title: e.name
 		});
@@ -14315,24 +14340,24 @@ function Mf() {
 			permanent: !0,
 			direction: "top",
 			className: "small"
-		}), t.on("click", () => Nf(e.id)), t.on("dragend", () => {
+		}), t.on("click", () => Bf(e.id)), t.on("dragend", () => {
 			let n = t.getLatLng();
-			e.lat = +n.lat.toFixed(7), e.lon = +n.lng.toFixed(7), Cf(), $();
-		}), uf.addLayer(t);
+			e.lat = +n.lat.toFixed(7), e.lon = +n.lng.toFixed(7), Af(), $();
+		}), _f.addLayer(t);
 	}
 }
-function Nf(e, t = !1) {
-	df = e, Mf(), $();
+function Bf(e, t = !1) {
+	vf = e, zf(), $();
 	let n = W.find((t) => t.id === e);
-	t && n && U.setView([n.lat, n.lon], Math.max(U.getZoom(), 14)), lf.querySelector(`[data-wp="${e}"]`)?.scrollIntoView({ block: "nearest" });
+	t && n && U.setView([n.lat, n.lon], Math.max(U.getZoom(), 14)), gf.querySelector(`[data-wp="${e}"]`)?.scrollIntoView({ block: "nearest" });
 }
-function Pf() {
+function Vf() {
 	W.length === 1 ? U.setView([W[0].lat, W[0].lon], 14) : W.length && U.fitBounds(g.default.latLngBounds(W.map((e) => [e.lat, e.lon])), {
 		padding: [30, 30],
 		maxZoom: 15
 	});
 }
-async function Ff(e) {
+async function Hf(e) {
 	if (e = e.trim(), e) try {
 		let [t] = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=de&q=" + encodeURIComponent(e))).json();
 		if (!t) return Z("Ort nicht gefunden.", !0);
@@ -14354,47 +14379,47 @@ var q = {
 	data: null,
 	dataBox: null,
 	dataCats: [],
-	cats: If()
+	cats: Uf()
 };
-function If() {
+function Uf() {
 	try {
 		let e = JSON.parse(localStorage.getItem("tk-map-cats") || "null");
-		if (Array.isArray(e) && e.length) return e.filter((e) => Ud.includes(e));
+		if (Array.isArray(e) && e.length) return e.filter((e) => Xd.includes(e));
 	} catch {}
-	return [...Ud];
+	return [...Xd];
 }
-var Lf = (e, t) => !!e && !!t && e.every((e, n) => e === t[n]);
-async function Rf(e, t) {
+var Wf = (e, t) => !!e && !!t && e.every((e, n) => e === t[n]);
+async function Gf(e, t) {
 	q.cats = t ? [.../* @__PURE__ */ new Set([...q.cats, e])] : q.cats.filter((t) => t !== e), localStorage.setItem("tk-map-cats", JSON.stringify(q.cats));
 	let n = q.area?.box;
-	q.data && Lf(n, q.dataBox) && q.cats.every((e) => q.dataCats.includes(e)) && q.cats.length ? (q.busy = !0, $(), q.result = {
+	q.data && Wf(n, q.dataBox) && q.cats.every((e) => q.dataCats.includes(e)) && q.cats.length ? (q.busy = !0, $(), q.result = {
 		...q.result,
-		...await Qd(q.data, n, 700, q.cats, () => {})
+		...await of(q.data, n, 700, q.cats, () => {})
 	}, q.busy = !1) : q.result &&= {
 		...q.result,
 		stale: !0
 	}, $();
 }
-var zf = (e) => [(e[2] - e[0]) * 111.1, (e[3] - e[1]) * 111.3 * Math.cos((e[0] + e[2]) / 2 * Math.PI / 180)], Bf = (e) => e[2] - e[0] > Vd.lat + .001 || e[3] - e[1] > Vd.lon + .001, Vf = (e) => g.default.divIcon({
+var Kf = (e) => [(e[2] - e[0]) * 111.1, (e[3] - e[1]) * 111.3 * Math.cos((e[0] + e[2]) / 2 * Math.PI / 180)], qf = (e) => e[2] - e[0] > Jd.lat + .001 || e[3] - e[1] > Jd.lon + .001, Jf = (e) => g.default.divIcon({
 	className: "",
 	html: `<div style="width:26px;height:26px;border-radius:50%;background:#198754;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 0 3px #000;cursor:move">${e}</div>`,
 	iconSize: [26, 26],
 	iconAnchor: [13, 13]
 });
-function Hf() {
+function Yf() {
 	let [e, t] = q.corners;
 	if (!e || (q.m1 || (q.m1 = g.default.marker(e, {
-		icon: Vf(1),
+		icon: Jf(1),
 		draggable: !0,
 		title: "Ecke 1 – ziehen zum Verschieben"
-	}).addTo(U), q.m1.on("drag", () => Gf(0)), q.m1.on("dragend", () => qf())), q.m1.setLatLng(e), !t)) return;
+	}).addTo(U), q.m1.on("drag", () => Qf(0)), q.m1.on("dragend", () => ep())), q.m1.setLatLng(e), !t)) return;
 	q.m2 || (q.m2 = g.default.marker(t, {
-		icon: Vf(2),
+		icon: Jf(2),
 		draggable: !0,
 		title: "Ecke 2 – ziehen zum Verschieben"
-	}).addTo(U), q.m2.on("drag", () => Gf(1)), q.m2.on("dragend", () => qf())), q.m2.setLatLng(t);
-	let n = Wf(), r = {
-		color: Bf(n) ? "#dc3545" : "#198754",
+	}).addTo(U), q.m2.on("drag", () => Qf(1)), q.m2.on("dragend", () => ep())), q.m2.setLatLng(t);
+	let n = Zf(), r = {
+		color: qf(n) ? "#dc3545" : "#198754",
 		weight: 3,
 		fillOpacity: .08,
 		interactive: !1
@@ -14420,19 +14445,19 @@ function Hf() {
 				draggable: !0,
 				title: "Grenze verschieben"
 			}).addTo(U);
-			n.on("drag", () => Uf(e)), n.on("dragend", () => qf()), q.edges[e] = n;
+			n.on("drag", () => Xf(e)), n.on("dragend", () => ep()), q.edges[e] = n;
 		}
 	}
 }
-function Uf(e) {
-	let t = q.edges[e].getLatLng(), [n, r, i, a] = Wf(), o = .005, s = (e, t, n) => {
+function Xf(e) {
+	let t = q.edges[e].getLatLng(), [n, r, i, a] = Zf(), o = .005, s = (e, t, n) => {
 		for (let r of q.corners) e && r.lat === t && (r.lat = n), !e && r.lng === t && (r.lng = n);
 	};
-	e === "n" && s(!0, i, Math.min(n + Vd.lat, Math.max(n + o, t.lat))), e === "s" && s(!0, n, Math.max(i - Vd.lat, Math.min(i - o, t.lat))), e === "e" && s(!1, a, Math.min(r + Vd.lon, Math.max(r + o, t.lng))), e === "w" && s(!1, r, Math.max(a - Vd.lon, Math.min(a - o, t.lng))), q.corners = q.corners.map((e) => g.default.latLng(e.lat, e.lng)), q.result = null, Hf();
-	let c = lf.querySelector(".tk-area-info");
-	c && (c.textContent = Yf(Wf()));
+	e === "n" && s(!0, i, Math.min(n + Jd.lat, Math.max(n + o, t.lat))), e === "s" && s(!0, n, Math.max(i - Jd.lat, Math.min(i - o, t.lat))), e === "e" && s(!1, a, Math.min(r + Jd.lon, Math.max(r + o, t.lng))), e === "w" && s(!1, r, Math.max(a - Jd.lon, Math.min(a - o, t.lng))), q.corners = q.corners.map((e) => g.default.latLng(e.lat, e.lng)), q.result = null, Yf();
+	let c = gf.querySelector(".tk-area-info");
+	c && (c.textContent = np(Zf()));
 }
-var Wf = () => {
+var Zf = () => {
 	let [e, t] = q.corners;
 	return [
 		Math.min(e.lat, t.lat),
@@ -14441,46 +14466,46 @@ var Wf = () => {
 		Math.max(e.lng, t.lng)
 	];
 };
-function Gf(e) {
+function Qf(e) {
 	let t = e ? q.m2 : q.m1, n = t.getLatLng(), r = q.corners[1 - e];
 	if (r) {
-		let e = Math.max(r.lat - Vd.lat, Math.min(r.lat + Vd.lat, n.lat)), i = Math.max(r.lng - Vd.lon, Math.min(r.lng + Vd.lon, n.lng));
+		let e = Math.max(r.lat - Jd.lat, Math.min(r.lat + Jd.lat, n.lat)), i = Math.max(r.lng - Jd.lon, Math.min(r.lng + Jd.lon, n.lng));
 		(e !== n.lat || i !== n.lng) && (n = g.default.latLng(e, i), t.setLatLng(n));
 	}
-	q.corners[e] = n, q.result = null, Hf();
-	let i = lf.querySelector(".tk-area-info");
-	i && q.corners[1] && (i.textContent = Yf(Wf()));
+	q.corners[e] = n, q.result = null, Yf();
+	let i = gf.querySelector(".tk-area-info");
+	i && q.corners[1] && (i.textContent = np(Zf()));
 }
-function Kf() {
+function $f() {
 	q.m1?.remove(), q.m2?.remove(), q.rect?.remove(), Object.values(q.edges ?? {}).forEach((e) => e.remove()), q.m1 = q.m2 = q.rect = q.edges = null, q.corners = [], q.area = null, q.result = null;
 }
-function qf(e) {
-	e && (Kf(), q.corners = [g.default.latLng(e[0], e[1]), g.default.latLng(e[2], e[3])]), q.corners.length === 2 && (q.area = { box: Wf().map((e) => +e.toFixed(4)) }, Hf()), q.result = null, $();
+function ep(e) {
+	e && ($f(), q.corners = [g.default.latLng(e[0], e[1]), g.default.latLng(e[2], e[3])]), q.corners.length === 2 && (q.area = { box: Zf().map((e) => +e.toFixed(4)) }, Yf()), q.result = null, $();
 }
-function Jf(e) {
+function tp(e) {
 	if (!q.area?.pick) return !1;
-	if (!q.corners.length) return q.corners = [e], Hf(), Z("Ecke 1 ist gesetzt. Jetzt die gegenüberliegende Ecke 2 anklicken."), !0;
+	if (!q.corners.length) return q.corners = [e], Yf(), Z("Ecke 1 ist gesetzt. Jetzt die gegenüberliegende Ecke 2 anklicken."), !0;
 	let t = e, n = q.corners[0];
-	return t = g.default.latLng(Math.max(n.lat - Vd.lat, Math.min(n.lat + Vd.lat, t.lat)), Math.max(n.lng - Vd.lon, Math.min(n.lng + Vd.lon, t.lng))), q.corners[1] = t, t.lat !== e.lat || t.lng !== e.lng ? Z("Das Gebiet wurde auf die erlaubte Größe begrenzt.") : Z("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben."), qf(), !0;
+	return t = g.default.latLng(Math.max(n.lat - Jd.lat, Math.min(n.lat + Jd.lat, t.lat)), Math.max(n.lng - Jd.lon, Math.min(n.lng + Jd.lon, t.lng))), q.corners[1] = t, t.lat !== e.lat || t.lng !== e.lng ? Z("Das Gebiet wurde auf die erlaubte Größe begrenzt.") : Z("Ecke 2 ist gesetzt. Die Ecken lassen sich noch verschieben."), ep(), !0;
 }
-var Yf = (e) => {
-	let [t, n] = zf(e);
-	return `Gebiet: ${n.toFixed(0)} × ${t.toFixed(0)} km` + (Bf(e) ? " – zu groß, höchstens etwa 80 × 90 km. Ecken oder Seiten zusammenschieben." : ". Ecken (1, 2) und Seiten lassen sich verschieben, bis die Höchstgröße erreicht ist.");
+var np = (e) => {
+	let [t, n] = Kf(e);
+	return `Gebiet: ${n.toFixed(0)} × ${t.toFixed(0)} km` + (qf(e) ? " – zu groß, höchstens etwa 80 × 90 km. Ecken oder Seiten zusammenschieben." : ". Ecken (1, 2) und Seiten lassen sich verschieben, bis die Höchstgröße erreicht ist.");
 };
-async function Xf() {
+async function rp() {
 	let e = q.area?.box;
 	if (!e) return;
-	if (Bf(e)) return Z("Das Gebiet ist zu groß. Bitte höchstens etwa 80 × 90 km wählen.", !0);
-	let [t, n] = zf(e);
+	if (qf(e)) return Z("Das Gebiet ist zu groß. Bitte höchstens etwa 80 × 90 km wählen.", !0);
+	let [t, n] = Kf(e);
 	if (t * n > 1600 && q.cats.some((e) => e === "res" || e === "track" || e === "path")) return Z(`Mit Wohnstraßen, Feld- oder Wanderwegen passt höchstens etwa 15 × 15 km (gewählt: ${n.toFixed(0)} × ${t.toFixed(0)} km). Gebiet verkleinern oder diese Haken entfernen.`, !0);
 	q.busy = !0, q.result = null;
 	let r = (e) => {
 		q.status = e, $();
 	};
 	try {
-		let t = await Kd(e, r, q.cats);
+		let t = await $d(e, r, q.cats);
 		q.data = t, q.dataBox = [...e], q.dataCats = [...q.cats];
-		let n = await Qd(t, e, 700, q.cats, r), i = {
+		let n = await of(t, e, 700, q.cats, r), i = {
 			city: 0,
 			town: 1,
 			village: 2
@@ -14495,11 +14520,11 @@ async function Xf() {
 	}
 	q.busy = !1, $();
 }
-var Zf = new af(() => K.device, () => K.myNode);
-async function Qf() {
+var ip = new ff(() => K.device, () => K.myNode);
+async function ap() {
 	let e = q.result;
 	if (e && e.fits && !e.stale && K.connected) {
-		if (!hf(G.version, "0.4.1")) return Z("Für Karten bitte zuerst im Loader die neueste ThinkKira installieren.", !0);
+		if (!Sf(G.version, "0.4.1")) return Z("Für Karten bitte zuerst im Loader die neueste ThinkKira installieren.", !0);
 		if (confirm(`Karte „${e.place ?? e.name}“ (${Math.round(e.bytes.length / 1024)} KB) aufs Gerät laden? Eine vorhandene Offline-Karte wird ersetzt. Dauert per USB einige Minuten.`)) {
 			q.up = {
 				sent: 0,
@@ -14507,7 +14532,7 @@ async function Qf() {
 				cancel: !1
 			}, $();
 			try {
-				await Zf.upload(e.bytes, {
+				await ip.upload(e.bytes, {
 					label: e.name,
 					cancelled: () => q.up?.cancel,
 					onProgress: (e) => {
@@ -14522,59 +14547,59 @@ async function Qf() {
 		}
 	}
 }
-function $f() {
+function op() {
 	let e = q.result, t = S("a", {
 		href: URL.createObjectURL(new Blob([e.bytes], { type: "application/octet-stream" })),
 		download: e.name
 	});
 	document.body.append(t), t.click(), t.remove(), setTimeout(() => URL.revokeObjectURL(t.href), 5e3);
 }
-function ep() {
-	let e = q.area?.box, t = !!q.area?.pick, n = (e) => Math.round(e.bytes.length / 1024), r = S("div", { class: "mt-2" }, S("div", { class: "small fw-semibold mb-1" }, "Inhalt der Karte"), ...Hd.map((e) => S("div", { class: "form-check form-check-sm small mb-0" }, S("input", {
+function sp() {
+	let e = q.area?.box, t = !!q.area?.pick, n = (e) => Math.round(e.bytes.length / 1024), r = S("div", { class: "mt-2" }, S("div", { class: "small fw-semibold mb-1" }, "Inhalt der Karte"), ...Yd.map((e) => S("div", { class: "form-check form-check-sm small mb-0" }, S("input", {
 		class: "form-check-input",
 		type: "checkbox",
 		id: "tk-cat-" + e.key,
 		checked: q.cats.includes(e.key) ? "" : null,
 		disabled: q.busy ? "" : null,
-		onchange: (t) => Rf(e.key, t.target.checked)
+		onchange: (t) => Gf(e.key, t.target.checked)
 	}), S("label", {
 		class: "form-check-label",
 		for: "tk-cat-" + e.key
-	}, e.label))), S("div", { class: "form-text" }, "Mit allen Wegen passen etwa 15 × 15 km auf das Gerät, in Städten weniger. Weniger Haken = größeres Gebiet möglich.")), i = e ? S("div", { class: "small tk-area-info " + (Bf(e) ? "text-danger" : "text-muted") }, Yf(e)) : t ? S("div", { class: "small text-warning-emphasis" }, q.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.") : null;
-	return Om("offline", "fa-map", "Eigene Offline-Karte erstellen", null, S("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), dann direkt aufs Gerät laden oder als Datei speichern."), S("div", {}, Q(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
-		Kf(), t || (q.area = { pick: [] }, Z("Erste Ecke des Gebiets auf der Karte anklicken.")), $();
+	}, e.label))), S("div", { class: "form-text" }, "Mit allen Wegen passen etwa 15 × 15 km auf das Gerät, in Städten weniger. Weniger Haken = größeres Gebiet möglich.")), i = e ? S("div", { class: "small tk-area-info " + (qf(e) ? "text-danger" : "text-muted") }, np(e)) : t ? S("div", { class: "small text-warning-emphasis" }, q.corners.length ? "Ecke 1 ist gesetzt (grüne 1). Jetzt Ecke 2 anklicken." : "Erste Ecke auf der Karte anklicken.") : null;
+	return Fm("offline", "fa-map", "Eigene Offline-Karte erstellen", null, S("div", { class: "form-text" }, "Gebiet wählen, Karte bauen lassen (höchstens 700 KB), dann direkt aufs Gerät laden oder als Datei speichern."), S("div", {}, Q(t ? "Abbrechen" : e ? "Neu wählen" : "Gebiet auf der Karte wählen", t ? "fa-times" : "fa-vector-square", t ? "warning" : "outline-primary", () => {
+		$f(), t || (q.area = { pick: [] }, Z("Erste Ecke des Gebiets auf der Karte anklicken.")), $();
 	}, q.busy), Q("Sichtbaren Ausschnitt nehmen", "fa-crop", "outline-primary", () => {
-		let e = U.getBounds(), t = e.getCenter(), n = Math.min(Vd.lat, e.getNorth() - e.getSouth()) / 2, r = Math.min(Vd.lon, e.getEast() - e.getWest()) / 2;
-		qf([
+		let e = U.getBounds(), t = e.getCenter(), n = Math.min(Jd.lat, e.getNorth() - e.getSouth()) / 2, r = Math.min(Jd.lon, e.getEast() - e.getWest()) / 2;
+		ep([
 			t.lat - n,
 			t.lng - r,
 			t.lat + n,
 			t.lng + r
-		]), (n * 2 >= Vd.lat || r * 2 >= Vd.lon) && Z("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
-	}, q.busy)), i, r, e ? Q("Gebiet entfernen", "fa-eraser", "outline-secondary", () => (Kf(), $()), q.busy) : null, e ? Q(q.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", Xf, q.busy || Bf(e)) : null, q.status ? S("div", { class: "small mt-2" }, S("i", { class: "fas fa-spinner fa-spin me-1" }), q.status) : null, q.result ? S("div", { class: "mt-2" }, S("div", { class: "small " + (q.result.fits && !q.result.stale ? "" : "text-danger") }, q.result.stale ? "Inhalt geändert – bitte „Karte bauen“ drücken." : q.result.fits ? `Fertig: ${q.result.place ? q.result.place + ", " : ""}${n(q.result)} KB von höchstens 700 KB` + (q.result.tol > 6 ? ` (Linien um ${q.result.tol} m vereinfacht)` : "") + "." : `Zu groß: ${n(q.result)} KB, höchstens 700 KB passen. Gebiet verkleinern oder Haken entfernen.`), !q.result.fits || q.result.stale ? null : q.up ? S("div", {}, S("div", { class: "small mt-2" }, `Übertrage … ${Math.round(q.up.sent / 1024)} von ${Math.round(q.up.total / 1024)} KB`), S("div", {
+		]), (n * 2 >= Jd.lat || r * 2 >= Jd.lon) && Z("Der Ausschnitt war zu groß und wurde auf die Höchstgröße verkleinert. Ecken und Seiten lassen sich verschieben.");
+	}, q.busy)), i, r, e ? Q("Gebiet entfernen", "fa-eraser", "outline-secondary", () => ($f(), $()), q.busy) : null, e ? Q(q.busy ? "Wird gebaut …" : "Karte bauen", "fa-cogs", "primary", rp, q.busy || qf(e)) : null, q.status ? S("div", { class: "small mt-2" }, S("i", { class: "fas fa-spinner fa-spin me-1" }), q.status) : null, q.result ? S("div", { class: "mt-2" }, S("div", { class: "small " + (q.result.fits && !q.result.stale ? "" : "text-danger") }, q.result.stale ? "Inhalt geändert – bitte „Karte bauen“ drücken." : q.result.fits ? `Fertig: ${q.result.place ? q.result.place + ", " : ""}${n(q.result)} KB von höchstens 700 KB` + (q.result.tol > 6 ? ` (Linien um ${q.result.tol} m vereinfacht)` : "") + "." : `Zu groß: ${n(q.result)} KB, höchstens 700 KB passen. Gebiet verkleinern oder Haken entfernen.`), !q.result.fits || q.result.stale ? null : q.up ? S("div", {}, S("div", { class: "small mt-2" }, `Übertrage … ${Math.round(q.up.sent / 1024)} von ${Math.round(q.up.total / 1024)} KB`), S("div", {
 		class: "progress my-1",
 		role: "progressbar",
 		"aria-label": "Fortschritt"
 	}, S("div", {
 		class: "progress-bar",
 		style: `width:${Math.round(100 * q.up.sent / q.up.total)}%`
-	})), Q("Abbrechen", "fa-times", "outline-danger", () => q.up.cancel = !0)) : K.connected ? Q("Ins Gerät laden", "fa-upload", "primary", Qf) : S("div", { class: "form-text" }, "Zum Laden ins Gerät oben das Gerät verbinden."), q.up || !q.result.fits || q.result.stale ? null : Q("Als Datei speichern (.tkm)", "fa-save", "outline-secondary", $f)) : null, K.connected ? Am(Q("Im Gerät löschen", "fa-trash", "outline-danger", Fm, !!q.up)) : null, S("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
+	})), Q("Abbrechen", "fa-times", "outline-danger", () => q.up.cancel = !0)) : K.connected ? Q("Ins Gerät laden", "fa-upload", "primary", ap) : S("div", { class: "form-text" }, "Zum Laden ins Gerät oben das Gerät verbinden."), q.up || !q.result.fits || q.result.stale ? null : Q("Als Datei speichern (.tkm)", "fa-save", "outline-secondary", op)) : null, K.connected ? Lm(Q("Im Gerät löschen", "fa-trash", "outline-danger", Hm, !!q.up)) : null, S("div", { class: "form-text" }, "Kartendaten © OpenStreetMap-Mitwirkende (ODbL)."));
 }
-var tp = "thinkkira-track", np = "thinkkira-tracks", rp = (e) => `t${e[0][2] || 0}-${e.length}`, ip = gp(), J = _p(), ap, op, sp = null, cp = 0, lp, up = "trk", dp = null, fp = null, pp = 0, mp = 0;
-function hp() {
-	clearTimeout(lp), lp = setTimeout(() => {
-		if (sp === null) return;
-		if (sp === "" && pp++ < 1) return K.send(up), hp();
-		let e = sp.length;
-		sp = null;
-		let t = Date.now() - mp < 2e4;
-		_f("tr", e ? `Der Track kam nur teilweise an (${e} Zeichen). Bitte nochmal holen.` : t ? "Das Gerät antwortet, schickt aber keinen Track. Bitte Gerät neu starten und nochmal versuchen." : "Vom Gerät kommt gerade gar keine Antwort. Bitte trennen, neu verbinden und nochmal versuchen.", !0), fp = null, $();
+var cp = "thinkkira-track", lp = "thinkkira-tracks", up = (e) => `t${e[0][2] || 0}-${e.length}`, dp = Cp(), J = wp(), fp, pp, mp = null, hp = 0, gp, _p = "trk", vp = null, yp = null, bp = 0, xp = 0;
+function Sp() {
+	clearTimeout(gp), gp = setTimeout(() => {
+		if (mp === null) return;
+		if (mp === "" && bp++ < 1) return K.send(_p), Sp();
+		let e = mp.length;
+		mp = null;
+		let t = Date.now() - xp < 2e4;
+		wf("tr", e ? `Der Track kam nur teilweise an (${e} Zeichen). Bitte nochmal holen.` : t ? "Das Gerät antwortet, schickt aber keinen Track. Bitte Gerät neu starten und nochmal versuchen." : "Vom Gerät kommt gerade gar keine Antwort. Bitte trennen, neu verbinden und nochmal versuchen.", !0), yp = null, $();
 	}, 1e4);
 }
-function gp() {
+function Cp() {
 	let e = null;
 	try {
-		e = JSON.parse(localStorage.getItem(np) ?? "null");
+		e = JSON.parse(localStorage.getItem(lp) ?? "null");
 	} catch {}
 	e && Array.isArray(e.list) || (e = {
 		list: [],
@@ -14582,26 +14607,26 @@ function gp() {
 		hidden: !1
 	}), e.list = e.list.filter((e) => e && Array.isArray(e.pts) && e.pts.length >= 2);
 	try {
-		let t = JSON.parse(localStorage.getItem(tp) ?? "null");
+		let t = JSON.parse(localStorage.getItem(cp) ?? "null");
 		if (t && Array.isArray(t.pts) && t.pts.length >= 2) {
-			let n = rp(t.pts);
+			let n = up(t.pts);
 			e.list.some((e) => e.key === n) || e.list.push({
 				key: n,
 				name: t.name || "Track",
 				pts: t.pts
-			}), e.active ??= n, localStorage.removeItem(tp), localStorage.setItem(np, JSON.stringify(e));
+			}), e.active ??= n, localStorage.removeItem(cp), localStorage.setItem(lp, JSON.stringify(e));
 		}
 	} catch {}
 	return e.list.some((t) => t.key === e.active) || (e.active = e.list.at(-1)?.key ?? null), e;
 }
-function _p() {
-	return ip.list.find((e) => e.key === ip.active) ?? null;
+function wp() {
+	return dp.list.find((e) => e.key === dp.active) ?? null;
 }
-function vp() {
+function Tp() {
 	try {
-		localStorage.setItem(np, JSON.stringify({
-			...ip,
-			list: ip.list.map(({ key: e, name: t, pts: n }) => ({
+		localStorage.setItem(lp, JSON.stringify({
+			...dp,
+			list: dp.list.map(({ key: e, name: t, pts: n }) => ({
 				key: e,
 				name: t,
 				pts: n
@@ -14611,10 +14636,10 @@ function vp() {
 		Z("Der Track ist zu groß, um ihn im Browser zu behalten. Er wird nur bis zum Neuladen angezeigt.", !0);
 	}
 }
-function yp(e, t = !0) {
-	ip.active = e, ip.hidden = !1, J = _p(), cp = 0, vp(), Fp(t), $();
+function Ep(e, t = !0) {
+	dp.active = e, dp.hidden = !1, J = wp(), hp = 0, Tp(), Hp(t), $();
 }
-function bp(e) {
+function Dp(e) {
 	return [...new DOMParser().parseFromString(e, "application/xml").querySelectorAll("trkpt, rtept")].map((e) => {
 		let t = Date.parse(e.querySelector("time")?.textContent ?? "");
 		return [
@@ -14624,102 +14649,102 @@ function bp(e) {
 		];
 	}).filter(([e, t]) => isFinite(e) && isFinite(t) && Math.abs(e) <= 90 && Math.abs(t) <= 180 && (e || t));
 }
-function xp(e, t = "ThinkKira Track", n = rp(e)) {
-	let r = ip.list.findIndex((e) => e.key === n), i = {
+function Op(e, t = "ThinkKira Track", n = up(e)) {
+	let r = dp.list.findIndex((e) => e.key === n), i = {
 		key: n,
 		name: t,
 		pts: e
 	};
-	r >= 0 ? ip.list[r] = i : ip.list.push(i), yp(n);
+	r >= 0 ? dp.list[r] = i : dp.list.push(i), Ep(n);
 }
-function Sp(e) {
-	if (e === "cleared") return Hp() && Up(), _f("trc", Hp() ? "Alle Tracks im Gerät gelöscht." : "Track im Gerät gelöscht.");
-	if (sp === null) return;
+function kp(e) {
+	if (e === "cleared") return Yp() && Xp(), wf("trc", Yp() ? "Alle Tracks im Gerät gelöscht." : "Track im Gerät gelöscht.");
+	if (mp === null) return;
 	if (!e.startsWith("end|")) {
-		sp = (sp ?? "") + e, hp();
+		mp = (mp ?? "") + e, Sp();
 		return;
 	}
-	clearTimeout(lp);
-	let t = dp;
-	dp = null;
-	let n = (sp ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number)).filter((e) => e.length >= 2 && (e[0] || e[1])).map(([e, t, n]) => [
+	clearTimeout(gp);
+	let t = vp;
+	vp = null;
+	let n = (mp ?? "").split("\n").filter(Boolean).map((e) => e.split(",").map(Number)).filter((e) => e.length >= 2 && (e[0] || e[1])).map(([e, t, n]) => [
 		e * 1e-7,
 		t * 1e-7,
 		n || 0
 	]);
-	if (sp = null, n.length >= 2) {
-		let e = t ? Wp(t).split(" · ")[0] : "";
-		xp(n, t ? t.start ? "Track " + e : e : "ThinkKira Track " + (/* @__PURE__ */ new Date((n[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE"), t ? `dev-${t.id}-${t.start}` : rp(n));
+	if (mp = null, n.length >= 2) {
+		let e = t ? Zp(t).split(" · ")[0] : "";
+		Op(n, t ? t.start ? "Track " + e : e : "ThinkKira Track " + (/* @__PURE__ */ new Date((n[0][2] || Date.now() / 1e3) * 1e3)).toLocaleDateString("de-DE"), t ? `dev-${t.id}-${t.start}` : up(n));
 	}
-	if (fp) {
-		if (n.length >= 2 && fp.got++, fp.ids.length) return Cp(fp.ids.shift());
-		let e = fp.got;
-		return fp = null, _f("tr", e ? `${e} Tracks vom Gerät geholt.` : "Kein Track im Gerät."), $();
+	if (yp) {
+		if (n.length >= 2 && yp.got++, yp.ids.length) return Ap(yp.ids.shift());
+		let e = yp.got;
+		return yp = null, wf("tr", e ? `${e} Tracks vom Gerät geholt.` : "Kein Track im Gerät."), $();
 	}
-	if (n.length < 2) return _f("tr", n.length ? "Im Track ist erst ein Punkt." : "Kein Track im Gerät.", !gf), $();
-	_f("tr", `${n.length} Track-Punkte vom Gerät geholt.`);
+	if (n.length < 2) return wf("tr", n.length ? "Im Track ist erst ein Punkt." : "Kein Track im Gerät.", !Cf), $();
+	wf("tr", `${n.length} Track-Punkte vom Gerät geholt.`);
 }
-function Cp(e) {
-	dp = Rp?.find((t) => t.id === e) ?? null, sp = "", pp = 0, up = "trk|" + e, K.send(up), hp(), $();
+function Ap(e) {
+	vp = Gp?.find((t) => t.id === e) ?? null, mp = "", bp = 0, _p = "trk|" + e, K.send(_p), Sp(), $();
 }
-function wp() {
-	Rp?.length && (fp = {
-		ids: Rp.map((e) => e.id).reverse(),
+function jp() {
+	Gp?.length && (yp = {
+		ids: Gp.map((e) => e.id).reverse(),
 		got: 0
-	}, Cp(fp.ids.shift()));
+	}, Ap(yp.ids.shift()));
 }
-var Tp = (e, t) => {
+var Mp = (e, t) => {
 	let n = Math.PI / 180, r = (t[0] - e[0]) * n, i = (t[1] - e[1]) * n, a = Math.sin(r / 2) ** 2 + Math.cos(e[0] * n) * Math.cos(t[0] * n) * Math.sin(i / 2) ** 2;
 	return 12742e3 * Math.asin(Math.sqrt(a));
-}, Ep = (e) => e.reduce((t, n, r) => (t.push(r ? t[r - 1] + Tp(e[r - 1], n) : 0), t), []), Dp = (e) => e < 1e3 ? Math.round(e) + " m" : (e / 1e3).toFixed(e < 1e4 ? 2 : 1).replace(".", ",") + " km", Op = (e) => e >= 3600 ? `${Math.floor(e / 3600)} h ${String(Math.floor(e % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(e / 60))} min`, kp = (e) => e ? (/* @__PURE__ */ new Date(e * 1e3)).toLocaleString("de-DE", {
+}, Np = (e) => e.reduce((t, n, r) => (t.push(r ? t[r - 1] + Mp(e[r - 1], n) : 0), t), []), Pp = (e) => e < 1e3 ? Math.round(e) + " m" : (e / 1e3).toFixed(e < 1e4 ? 2 : 1).replace(".", ",") + " km", Fp = (e) => e >= 3600 ? `${Math.floor(e / 3600)} h ${String(Math.floor(e % 3600 / 60)).padStart(2, "0")} min` : `${Math.max(0, Math.round(e / 60))} min`, Ip = (e) => e ? (/* @__PURE__ */ new Date(e * 1e3)).toLocaleString("de-DE", {
 	day: "2-digit",
 	month: "2-digit",
 	hour: "2-digit",
 	minute: "2-digit",
 	second: "2-digit"
-}) : "ohne Zeit", Ap = (e, t) => g.default.divIcon({
+}) : "ohne Zeit", Lp = (e, t) => g.default.divIcon({
 	className: "",
 	html: `<div style="padding:1px 6px;border-radius:10px;background:${t};color:#fff;font-weight:bold;font-size:12px;border:2px solid #fff;box-shadow:0 0 3px #000;white-space:nowrap">${e}</div>`,
 	iconSize: null,
 	iconAnchor: [10, 10]
 });
-function jp(e, t = J.cum, n = J.pts) {
+function Rp(e, t = J.cum, n = J.pts) {
 	let r = Math.max(0, e - 2), i = Math.min(n.length - 1, e + 2), a = n[i][2] - n[r][2];
 	return n[r][2] && n[i][2] && a > 0 ? (t[i] - t[r]) / a * 3.6 : null;
 }
-var Mp = (e) => e.toFixed(1).replace(".", ",") + " km/h";
-function Np(e, t) {
+var zp = (e) => e.toFixed(1).replace(".", ",") + " km/h";
+function Bp(e, t) {
 	let n = 0, r = 0, i = 0;
 	for (let i = 1; i < e.length; i++) {
 		let a = e[i][2] - e[i - 1][2], o = t[i] - t[i - 1];
 		!e[i][2] || !e[i - 1][2] || a <= 0 || a <= 300 && o / a * 3.6 >= 1 && (n += a, r += o);
 	}
-	for (let n = 0; n < e.length; n++) i = Math.max(i, jp(n, t, e) ?? 0);
+	for (let n = 0; n < e.length; n++) i = Math.max(i, Rp(n, t, e) ?? 0);
 	return {
 		moving: n,
 		avg: n ? r / n * 3.6 : 0,
 		vmax: i
 	};
 }
-function Pp(e) {
-	let t = J.pts[e], n = J.cum, r = J.pts[0][2], i = jp(e), a = e ? J.pts[e - 1] : null, o = a ? `<br>vom vorigen Punkt: ${Dp(n[e] - n[e - 1])}${t[2] && a[2] && t[2] > a[2] ? ` in ${t[2] - a[2]} s` : ""}` : "";
-	return `Punkt ${e + 1} von ${J.pts.length}<br>${kp(t[2])}${t[2] && r ? " · nach " + Op(t[2] - r) : ""}<br>${Dp(n[e])} ab Start${i === null ? "" : `<br>Tempo hier ca. ${Mp(i)} (geschätzt)`}${o}`;
+function Vp(e) {
+	let t = J.pts[e], n = J.cum, r = J.pts[0][2], i = Rp(e), a = e ? J.pts[e - 1] : null, o = a ? `<br>vom vorigen Punkt: ${Pp(n[e] - n[e - 1])}${t[2] && a[2] && t[2] > a[2] ? ` in ${t[2] - a[2]} s` : ""}` : "";
+	return `Punkt ${e + 1} von ${J.pts.length}<br>${Ip(t[2])}${t[2] && r ? " · nach " + Fp(t[2] - r) : ""}<br>${Pp(n[e])} ab Start${i === null ? "" : `<br>Tempo hier ca. ${zp(i)} (geschätzt)`}${o}`;
 }
-function Fp(e = !1) {
-	if (ap?.remove(), ap = null, op = null, !J || ip.hidden || !U) return;
-	J.cum = Ep(J.pts);
+function Hp(e = !1) {
+	if (fp?.remove(), fp = null, pp = null, !J || dp.hidden || !U) return;
+	J.cum = Np(J.pts);
 	let t = J.pts.map((e) => [e[0], e[1]]);
-	ap = g.default.layerGroup().addTo(U), g.default.polyline(t, {
+	fp = g.default.layerGroup().addTo(U), g.default.polyline(t, {
 		color: "#fff",
 		weight: 8,
 		opacity: .8,
 		interactive: !1
-	}).addTo(ap);
+	}).addTo(fp);
 	let n = g.default.polyline(t, {
 		color: "#6f42c1",
 		weight: 4,
 		bubblingMouseEvents: !1
-	}).addTo(ap);
+	}).addTo(fp);
 	J.pts.length <= 3e3 && t.forEach((e, t) => g.default.circleMarker(e, {
 		radius: 3,
 		color: "#6f42c1",
@@ -14727,39 +14752,39 @@ function Fp(e = !1) {
 		fillColor: "#fff",
 		fillOpacity: 1,
 		bubblingMouseEvents: !1
-	}).bindTooltip(() => Pp(t)).on("click", () => Ip(t)).addTo(ap)), n.on("mousemove", (e) => {
+	}).bindTooltip(() => Vp(t)).on("click", () => Up(t)).addTo(fp)), n.on("mousemove", (e) => {
 		let t = 0, r = 1e400;
 		J.pts.forEach((n, i) => {
 			let a = (n[0] - e.latlng.lat) ** 2 + (n[1] - e.latlng.lng) ** 2;
 			a < r && (r = a, t = i);
-		}), n.bindTooltip(Pp(t), { sticky: !0 }).openTooltip(e.latlng);
+		}), n.bindTooltip(Vp(t), { sticky: !0 }).openTooltip(e.latlng);
 	}), g.default.marker(t[0], {
-		icon: Ap("Start", "#198754"),
+		icon: Lp("Start", "#198754"),
 		interactive: !1
-	}).addTo(ap), g.default.marker(t[t.length - 1], {
-		icon: Ap("Ende", "#dc3545"),
+	}).addTo(fp), g.default.marker(t[t.length - 1], {
+		icon: Lp("Ende", "#dc3545"),
 		interactive: !1
-	}).addTo(ap), op = g.default.circleMarker(t[cp] ?? t[0], {
+	}).addTo(fp), pp = g.default.circleMarker(t[hp] ?? t[0], {
 		radius: 8,
 		color: "#fd7e14",
 		weight: 3,
 		fillColor: "#fff",
 		fillOpacity: 1,
 		interactive: !1
-	}), cp && op.addTo(ap), e && U.fitBounds(n.getBounds(), {
+	}), hp && pp.addTo(fp), e && U.fitBounds(n.getBounds(), {
 		padding: [30, 30],
 		maxZoom: 17
 	});
 }
-function Ip(e, t = !1) {
-	if (cp = e, !op) return;
-	op.setLatLng([J.pts[e][0], J.pts[e][1]]), ap.hasLayer(op) || op.addTo(ap), t && U.panTo(op.getLatLng(), { animate: !1 });
-	let n = lf.querySelector(".tk-trk-pos");
-	n && (n.innerHTML = Pp(e));
-	let r = lf.querySelector(".tk-trk-slider");
+function Up(e, t = !1) {
+	if (hp = e, !pp) return;
+	pp.setLatLng([J.pts[e][0], J.pts[e][1]]), fp.hasLayer(pp) || pp.addTo(fp), t && U.panTo(pp.getLatLng(), { animate: !1 });
+	let n = gf.querySelector(".tk-trk-pos");
+	n && (n.innerHTML = Vp(e));
+	let r = gf.querySelector(".tk-trk-slider");
 	r && +r.value !== e && (r.value = String(e));
 }
-function Lp() {
+function Wp() {
 	let e = J.pts.map(([e, t, n]) => `    <trkpt lat="${e.toFixed(7)}" lon="${t.toFixed(7)}">${n ? `<time>${(/* @__PURE__ */ new Date(n * 1e3)).toISOString()}</time>` : ""}</trkpt>`).join("\n"), t = `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${((e) => String(e).replace(/[<>&]/g, (e) => ({
 		"<": "&lt;",
 		">": "&gt;",
@@ -14770,201 +14795,201 @@ function Lp() {
 	});
 	document.body.append(r), r.click(), r.remove(), setTimeout(() => URL.revokeObjectURL(r.href), 5e3);
 }
-var Rp = null, zp = [], Bp = null;
-function Vp(e) {
-	if (e[1] !== "end") return void zp.push({
+var Gp = null, Kp = [], qp = null;
+function Jp(e) {
+	if (e[1] !== "end") return void Kp.push({
 		id: +e[1],
 		start: +e[2],
 		points: +e[3],
 		running: e[4] === "1"
 	});
-	Rp = zp.reverse(), zp = [], Rp.some((e) => e.id === Bp) || (Bp = Rp[0]?.id ?? null), $();
+	Gp = Kp.reverse(), Kp = [], Gp.some((e) => e.id === qp) || (qp = Gp[0]?.id ?? null), $();
 }
-var Hp = () => K.connected && hf(G.version, "0.8.3");
-function Up() {
-	Hp() && (zp = [], K.send("tls"));
+var Yp = () => K.connected && Sf(G.version, "0.8.3");
+function Xp() {
+	Yp() && (Kp = [], K.send("tls"));
 }
-var Wp = (e) => (e.start ? (/* @__PURE__ */ new Date(e.start * 1e3)).toLocaleString("de-DE", {
+var Zp = (e) => (e.start ? (/* @__PURE__ */ new Date(e.start * 1e3)).toLocaleString("de-DE", {
 	timeZone: "UTC",
 	day: "2-digit",
 	month: "2-digit",
 	hour: "2-digit",
 	minute: "2-digit"
 }) : "Track " + e.id) + ` · ${e.points} Punkte` + (e.running ? " · läuft" : "");
-function Gp() {
-	if (!Hp()) return null;
-	if (!Rp) return S("div", { class: "mt-2" }, Q("Liste vom Gerät holen", "fa-list", "outline-primary", Up));
-	if (!Rp.length) return S("div", { class: "form-text mt-2" }, "Im Gerät sind keine Tracks gespeichert.");
+function Qp() {
+	if (!Yp()) return null;
+	if (!Gp) return S("div", { class: "mt-2" }, Q("Liste vom Gerät holen", "fa-list", "outline-primary", Xp));
+	if (!Gp.length) return S("div", { class: "form-text mt-2" }, "Im Gerät sind keine Tracks gespeichert.");
 	let e = S("select", {
 		class: "form-select form-select-sm",
 		"aria-label": "Track im Gerät",
-		onchange: (e) => Bp = +e.target.value
+		onchange: (e) => qp = +e.target.value
 	});
-	for (let t of Rp) e.append(S("option", { value: String(t.id) }, Wp(t)));
-	return e.value = String(Bp), S("div", { class: "mt-2" }, S("div", { class: "small fw-semibold mb-1" }, `Tracks im Gerät (${Rp.length} von 5)`), e, Q("Alle vom Gerät holen", "fa-download", "outline-primary", wp, sp !== null), Q("Ausgewählten vom Gerät holen", "fa-download", "outline-primary", () => Cp(Bp), sp !== null), Q("Ausgewählten im Gerät löschen", "fa-trash", "outline-danger", () => {
-		let e = Rp.find((e) => e.id === Bp);
-		e && confirm(`Track „${Wp(e)}“ im Gerät löschen?`) && K.send("trc|" + e.id);
+	for (let t of Gp) e.append(S("option", { value: String(t.id) }, Zp(t)));
+	return e.value = String(qp), S("div", { class: "mt-2" }, S("div", { class: "small fw-semibold mb-1" }, `Tracks im Gerät (${Gp.length} von 5)`), e, Q("Alle vom Gerät holen", "fa-download", "outline-primary", jp, mp !== null), Q("Ausgewählten vom Gerät holen", "fa-download", "outline-primary", () => Ap(qp), mp !== null), Q("Ausgewählten im Gerät löschen", "fa-trash", "outline-danger", () => {
+		let e = Gp.find((e) => e.id === qp);
+		e && confirm(`Track „${Zp(e)}“ im Gerät löschen?`) && K.send("trc|" + e.id);
 	}), Q("Alle im Gerät löschen", "fa-trash", "outline-danger", () => {
-		confirm(`Alle Tracks im Gerät löschen (${Rp.length})? Das lässt sich nicht rückgängig machen. Hier im Browser bleiben sie erhalten.`) && K.send("trc");
+		confirm(`Alle Tracks im Gerät löschen (${Gp.length})? Das lässt sich nicht rückgängig machen. Hier im Browser bleiben sie erhalten.`) && K.send("trc");
 	}));
 }
-function Kp() {
+function $p() {
 	let e = S("select", {
 		class: "form-select form-select-sm",
 		"aria-label": "Track wählen",
-		onchange: (e) => yp(e.target.value)
+		onchange: (e) => Ep(e.target.value)
 	});
-	for (let t of [...ip.list].reverse()) e.append(S("option", { value: t.key }, `${t.name} · ${t.pts.length} Punkte`));
-	return e.value = ip.active ?? "", S("div", { class: "mb-2" }, S("div", { class: "small fw-semibold mb-1" }, `Tracks hier im Browser (${ip.list.length})`), e, ip.hidden ? Q("Einblenden", "fa-eye", "outline-secondary", () => yp(ip.active)) : Q("Ausblenden", "fa-eye-slash", "outline-secondary", () => {
-		ip.hidden = !0, vp(), Fp(), $();
+	for (let t of [...dp.list].reverse()) e.append(S("option", { value: t.key }, `${t.name} · ${t.pts.length} Punkte`));
+	return e.value = dp.active ?? "", S("div", { class: "mb-2" }, S("div", { class: "small fw-semibold mb-1" }, `Tracks hier im Browser (${dp.list.length})`), e, dp.hidden ? Q("Einblenden", "fa-eye", "outline-secondary", () => Ep(dp.active)) : Q("Ausblenden", "fa-eye-slash", "outline-secondary", () => {
+		dp.hidden = !0, Tp(), Hp(), $();
 	}), Q("Im Browser löschen", "fa-trash", "outline-danger", () => {
-		J && confirm(`Track „${J.name}“ hier im Browser löschen? Im Gerät bleibt er erhalten.`) && (ip.list = ip.list.filter((e) => e.key !== J.key), yp(ip.list.at(-1)?.key ?? null, !1));
+		J && confirm(`Track „${J.name}“ hier im Browser löschen? Im Gerät bleibt er erhalten.`) && (dp.list = dp.list.filter((e) => e.key !== J.key), Ep(dp.list.at(-1)?.key ?? null, !1));
 	}));
 }
-function qp() {
-	if (!J) return Om("track", "fa-route", "Track (aufgezeichneter Weg)", null, S("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: unten „Alle vom Gerät holen“ oder oben „Alles vom Gerät holen“. Oder eine GPX-Datei mit Track bei Wegpunkte über „Datei laden (GPX)“ öffnen."), Am(Gp()));
-	let e = J.pts, t = e.length, n = J.cum ?? Ep(e), r = e[0][2], i = e[t - 1][2], a = r && i > r ? i - r : 0, o = Np(e, n), s = S("input", {
+function em() {
+	if (!J) return Fm("track", "fa-route", "Track (aufgezeichneter Weg)", null, S("div", { class: "form-text" }, "Noch kein Track. Vom Gerät holen: unten „Alle vom Gerät holen“ oder oben „Alles vom Gerät holen“. Oder eine GPX-Datei mit Track bei Wegpunkte über „Datei laden (GPX)“ öffnen."), Lm(Qp()));
+	let e = J.pts, t = e.length, n = J.cum ?? Np(e), r = e[0][2], i = e[t - 1][2], a = r && i > r ? i - r : 0, o = Bp(e, n), s = S("input", {
 		type: "range",
 		class: "form-range tk-trk-slider",
 		min: "0",
 		max: String(t - 1),
-		value: String(cp),
+		value: String(hp),
 		"aria-label": "Punkt im Track wählen"
 	});
-	s.addEventListener("input", () => Ip(+s.value, !0));
+	s.addEventListener("input", () => Up(+s.value, !0));
 	let c = S("div", { class: "small tk-trk-pos" }, "Regler bewegen oder auf die Linie bzw. einen Punkt zeigen, um Zeit und Strecke zu sehen.");
-	return cp && J.cum && (c.innerHTML = Pp(cp)), Om("track", "fa-route", "Track (aufgezeichneter Weg)", S("span", { class: "badge text-bg-primary" }, ip.list.length > 1 ? ip.list.length + " Tracks" : t + " Punkte"), Kp(), S("div", { class: "small text-muted" }, `${t} Punkte · ${Dp(n[t - 1])}` + (a ? ` · ${Op(a)} · Ø ${Mp(n[t - 1] / a * 3.6)}` : ""), r ? S("br") : null, r ? `${kp(r)} bis ${kp(i)}` : null, o.moving ? S("br") : null, o.moving ? `In Bewegung ${Op(o.moving)} · Ø ${Mp(o.avg)} · schnellstens ca. ${Mp(o.vmax)}` : null, a ? S("div", { class: "form-text mt-0" }, "Tempo geschätzt aus Strecke und Zeit zwischen den Punkten (Luftlinie, Punkt alle ≥ 10 s und ≥ 10 m)") : null), S("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"), s, c, S("div", {}, Q("Auf der Karte zeigen", "fa-expand", "outline-secondary", () => yp(ip.active)), Q("Als Datei speichern (GPX)", "fa-save", "outline-primary", Lp)), Am(Gp()));
+	return hp && J.cum && (c.innerHTML = Vp(hp)), Fm("track", "fa-route", "Track (aufgezeichneter Weg)", S("span", { class: "badge text-bg-primary" }, dp.list.length > 1 ? dp.list.length + " Tracks" : t + " Punkte"), $p(), S("div", { class: "small text-muted" }, `${t} Punkte · ${Pp(n[t - 1])}` + (a ? ` · ${Fp(a)} · Ø ${zp(n[t - 1] / a * 3.6)}` : ""), r ? S("br") : null, r ? `${Ip(r)} bis ${Ip(i)}` : null, o.moving ? S("br") : null, o.moving ? `In Bewegung ${Fp(o.moving)} · Ø ${zp(o.avg)} · schnellstens ca. ${zp(o.vmax)}` : null, a ? S("div", { class: "form-text mt-0" }, "Tempo geschätzt aus Strecke und Zeit zwischen den Punkten (Luftlinie, Punkt alle ≥ 10 s und ≥ 10 m)") : null), S("label", { class: "form-label small mt-2 mb-0" }, "Weg abfahren (Regler):"), s, c, S("div", {}, Q("Auf der Karte zeigen", "fa-expand", "outline-secondary", () => Ep(dp.active)), Q("Als Datei speichern (GPX)", "fa-save", "outline-primary", Wp)), Lm(Qp()));
 }
-var Jp = "thinkkira-routes", Yp = 40, Xp = 12, Y = om(), Zp = Math.min(+(localStorage.getItem(Jp + "-sel") ?? 0) || 0, Y.length - 1), X = Y[Zp].pts, Qp = !1, $p, em = null, tm = !1, nm = [], rm = 0, im = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").replace(/^#+/, "").trim().slice(0, cf);
-function am(e) {
-	return Array.isArray(e) ? e.filter((e) => isFinite(e?.lat) && isFinite(e?.lon)).slice(0, Yp) : [];
+var tm = "thinkkira-routes", nm = 40, rm = 12, Y = pm(), im = Math.min(+(localStorage.getItem(tm + "-sel") ?? 0) || 0, Y.length - 1), X = Y[im].pts, am = !1, om, sm = null, cm = !1, lm = [], um = 0, dm = (e) => String(e ?? "").replace(/[|\n\r]/g, " ").replace(/^#+/, "").trim().slice(0, hf);
+function fm(e) {
+	return Array.isArray(e) ? e.filter((e) => isFinite(e?.lat) && isFinite(e?.lon)).slice(0, nm) : [];
 }
-function om() {
+function pm() {
 	let e = [];
 	try {
-		let t = JSON.parse(localStorage.getItem(Jp) ?? "null");
+		let t = JSON.parse(localStorage.getItem(tm) ?? "null");
 		if (Array.isArray(t)) e = t.filter((e) => e && typeof e.name == "string").map((e) => ({
-			name: im(e.name) || "Route",
-			pts: am(e.pts)
+			name: dm(e.name) || "Route",
+			pts: fm(e.pts)
 		}));
 		else {
-			let t = am(JSON.parse(localStorage.getItem("thinkkira-route") ?? "[]"));
+			let t = fm(JSON.parse(localStorage.getItem("thinkkira-route") ?? "[]"));
 			t.length && (e = [{
 				name: "Route",
 				pts: t
 			}]);
 		}
 	} catch {}
-	return e.length ? e.slice(0, Xp) : [{
+	return e.length ? e.slice(0, rm) : [{
 		name: "Route 1",
 		pts: []
 	}];
 }
-function sm() {
-	localStorage.setItem(Jp, JSON.stringify(Y)), localStorage.setItem(Jp + "-sel", String(Zp));
+function mm() {
+	localStorage.setItem(tm, JSON.stringify(Y)), localStorage.setItem(tm + "-sel", String(im));
 }
-function cm(e) {
-	Zp = Math.max(0, Math.min(e, Y.length - 1)), X = Y[Zp].pts, sm(), fm(), bm(), $();
+function hm(e) {
+	im = Math.max(0, Math.min(e, Y.length - 1)), X = Y[im].pts, mm(), ym(), Dm(), $();
 }
-function lm(e) {
-	let t = im(e) || "Route";
-	for (let n = 2; Y.some((e) => e.name === t); n++) t = `${im(e).slice(0, 16)} ${n}`;
+function gm(e) {
+	let t = dm(e) || "Route";
+	for (let n = 2; Y.some((e) => e.name === t); n++) t = `${dm(e).slice(0, 16)} ${n}`;
 	return t;
 }
-var um = () => X.reduce((e, t, n) => e + (n ? Tp([X[n - 1].lat, X[n - 1].lon], [t.lat, t.lon]) : 0), 0), dm = (e) => g.default.divIcon({
+var _m = () => X.reduce((e, t, n) => e + (n ? Mp([X[n - 1].lat, X[n - 1].lon], [t.lat, t.lon]) : 0), 0), vm = (e) => g.default.divIcon({
 	className: "",
 	html: `<div style="background:#6f42c1;color:#fff;border:2px solid #fff;border-radius:50%;width:24px;height:24px;line-height:20px;text-align:center;font:bold 12px sans-serif;box-shadow:0 0 3px #000">${e}</div>`,
 	iconSize: [24, 24],
 	iconAnchor: [12, 12]
 });
-function fm() {
-	$p?.remove(), X.length && ($p = g.default.layerGroup().addTo(U), X.length > 1 && g.default.polyline(X.map((e) => [e.lat, e.lon]), {
+function ym() {
+	om?.remove(), X.length && (om = g.default.layerGroup().addTo(U), X.length > 1 && g.default.polyline(X.map((e) => [e.lat, e.lon]), {
 		color: "#6f42c1",
 		weight: 4,
 		dashArray: "8 6"
-	}).addTo($p), X.forEach((e, t) => {
+	}).addTo(om), X.forEach((e, t) => {
 		let n = g.default.marker([e.lat, e.lon], {
-			icon: dm(t + 1),
+			icon: vm(t + 1),
 			draggable: !0,
 			title: `${t + 1}. ${e.name} – ziehen zum Verschieben`
-		}).addTo($p);
+		}).addTo(om);
 		n.on("dragend", () => {
 			let t = n.getLatLng();
-			e.lat = +t.lat.toFixed(7), e.lon = +t.lng.toFixed(7), sm(), fm(), $();
+			e.lat = +t.lat.toFixed(7), e.lon = +t.lng.toFixed(7), mm(), ym(), $();
 		});
 	}));
 }
-function pm(e) {
-	return Qp ? X.length >= Yp ? (Z(`Mehr als ${Yp} Punkte kann das Gerät nicht speichern.`, !0), !0) : (X.push({
+function bm(e) {
+	return am ? X.length >= nm ? (Z(`Mehr als ${nm} Punkte kann das Gerät nicht speichern.`, !0), !0) : (X.push({
 		name: "Punkt " + (X.length + 1),
 		lat: +e.lat.toFixed(7),
 		lon: +e.lng.toFixed(7)
-	}), sm(), fm(), $(), !0) : !1;
+	}), mm(), ym(), $(), !0) : !1;
 }
-var mm = () => hf(G.version, "0.7.9");
-function hm(e) {
-	K.send(mm() ? `rtb|${im(e.name)}` : "rtb");
-	for (let t of e.pts) K.send(`rta|${Tf(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`);
+var xm = () => Sf(G.version, "0.7.9");
+function Sm(e) {
+	K.send(xm() ? `rtb|${dm(e.name)}` : "rtb");
+	for (let t of e.pts) K.send(`rta|${Mf(t.name)}|${Math.round(t.lat * 1e7)}|${Math.round(t.lon * 1e7)}`);
 	K.send("rte");
 }
-var gm;
-function _m() {
-	clearTimeout(gm), gm = setTimeout(() => {
-		tm && (tm = !1, nm = [], _f("rt", "Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", !0), $());
+var Cm;
+function wm() {
+	clearTimeout(Cm), Cm = setTimeout(() => {
+		cm && (cm = !1, lm = [], wf("rt", "Das Gerät hat das Speichern der Route nicht bestätigt. Bitte nochmal versuchen.", !0), $());
 	}, 2e4);
 }
-function vm() {
-	if (nm = (mm() ? Y : [Y[Zp]]).filter((e) => e.pts.length), !nm.length) return _f("rt", "Keine Route zum Hochladen.");
-	rm = nm.length, tm = !0, $(), hm(nm[0]), _m();
+function Tm() {
+	if (lm = (xm() ? Y : [Y[im]]).filter((e) => e.pts.length), !lm.length) return wf("rt", "Keine Route zum Hochladen.");
+	um = lm.length, cm = !0, $(), Sm(lm[0]), wm();
 }
-function ym(e) {
+function Em(e) {
 	if (e[1] === "ok") {
-		let t = nm.shift();
-		if (nm.length) {
-			hm(nm[0]), _m();
+		let t = lm.shift();
+		if (lm.length) {
+			Sm(lm[0]), wm();
 			return;
 		}
-		tm = !1, clearTimeout(gm);
+		cm = !1, clearTimeout(Cm);
 		let n = (e) => +e == 1 ? "1 Route" : `${e} Routen`;
-		t ? _f("rt", `${rm > 1 ? `${rm} Routen` : `„${t.name}“`} aufs Gerät geladen.${e[3] ? ` Auf dem Gerät: ${n(e[3])}.` : ""}` + (gf ? "" : " Am Gerät: Navigation → Menü → „Navigation zu …“ → „Route …“.")) : e[2] === "0" && _f("rtd", +e[3] ? `Route auf dem Gerät gelöscht. Noch ${n(e[3])}.` : "Routen auf dem Gerät gelöscht.");
+		t ? wf("rt", `${um > 1 ? `${um} Routen` : `„${t.name}“`} aufs Gerät geladen.${e[3] ? ` Auf dem Gerät: ${n(e[3])}.` : ""}` + (Cf ? "" : " Am Gerät: Navigation → Menü → „Navigation zu …“ → „Route …“.")) : e[2] === "0" && wf("rtd", +e[3] ? `Route auf dem Gerät gelöscht. Noch ${n(e[3])}.` : "Routen auf dem Gerät gelöscht.");
 	} else if (e[1] === "end") {
-		if (em === null) return;
-		let e = em.filter((e) => e.pts.length);
+		if (sm === null) return;
+		let e = sm.filter((e) => e.pts.length);
 		if (e.length) {
 			for (let t of e) {
 				let e = Y.findIndex((e) => e.name === t.name);
-				e >= 0 ? Y[e].pts = t.pts : Y.length < Xp && (Y.length === 1 && !Y[0].pts.length ? Y[0] = t : Y.push(t));
+				e >= 0 ? Y[e].pts = t.pts : Y.length < rm && (Y.length === 1 && !Y[0].pts.length ? Y[0] = t : Y.push(t));
 			}
-			Zp = Math.max(0, Y.findIndex((t) => t.name === e[0].name)), X = Y[Zp].pts, sm(), fm(), bm(), _f("rt", e.length === 1 ? `Route „${e[0].name}“ mit ${e[0].pts.length} Punkten vom Gerät geholt.` : `${e.length} Routen vom Gerät geholt.`);
-		} else _f("rt", "Keine Route auf dem Gerät.", !gf);
-		em = null;
-	} else em !== null && (e[1] === "#" ? em.push({
-		name: im(e[2]) || "Route",
+			im = Math.max(0, Y.findIndex((t) => t.name === e[0].name)), X = Y[im].pts, mm(), ym(), Dm(), wf("rt", e.length === 1 ? `Route „${e[0].name}“ mit ${e[0].pts.length} Punkten vom Gerät geholt.` : `${e.length} Routen vom Gerät geholt.`);
+		} else wf("rt", "Keine Route auf dem Gerät.", !Cf);
+		sm = null;
+	} else sm !== null && (e[1] === "#" ? sm.push({
+		name: dm(e[2]) || "Route",
 		pts: []
-	}) : (em.length || em.push({
+	}) : (sm.length || sm.push({
 		name: "Route",
 		pts: []
-	}), em.at(-1).pts.push({
+	}), sm.at(-1).pts.push({
 		name: e[1],
 		lat: e[2] * 1e-7,
 		lon: e[3] * 1e-7
 	})));
 	$();
 }
-function bm() {
+function Dm() {
 	X.length && U.fitBounds(g.default.latLngBounds(X.map((e) => [e.lat, e.lon])).pad(.2));
 }
-var xm = (e) => String(e).replace(/[<&>"]/g, "");
-function Sm() {
+var Om = (e) => String(e).replace(/[<&>"]/g, "");
+function km() {
 	let e = Y.filter((e) => e.pts.length);
 	if (!e.length) return Z("Es gibt noch keine Route mit Punkten.", !0);
-	let t = e.map((e) => `<rte><name>${xm(e.name)}</name>\n` + e.pts.map((e) => `  <rtept lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${xm(e.name)}</name></rtept>`).join("\n") + "\n</rte>").join("\n"), n = S("a", {
+	let t = e.map((e) => `<rte><name>${Om(e.name)}</name>\n` + e.pts.map((e) => `  <rtept lat="${e.lat.toFixed(7)}" lon="${e.lon.toFixed(7)}"><name>${Om(e.name)}</name></rtept>`).join("\n") + "\n</rte>").join("\n"), n = S("a", {
 		href: URL.createObjectURL(new Blob([`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="ThinkKira" xmlns="http://www.topografix.com/GPX/1/1">\n${t}\n</gpx>\n`], { type: "application/gpx+xml" })),
 		download: e.length === 1 ? `thinkkira-${e[0].name.replace(/[^\w-]+/g, "_")}.gpx` : "thinkkira-routen.gpx"
 	});
 	document.body.append(n), n.click(), n.remove(), setTimeout(() => URL.revokeObjectURL(n.href), 5e3);
 }
-function Cm() {
+function Am() {
 	let e = S("input", {
 		type: "file",
 		accept: ".gpx,application/gpx+xml,application/xml"
@@ -14975,9 +15000,9 @@ function Cm() {
 		let n = new DOMParser().parseFromString(await t.text(), "application/xml");
 		if (n.querySelector("parsererror")) return Z("Die Datei ist keine gültige GPX-Datei.", !0);
 		let r = [...n.querySelectorAll("rte")].map((e, n) => ({
-			name: im(e.querySelector(":scope > name")?.textContent) || im(t.name.replace(/\.gpx$/i, "")) || `Route ${n + 1}`,
-			pts: am([...e.querySelectorAll("rtept")].map((e, t) => ({
-				name: Tf(e.querySelector("name")?.textContent || "Punkt " + (t + 1)),
+			name: dm(e.querySelector(":scope > name")?.textContent) || dm(t.name.replace(/\.gpx$/i, "")) || `Route ${n + 1}`,
+			pts: fm([...e.querySelectorAll("rtept")].map((e, t) => ({
+				name: Mf(e.querySelector("name")?.textContent || "Punkt " + (t + 1)),
 				lat: parseFloat(e.getAttribute("lat")),
 				lon: parseFloat(e.getAttribute("lon"))
 			})))
@@ -14988,27 +15013,27 @@ function Cm() {
 			let t = Y.findIndex((t) => t.name === e.name);
 			if (t >= 0) Y[t].pts = e.pts;
 			else if (Y.length === 1 && !Y[0].pts.length) Y[0] = e;
-			else if (Y.length < Xp) Y.push(e);
+			else if (Y.length < rm) Y.push(e);
 			else continue;
 			i++;
 		}
-		cm(Math.max(0, Y.findIndex((e) => e.name === r[0].name))), Z(i === r.length ? `${i} Route${i === 1 ? "" : "n"} aus der Datei geladen.` : `${i} von ${r.length} Routen geladen (höchstens ${Xp}).`, i < r.length);
+		hm(Math.max(0, Y.findIndex((e) => e.name === r[0].name))), Z(i === r.length ? `${i} Route${i === 1 ? "" : "n"} aus der Datei geladen.` : `${i} von ${r.length} Routen geladen (höchstens ${rm}).`, i < r.length);
 	}), e.click();
 }
-function wm(e, t) {
+function jm(e, t) {
 	let n = S("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: e.name,
-		maxlength: String(cf),
+		maxlength: String(hf),
 		"aria-label": `Name von Punkt ${t + 1}`
 	});
 	n.addEventListener("input", () => {
-		e.name = Tf(n.value), sm();
+		e.name = Mf(n.value), mm();
 	});
 	let r = (e) => () => {
-		X.splice(t + e, 0, X.splice(t, 1)[0]), sm(), fm(), $();
-	}, i = t ? Tp([X[t - 1].lat, X[t - 1].lon], [e.lat, e.lon]) : 0;
+		X.splice(t + e, 0, X.splice(t, 1)[0]), mm(), ym(), $();
+	}, i = t ? Mp([X[t - 1].lat, X[t - 1].lon], [e.lat, e.lon]) : 0;
 	return S("li", { class: "list-group-item px-2 py-1" }, S("div", { class: "d-flex gap-1 align-items-center" }, S("span", {
 		class: "badge rounded-pill",
 		style: "background:#6f42c1"
@@ -15032,39 +15057,39 @@ function wm(e, t) {
 		title: "Entfernen",
 		"aria-label": "Entfernen",
 		onclick: () => {
-			X.splice(t, 1), sm(), fm(), $();
+			X.splice(t, 1), mm(), ym(), $();
 		}
-	}, S("i", { class: "fas fa-trash" }))), t ? S("div", { class: "small text-muted" }, `${Dp(i)} ab Punkt ${t}`) : null);
+	}, S("i", { class: "fas fa-trash" }))), t ? S("div", { class: "small text-muted" }, `${Pp(i)} ab Punkt ${t}`) : null);
 }
-function Tm() {
+function Mm() {
 	let e = S("select", {
 		class: "form-select form-select-sm",
 		"aria-label": "Route wählen",
-		onchange: (e) => cm(+e.target.value)
+		onchange: (e) => hm(+e.target.value)
 	}, ...Y.map((e, t) => S("option", {
 		value: String(t),
-		selected: t === Zp ? "" : null
+		selected: t === im ? "" : null
 	}, `${e.name} (${e.pts.length})`))), t = S("input", {
 		type: "text",
 		class: "form-control form-control-sm",
-		value: Y[Zp].name,
-		maxlength: String(cf),
+		value: Y[im].name,
+		maxlength: String(hf),
 		"aria-label": "Name der Route",
 		placeholder: "Name der Route"
 	});
 	return t.addEventListener("change", () => {
-		let e = im(t.value);
-		!e || Y.some((t, n) => n !== Zp && t.name === e) ? (Z(e ? `Es gibt schon eine Route „${e}“.` : "Die Route braucht einen Namen.", !0), t.value = Y[Zp].name) : (Y[Zp].name = e, sm(), $());
+		let e = dm(t.value);
+		!e || Y.some((t, n) => n !== im && t.name === e) ? (Z(e ? `Es gibt schon eine Route „${e}“.` : "Die Route braucht einen Namen.", !0), t.value = Y[im].name) : (Y[im].name = e, mm(), $());
 	}), S("div", { class: "mt-1" }, S("div", { class: "d-flex gap-1" }, e, S("button", {
 		type: "button",
 		class: "btn btn-sm btn-outline-secondary text-nowrap",
 		title: "Neue Route",
-		disabled: Y.length >= Xp ? "" : null,
+		disabled: Y.length >= rm ? "" : null,
 		onclick: () => {
 			Y.push({
-				name: lm(`Route ${Y.length + 1}`),
+				name: gm(`Route ${Y.length + 1}`),
 				pts: []
-			}), Qp = !0, cm(Y.length - 1);
+			}), am = !0, hm(Y.length - 1);
 		}
 	}, S("i", { class: "fas fa-plus" }), " Neu"), S("button", {
 		type: "button",
@@ -15072,25 +15097,25 @@ function Tm() {
 		title: "Route hier löschen",
 		"aria-label": "Route hier löschen",
 		onclick: () => {
-			(!Y[Zp].pts.length || confirm(`Route „${Y[Zp].name}“ hier im Browser löschen?`)) && (Y.splice(Zp, 1), Y.length || Y.push({
+			(!Y[im].pts.length || confirm(`Route „${Y[im].name}“ hier im Browser löschen?`)) && (Y.splice(im, 1), Y.length || Y.push({
 				name: "Route 1",
 				pts: []
-			}), cm(Math.min(Zp, Y.length - 1)));
+			}), hm(Math.min(im, Y.length - 1)));
 		}
 	}, S("i", { class: "fas fa-trash" }))), S("div", { class: "input-group input-group-sm mt-1" }, S("span", { class: "input-group-text" }, "Name"), t));
 }
-function Em() {
-	let e = K.connected, t = e && hf(G.version, "0.7.7");
-	return Om("route", "fa-map-signs", "Route planen", X.length ? S("span", {
+function Nm() {
+	let e = K.connected, t = e && Sf(G.version, "0.7.7");
+	return Fm("route", "fa-map-signs", "Route planen", X.length ? S("span", {
 		class: "badge",
 		style: "background:#6f42c1"
-	}, `${X.length} · ${Dp(um())}`) : null, Tm(), S("div", { class: "d-flex align-items-center gap-2 mt-2" }, S("div", { class: "form-check form-switch mb-0" }, S("input", {
+	}, `${X.length} · ${Pp(_m())}`) : null, Mm(), S("div", { class: "d-flex align-items-center gap-2 mt-2" }, S("div", { class: "form-check form-switch mb-0" }, S("input", {
 		type: "checkbox",
 		class: "form-check-input",
 		id: "tk-route-plan",
-		checked: Qp ? "" : null,
+		checked: am ? "" : null,
 		onchange: (e) => {
-			Qp = e.target.checked, $();
+			am = e.target.checked, $();
 		}
 	}), S("label", {
 		class: "form-check-label small",
@@ -15098,89 +15123,89 @@ function Em() {
 	}, "Punkte auf der Karte setzen")), S("i", {
 		class: "fas fa-info-circle text-muted",
 		title: "Das Gerät führt Punkt für Punkt in Luftlinie hin, nicht entlang von Wegen, und schaltet am Punkt automatisch zum nächsten. Punkte deshalb an Abzweigungen setzen."
-	})), Qp ? S("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null, S("div", {}, Q("Als Datei speichern (GPX)", "fa-save", "outline-primary", Sm, !Y.some((e) => e.pts.length)), Q("Datei laden (GPX)", "fa-folder-open", "outline-secondary", Cm), Q("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
-		let e = Math.min(W.length, Yp - X.length);
+	})), am ? S("div", { class: "form-text mt-0" }, "Auf die Karte klicken – oder Karte verschieben und „Punkt hier setzen“ (Fadenkreuz in der Kartenmitte).") : null, S("div", {}, Q("Als Datei speichern (GPX)", "fa-save", "outline-primary", km, !Y.some((e) => e.pts.length)), Q("Datei laden (GPX)", "fa-folder-open", "outline-secondary", Am), Q("Wegpunkte übernehmen", "fa-plus", "outline-secondary", () => {
+		let e = Math.min(W.length, nm - X.length);
 		for (let t of W.slice(0, e)) X.push({
 			name: t.name,
 			lat: t.lat,
 			lon: t.lon
 		});
-		sm(), fm(), $(), e < W.length && Z(`Nur ${e} Wegpunkte übernommen: eine Route hat höchstens ${Yp} Punkte.`, !0);
-	}, !W.length || X.length >= Yp), Q("Punkte im Browser löschen", "fa-eraser", "outline-danger", () => {
-		confirm(`Alle Punkte der Route „${Y[Zp].name}“ hier im Browser entfernen?`) && (X.length = 0, sm(), fm(), $());
-	}, !X.length)), t ? Am(Q(tm ? "Wird gelesen …" : "Vom Gerät holen", "fa-download", "outline-primary", Nm, km()), Q(tm ? "Lädt …" : "Ins Gerät laden", "fa-upload", "primary", vm, km() || !Y.some((e) => e.pts.length)), Q("Im Gerät löschen", "fa-trash", "outline-danger", Pm, km())) : e ? null : Am(), e && !t ? S("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.") : null, t && !mm() ? S("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null, X.length ? S("ul", {
+		mm(), ym(), $(), e < W.length && Z(`Nur ${e} Wegpunkte übernommen: eine Route hat höchstens ${nm} Punkte.`, !0);
+	}, !W.length || X.length >= nm), Q("Punkte im Browser löschen", "fa-eraser", "outline-danger", () => {
+		confirm(`Alle Punkte der Route „${Y[im].name}“ hier im Browser entfernen?`) && (X.length = 0, mm(), ym(), $());
+	}, !X.length)), t ? Lm(Q(cm ? "Wird gelesen …" : "Vom Gerät holen", "fa-download", "outline-primary", Bm, Im()), Q(cm ? "Lädt …" : "Ins Gerät laden", "fa-upload", "primary", Tm, Im() || !Y.some((e) => e.pts.length)), Q("Im Gerät löschen", "fa-trash", "outline-danger", Vm, Im())) : e ? null : Lm(), e && !t ? S("div", { class: "form-text text-danger" }, "Routen kann das Gerät ab ThinkKira 0.7.7. Bitte zuerst aktualisieren.") : null, t && !xm() ? S("div", { class: "form-text" }, "Dieses Gerät speichert nur eine Route. Mehrere Routen mit Namen ab ThinkKira 0.7.9.") : null, X.length ? S("ul", {
 		class: "list-group mt-2",
 		style: "max-height:40vh;overflow:auto"
-	}, ...X.map(wm)) : S("div", { class: "form-text" }, "Schalter „Punkte auf der Karte setzen“ einschalten und nacheinander auf die Karte klicken."));
+	}, ...X.map(jm)) : S("div", { class: "form-text" }, "Schalter „Punkte auf der Karte setzen“ einschalten und nacheinander auf die Karte klicken."));
 }
-var Dm = /* @__PURE__ */ new Set([
+var Pm = /* @__PURE__ */ new Set([
 	"wps",
 	"route",
 	"track",
 	"offline"
 ]);
-function Om(e, t, n, r, ...i) {
-	let a = Dm.has(e);
+function Fm(e, t, n, r, ...i) {
+	let a = Pm.has(e);
 	return S("div", { class: "card card-body mb-3 py-2" }, S("button", {
 		type: "button",
 		class: "btn btn-link p-0 text-start text-decoration-none fw-bold w-100 d-flex align-items-center gap-1",
 		style: "color:inherit",
 		"aria-expanded": a ? "false" : "true",
 		onclick: () => {
-			a ? Dm.delete(e) : Dm.add(e), $();
+			a ? Pm.delete(e) : Pm.add(e), $();
 		}
 	}, S("i", { class: "fas " + t + " me-1" }), S("span", { class: "flex-grow-1" }, n), r ?? null, S("i", { class: "fas " + (a ? "fa-chevron-down" : "fa-chevron-up") + " small text-muted" })), ...a ? [] : i.filter(Boolean));
 }
-var Z = (e, t = !1) => xd(e, t), Q = (e, t, n, r, i = !1) => S("button", {
+var Z = (e, t = !1) => Od(e, t), Q = (e, t, n, r, i = !1) => S("button", {
 	type: "button",
 	class: "btn btn-sm btn-" + n + " me-2 mt-2",
 	onclick: r,
 	disabled: i ? "" : null
-}, S("i", { class: "fas " + t + " me-1" }), e), km = () => G.uploading || tm || sp !== null || !!gf;
-function Am(...e) {
+}, S("i", { class: "fas " + t + " me-1" }), e), Im = () => G.uploading || cm || mp !== null || !!Cf;
+function Lm(...e) {
 	return K.connected ? S("div", { class: "mt-2 pt-1 border-top" }, S("div", { class: "small fw-semibold mt-1" }, "Im Gerät"), ...e.filter(Boolean)) : S("div", { class: "form-text mt-2" }, "Zum Austausch mit dem Gerät oben verbinden.");
 }
-function jm() {
+function Rm() {
 	G.wpImport = !0, K.send("wpl"), $();
 }
-async function Mm() {
+async function zm() {
 	if (confirm("Alle Wegpunkte IM GERÄT löschen? Hier im Browser bleiben sie erhalten.")) {
-		if (G.uploading = !0, $(), hf(G.version, "0.7.15")) K.send("wpx");
+		if (G.uploading = !0, $(), Sf(G.version, "0.7.15")) K.send("wpx");
 		else for (let e = (G.dev?.length ?? 0) - 1; e >= 0; e--) K.send("wpd|" + e), await new Promise((e) => setTimeout(e, 300));
 		G.uploading = !1, G.dev = null, K.send("wpl"), Z("Wegpunkte im Gerät gelöscht."), $();
 	}
 }
-function Nm() {
-	em = [], K.send("rtl");
+function Bm() {
+	sm = [], K.send("rtl");
 }
-function Pm() {
-	confirm("Alle Routen IM GERÄT löschen? Hier im Browser bleiben sie erhalten.") && K.send(mm() ? "rtd|" : "rtd");
+function Vm() {
+	confirm("Alle Routen IM GERÄT löschen? Hier im Browser bleiben sie erhalten.") && K.send(xm() ? "rtd|" : "rtd");
 }
-function Fm() {
+function Hm() {
 	confirm("Die Offline-Karte IM GERÄT löschen?") && (K.send("mapx"), Z("Offline-Karte im Gerät gelöscht."));
 }
-function Im() {
-	let e = hf(G.version, "0.7.7");
-	vf([
+function Um() {
+	let e = Sf(G.version, "0.7.7");
+	Tf([
 		"wp",
 		"tr",
 		...e ? ["rt"] : []
-	]), G.wpImport = !0, K.send("wpl"), e && (em = [], K.send("rtl")), sp = "", pp = 0, up = "trk", dp = null, fp = null, K.send("trk"), hp(), Up(), $();
+	]), G.wpImport = !0, K.send("wpl"), e && (sm = [], K.send("rtl")), mp = "", bp = 0, _p = "trk", vp = null, yp = null, K.send("trk"), Sp(), Xp(), $();
 }
-async function Lm() {
-	let e = hf(G.version, "0.7.7");
-	vf(["wp", ...e ? ["rt"] : []]), await bf(), e && vm();
+async function Wm() {
+	let e = Sf(G.version, "0.7.7");
+	Tf(["wp", ...e ? ["rt"] : []]), await Df(), e && Tm();
 }
-async function Rm() {
+async function Gm() {
 	if (!confirm("Alle Wegpunkte, Routen und den Track IM GERÄT löschen? Das lässt sich nicht rückgängig machen. Hier im Browser bleibt alles erhalten.")) return;
-	let e = hf(G.version, "0.7.7");
-	if (vf(["trc", ...e ? ["rtd"] : []]), G.uploading = !0, $(), hf(G.version, "0.7.15")) K.send("wpx");
+	let e = Sf(G.version, "0.7.7");
+	if (Tf(["trc", ...e ? ["rtd"] : []]), G.uploading = !0, $(), Sf(G.version, "0.7.15")) K.send("wpx");
 	else for (let e = (G.dev?.length ?? 0) - 1; e >= 0; e--) K.send("wpd|" + e), await new Promise((e) => setTimeout(e, 300));
-	e && K.send(mm() ? "rtd|" : "rtd"), K.send("trc"), G.uploading = !1, G.dev = null, K.send("wpl"), $();
+	e && K.send(xm() ? "rtd|" : "rtd"), K.send("trc"), G.uploading = !1, G.dev = null, K.send("wpl"), $();
 }
-function zm() {
-	let e = K.connected, t = G.uploading || tm || sp !== null || !!gf, n = G.dev ? `Auf dem Gerät: ${G.dev.length} von ${sf} Wegpunkten.` : "Wegpunkte werden gelesen …";
-	return vd({
+function Km() {
+	let e = K.connected, t = G.uploading || cm || mp !== null || !!Cf, n = G.dev ? `Auf dem Gerät: ${G.dev.length} von ${mf} Wegpunkten.` : "Wegpunkte werden gelesen …";
+	return wd({
 		connected: e,
 		busy: !!K.device && !e,
 		status: G.status,
@@ -15198,80 +15223,80 @@ function zm() {
 		onError: (e) => Z(e, !0),
 		hint: "Optional: Gerät verbinden, um Wegpunkte, Routen und Track auszutauschen. Die WLAN-Adresse steht auf dem Gerät unter Menü → WLAN & Web.",
 		panel: [
-			_d(sp !== null || G.wpImport ? "Wird gelesen …" : "Alles vom Gerät holen", "fa-download", "outline-primary", Im, t, "Wegpunkte, Routen und Track vom Gerät holen"),
-			_d(G.uploading || tm ? "Lädt …" : "Alles ins Gerät laden", "fa-upload", "primary", Lm, t || !W.length && !Y.some((e) => e.pts.length), "Wegpunkte und Routen aufs Gerät laden"),
-			_d("Alles im Gerät löschen", "fa-trash", "outline-danger", Rm, t, "Wegpunkte, Routen und Track im Gerät löschen"),
+			_d(mp !== null || G.wpImport ? "Wird gelesen …" : "Alles vom Gerät holen", "fa-download", "outline-primary", Um, t, "Wegpunkte, Routen und Track vom Gerät holen"),
+			_d(G.uploading || cm ? "Lädt …" : "Alles ins Gerät laden", "fa-upload", "primary", Wm, t || !W.length && !Y.some((e) => e.pts.length), "Wegpunkte und Routen aufs Gerät laden"),
+			_d("Alles im Gerät löschen", "fa-trash", "outline-danger", Gm, t, "Wegpunkte, Routen und Track im Gerät löschen"),
 			S("div", { class: "form-text w-100 mt-1" }, n + " Schon vorhandene Wegpunkte werden nicht doppelt angelegt.")
 		],
-		panelOpen: pf,
+		panelOpen: bf,
 		onPanel: (e) => {
-			pf = e, $();
+			bf = e, $();
 		}
 	});
 }
-function Bm(e) {
+function qm(e) {
 	let t = S("input", {
 		type: "text",
 		class: "form-control form-control-sm",
 		value: e.name,
-		maxlength: String(cf),
+		maxlength: String(hf),
 		"aria-label": "Name des Wegpunkts"
 	});
 	return t.addEventListener("input", () => {
-		e.name = Tf(t.value), Cf();
-	}), t.addEventListener("change", () => Mf()), S("li", {
-		class: "list-group-item px-2 py-1" + (e.id === df ? " active" : ""),
+		e.name = Mf(t.value), Af();
+	}), t.addEventListener("change", () => zf()), S("li", {
+		class: "list-group-item px-2 py-1" + (e.id === vf ? " active" : ""),
 		"data-wp": e.id
 	}, S("div", { class: "d-flex gap-1 align-items-center" }, t, S("button", {
 		type: "button",
 		class: "btn btn-sm btn-light",
 		title: "Auf der Karte zeigen",
 		"aria-label": "Auf der Karte zeigen",
-		onclick: () => Nf(e.id, !0)
+		onclick: () => Bf(e.id, !0)
 	}, S("i", { class: "fas fa-crosshairs" })), S("button", {
 		type: "button",
 		class: "btn btn-sm btn-light",
 		title: "Löschen",
 		"aria-label": "Löschen",
 		onclick: () => {
-			W = W.filter((t) => t !== e), Cf(), Mf(), $();
+			W = W.filter((t) => t !== e), Af(), zf(), $();
 		}
-	}, S("i", { class: "fas fa-trash" }))), S("div", { class: "small " + (e.id === df ? "" : "text-muted") }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`));
+	}, S("i", { class: "fas fa-trash" }))), S("div", { class: "small " + (e.id === vf ? "" : "text-muted") }, `${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}`));
 }
 function $() {
-	let e = lf.querySelector(".tk-side");
+	let e = gf.querySelector(".tk-side");
 	if (!e) return;
 	let t = e.querySelector(".list-group")?.scrollTop ?? 0;
-	lf.querySelector(".tk-devbar-slot")?.replaceChildren(zm()), e.replaceChildren(Om("wps", "fa-map-marker-alt", "Wegpunkte", S("span", { class: "badge text-bg-primary" }, String(W.length)), S("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), S("div", {}, Q("Als Datei speichern (GPX)", "fa-save", "outline-primary", kf, !W.length), Q("Datei laden (GPX)", "fa-folder-open", "outline-secondary", Af), Q(ff ? "Alle zeigen" : "Alle verstecken", ff ? "fa-eye" : "fa-eye-slash", "outline-secondary", () => {
-		ff = !ff, Mf(), ff || Pf(), $();
+	gf.querySelector(".tk-devbar-slot")?.replaceChildren(Km()), e.replaceChildren(Fm("wps", "fa-map-marker-alt", "Wegpunkte", S("span", { class: "badge text-bg-primary" }, String(W.length)), S("div", { class: "form-text mt-0" }, "Diese Wegpunkte sind in diesem Browser gespeichert, getrennt vom Gerät. Löschen oder Zurücksetzen des Geräts ändert sie nicht."), S("div", {}, Q("Als Datei speichern (GPX)", "fa-save", "outline-primary", If, !W.length), Q("Datei laden (GPX)", "fa-folder-open", "outline-secondary", Lf), Q(yf ? "Alle zeigen" : "Alle verstecken", yf ? "fa-eye" : "fa-eye-slash", "outline-secondary", () => {
+		yf = !yf, zf(), yf || Vf(), $();
 	}, !W.length), W.length ? Q("Im Browser löschen", "fa-trash", "outline-danger", () => {
-		confirm("Alle Wegpunkte hier im Browser entfernen? Das Gerät bleibt unverändert.") && (W = [], Cf(), Mf(), $());
+		confirm("Alle Wegpunkte hier im Browser entfernen? Das Gerät bleibt unverändert.") && (W = [], Af(), zf(), $());
 	}) : null), W.length ? S("ul", {
 		class: "list-group mt-2",
 		style: "max-height:50vh;overflow:auto"
-	}, ...W.map(Bm)) : S("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben."), Am(Q(G.wpImport ? "Wird gelesen …" : "Vom Gerät holen", "fa-download", "outline-primary", jm, km()), Q(G.uploading ? "Lädt …" : "Ins Gerät laden", "fa-upload", "primary", () => bf(), km() || !W.length), Q("Im Gerät löschen", "fa-trash", "outline-danger", Mm, km()), G.dev ? S("div", { class: "form-text" }, `Im Gerät: ${G.dev.length} von ${sf} Wegpunkten. Schon vorhandene werden nicht doppelt angelegt.`) : null)), Em(), qp(), ep());
+	}, ...W.map(qm)) : S("div", { class: "form-text" }, "Noch keine Wegpunkte. Auf die Karte klicken, um einen zu setzen. Punkte lassen sich mit der Maus verschieben."), Lm(Q(G.wpImport ? "Wird gelesen …" : "Vom Gerät holen", "fa-download", "outline-primary", Rm, Im()), Q(G.uploading ? "Lädt …" : "Ins Gerät laden", "fa-upload", "primary", () => Df(), Im() || !W.length), Q("Im Gerät löschen", "fa-trash", "outline-danger", zm, Im()), G.dev ? S("div", { class: "form-text" }, `Im Gerät: ${G.dev.length} von ${mf} Wegpunkten. Schon vorhandene werden nicht doppelt angelegt.`) : null)), Nm(), em(), sp());
 	let n = e.querySelector(".list-group");
-	n && (n.scrollTop = t), eh();
+	n && (n.scrollTop = t), sh();
 }
-function Vm(e) {
-	if (Jf(e) || pm(e)) return;
+function Jm(e) {
+	if (tp(e) || bm(e)) return;
 	let t = {
-		id: wf(),
-		name: Ef(),
+		id: jf(),
+		name: Nf(),
 		lat: +e.lat.toFixed(7),
 		lon: +e.lng.toFixed(7)
 	};
-	W.push(t), Cf(), Nf(t.id);
+	W.push(t), Af(), Bf(t.id);
 }
-function Hm() {
-	return q.area?.pick ? q.corners.length ? "Ecke 2 hier setzen" : "Ecke 1 hier setzen" : Qp ? "Routenpunkt hier setzen" : null;
+function Ym() {
+	return q.area?.pick ? q.corners.length ? "Ecke 2 hier setzen" : "Ecke 1 hier setzen" : am ? "Routenpunkt hier setzen" : null;
 }
-var Um = null;
+var Xm = null;
 K.onNodes = () => {
-	clearTimeout(Wm.t), Wm.t = setTimeout(Wm, 300);
+	clearTimeout(Zm.t), Zm.t = setTimeout(Zm, 300);
 };
-function Wm() {
-	if (!U || (Um ??= g.default.layerGroup().addTo(U), Um.clearLayers(), !K.connected || !K.nodes)) return;
+function Zm() {
+	if (!U || (Xm ??= g.default.layerGroup().addTo(U), Xm.clearLayers(), !K.connected || !K.nodes)) return;
 	let e = (e) => String(e).replace(/[<>&"]/g, "");
 	for (let t of K.nodes.values()) {
 		let n = t.position;
@@ -15283,97 +15308,97 @@ function Wm() {
 			weight: 2,
 			fillColor: "#198754",
 			fillOpacity: .9
-		}).bindTooltip(`<b>${e(r)}</b>${a ? "<br>" + a : ""}`, { direction: "top" }).addTo(Um);
+		}).bindTooltip(`<b>${e(r)}</b>${a ? "<br>" + a : ""}`, { direction: "top" }).addTo(Xm);
 	}
 }
-var Gm = () => K.connected && hf(G.version, "0.7.15"), Km = null, qm = null, Jm = !1;
-function Ym(e) {
+var Qm = () => K.connected && Sf(G.version, "0.7.15"), $m = null, eh = null, th = !1;
+function nh(e) {
 	let t = e[1] * 1e-7, n = e[2] * 1e-7;
 	if (!t && !n) {
-		Jm && Z("Das Gerät hat noch keine GPS-Position" + (+e[4] ? ` (${e[4]} Satelliten)` : "") + ". Bitte draußen kurz warten.", !0), Jm = !1;
+		th && Z("Das Gerät hat noch keine GPS-Position" + (+e[4] ? ` (${e[4]} Satelliten)` : "") + ". Bitte draußen kurz warten.", !0), th = !1;
 		return;
 	}
 	let r = [t, n];
-	Km ? Km.setLatLng(r) : Km = g.default.circleMarker(r, {
+	$m ? $m.setLatLng(r) : $m = g.default.circleMarker(r, {
 		radius: 9,
 		color: "#fff",
 		weight: 3,
 		fillColor: "#0d6efd",
 		fillOpacity: 1
-	}).bindTooltip("Gerät (live)").addTo(U), Km.setStyle({ fillColor: e[3] === "1" ? "#0d6efd" : "#6c757d" }), Jm && U.setView(r, Math.max(U.getZoom(), 16)), Jm = !1;
+	}).bindTooltip("Gerät (live)").addTo(U), $m.setStyle({ fillColor: e[3] === "1" ? "#0d6efd" : "#6c757d" }), th && U.setView(r, Math.max(U.getZoom(), 16)), th = !1;
 }
-function Xm() {
-	if (Gm()) {
-		Jm = !0, K.send("pos"), clearInterval(qm), qm = setInterval(() => K.connected ? K.send("pos") : Zm(), 5e3);
+function rh() {
+	if (Qm()) {
+		th = !0, K.send("pos"), clearInterval(eh), eh = setInterval(() => K.connected ? K.send("pos") : ih(), 5e3);
 		return;
 	}
 	let e = J?.pts?.at(-1);
 	e && U.setView([e[0], e[1]], Math.max(U.getZoom(), 16));
 }
-function Zm() {
-	clearInterval(qm), qm = null, Km?.remove(), Km = null;
+function ih() {
+	clearInterval(eh), eh = null, $m?.remove(), $m = null;
 }
-var Qm = -1;
-function $m() {
-	let e = lf?.querySelector(".tk-jump");
+var ah = -1;
+function oh() {
+	let e = gf?.querySelector(".tk-jump");
 	if (!e) return;
-	let t = [Gm() || J?.pts?.length ? Q("Spring zum Standort", "fa-location-arrow", "outline-primary", Xm) : null, W.length ? Q(Qm >= 0 && W.length > 1 ? `Spring zu Wegpunkten (${Qm % W.length + 1}/${W.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
-		Qm = (Qm + 1) % W.length, Nf(W[Qm].id, !0);
+	let t = [Qm() || J?.pts?.length ? Q("Spring zum Standort", "fa-location-arrow", "outline-primary", rh) : null, W.length ? Q(ah >= 0 && W.length > 1 ? `Spring zu Wegpunkten (${ah % W.length + 1}/${W.length})` : "Spring zu Wegpunkten", "fa-map-marker-alt", "outline-primary", () => {
+		ah = (ah + 1) % W.length, Bf(W[ah].id, !0);
 	}) : null];
 	e.replaceChildren(...t.filter(Boolean));
 }
-function eh() {
-	let e = lf?.querySelector(".tk-mapbox");
+function sh() {
+	let e = gf?.querySelector(".tk-mapbox");
 	if (!e) return;
-	let t = Hm();
+	let t = Ym();
 	e.classList.toggle("tk-aim", !!t);
 	let n = e.querySelector(".tk-aim-btn");
-	n && (n.lastChild.textContent = t ?? "", n.style.display = t ? "" : "none"), $m();
+	n && (n.lastChild.textContent = t ?? "", n.style.display = t ? "" : "none"), oh();
 }
-var th = "\n.tk-mapbox{position:relative}\n.tk-mapbox .leaflet-container,.tk-mapbox .leaflet-grab{cursor:crosshair}\n.tk-mapbox .leaflet-dragging .leaflet-grab{cursor:grabbing}\n.tk-mapbox .tk-cross,.tk-mapbox .tk-aim-btn{display:none}\n.tk-mapbox.tk-aim .tk-cross{display:block;position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;z-index:500;pointer-events:none;\n background:linear-gradient(#dc3545,#dc3545) center/2px 100% no-repeat,linear-gradient(#dc3545,#dc3545) center/100% 2px no-repeat;\n border:2px solid #dc3545;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8)}\n.tk-mapbox.tk-aim .tk-aim-btn{display:inline-block;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500}\n.tk-more{position:relative}.tk-more>summary{list-style:none}.tk-more>summary::-webkit-details-marker{display:none}\n";
-function nh(e) {
-	lf = e, document.getElementById("tk-leaflet-css") || document.head.append(S("style", { id: "tk-leaflet-css" }, be + th));
+var ch = "\n.tk-mapbox{position:relative}\n.tk-mapbox .leaflet-container,.tk-mapbox .leaflet-grab{cursor:crosshair}\n.tk-mapbox .leaflet-dragging .leaflet-grab{cursor:grabbing}\n.tk-mapbox .tk-cross,.tk-mapbox .tk-aim-btn{display:none}\n.tk-mapbox.tk-aim .tk-cross{display:block;position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;z-index:500;pointer-events:none;\n background:linear-gradient(#dc3545,#dc3545) center/2px 100% no-repeat,linear-gradient(#dc3545,#dc3545) center/100% 2px no-repeat;\n border:2px solid #dc3545;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.8)}\n.tk-mapbox.tk-aim .tk-aim-btn{display:inline-block;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:500}\n.tk-more{position:relative}.tk-more>summary{list-style:none}.tk-more>summary::-webkit-details-marker{display:none}\n";
+function lh(e) {
+	gf = e, document.getElementById("tk-leaflet-css") || document.head.append(S("style", { id: "tk-leaflet-css" }, be + ch));
 	let t = S("input", {
 		type: "search",
 		class: "form-control form-control-sm",
 		placeholder: "Ort suchen, z. B. Potsdam",
 		"aria-label": "Ort suchen"
 	});
-	t.addEventListener("keydown", (e) => e.key === "Enter" && Ff(t.value));
+	t.addEventListener("keydown", (e) => e.key === "Enter" && Hf(t.value));
 	let n = S("div", {
 		class: "border rounded",
 		style: "height:70vh;min-height:380px"
 	});
-	lf.replaceChildren(S("div", { class: "tk-devbar-slot" }), S("div", { class: "row g-3" }, S("div", { class: "col-lg-8" }, S("div", { class: "input-group input-group-sm mb-2" }, t, S("button", {
+	gf.replaceChildren(S("div", { class: "tk-devbar-slot" }), S("div", { class: "row g-3" }, S("div", { class: "col-lg-8" }, S("div", { class: "input-group input-group-sm mb-2" }, t, S("button", {
 		type: "button",
 		class: "btn btn-outline-secondary",
-		onclick: () => Ff(t.value)
+		onclick: () => Hf(t.value)
 	}, S("i", { class: "fas fa-search me-1" }), "Suchen")), S("div", { class: "tk-mapbox" }, n, S("div", {
 		class: "tk-cross",
 		"aria-hidden": "true"
 	}), S("button", {
 		type: "button",
 		class: "btn btn-danger btn-sm shadow tk-aim-btn",
-		onclick: () => U && Vm(U.getCenter())
+		onclick: () => U && Jm(U.getCenter())
 	}, S("i", { class: "fas fa-crosshairs me-1" }), "")), S("div", { class: "tk-jump" }), S("div", { class: "form-text" }, "Klick auf die Karte (Fadenkreuz-Zeiger) setzt einen Wegpunkt. Wegpunkte bleiben in diesem Browser gespeichert.")), S("div", { class: "col-lg-4 tk-side" }))), U = g.default.map(n, { zoomControl: !0 }).setView([51.16, 10.45], 6), g.default.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 		maxZoom: 19,
 		attribution: "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>"
-	}).addTo(U), uf = g.default.layerGroup().addTo(U), U.on("click", (e) => Vm(e.latlng)), Mf(), fm(), J && !ip.hidden ? Fp(!0) : W.length && Pf(), $(), J && cp && Ip(cp), rh(lf), window.addEventListener("storage", (e) => {
-		(e.key === tp || e.key === np) && (ip = gp(), J = _p(), cp = 0, Fp(!0), $());
+	}).addTo(U), _f = g.default.layerGroup().addTo(U), U.on("click", (e) => Jm(e.latlng)), zf(), ym(), J && !dp.hidden ? Hp(!0) : W.length && Vf(), $(), J && hp && Up(hp), uh(gf), window.addEventListener("storage", (e) => {
+		(e.key === cp || e.key === lp) && (dp = Cp(), J = wp(), hp = 0, Hp(!0), $());
 	});
 }
-function rh(e) {
+function uh(e) {
 	let t = m();
 	if (!t) return;
 	let n = +(+t[1]).toFixed(7), r = +(+t[2]).toFixed(7);
 	if (Math.abs(n) > 90 || Math.abs(r) > 180) return;
 	let i = W.find((e) => Math.abs(e.lat - n) < 1e-6 && Math.abs(e.lon - r) < 1e-6);
 	if (i || (i = {
-		id: wf(),
-		name: Tf(t[3] || Ef()),
+		id: jf(),
+		name: Mf(t[3] || Nf()),
 		lat: n,
 		lon: r
-	}, W.push(i), Cf()), Nf(i.id), U.setView([n, r], 16), _f("wp", `Geteilter Standort „${i.name}“ als Wegpunkt übernommen. Gerät verbinden und „Alles hochladen (ins Gerät)“ wählen.`), $(), !e.offsetParent) {
+	}, W.push(i), Af()), Bf(i.id), U.setView([n, r], 16), wf("wp", `Geteilter Standort „${i.name}“ als Wegpunkt übernommen. Gerät verbinden und „Alles hochladen (ins Gerät)“ wählen.`), $(), !e.offsetParent) {
 		let t = e.closest(".tab-pane"), n = t?.id && document.querySelector(`[data-bs-target="#${t.id}"], a[href="#${t.id}"]`);
 		n ? n.click() : ye();
 	}
@@ -15382,5 +15407,5 @@ function rh(e) {
 	};
 	setTimeout(() => a(20), 100);
 }
-var ih = document.getElementById("tk-map");
-ih && nh(ih);
+var dh = document.getElementById("tk-map");
+dh && lh(dh);
