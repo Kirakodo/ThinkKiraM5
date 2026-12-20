@@ -70,6 +70,7 @@ function y() {
 }
 // src/i18n-en.js
 var b = {
+	"Anleitung und Hinweise": "Instructions and notes",
 	"WLAN-Ortung an/aus (ab 0.9.2)": "Wi-Fi location on/off (from 0.9.2)",
 	"WLAN-Ortung: aus": "Wi-Fi location: off",
 	"Wetter-Seite an/aus (ab 0.9.2)": "Weather page on/off (from 0.9.2)",
@@ -13816,16 +13817,16 @@ function F0(e = "#tk-loader") {
 		"data-no-tr": "",
 		onchange: () => de(Q.lang.value)
 	}, P("option", { value: "de" }, "Deutsch"), P("option", { value: "en" }, "English")), Q.lang.value = te();
-	let n = [
+	let n = !!window.ThinkKiraHost, r = [
 		Q.bar0,
-		P("div", { class: "mb-2" }, P("label", {
+		n ? null : P("div", { class: "mb-2" }, P("label", {
 			for: "tk-lang",
 			class: "form-label mb-0",
 			"data-no-tr": ""
 		}, "Sprache / Language"), Q.lang, P("div", { class: "form-text" }, "Gilt für alle ThinkKira-Seiten und wird beim Installieren aufs Gerät übernommen. Die Sprache am Gerät stellst du jederzeit unter Menü → System → Sprache um.")),
 		"serial" in navigator ? null : P("div", { class: "alert alert-warning" }, t("exclamation-triangle"), "Dieser Browser kann keine USB-Geräte ansprechen. Bitte Chrome oder Edge am PC nutzen."),
 		P("p", { class: "text-muted" }, "aktuelle Version ", Q.version, " · ", Q.gh),
-		P("ol", {}, P("li", {}, "Chrome oder Edge am PC verwenden."), P("li", {}, "ThinkNode M5 per USB-C anschließen, oben „USB“ klicken und den Port wählen."), P("li", {}, "Vor dem ersten Aufspielen am besten „Backup erstellen“."), P("li", {}, "Firmware wählen (normalerweise die neueste ThinkKira), dann oben „Installieren / Aktualisieren“ klicken.")),
+		((...e) => n ? P("details", { class: "tk-hilfe mb-3" }, P("summary", {}, t("info-circle"), " Anleitung und Hinweise"), ...e.filter(Boolean)) : e)(P("ol", {}, P("li", {}, "Chrome oder Edge am PC verwenden."), P("li", {}, "ThinkNode M5 per USB-C anschließen, oben „USB“ klicken und den Port wählen."), P("li", {}, "Vor dem ersten Aufspielen am besten „Backup erstellen“."), P("li", {}, "Firmware wählen (normalerweise die neueste ThinkKira), dann oben „Installieren / Aktualisieren“ klicken.")), n && i()),
 		P("label", {
 			class: "form-label",
 			for: "tk-src"
@@ -13837,14 +13838,17 @@ function F0(e = "#tk-loader") {
 			class: "form-check-label",
 			for: "tk-erase"
 		}, "Gerät vorher komplett löschen (löscht alle Einstellungen)"), Q.eraseHint),
-		P("p", { class: "form-text mb-0 mt-2" }, "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät)."),
+		n ? null : i(),
 		Q.file,
 		Q.progress,
 		Q.status,
 		Q.logBox,
 		Q.info
-	];
-	V1.replaceChildren(...n.filter(Boolean)), o0(), J1(!1), $1();
+	].flat();
+	function i() {
+		return P("p", { class: "form-text mb-0 mt-2" }, "„Gerät auslesen“ zeigt Chip, Speicher, installierte Firmware und Einstellungen, ohne etwas zu ändern. Das Backup ist ein komplettes Abbild des Geräts (Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten, Schlüssel) als .bin-Datei. Zurückspielen stellt genau diesen Stand wieder her. „Log mitlesen“ zeigt, was das Gerät über USB meldet (z. B. während eines Updates am Gerät).");
+	}
+	V1.replaceChildren(...r.filter(Boolean)), o0(), J1(!1), $1();
 }
 typeof document < "u" && (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => F0()) : F0()), y();
 export { F0 as mount };
