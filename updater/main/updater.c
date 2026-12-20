@@ -181,6 +181,31 @@ static void setDiag(int step, int status, esp_err_t err, esp_http_client_handle_
 // GitHub leitet zweimal weiter (github.com → Release → release-assets…). Die Weiterleitungen selbst auflösen,
 // damit der eigentliche Download nur noch eine einzige Verbindung zum Datei-Server braucht.
 static char finalUrl[1200];
+// Update aus dem Heimnetz (ThinkKira-Programm): nur http://<private IPv4>[:Port]/….bin, sonst GitHub
+static bool lanUrlOk(const char *url)
+{
+    // ohne sscanf (Nano-Format): vier Zahlen 0–255 mit Punkten, optional :Port, dann /….bin
+    unsigned ip[4] = {0};
+    const char *p = url + 7;
+    if (strncmp(url, "http://", 7) != 0)
+        return false;
+    for (int i = 0; i < 4; i++) {
+        int digits = 0;
+        while (*p >= '0' && *p <= '9' && digits < 4) {
+            ip[i] = ip[i] * 10 + (unsigned)(*p++ - '0');
+            digits++;
+        }
+        if (!digits || ip[i] > 255 || (i < 3 && *p++ != '.'))
+            return false;
+    }
+    if (*p == ':')
+        while (*++p >= '0' && *p <= '9')
+            ;
+    size_t len = strlen(url);
+    bool priv = ip[0] == 10 || (ip[0] == 172 && ip[1] >= 16 && ip[1] <= 31) || (ip[0] == 192 && ip[1] == 168);
+    return priv && *p == '/' && len > 4 && !strcmp(url + len - 4, ".bin");
+}
+
 static esp_err_t resolve(const char *url)
 {
     strncpy(finalUrl, url, sizeof(finalUrl) - 1);
@@ -309,7 +334,7 @@ static void work(void *arg)
         n = sizeof(psk);
         nvs_get_str(h, "psk", psk, &n);
         n = sizeof(url);
-        if (nvs_get_str(h, "url", url, &n) != ESP_OK)
+        if (nvs_get_str(h, "url", url, &n) != ESP_OK || (strncmp(url, "https://", 8) != 0 && !lanUrlOk(url)))
             strcpy(url, DEFAULT_URL);
         n = sizeof(alt);
         if (nvs_get_str(h, "alt", alt, &n) != ESP_OK)

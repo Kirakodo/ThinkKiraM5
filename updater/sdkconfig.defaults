@@ -13,7 +13,11 @@ CONFIG_ESP_WIFI_ENABLE_WPA3_SAE=n
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
 CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_CMN=y
 CONFIG_ESP_HTTP_CLIENT_ENABLE_HTTPS=y
-CONFIG_ESP_HTTPS_OTA_ALLOW_HTTP=n
+# http nur für Updates aus dem Heimnetz (ThinkKira-Programm), Adresse prüft lanUrlOk()
+CONFIG_ESP_HTTPS_OTA_ALLOW_HTTP=y
+# Kennung für die Firmware: dieser Updater kann Updates aus dem Heimnetz
+CONFIG_APP_PROJECT_VER_FROM_CONFIG=y
+CONFIG_APP_PROJECT_VER="tk-updater-2"
 # Ausgabe über den USB-Anschluss (Web-Serial-Log im Loader), nicht über die Debug-UART 43/44
 CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
 CONFIG_NEWLIB_NANO_FORMAT=y
