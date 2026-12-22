@@ -1,5 +1,12 @@
 // src/i18n-en.js
 var e = {
+	"Bitte zuerst die rot markierten Felder prüfen.": "Please check the fields marked in red first.",
+	"Bitte beide Namen eingeben.": "Please enter both names.",
+	"Zu lang. Bitte kürzen und noch einmal speichern.": "Too long. Please shorten it and save again.",
+	"Nicht gespeichert: Das Gerät nimmt keine Daten an.": "Not saved: the device does not accept data.",
+	"Das Gerät hat die Einstellung abgelehnt.": "The device rejected the setting.",
+	"Countdown 0–30 s, Wiederholen 30–3600 s, Kanal 0–7.": "Countdown 0–30 s, repeat 30–3600 s, channel 0–7.",
+	"Bitte mindestens eine Antwort eingeben.": "Please enter at least one reply.",
 	"Anleitung und Hinweise": "Instructions and notes",
 	"WLAN-Ortung an/aus (ab 0.9.2)": "Wi-Fi location on/off (from 0.9.2)",
 	"WLAN-Ortung: aus": "Wi-Fi location: off",
@@ -1788,7 +1795,7 @@ function E() {
 var D;
 (function(e) {
 	e[e.DOUBLE = 1] = "DOUBLE", e[e.FLOAT = 2] = "FLOAT", e[e.INT64 = 3] = "INT64", e[e.UINT64 = 4] = "UINT64", e[e.INT32 = 5] = "INT32", e[e.FIXED64 = 6] = "FIXED64", e[e.FIXED32 = 7] = "FIXED32", e[e.BOOL = 8] = "BOOL", e[e.STRING = 9] = "STRING", e[e.BYTES = 12] = "BYTES", e[e.UINT32 = 13] = "UINT32", e[e.SFIXED32 = 15] = "SFIXED32", e[e.SFIXED64 = 16] = "SFIXED64", e[e.SINT32 = 17] = "SINT32", e[e.SINT64 = 18] = "SINT64";
-})(D ||= {}), D.INT64, D.UINT64, D.FIXED64, D.SFIXED64, D.SINT64, D.FLOAT, D.DOUBLE;
+})(D ||= {}), D.INT64, D.UINT64, D.FIXED64, D.SFIXED64, D.SINT64, D.FLOAT, D.DOUBLE, D.UINT32, D.FIXED32, D.UINT64, D.FIXED64;
 var O = (e, t = {}, ...n) => {
 	let r = document.createElement(e);
 	for (let [e, n] of Object.entries(t)) e === "class" ? r.className = n : e.startsWith("on") ? r.addEventListener(e.slice(2), n) : n != null && r.setAttribute(e, n);

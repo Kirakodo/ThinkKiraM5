@@ -16,6 +16,7 @@ import { SECTION_LABELS, humanize } from "./labels.js";
 import { deviceBar, showMsg } from "./devicebar.js";
 import { einstellungenZeigen, enumText, werte, feldNamen, funkAbschnitte, dateiWaehlen } from "./einstellungen.js";
 import { fuerAlleKnopf, einstellungen } from "./fueralle.js";
+import { kiraBefehl, geschrieben, seitenSchutz } from "./speichern.js";
 import { MapUpload, isTkm } from "./mapupload.js";
 import { parseUi, parseTipsText, pickFile } from "./designer.js";
 
@@ -48,6 +49,7 @@ const state = {
 };
 
 let root;
+const schutz = seitenSchutz(); // offene Seite nicht neu zeichnen, solange dort etwas geändert wird
 
 // ---------- Verbindung ----------
 
@@ -98,6 +100,7 @@ async function connect(kind, port = null) {
     state.sos = null;
     state.sosX = null;
     state.sosXDraft = null;
+    state.sosEntwurf = state.nameEntwurf = state.modusEntwurf = state.antwortEntwurf = state.apEntwurf = null;
     state.live = null;
   state.wifiLoc = null;
     state.wifiLoc = null;
@@ -145,7 +148,7 @@ async function connect(kind, port = null) {
     device.events.onMyNodeInfo.subscribe((i) => (state.myNodeNum = i.myNodeNum));
     device.events.onDeviceMetadataPacket.subscribe((m) => {
       state.metadata = m.data;
-      render();
+      renderSoon();
     });
     device.events.onConfigPacket.subscribe((c) => {
       if (c.payloadVariant.case) state.config[c.payloadVariant.case] = c.payloadVariant.value;
@@ -194,8 +197,12 @@ async function connect(kind, port = null) {
       renderSoon();
     });
 
+    // Startet das Gerät gerade noch, geht die erste Anfrage verloren: nachfassen, bis etwas kommt
+    const nachfassen = setInterval(() => {
+      if (state.device !== device || state.status === "verbunden") return clearInterval(nachfassen);
+      if (Date.now() - state.lastFrame > 4000) device.configure().catch(() => {});
+    }, 5000);
     await device.configure();
-    setStatus("verbunden");
   } catch (e) {
     console.error(e);
     if (state.device) await closeConnection(state.device, state.transport);
@@ -216,15 +223,16 @@ async function closeConnection(device, transport) {
   } catch {}
 }
 
-// Nach dem Speichern startet das Gerät oft neu. 15 s lang alle 2 s nachfragen; kommt 6 s nichts mehr, ist es ein
-// Neustart: Verbindung sauber trennen. Neu verbinden macht der Nutzer selbst.
+// Nach dem Speichern startet das Gerät neu (nach etwa 7 s). 25 s lang jede Sekunde nachfragen; kommt 4 s nichts mehr,
+// ist es ein Neustart: Verbindung sauber trennen. Im ThinkKira-Programm verbindet sich das Werkzeug von selbst wieder
+// und liest dabei die gespeicherten Werte vom Gerät.
 async function watchReboot(dev) {
   const t0 = Date.now();
-  while (Date.now() - t0 < 15000) {
+  while (Date.now() - t0 < 25000) {
     if (state.device !== dev) return;
-    kiraSend("get");
-    await new Promise((r) => setTimeout(r, 2000));
-    if (state.device === dev && Date.now() - state.lastFrame > 6000) {
+    if (dev.queue?.queue?.every((q) => q.sent)) kiraSend(versionAtLeastK("0.7.7") ? "hb" : "get");
+    await new Promise((r) => setTimeout(r, 1000));
+    if (state.device === dev && Date.now() - state.lastFrame > 4000) {
       await closeConnection(dev, state.transport);
       resetConnection("Gerät startet neu. Verbindung getrennt. Bitte danach neu verbinden.");
       return;
@@ -274,14 +282,20 @@ window.addEventListener("pagehide", () => {
 });
 
 function setStatus(s) {
+  if (state.status === s) return renderSoon(); // z. B. meldet configure() „verbunden“ nach 60 s noch einmal
   state.status = s;
   render();
 }
 
-let renderTimer;
+let renderTimer = 0;
+// Auffrischen, weil etwas vom Gerät kam. Die offene Seite bleibt stehen, solange dort jemand tippt oder etwas geändert hat.
 function renderSoon() {
-  clearTimeout(renderTimer);
-  renderTimer = setTimeout(render, 150);
+  if (renderTimer) return;
+  renderTimer = setTimeout(() => {
+    renderTimer = 0;
+    if (schutz.gedrueckt) return renderSoon(); // sonst geht der Klick verloren
+    render(true);
+  }, 150);
 }
 
 // ---------- Speichern ----------
@@ -289,9 +303,11 @@ function renderSoon() {
 async function withEdit(fn) {
   const d = state.device;
   if (!d) return toast("Bitte zuerst das Gerät verbinden.", true);
+  if (root?.querySelector(".is-invalid")) return toast("Bitte zuerst die rot markierten Felder prüfen.", true);
   // Rückmeldung direkt am Knopf und als Meldung unten rechts (auch wenn die Seite weit gescrollt ist)
   const b = document.activeElement?.tagName === "BUTTON" ? document.activeElement : null;
   const label = b?.innerHTML;
+  let ok = false; // Rückgabe: alles zum Gerät geschrieben
   if (b) {
     b.disabled = true;
     b.replaceChildren(el("span", { class: "spinner-border spinner-border-sm me-1", "aria-hidden": "true" }), "Speichere …");
@@ -300,17 +316,22 @@ async function withEdit(fn) {
   try {
     // Nicht auf die Bestätigungen (ACK) warten: die kommen vom Gerät nicht immer, dann hinge das Speichern ewig.
     // Die Befehle werden in Reihenfolge in die Sendewarteschlange gelegt; fertig, wenn alle zum Gerät geschrieben sind.
-    const quiet = (pr) => pr?.catch?.((e) => console.warn("Speichern:", e));
+    // Echte Fehler (z. B. zu groß für ein Paket) und Ablehnungen vom Gerät aber melden, nur „Timeout“ (3) nicht.
+    let fehler = null;
+    const quiet = (pr) =>
+      pr?.catch?.((e) => {
+        console.warn("Speichern:", e);
+        if (e instanceof Error) fehler ??= e;
+        else if (e?.error && e.error !== 3) fehler ??= deFehler("Das Gerät hat die Einstellung abgelehnt.");
+      });
     quiet(d.beginEditSettings?.());
     quiet(fn(d));
     quiet(d.commitEditSettings());
-    const t0 = Date.now();
-    while (d.queue?.queue?.some((q) => !q.sent)) {
-      if (Date.now() - t0 > 15000) throw deFehler("Das Gerät nimmt keine Daten an.");
-      await new Promise((r) => setTimeout(r, 100));
-    }
+    if (!(await geschrieben(d))) throw deFehler("Das Gerät nimmt keine Daten an.");
+    if (fehler) throw fehler;
     toast("Gespeichert und ans Gerät übertragen. Es übernimmt die Einstellungen (startet ggf. neu).");
     state.dirty = false;
+    ok = true;
     watchReboot(d);
     if (b) {
       b.replaceChildren(icon("fa-check"), "Gespeichert");
@@ -328,16 +349,19 @@ async function withEdit(fn) {
         b.innerHTML = label;
       }, 3000);
   }
+  return ok;
 }
 
-const saveConfig = (section) =>
-  withEdit((d) => d.setConfig(create(P.Config.ConfigSchema, { payloadVariant: { case: section, value: state.config[section] } })));
-const configSetzen = (section) => (d) => d.setConfig(create(P.Config.ConfigSchema, { payloadVariant: { case: section, value: state.config[section] } }));
-const moduleSetzen = (section) => (d) =>
-  d.setModuleConfig(create(P.ModuleConfig.ModuleConfigSchema, { payloadVariant: { case: section, value: state.moduleConfig[section] } }));
-const saveModule = (section) =>
+// msg = Werte der gezeigten Seite. state.config kann inzwischen eine neue Antwort vom Gerät enthalten
+const zeigen = (wo, section, msg) => (msg ? (wo[section] = msg) : wo[section]);
+const saveConfig = (section, msg) =>
+  withEdit((d) => d.setConfig(create(P.Config.ConfigSchema, { payloadVariant: { case: section, value: zeigen(state.config, section, msg) } })));
+const configSetzen = (section, msg) => (d) => d.setConfig(create(P.Config.ConfigSchema, { payloadVariant: { case: section, value: zeigen(state.config, section, msg) } }));
+const moduleSetzen = (section, msg) => (d) =>
+  d.setModuleConfig(create(P.ModuleConfig.ModuleConfigSchema, { payloadVariant: { case: section, value: zeigen(state.moduleConfig, section, msg) } }));
+const saveModule = (section, msg) =>
   withEdit((d) =>
-    d.setModuleConfig(create(P.ModuleConfig.ModuleConfigSchema, { payloadVariant: { case: section, value: state.moduleConfig[section] } })),
+    d.setModuleConfig(create(P.ModuleConfig.ModuleConfigSchema, { payloadVariant: { case: section, value: zeigen(state.moduleConfig, section, msg) } })),
   );
 
 // ---------- Backup ----------
@@ -481,6 +505,7 @@ function diagText() {
   return `Empfangen: ${g.frames} Datenblöcke, ${g.packets} Pakete, ${g.kira} ThinkKira-Antworten (zuletzt: ${g.lastKira ?? "–"})` + (g.logs.length ? "\nGeräte-Log:\n" + g.logs.join("\n") : "");
 }
 
+const karteZeigen = () => (state.page === "map" ? render() : renderSoon()); // andere offene Seiten in Ruhe lassen
 async function uploadMap(bytes, label) {
   if (!state.device) return toast("Bitte zuerst das Gerät verbinden.", true);
   if (state.status !== "verbunden") return toast("Das Gerät verbindet sich noch. Bitte warten, bis oben „verbunden“ steht.", true);
@@ -491,7 +516,7 @@ async function uploadMap(bytes, label) {
     if (!state.kira) {
       const q = state.device.queue;
       state.mapLogText = `ThinkKira antwortet nicht (get). Status ${state.status}, über ${state.transportKind ?? "?"}, Warteschlange ${q?.queue?.length ?? "?"}, gesperrt ${q?.lock ?? "?"}\n${diagText()}`;
-      render();
+      karteZeigen();
       return toast("ThinkKira im Gerät antwortet nicht. Bitte Gerät neu starten (Taste lang drücken oder USB kurz trennen), neu verbinden und 10 Sekunden warten.", true);
     }
   }
@@ -499,14 +524,14 @@ async function uploadMap(bytes, label) {
   if (!versionAtLeastK("0.4.1")) return toast("Auf dem Gerät läuft ThinkKira " + (state.kira?.version ?? "?") + ". Für Karten bitte zuerst im Loader die neueste Version installieren.", true);
   state.mapUp = { total: bytes.length, sent: 0, label, cancel: false };
   state.mapLogText = null;
-  render();
+  karteZeigen();
   try {
     await mapper.upload(bytes, {
       label,
       cancelled: () => state.mapUp?.cancel,
       onProgress: (sent) => {
         state.mapUp.sent = sent;
-        render();
+        karteZeigen();
       },
     });
     kiraSend("mapi");
@@ -518,7 +543,7 @@ async function uploadMap(bytes, label) {
     toast("Karte: " + fehlerText(e), true);
   } finally {
     state.mapUp = null;
-    render();
+    karteZeigen();
   }
 }
 
@@ -542,6 +567,7 @@ function onKiraPacket(p) {
   if (kind === "LD") {
     // LEDs: LD|an|maske|herzschlag (ab 0.8.26)
     state.led = { on: a === "1", mask: +b, beat: rest[0] === "1" };
+    if (state.config.device) state.config.device.ledHeartbeatDisabled = !state.led.beat; // sonst setzt „Speichern“ es zurück
     renderSoon();
     return;
   }
@@ -566,13 +592,13 @@ function onKiraPacket(p) {
   if (kind === "Ox") {
     // SOS-Art (ab 0.8.8): Ox|art|funk, danach Ou|nr|adresse
     state.sosX = { mode: +a, mesh: b !== "0", urls: state.sosX?.urls ?? ["", "", ""] };
-    state.sosXDraft = null; // Gerätestand gilt
+    if (!state.sosXDraft?.neu) state.sosXDraft = null; // Gerätestand gilt
     renderSoon();
     return;
   }
   if (kind === "Ou") {
     if (state.sosX && +a >= 1 && +a <= 3) state.sosX.urls[+a - 1] = [b, ...rest].filter((x) => x !== undefined).join("|");
-    state.sosXDraft = null;
+    if (!state.sosXDraft?.neu) state.sosXDraft = null;
     renderSoon();
     return;
   }
@@ -583,6 +609,7 @@ function onKiraPacket(p) {
   }
   if (kind === "A") {
     state.alarms = parseAlarms(text.slice(2));
+    if (!state.alarmsDraft?.neu) state.alarmsDraft = null; // Gerätestand gilt
     renderSoon();
     return;
   }
@@ -611,7 +638,9 @@ function onKiraPacket(p) {
     if (a === "end") {
       state.wifiSaved = state.wifiSavedBuf ?? [];
       state.wifiSavedBuf = null;
-      renderSoon();
+      if (state.wifiAktion && state.page === "cfg:network") render(); // selbst geändert: Liste gleich zeigen
+      else renderSoon();
+      state.wifiAktion = false;
     } else (state.wifiSavedBuf ??= []).push([b, ...rest].join("|"));
     return;
   }
@@ -679,6 +708,7 @@ function onKiraPacket(p) {
   }
   if (kind === "u") {
     state.ui = parseUi([a, b, ...rest]);
+    state.uiStart = rest[0] ?? ""; // unverändert zurückschicken (pageCanned)
     renderSoon();
     return;
   }
@@ -698,7 +728,7 @@ function onKiraPacket(p) {
       // Live-Antwort auf einen Ping aus dem Konfigurator
       state.kiraStats ??= { counters: null, heard: [], range: [] };
       state.kiraStats.range.unshift(r);
-      render();
+      state.page === "kira" ? render() : renderSoon();
       toast("Antwort von " + nodeName(b) + ": " + r.rssiUs + " dBm");
     }
     return;
@@ -706,7 +736,7 @@ function onKiraPacket(p) {
   if (kind === "s" && a === "end") {
     state.kiraStats = state.kiraPending;
     state.kiraPending = null;
-    render();
+    state.page === "kira" ? render() : renderSoon();
     return;
   }
   if (kind === "err") {
@@ -719,7 +749,7 @@ function onKiraPacket(p) {
     clearTimeout(scanTimer);
     state.wifiScanning = false;
     state.wifiNets.sort((x, y) => y.rssi - x.rssi);
-    render();
+    state.page === "cfg:network" ? render() : renderSoon();
     if (b === "-1") toast("Diese Firmware kann keine WLAN-Suche.", true);
     else toast(state.wifiNets.length ? state.wifiNets.length + " WLAN-Netze gefunden. Bitte unten auswählen." : "Keine WLAN-Netze gefunden.");
     return;
@@ -728,15 +758,22 @@ function onKiraPacket(p) {
   if (state.wifiNets && !state.wifiNets.some((n) => n.ssid === ssid)) state.wifiNets.push({ ssid, rssi: parseInt(a, 10), open: b === "1" });
 }
 
-async function kiraSend(cmd) {
-  if (!state.device) return false;
-  try {
-    await state.device.sendPacket(new TextEncoder().encode(cmd), KIRA_PORT, "self", 0, false, false);
-    return true;
-  } catch (e) {
-    console.error(e);
-    return false;
-  }
+// true, sobald der Befehl beim Gerät ist (siehe speichern.js)
+const kiraSend = (cmd) => kiraBefehl(state.device, cmd);
+// Vom Nutzer ausgelöst: sagt Bescheid, wenn es nicht geklappt hat
+async function kiraSpeichern(cmd) {
+  const ok = await kiraSend(cmd);
+  if (!ok) toast(new TextEncoder().encode(cmd).length > 233 ? "Zu lang. Bitte kürzen und noch einmal speichern." : "Nicht gespeichert: Das Gerät nimmt keine Daten an.", true);
+  return ok;
+}
+// Einstellungen neu vom Gerät lesen (z. B. ändert ein Energieprofil auch GPS und Bluetooth)
+async function neuLesen(...bereiche) {
+  const d = state.device;
+  if (!d) return;
+  const T = P.Admin.AdminMessage_ConfigType;
+  for (const b of bereiche) d.getConfig(T[b.toUpperCase() + "_CONFIG"])?.catch?.(() => {});
+  await geschrieben(d);
+  await new Promise((r) => setTimeout(r, 600));
 }
 
 function nodeName(hex) {
@@ -895,7 +932,7 @@ function gruppen() {
       zeilen: [
         { id: "messages", titel: "Nachrichten", ic: "fa-envelope", neu: state.unread, wert: state.unread ? `${state.unread} neu` : "Keine neuen" },
         { id: "nodes", titel: "Knoten", ic: "fa-users", wert: andere ? `${andere} ${andere === 1 ? "anderer" : "andere"}` : "Noch keine anderen" },
-        { id: "canned", titel: "Schnellantworten", ic: "fa-reply", wert: "Eigene Texte für Nachrichten" },
+        { id: "canned", titel: "Schnellantworten", ic: "fa-reply", wert: state.ui ? state.ui.replies.slice(0, 3).join(", ") : "Eigene Texte für Nachrichten" },
         { id: "sos", titel: "SOS und Wecker", ic: "fa-bell", wert: wecker ? "Wecker " + wecker.time : k && !state.alarms ? "" : "Kein Wecker an", suche: ["Notfall", "Webhook", "Erinnerungen"] },
         { id: "map", titel: "Offline-Karte", ic: "fa-map", wert: state.mapInfo ? `Im Gerät: ${Math.round(state.mapInfo.size / 1024)} KB` : state.mapInfo === false ? "Keine Karte im Gerät" : k ? "wird gelesen …" : "" },
       ],
@@ -921,7 +958,7 @@ function gruppen() {
               an: state.led?.on,
               setzen: async (an) => {
                 const l = state.led;
-                if (await kiraSend(`led|${an ? 1 : 0}|${l.mask}|${l.beat ? 1 : 0}`)) l.on = an;
+                if (await kiraSpeichern(`led|${an ? 1 : 0}|${l.mask}|${l.beat ? 1 : 0}`)) l.on = an;
               },
             }
           : null,
@@ -932,7 +969,7 @@ function gruppen() {
               ic: "fa-wifi",
               an: state.wifiLoc?.on,
               setzen: async (an) => {
-                if (await kiraSend("wifiloc|" + (an ? 1 : 0))) state.wifiLoc.on = an;
+                if (await kiraSpeichern("wifiloc|" + (an ? 1 : 0))) state.wifiLoc.on = an;
               },
             }
           : null,
@@ -1015,23 +1052,38 @@ function tkHidden(names, why) {
   );
 }
 
+async function nameSpeichern(user) {
+  user.longName = user.longName.trim();
+  user.shortName = user.shortName.trim();
+  if (!user.longName || !user.shortName) return toast("Bitte beide Namen eingeben.", true); // leer behält die Firmware den alten
+  if (!(await withEdit((d) => d.setOwner(user)))) return;
+  // Das Gerät schickt den eigenen Namen erst nach dem Neustart wieder: bis dahin hier übernehmen
+  const me = state.nodes.get(state.myNodeNum);
+  if (me) me.user = clone(P.Mesh.UserSchema, user);
+  state.nameEntwurf = null;
+  window.ThinkKiraHost?.nameGeaendert?.(user.longName);
+  renderSoon();
+}
+
 function pageDevice() {
   const me = state.nodes.get(state.myNodeNum);
   let nameBox = null;
   if (me?.user) {
-    const user = clone(P.Mesh.UserSchema, me.user);
+    // Entwurf behalten: die Seite wird auch neu gezeichnet, wenn etwas vom Gerät kommt
+    const user = state.nameEntwurf ?? clone(P.Mesh.UserSchema, me.user);
     nameBox = group(
       "Name",
-      renderMessage(P.Mesh.UserSchema, user, { skip: ["id", "macaddr", "hwModel", "publicKey", "role"] }),
-      btn("Name speichern", () => withEdit((d) => d.setOwner(user)), "primary", "fa-save"),
+      renderMessage(P.Mesh.UserSchema, user, { skip: ["id", "macaddr", "hwModel", "publicKey", "role"], onChange: () => (state.nameEntwurf = user) }),
+      btn("Name speichern", () => nameSpeichern(user), "primary", "fa-save"),
     );
   }
-  const devBox = state.config.device
+  const dev = state.config.device;
+  const devBox = dev
     ? group(
         "Geräte-Einstellungen",
         tkHidden(tkHide("device"), TK_HIDE_WHY.device),
-        renderMessage(P.Config.Config_DeviceConfigSchema, state.config.device, { skip: tkHide("device") }),
-        btn("Speichern", () => saveConfig("device"), "primary", "fa-save"),
+        renderMessage(P.Config.Config_DeviceConfigSchema, dev, { skip: tkHide("device") }),
+        btn("Speichern", () => saveConfig("device", dev), "primary", "fa-save"),
       )
     : null;
   return grid(nameBox, devBox);
@@ -1047,8 +1099,8 @@ function pageConfig(section) {
     const speichern = el(
       "div",
       { class: "tk-e-knoepfe" },
-      btn("Speichern", () => saveConfig(section), "primary", "fa-save"),
-      fuerAlle(SECTION_LABELS[section], configSetzen(section)),
+      btn("Speichern", () => saveConfig(section, msg), "primary", "fa-save"),
+      fuerAlle(SECTION_LABELS[section], configSetzen(section, msg)),
     );
     return el("div", {}, ...teile.map(([titel, skip], i) => group(titel, i ? null : hint(state.kira ? "Für Deutschland: Region EU_868. Zwischen Meshtastic-Netz und Kira-Funk wechselst du unter „Kira-Funk“." : "Für Deutschland: Region EU_868."), renderMessage(schema, msg, { skip }))), speichern);
   }
@@ -1061,9 +1113,9 @@ function pageConfig(section) {
       section === "network" && state.wifi ? wifiStatusLine() : null,
       section === "network" ? savedWifiBox() : null,
       renderMessage(schema, msg, section === "network" ? { custom: { wifiSsid: ssidPicker }, skip: tkHide(section) } : { skip: tkHide(section) }),
-      btn("Speichern", () => saveConfig(section), "primary", "fa-save"),
+      btn("Speichern", () => saveConfig(section, msg), "primary", "fa-save"),
       // WLAN (Adresse, Passwort) und Sicherheit (Schlüssel) gehören zu genau einem Gerät
-      ["network", "security"].includes(section) ? null : fuerAlle(SECTION_LABELS[section] ?? section, configSetzen(section)),
+      ["network", "security"].includes(section) ? null : fuerAlle(SECTION_LABELS[section] ?? section, configSetzen(section, msg)),
     ),
   );
 }
@@ -1089,7 +1141,8 @@ function savedWifiBox() {
       if (ed.psk && (ed.psk.length < 8 || ed.psk.length > 63)) return toast("Das Passwort muss 8 bis 63 Zeichen haben.", true);
       const keep = ed.i >= 0 && !ed.psk ? 1 : 0;
       state.wifiEdit = null;
-      await kiraSend(`wifie|${ed.i}|${keep}|${ssid}|${ed.psk}`);
+      state.wifiAktion = true;
+      if (!(await kiraSpeichern(`wifie|${ed.i}|${keep}|${ssid}|${ed.psk}`))) return;
       toast("WLAN gespeichert.");
     };
     return el(
@@ -1111,7 +1164,7 @@ function savedWifiBox() {
             "span",
             { class: "text-nowrap" },
             el("button", { type: "button", class: "btn btn-sm btn-outline-secondary me-1", title: "Bearbeiten", onclick: () => ((state.wifiEdit = { i, ssid: n, psk: "" }), render()) }, el("i", { class: "fas fa-pen" })),
-            el("button", { type: "button", class: "btn btn-sm btn-outline-danger", title: "Vergessen", onclick: () => confirm(`WLAN „${n}“ vergessen?`) && kiraSend("wifid|" + i) }, el("i", { class: "fas fa-trash" })),
+            el("button", { type: "button", class: "btn btn-sm btn-outline-danger", title: "Vergessen", onclick: () => confirm(`WLAN „${n}“ vergessen?`) && ((state.wifiAktion = true), kiraSpeichern("wifid|" + i)) }, el("i", { class: "fas fa-trash" })),
           ),
         );
   return el(
@@ -1159,7 +1212,7 @@ function pageChannels() {
       group(
         `Kanal ${i}${i === 0 ? " (primär)" : ""}`,
         renderMessage(P.Channel.ChannelSchema, ch, { skip: ["index"] }),
-        btn(`Kanal ${i} speichern`, () => withEdit((d) => d.setChannel(ch)), "primary", "fa-save"),
+        btn(`Kanal ${i} speichern`, () => withEdit((d) => d.setChannel((state.channels[i] = ch))), "primary", "fa-save"),
       ),
     );
   }
@@ -1184,8 +1237,8 @@ function pageModules() {
         SECTION_LABELS[f.localName] ?? f.localName,
         tkHidden(skip.filter((n) => f.message.fields.some((x) => x.localName === n)), TK_HIDE_WHY[f.localName]),
         renderMessage(f.message, msg, { skip }),
-        btn("Speichern", () => saveModule(f.localName), "primary", "fa-save"),
-        fuerAlle(SECTION_LABELS[f.localName] ?? f.localName, moduleSetzen(f.localName)),
+        btn("Speichern", () => saveModule(f.localName, msg), "primary", "fa-save"),
+        fuerAlle(SECTION_LABELS[f.localName] ?? f.localName, moduleSetzen(f.localName, msg)),
       ),
     );
   }
@@ -1203,7 +1256,7 @@ function navBox() {
   return group(
         "Navigation",
         el("label", { class: "form-label small mb-1", for: "tk-arrive" }, "Ankunftsradius (Meter)"),
-        el("div", { class: "input-group input-group-sm mb-2" }, arrive, el("button", { type: "button", class: "btn btn-outline-secondary", onclick: () => kiraSend("arrive|" + Math.round(+arrive.value || 20)) }, "Speichern")),
+        el("div", { class: "input-group input-group-sm mb-2" }, arrive, el("button", { type: "button", class: "btn btn-outline-secondary", onclick: () => kiraSpeichern("arrive|" + Math.round(+arrive.value || 20)).then((ok) => ok && toast("Gespeichert.")) }, "Speichern")),
         hint("Innerhalb dieses Abstands meldet das Gerät „Ziel erreicht“ (Ton + LED) und beendet die Navigation."),
         state.mapFollow === null || state.mapFollow === undefined
           ? null
@@ -1218,8 +1271,7 @@ function navBox() {
                 );
                 sel.addEventListener("change", () => {
                   state.mapFollow = +sel.value;
-                  kiraSend("mapfollow|" + sel.value);
-                  toast("Gespeichert.");
+                  kiraSpeichern("mapfollow|" + sel.value).then((ok) => ok && toast("Gespeichert."));
                 });
                 return sel;
               })(),
@@ -1228,8 +1280,13 @@ function navBox() {
       );
 }
 
+// Schnellantworten der ThinkKira-Oberfläche (Befehl „ui“, wie im Designer). Die Meshtastic-Liste („Canned Messages“) nutzt sie nicht.
+const ANTWORTEN_MAX = 169; // Bytes, mit „;“ dazwischen
 function pageCanned() {
-  const ta = el("textarea", { rows: "6", class: "form-control form-control-sm", placeholder: "Eine Nachricht pro Zeile, z. B.\nOK\nBin unterwegs\nBrauche Hilfe" });
+  if (!state.ui) return grid(group("Schnellantworten", hint(state.kira ? "Wird gelesen …" : "Gerät verbinden.")));
+  const ta = el("textarea", { rows: "8", class: "form-control form-control-sm", "aria-label": "Schnellantworten", placeholder: "Eine Nachricht pro Zeile, z. B.\nOK\nBin unterwegs\nBrauche Hilfe" });
+  ta.value = state.antwortEntwurf ?? state.ui.replies.join("\n");
+  ta.addEventListener("input", () => (state.antwortEntwurf = ta.value));
   return grid(
     group(
       "Schnellantworten",
@@ -1237,14 +1294,16 @@ function pageCanned() {
       ta,
       btn(
         "Speichern",
-        () =>
-          withEdit((d) =>
-            d.setCannedMessages(
-              create(P.CannedMessages.CannedMessageModuleConfigSchema, {
-                messages: ta.value.split("\n").map((s) => s.trim()).filter(Boolean).join("|"),
-              }),
-            ),
-          ),
+        async () => {
+          const liste = ta.value.split("\n").map((s) => s.replace(/[;|]/g, ",").trim()).filter(Boolean);
+          if (!liste.length) return toast("Bitte mindestens eine Antwort eingeben.", true);
+          if (new TextEncoder().encode(liste.join(";")).length > ANTWORTEN_MAX) return toast("Zu lang. Bitte kürzen und noch einmal speichern.", true);
+          // ui|reihenfolge|seiten|startbausteine|antworten: leere Felder bleiben, die Startbausteine müssen mitgeschickt werden
+          if (!(await kiraSpeichern(`ui|||${state.uiStart}|${liste.join(";")}`))) return;
+          state.ui.replies = liste;
+          state.antwortEntwurf = null;
+          toast("Gespeichert.");
+        },
         "primary",
         "fa-save",
       ),
@@ -1328,7 +1387,7 @@ function liveBox() {
         if (u && !/^https?:\/\/[^\s|]+$/.test(u)) return toast("Bitte eine gültige Adresse eingeben (beginnt mit https://).", true);
         if (on.checked && !u) return toast("Bitte zuerst die Webhook-Adresse eingeben.", true);
         const n = name.value.replace(/[|"\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 39);
-        if (await kiraSend(`live|${on.checked ? 1 : 0}|${every.value}|${n}|${u}`)) toast("Live-Standort gespeichert.");
+        if (await kiraSpeichern(`live|${on.checked ? 1 : 0}|${every.value}|${n}|${u}`)) toast("Live-Standort gespeichert.");
       },
       "primary",
       "fa-save",
@@ -1360,7 +1419,7 @@ function weatherBox() {
         if (u && !/^https?:\/\/[^\s|]+$/.test(u)) return toast("Bitte eine gültige Adresse eingeben (beginnt mit https://).", true);
         if (t && !/^[A-Za-z0-9_-]+$/.test(t)) return toast("Token ungültig.", true);
         if (on.checked && (!u || (!t && !s.hasToken))) return toast("Bitte Server-Adresse und API-Token eingeben.", true);
-        if (await kiraSend(`wx|${on.checked ? 1 : 0}|${u}|${t}`)) toast("Wetter-Relais gespeichert.");
+        if (await kiraSpeichern(`wx|${on.checked ? 1 : 0}|${u}|${t}`)) toast("Wetter-Relais gespeichert.");
       },
       "primary",
       "fa-save",
@@ -1394,7 +1453,7 @@ function ledBox() {
   if (!l) return group("LEDs und Töne", hint(state.kira ? "LEDs: braucht ThinkKira 0.8.26 oder neuer." : "Gerät verbinden."), soundSwitch());
   if (false) return group("LEDs", hint(state.kira ? "Braucht ThinkKira 0.8.26 oder neuer." : "Gerät verbinden."));
   const send = async (on, mask, beat) => {
-    if (await kiraSend(`led|${on ? 1 : 0}|${mask}|${beat ? 1 : 0}`)) toast("Gespeichert.");
+    if (await kiraSpeichern(`led|${on ? 1 : 0}|${mask}|${beat ? 1 : 0}`)) toast("Gespeichert.");
   };
   const sw = (id, label, checked, onChange, disabled = false) => {
     const i = el("input", { type: "checkbox", class: "form-check-input", id, disabled: disabled ? "" : null });
@@ -1420,7 +1479,7 @@ function wifiLocBox() {
   const on = el("input", { type: "checkbox", class: "form-check-input", id: "tk-wifiloc" });
   on.checked = w.on;
   on.addEventListener("change", async () => {
-    if (await kiraSend("wifiloc|" + (on.checked ? 1 : 0))) toast("Gespeichert.");
+    if (await kiraSpeichern("wifiloc|" + (on.checked ? 1 : 0))) toast("Gespeichert.");
   });
   return group(
     "WLAN-Ortung",
@@ -1431,7 +1490,7 @@ function wifiLocBox() {
 }
 
 function sosBox() {
-  const s = state.sos;
+  const s = state.sosEntwurf ?? state.sos;
   if (!s) return group("SOS", hint(state.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
   const num = (id, label, v, min, max, unit) => {
     const i = el("input", { id, type: "number", class: "form-control form-control-sm", min: String(min), max: String(max), value: String(v) });
@@ -1441,6 +1500,7 @@ function sosBox() {
   const [rCol, r] = num("tk-sos-r", "Wiederholen alle", s.repeat, 30, 3600, "s");
   const [cCol, c] = num("tk-sos-c", "Kanal", s.channel, 0, 7, "0–7");
   const t = el("input", { id: "tk-sos-t", type: "text", class: "form-control form-control-sm", maxlength: "47", value: s.text });
+  for (const i of [d, r, c, t]) i.addEventListener("input", () => (state.sosEntwurf = { delay: d.value, repeat: r.value, channel: c.value, text: t.value }));
   // SOS-Art (ab 0.8.8)
   const x = state.sosX;
   const draft = x && (state.sosXDraft ??= { mode: x.mode, mesh: x.mesh, urls: [...x.urls] });
@@ -1455,7 +1515,8 @@ function sosBox() {
     mode.value = draft.mode === 2 ? "2" : "0";
     mode.addEventListener("change", () => {
       draft.mode = +mode.value;
-      renderSoon();
+      draft.neu = true;
+      render();
     });
     extra.push(el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-sos-mode" }, "SOS geht an"), mode));
     if (draft.mode !== 2)
@@ -1463,13 +1524,13 @@ function sosBox() {
     if (draft.mode === 2) {
       const mesh = el("input", { type: "checkbox", class: "form-check-input", id: "tk-sos-mesh" });
       mesh.checked = draft.mesh;
-      mesh.addEventListener("change", () => (draft.mesh = mesh.checked));
+      mesh.addEventListener("change", () => ((draft.mesh = mesh.checked), (draft.neu = true)));
       extra.push(
         hint("Bei SOS geht der Live-Standort automatisch an (alle 10 s) und nach „SOS beenden“ zurück in den alten Zustand. Die Webhooks bekommen alle 15 s die Position mit \"sos\": true (per WLAN)."),
         el("div", { class: "form-check form-switch mb-2" }, mesh, el("label", { class: "form-check-label", for: "tk-sos-mesh" }, "Zusätzlich ins Funknetz (Kanal oben)")),
         ...[0, 1, 2].map((i) => {
           const u = el("input", { type: "url", id: `tk-sos-u${i}`, class: "form-control form-control-sm", maxlength: "159", placeholder: "https://example.com/sos", value: draft.urls[i] });
-          u.addEventListener("input", () => (draft.urls[i] = u.value.trim()));
+          u.addEventListener("input", () => ((draft.urls[i] = u.value.trim()), (draft.neu = true)));
           return el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: u.id }, `Webhook ${i + 1}`), u);
         }),
       );
@@ -1492,9 +1553,15 @@ function sosBox() {
         if (draft) {
           cmds.push(`sosx|${draft.mode}|${draft.mesh ? 1 : 0}`);
           for (let i = 0; i < 3; i++) if (draft.urls[i] !== x.urls[i]) cmds.push(`sosu|${i + 1}|${draft.urls[i]}`);
-          state.sosXDraft = null;
         }
-        if ((await Promise.all(cmds.map(kiraSend))).every(Boolean)) toast("SOS-Einstellungen gespeichert.");
+        if (d.value === "" || +d.value < 0 || +d.value > 30 || +r.value < 30 || +r.value > 3600 || c.value === "" || +c.value < 0 || +c.value > 7)
+          return toast("Countdown 0–30 s, Wiederholen 30–3600 s, Kanal 0–7.", true);
+        for (const cmd of cmds) if (!(await kiraSpeichern(cmd))) return;
+        state.sos = { delay: +d.value, repeat: +r.value, channel: +c.value, text };
+        if (draft) state.sosX = { mode: draft.mode, mesh: draft.mesh, urls: [...draft.urls] };
+        state.sosEntwurf = state.sosXDraft = null;
+        if (state.page === "sos") render();
+        toast("SOS-Einstellungen gespeichert.");
       },
       "primary",
       "fa-save",
@@ -1505,14 +1572,15 @@ function sosBox() {
 function alarmBox() {
   if (!state.alarms) return group("Wecker & Erinnerungen", hint(state.kira ? "Braucht ThinkKira 0.7.0 oder neuer." : "Gerät verbinden."));
   const list = state.alarmsDraft ?? (state.alarmsDraft = state.alarms.map((a) => ({ ...a })));
+  const neu = () => (list.neu = true);
   const rows = list.map((a, i) => {
     const time = el("input", { type: "time", class: "form-control form-control-sm", value: a.time, "aria-label": `Wecker ${i + 1}: Uhrzeit` });
-    time.addEventListener("change", () => (a.time = time.value || "07:00"));
+    time.addEventListener("change", () => ((a.time = time.value || "07:00"), neu()));
     const label = el("input", { type: "text", class: "form-control form-control-sm", value: a.label, maxlength: "24", "aria-label": `Wecker ${i + 1}: Text` });
-    label.addEventListener("input", () => (a.label = label.value));
+    label.addEventListener("input", () => ((a.label = label.value), neu()));
     const on = el("input", { type: "checkbox", class: "form-check-input", id: `tk-al-on-${i}` });
     on.checked = a.on;
-    on.addEventListener("change", () => (a.on = on.checked));
+    on.addEventListener("change", () => ((a.on = on.checked), neu()));
     // eigene Knöpfe statt Bootstrap „btn-check“: das Theme der Webseite zeigt den gewählten Zustand dort nicht an
     const days = DAYS.map((n, b) => {
       const bt = el("button", { type: "button", id: `tk-al-${i}-${b}` }, n);
@@ -1523,6 +1591,7 @@ function alarmBox() {
       };
       bt.addEventListener("click", () => {
         a.days ^= 1 << b;
+        neu();
         show();
       });
       show();
@@ -1546,7 +1615,8 @@ function alarmBox() {
             "aria-label": `Wecker ${i + 1} löschen`,
             onclick: () => {
               list.splice(i, 1);
-              renderSoon();
+              neu();
+              render();
             },
           },
           el("i", { class: "fas fa-trash" }),
@@ -1564,7 +1634,8 @@ function alarmBox() {
           "Wecker hinzufügen",
           () => {
             list.push({ time: "07:00", days: 31, on: true, label: "Wecker" });
-            renderSoon();
+            neu();
+            render();
           },
           "outline-secondary",
           "fa-plus",
@@ -1573,8 +1644,10 @@ function alarmBox() {
     btn(
       "Wecker speichern",
       async () => {
-        if (await kiraSend("al|" + alarmsText(list))) {
+        if (await kiraSpeichern("al|" + alarmsText(list))) {
+          state.alarms = parseAlarms(alarmsText(list));
           state.alarmsDraft = null;
+          if (state.page === "sos") render();
           toast("Wecker gespeichert.");
         }
       },
@@ -1596,10 +1669,10 @@ function kiraBoxes() {
       el("div", { class: "alert alert-warning mb-0" }, "Keine Antwort vom ThinkKira-Modul. Bitte die neueste ThinkKira-Firmware über den Loader aufspielen."),
     );
   } else {
-    const sel = el("select", { id: "tk-mode", class: "form-select form-select-sm" });
+    const sel = el("select", { id: "tk-mode", class: "form-select form-select-sm", onchange: () => (state.modusEntwurf = sel.value) });
     sel.append(el("option", { value: "meshtastic" }, "Meshtastic (Standard, kompatibel mit allen Meshtastic-Geräten)"));
     sel.append(el("option", { value: "kira" }, "Kira-Funk (eigenes Netz, nur ThinkKira-Geräte)"));
-    sel.value = k.mode;
+    sel.value = state.modusEntwurf ?? k.mode;
     modeBox = group(
       "Funkmodus",
       el("div", { class: "mb-2" }, el("label", { class: "form-label small mb-1", for: "tk-mode" }, "Modus"), sel),
@@ -1610,7 +1683,7 @@ function kiraBoxes() {
         "Modus speichern",
         async () => {
           if (sel.value === k.mode) return toast("Der Modus ist schon eingestellt.");
-          if (await kiraSend("mode|" + sel.value)) toast("Gespeichert. Das Gerät startet neu – danach bitte neu verbinden.");
+          if (await kiraSpeichern("mode|" + sel.value)) toast("Gespeichert. Das Gerät startet neu – danach bitte neu verbinden.");
         },
         "primary",
         "fa-save",
@@ -1771,7 +1844,12 @@ function kiraBoxes() {
         "Profil übernehmen",
         async () => {
           if (psel.value === String(en.profile)) return toast("Das Profil ist schon eingestellt.");
-          if (await kiraSend("prof|" + psel.value)) toast("Gespeichert. Falls nötig startet das Gerät neu – dann bitte neu verbinden.");
+          if (!(await kiraSpeichern("prof|" + psel.value))) return;
+          toast("Gespeichert. Falls nötig startet das Gerät neu – dann bitte neu verbinden.");
+          watchReboot(state.device);
+          // Das Profil ändert auch GPS, Bluetooth, WLAN und Schlafmodus: neu lesen, sonst setzt „Speichern“ dort alte Werte zurück
+          await neuLesen("position", "power", "network", "bluetooth");
+          if (state.page === "cfg:power") render();
         },
         "primary",
         "fa-leaf",
@@ -1788,7 +1866,7 @@ function gpsRestBox(en) {
   const sel = el("select", { id: "tk-gpsrest", class: "form-select form-select-sm" });
   OPTS.forEach((t, i) => sel.append(el("option", { value: String(i), selected: i === en.gpsRest ? "" : null }, t)));
   sel.addEventListener("change", async () => {
-    if (await kiraSend("gpsrest|" + sel.value)) toast("Gespeichert.");
+    if (await kiraSpeichern("gpsrest|" + sel.value)) toast("Gespeichert.");
   });
   return el(
     "div",
@@ -2010,8 +2088,14 @@ function wlanHelpBox() {
   );
 }
 
-function render() {
+function render(hintergrund = false) {
   if (!root) return;
+  schutz.an(root);
+  const auswahlOffen = schutz.tippt && document.activeElement.tagName === "SELECT"; // Nachrichten: Entwurf bleibt von selbst
+  const still = hintergrund && !!state.device && (state.page === "messages" ? auswahlOffen : schutz.geaendert || schutz.tippt);
+  if (!still) schutz.frei();
+  else if (!schutz.geaendert) setTimeout(renderSoon, 500); // Cursor steht nur im Feld: später nachholen
+  if (still && !window.ThinkKiraHost) return;
   const connected = !!state.device;
   const hasSerial = "serial" in navigator;
   const hasBle = "bluetooth" in navigator;
@@ -2040,7 +2124,7 @@ function render() {
     render();
   };
   if (window.ThinkKiraHost)
-    return einstellungenZeigen(root, { oben: kids.filter(Boolean), aus: !connected, gruppen: gruppen(), seite: state.page, go, content: pageContent, rerender: render, tr });
+    return einstellungenZeigen(root, { oben: kids.filter(Boolean), aus: !connected, gruppen: gruppen(), seite: state.page, go, content: pageContent, still, leise: renderSoon, rerender: render, tr });
 
   if (!connected) {
     kids.push(
