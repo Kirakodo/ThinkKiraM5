@@ -11,7 +11,7 @@ import { TransportSerial as TransportWebSerial } from "./serial.js";
 import { TransportWebBluetooth } from "@meshtastic/transport-web-bluetooth";
 import { openWlan, cleanHost, watchDevice, within } from "./live.js";
 import { create, toJson, fromJson, clone } from "@bufbuild/protobuf";
-import { renderMessage, el, group, fehlerText, deFehler } from "./form.js";
+import { renderMessage, neueFelder, telemetrieAn, mitTelemetrie, el, group, fehlerText, deFehler } from "./form.js";
 import { SECTION_LABELS, humanize } from "./labels.js";
 import { deviceBar, showMsg } from "./devicebar.js";
 import { einstellungenZeigen, enumText, werte, feldNamen, funkAbschnitte, dateiWaehlen } from "./einstellungen.js";
@@ -372,6 +372,7 @@ function backupObject() {
     out.config[k] = toJson(P.Config.ConfigSchema, create(P.Config.ConfigSchema, { payloadVariant: { case: k, value: v } }));
   for (const [k, v] of Object.entries(state.moduleConfig))
     out.moduleConfig[k] = toJson(P.ModuleConfig.ModuleConfigSchema, create(P.ModuleConfig.ModuleConfigSchema, { payloadVariant: { case: k, value: v } }));
+  out.telemetrieSenden = telemetrieAn(state.moduleConfig.telemetry);
   for (const ch of state.channels) if (ch) out.channels.push(toJson(P.Channel.ChannelSchema, ch));
   const me = state.nodes.get(state.myNodeNum);
   if (me?.user) out.owner = toJson(P.Mesh.UserSchema, me.user);
@@ -391,7 +392,7 @@ async function restoreBackup(file) {
     // ohne await: Reihenfolge bleibt über die Sendewarteschlange erhalten (siehe withEdit)
     const all = [];
     for (const j of Object.values(data.config)) all.push(d.setConfig(fromJson(P.Config.ConfigSchema, j)));
-    for (const j of Object.values(data.moduleConfig ?? {})) all.push(d.setModuleConfig(fromJson(P.ModuleConfig.ModuleConfigSchema, j)));
+    for (const j of Object.values(data.moduleConfig ?? {})) all.push(d.setModuleConfig(mitTelemetrie(fromJson(P.ModuleConfig.ModuleConfigSchema, j), data.telemetrieSenden ?? telemetrieAn(state.moduleConfig.telemetry))));
     for (const j of data.channels ?? []) all.push(d.setChannel(fromJson(P.Channel.ChannelSchema, j)));
     if (data.owner) all.push(d.setOwner(fromJson(P.Mesh.UserSchema, data.owner)));
     return Promise.all(all);
@@ -878,7 +879,7 @@ function modulNamen(nurAktive) {
       if (!nurAktive) return true;
       const m = state.moduleConfig[f.localName];
       // Telemetrie hat kein „Aktiv“, sondern je Messung einen eigenen Schalter
-      return "enabled" in m ? m.enabled : Object.entries(m).some(([k, v]) => k.endsWith("Enabled") && v === true);
+      return "enabled" in m ? m.enabled : telemetrieAn(m) || Object.entries(m).some(([k, v]) => k.endsWith("Enabled") && v === true);
     })
     .map((f) => SECTION_LABELS[f.localName] ?? f.localName);
 }
@@ -1236,6 +1237,7 @@ function pageModules() {
       group(
         SECTION_LABELS[f.localName] ?? f.localName,
         tkHidden(skip.filter((n) => f.message.fields.some((x) => x.localName === n)), TK_HIDE_WHY[f.localName]),
+        ...neueFelder(f.localName, msg),
         renderMessage(f.message, msg, { skip }),
         btn("Speichern", () => saveModule(f.localName, msg), "primary", "fa-save"),
         fuerAlle(SECTION_LABELS[f.localName] ?? f.localName, moduleSetzen(f.localName, msg)),

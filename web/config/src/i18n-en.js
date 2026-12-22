@@ -1667,4 +1667,5 @@ export default {
   "andere": "others",
   "Andere Knoten": "Other nodes",
   "Kein Akku erkannt": "No battery detected",
+  "Geräte-Telemetrie ins Netz senden": "Send device telemetry to the mesh",
 };

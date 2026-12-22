@@ -1681,7 +1681,8 @@ var l = {
 	anderer: "other",
 	andere: "others",
 	"Andere Knoten": "Other nodes",
-	"Kein Akku erkannt": "No battery detected"
+	"Kein Akku erkannt": "No battery detected",
+	"Geräte-Telemetrie ins Netz senden": "Send device telemetry to the mesh"
 }, u = "tk-lang", d = /* @__PURE__ */ new Set([
 	"SCRIPT",
 	"STYLE",
