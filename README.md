@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.7 (20.12.2026).** Neu: Im ThinkKira-Programm mit mehreren verbundenen Geräten „Für alle übernehmen“ (Einstellungen, Kanäle, Design an mehrere Geräte). 0.9.6: „Gerät suchen“ (Piepen + Blinken, aus dem ThinkKira-Programm), Werkzeuge im Programm im App-Stil. Im ThinkKira-Programm verbinden sich Konfigurator, Designer und Karte von selbst. Kira-Funk und Meshtastic, eigene E-Ink-Oberfläche, Navigation, Offline-Karten, Live-Standort, SOS, Update per WLAN, Wetter-Seite für die eigene Position und Wetter-Relais für ThinkKiraGAT (WeatherNow). Neu: Update ohne Internet am Gerät über das ThinkKira-Programm.
+> **Stand: v0.9.8 (22.12.2026).** Neu: Im ThinkKira-Programm sind die Einstellungen jetzt eine Liste mit Suche, Gruppen, aktuellen Werten und Schaltern. 0.9.7: Im ThinkKira-Programm mit mehreren verbundenen Geräten „Für alle übernehmen“ (Einstellungen, Kanäle, Design an mehrere Geräte). 0.9.6: „Gerät suchen“ (Piepen + Blinken, aus dem ThinkKira-Programm), Werkzeuge im Programm im App-Stil. Im ThinkKira-Programm verbinden sich Konfigurator, Designer und Karte von selbst. Kira-Funk und Meshtastic, eigene E-Ink-Oberfläche, Navigation, Offline-Karten, Live-Standort, SOS, Update per WLAN, Wetter-Seite für die eigene Position und Wetter-Relais für ThinkKiraGAT (WeatherNow). Neu: Update ohne Internet am Gerät über das ThinkKira-Programm.
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
