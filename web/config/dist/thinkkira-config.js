@@ -1658,7 +1658,12 @@ var e = {
 	"Teilnehmer stumm": "Client mute",
 	Verstärker: "Repeater",
 	"Weit / schnell": "Long / fast",
-	Module: "Modules"
+	Module: "Modules",
+	"Noch keine anderen": "No others yet",
+	anderer: "other",
+	andere: "others",
+	"Andere Knoten": "Other nodes",
+	"Kein Akku erkannt": "No battery detected"
 }, t = "tk-lang", n = /* @__PURE__ */ new Set([
 	"SCRIPT",
 	"STYLE",
@@ -15719,7 +15724,11 @@ var B_ = (e) => H("i", { class: "fas " + e + " me-1" }), Y = (e, t, n = "primary
 	255: "Eigene Einstellungen"
 };
 function G_(e) {
-	return G.ModuleConfig.ModuleConfigSchema.fields.filter((e) => K.moduleConfig[e.localName] && !(K.kira && X_.includes(e.localName))).filter((t) => !e || K.moduleConfig[t.localName].enabled).map((e) => wh[e.localName] ?? e.localName);
+	return G.ModuleConfig.ModuleConfigSchema.fields.filter((e) => K.moduleConfig[e.localName] && !(K.kira && X_.includes(e.localName))).filter((t) => {
+		if (!e) return !0;
+		let n = K.moduleConfig[t.localName];
+		return "enabled" in n ? n.enabled : Object.entries(n).some(([e, t]) => e.endsWith("Enabled") && t === !0);
+	}).map((e) => wh[e.localName] ?? e.localName);
 }
 async function K_() {
 	let e = await dg("application/json,.json");
@@ -15736,7 +15745,7 @@ function q_() {
 		ic: n,
 		wert: r(e, i),
 		suche: cg(U_(e), $_(e))
-	}), a = K.nodes.get(K.myNodeNum), o = K.energy?.battery >= 0 ? K.energy.battery : a?.deviceMetrics?.batteryLevel, s = K.channels.filter((e) => e && e.role !== 0).length, c = G_(!0), l = !!t.network?.wifiEnabled, u = K.alarms?.find((e) => e.on);
+	}), a = K.nodes.get(K.myNodeNum), o = K.energy ? K.energy.battery : a?.deviceMetrics?.batteryLevel, s = K.channels.filter((e) => e && e.role !== 0).length, c = [...K.nodes.keys()].filter((e) => e !== K.myNodeNum).length, l = G_(!0), u = !!t.network?.wifiEnabled, d = K.alarms?.find((e) => e.on);
 	return n && K.mapInfo === void 0 && !K.mapAsked && (K.mapAsked = !0, setTimeout(() => J("mapi"), 0)), [
 		{
 			titel: "Einstellungen",
@@ -15777,16 +15786,16 @@ function q_() {
 					]
 				},
 				i("network", "WLAN", "fa-wifi", (e) => e.wifiEnabled ? K.wifi ? K.wifi.up ? sg("Verbunden", K.wifi.ip) : "An, nicht verbunden" : "An" : "Aus"),
-				i("bluetooth", "Bluetooth", "fa-mobile-alt", (t) => l ? "Aus, weil WLAN an ist" : t.enabled ? sg("An", og(e.Config_BluetoothConfig_PairingModeSchema, t.mode)) : "Aus"),
+				i("bluetooth", "Bluetooth", "fa-mobile-alt", (t) => u ? "Aus, weil WLAN an ist" : t.enabled ? sg("An", og(e.Config_BluetoothConfig_PairingModeSchema, t.mode)) : "Aus"),
 				i("position", "GPS", "fa-map-marker-alt", (t) => sg(og(e.Config_PositionConfig_GpsModeSchema, t.gpsMode), t.fixedPosition ? "feste Position" : "")),
-				i("power", "Energie", "fa-battery-three-quarters", () => sg(W_[K.energy?.profile], o > 100 ? "lädt (USB)" : o >= 0 ? `Akku ${o} %` : "")),
+				i("power", "Energie", "fa-battery-three-quarters", () => sg(W_[K.energy?.profile], o > 100 ? "lädt (USB)" : o >= 0 ? `Akku ${o} %${K.energy?.charging ? " (lädt)" : ""}` : "")),
 				i("display", "Anzeige", "fa-tv", (t) => sg(og(e.Config_DisplayConfig_DisplayUnitsSchema, t.units), t.use12hClock ? "12-Stunden-Uhr" : "24-Stunden-Uhr")),
 				i("security", "Sicherheit", "fa-lock", (e) => e.publicKey?.length ? "Schlüssel vorhanden" : "Kein Schlüssel"),
 				{
 					id: "modules",
 					titel: "Module",
 					ic: "fa-puzzle-piece",
-					wert: c.length ? c.join(", ") : "Keins aktiv",
+					wert: l.length ? l.join(", ") : "Keins aktiv",
 					suche: G_(!1)
 				}
 			]
@@ -15805,7 +15814,7 @@ function q_() {
 					id: "nodes",
 					titel: "Knoten",
 					ic: "fa-users",
-					wert: `${K.nodes.size} bekannt`
+					wert: c ? `${c} ${c === 1 ? "anderer" : "andere"}` : "Noch keine anderen"
 				},
 				{
 					id: "canned",
@@ -15817,7 +15826,7 @@ function q_() {
 					id: "sos",
 					titel: "SOS und Wecker",
 					ic: "fa-bell",
-					wert: u ? "Wecker " + u.time : "Kein Wecker an",
+					wert: d ? "Wecker " + d.time : n && !K.alarms ? "" : "Kein Wecker an",
 					suche: [
 						"Notfall",
 						"Webhook",
@@ -15828,7 +15837,7 @@ function q_() {
 					id: "map",
 					titel: "Offline-Karte",
 					ic: "fa-map",
-					wert: K.mapInfo ? `Im Gerät: ${Math.round(K.mapInfo.size / 1024)} KB` : "Keine Karte im Gerät"
+					wert: K.mapInfo ? `Im Gerät: ${Math.round(K.mapInfo.size / 1024)} KB` : K.mapInfo === !1 ? "Keine Karte im Gerät" : n ? "wird gelesen …" : ""
 				}
 			]
 		},
@@ -15916,7 +15925,7 @@ function q_() {
 }
 function J_() {
 	let e = K.metadata, t = K.nodes.get(K.myNodeNum), n = (e, t) => H("div", { class: "col-6 col-md-3" }, H("div", { class: "small text-muted" }, e), H("div", { class: "fw-bold" }, t));
-	return H("div", { class: "row g-2 mb-3" }, n("Name", t?.user?.longName ?? "–"), n("Knoten-Nr.", K.myNodeNum ? "!" + K.myNodeNum.toString(16).padStart(8, "0") : "–"), n("Firmware", e?.firmwareVersion ?? "–"), n("Knoten bekannt", String(K.nodes.size)));
+	return H("div", { class: "row g-2 mb-3" }, n("Name", t?.user?.longName ?? "–"), n("Knoten-Nr.", K.myNodeNum ? "!" + K.myNodeNum.toString(16).padStart(8, "0") : "–"), n("Firmware", e?.firmwareVersion ?? "–"), n("Andere Knoten", String([...K.nodes.keys()].filter((e) => e !== K.myNodeNum).length)));
 }
 var Y_ = {
 	device: [
@@ -16697,7 +16706,7 @@ function A1(e, t) {
 }
 var j1 = (e) => e === null ? "–" : e < 1 ? Math.round(e * 1e3) + " m" : e.toFixed(+(e < 10)).replace(".", ",") + " km";
 function M1() {
-	K.unread = 0;
+	K.unread && (K.unread = 0, q());
 	let e = K.channels.filter((e) => e && e.role !== 0), t = [...K.nodes.values()].filter((e) => e.num !== K.myNodeNum).sort((e, t) => (t.lastHeard ?? 0) - (e.lastHeard ?? 0)), n = H("select", {
 		class: "form-select form-select-sm",
 		"aria-label": "Empfänger",

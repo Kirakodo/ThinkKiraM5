@@ -1652,7 +1652,12 @@ var e = {
 	"Teilnehmer stumm": "Client mute",
 	Verstärker: "Repeater",
 	"Weit / schnell": "Long / fast",
-	Module: "Modules"
+	Module: "Modules",
+	"Noch keine anderen": "No others yet",
+	anderer: "other",
+	andere: "others",
+	"Andere Knoten": "Other nodes",
+	"Kein Akku erkannt": "No battery detected"
 }, t = "tk-lang", n = /* @__PURE__ */ new Set([
 	"SCRIPT",
 	"STYLE",
