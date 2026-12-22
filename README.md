@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.10 (22.12.2026).** Neu: Name und alle anderen Eingaben im Konfigurator bleiben gespeichert, zu lange Texte werden schon beim Tippen begrenzt, Schnellantworten werden richtig gespeichert. Ältere Versionen: [Versionen](#versionen).
+> **Stand: v0.9.11 (22.12.2026).** Neu: Schalter „Geräte-Telemetrie ins Netz senden“ im Konfigurator (Module), auch in der Sicherung enthalten. Ältere Versionen: [Versionen](#versionen).
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
@@ -66,6 +66,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 
 | Version | Inhalt |
 |---|---|
+| 0.9.11 | Schalter „Geräte-Telemetrie ins Netz senden“ im Konfigurator |
 | 0.9.10 | Eingaben im Konfigurator bleiben gespeichert, Schnellantworten richtig gespeichert |
 | 0.9.9 | Werte in der Einstellungs-Liste passen zu den Seiten (Knoten, Akku, Module, Nachrichten) |
 | 0.9.8 | Einstellungen im ThinkKira-Programm als Liste mit Suche, Gruppen, Werten und Schaltern |
