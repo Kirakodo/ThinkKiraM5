@@ -30,6 +30,7 @@ Dateien direkt: [neuestes Release](https://github.com/Kirakodo/ThinkKiraM5/relea
 - **Wetter:** Seite mit dem Wetter für die eigene Position (WeatherNow, per WLAN). Als Wetter-Relais gibt das M5 die Daten per Funk an ein ThinkKiraGAT weiter.
 - **Fester Standort:** ohne GPS-Empfang im Konfigurator unter „GPS“ Koordinaten eintragen.
 - **Live-Standort:** sendet die Position per WLAN an die Live-Seite (Karte im Browser, teilen per WhatsApp/E-Mail). Nach jedem Neustart aus.
+- **MQTT:** eigener oder öffentlicher Server, im Konfigurator einzeln wählbar, was gesendet (Standort, Akku, Name, Nachrichten, Daten anderer Geräte) und was geholt wird (Uhrzeit, Nachrichten, Standorte), je Kanal an oder aus. Läuft über WLAN.
 - **SOS** (Zweittaste 3 s): ins aktuelle Funknetz oder an eigene Webhooks, Live-Standort geht automatisch an. Funk alle 30 s, Live alle 10 s. Empfängt ein ThinkKira ein SOS (Funk oder Live-Seite), bietet es „Hinnavigieren“ an.
 - **WLAN:** merkt sich bis zu 8 Netze und verbindet sich automatisch mit einem bekannten. Verbundenes Netz steht auf der Seite Einstellungen.
 - **Energie:** Profile Automatik (Standard), Wandern, Tour, Basis, Nur Nachrichten, Maximal sparen. Akku-Anzeige mit Verbrauch pro Stunde und Restlaufzeit. Mit Tour ca. 27–30 h.
