@@ -1078,7 +1078,7 @@ std::string Shell::actionLabel(const std::string &id)
     if (id == "sys.lang")
         return "Sprache: Deutsch";
     if (id == "live.toggle")
-        return ThinkKira::settings().liveOn ? "Live-Standort: an" : "Live-Standort: aus"; // Englisch: „Language: English“ (Übersetzungstabelle)
+        return ThinkKira::liveSaved() ? "Live-Standort: an" : "Live-Standort: aus"; // Englisch: „Language: English“ (Übersetzungstabelle)
     return id;
 }
 
@@ -1133,9 +1133,9 @@ bool Shell::runAction(const std::string &id)
         setEnglish(!english());
         return true;
     } else if (id == "live.toggle") {
-        s.liveOn = !s.liveOn;
+        liveSet(!liveSaved());
         saveSettings();
-        if (s.liveOn) {
+        if (liveSaved()) {
             std::vector<std::string> l;
             if (!s.liveUrl[0])
                 l.push_back("Webhook-Adresse fehlt: im Konfigurator unter GPS → Live-Standort eintragen.");

@@ -151,7 +151,7 @@ function toSections(d) {
   if (user) rows.push(["Name", `${user.longName} (${user.shortName})`]);
   if (d.my) rows.push(["Knoten-Nr.", "!" + d.my.myNodeNum.toString(16).padStart(8, "0")]);
   if (d.meta) {
-    rows.push(["Meshtastic-Firmware", d.meta.firmwareVersion]);
+    rows.push(["Firmware", d.kira?.version ? "ThinkKira " + d.kira.version : "Meshtastic " + d.meta.firmwareVersion]);
     rows.push(["Hardware", d.meta.hwModel === 107 ? "Elecrow ThinkNode M5" : (P.Mesh.HardwareModel[d.meta.hwModel] ?? String(d.meta.hwModel))]);
     rows.push(["Kann", [d.meta.hasWifi && "WLAN", d.meta.hasBluetooth && "Bluetooth", d.meta.hasEthernet && "Ethernet"].filter(Boolean).join(", ") || "–"]);
   }
@@ -166,7 +166,6 @@ function toSections(d) {
   if (d.kira || d.kiraInfo) {
     const k = [];
     if (d.kira) {
-      k.push(["ThinkKira-Version", d.kira.version]);
       k.push(["Funkmodus", d.kira.mode === "kira" ? "Kira-Funk" : "Meshtastic"]);
     }
     if (d.lang) k.push(["Sprache", d.lang === "en" ? "English" : "Deutsch"]);

@@ -1,5 +1,5 @@
 // ThinkKira – Live-Standort: sendet die eigene Position per WLAN regelmäßig an eine Webhook-Adresse (HTTP POST, JSON).
-// Einstellungen: live (an/aus), liveevery (Sekunden), liveurl. Die Gegenstelle (live.php) zeigt die Geräte auf einer Karte.
+// Einstellungen: liveon (an/aus, bleibt nach einem Neustart), liveevery (Sekunden), liveurl. Die Gegenstelle (live.php) zeigt die Geräte auf einer Karte.
 // SPDX-License-Identifier: GPL-3.0-only
 #pragma once
 #ifdef THINKKIRA
@@ -20,6 +20,8 @@ std::string wifiLocStatus();   // WLAN-Ortung: aus, wartet, Position per WLAN (�
 // status z. B. „Server nicht erreichbar“. false = kein WLAN oder Warteschlange voll.
 typedef void (*WebDone)(int code, const std::string &body, const std::string &status);
 bool webGet(const std::string &url, WebDone done);
+void liveSet(bool on);         // vom Nutzer an/aus, gilt auch nach einem Neustart
+bool liveSaved();              // so gespeichert (ein SOS schaltet Live nur vorübergehend ein)
 void liveSos(bool on);         // SOS an: Live an und "sos":true; aus: Ende melden, Live zurück in den alten Zustand
 
 // Andere Geräte auf derselben Live-Seite (das Gerät liest <liveurl>?data=1 selbst, per WLAN): für „Hinnavigieren“

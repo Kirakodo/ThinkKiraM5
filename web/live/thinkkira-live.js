@@ -106,12 +106,12 @@
   function start() {
     const EN = (new URLSearchParams(location.search).get("lang") || localStorage.getItem("tk-lang") || "de") === "en";
     const T = EN
-      ? { dev: "Devices", none: "No device has sent its location yet.", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", sos: "SOS active", moving: "Moving", min: "min",
+      ? { dev: "Devices", none: "No device has reported yet.", noPos: "Switched on, no position yet", noNew: "Switched on, no new position yet", last: "Last location", sent: "Sent", next: "Next expected", late: "overdue", still: "Standing still since", sos: "SOS active", moving: "Moving", min: "min",
           bat: "Battery", at: "at", route: "Route", track: "Track",
           pt: "Point", of: "of", after: "after", fromStart: "from start", speed: "Speed here approx.", prev: "from previous point", inn: "in",
           mail: "E-mail", toDev: "To device", toDevTip: "Opens the map page: connect the device there and upload the waypoint", loc: "Location", as: "as of", subj: "Location of",
           who: "Signed in:", logout: "Log out", silent: "No update for", rest: "Resting for over 2 h: route and track hidden until it moves or reports again." }
-      : { dev: "Geräte", none: "Noch kein Gerät hat seinen Standort gesendet.", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
+      : { dev: "Geräte", none: "Noch kein Gerät hat sich gemeldet.", noPos: "Eingeschaltet, noch keine Position", noNew: "Eingeschaltet, noch keine neue Position", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
           late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", at: "um", route: "Route", track: "Track",
           pt: "Punkt", of: "von", after: "nach", fromStart: "ab Start", speed: "Tempo hier ca.", prev: "vom vorigen Punkt", inn: "in",
           mail: "E-Mail", toDev: "An Gerät", toDevTip: "Öffnet die Karten-Seite: dort Gerät verbinden und den Wegpunkt aufs Gerät laden", loc: "Standort", as: "Stand", subj: "Standort von",
@@ -149,6 +149,9 @@
     const pad = (n) => String(n).padStart(2, "0");
     const fmt = (s) => { const d = new Date(s * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${T.at} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
     const fmtTime = (s) => { const d = new Date(s * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    // Nach dem Einschalten melden sich Geräte einmal ohne Position: dann gibt es nur die letzte von früher oder gar keine
+    const hasPos = (v) => Number.isFinite(v.lat) && Number.isFinite(v.lon);
+    const posT = (v) => v.posrecv || v.recv;
     // Zeit, seit der das Gerät innerhalb von 20 m geblieben ist (aus der Route), 0 = unbekannt
     function stillSince(v) {
       const r = v.route || [];
@@ -167,7 +170,7 @@
     const IDLE_S = 2 * 3600;
     function idle(v, now) {
       if (v.sos === true) return false;
-      if (now - v.recv >= IDLE_S) return true;
+      if (now - posT(v) >= IDLE_S) return true;
       const still = stillSince(v);
       return !!still && now - still >= IDLE_S;
     }
@@ -194,7 +197,7 @@
     function shareLinks(v, sos) {
       const ll = `${v.lat.toFixed(5)},${v.lon.toFixed(5)}`;
       const gmaps = `https://www.google.com/maps/search/?api=1&query=${ll}`;
-      const text = `${sos ? "SOS! " : ""}${T.loc} ${v.name}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} (${T.as} ${fmtTime(v.recv)}) ${gmaps}`;
+      const text = `${sos ? "SOS! " : ""}${T.loc} ${v.name}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)} (${T.as} ${fmtTime(posT(v))}) ${gmaps}`;
       const name = String(v.name).replace(/[,|\n\r]/g, " ").trim().slice(0, 19);
       const dev = `${root.dataset.map || home}?wp=${ll},${encodeURIComponent(name)}${EN ? "&lang=en" : ""}`;
       return `<div class="acts">
@@ -242,20 +245,22 @@
 
     function draw() {
       const now = Date.now() / 1000 - skew, d = today(last.devices, now), ids = Object.keys(d).sort();
-      for (const id of Object.keys(marks)) if (!d[id]) { marks[id].remove(); delete marks[id]; }
+      for (const id of Object.keys(marks)) if (!d[id] || !hasPos(d[id])) { marks[id].remove(); delete marks[id]; }
       for (const id of Object.keys(lines)) if (!d[id] || !isOn(id, "route") || idle(d[id], now)) { lines[id].remove(); delete lines[id]; }
       devs.innerHTML = ids.length ? "" : `<div id="leer">${T.none}</div>`;
       for (const id of ids) {
-        const v = d[id], c = color(id, ids), pos = [v.lat, v.lon];
-        if (!marks[id]) {
+        const v = d[id], c = color(id, ids), pos = [v.lat, v.lon], da = hasPos(v), ohne = v.ohneort === true;
+        if (da && !marks[id]) {
           marks[id] = L.circleMarker(pos, { radius: 9, weight: 3, color: "#fff", fillColor: c, fillOpacity: 1 }).addTo(map)
             .bindTooltip("", { permanent: true, direction: "top", offset: [0, -10], className: "tk-name" });
         }
         const sos = v.sos === true;
-        marks[id].setLatLng(pos).setTooltipContent(esc(sos ? "SOS " + v.name : v.name));
-        marks[id].setStyle({ fillColor: sos ? "#c00" : c, color: sos ? "#000" : "#fff", radius: sos ? 12 : 9 });
-        const tip = marks[id].getTooltip()?.getElement();
-        if (tip) tip.classList.toggle("sos", sos);
+        if (da) {
+          marks[id].setLatLng(pos).setTooltipContent(esc(sos ? "SOS " + v.name : v.name));
+          marks[id].setStyle({ fillColor: sos ? "#c00" : c, color: sos ? "#000" : "#fff", radius: sos ? 12 : 9 });
+          const tip = marks[id].getTooltip()?.getElement();
+          if (tip) tip.classList.toggle("sos", sos);
+        }
         const rest = idle(v, now);
         if (!rest && isOn(id, "route") && v.route && v.route.length > 1) {
           const pts = v.route.map((p) => [p[0], p[1]]);
@@ -263,28 +268,30 @@
           else lines[id] = L.polyline(pts, { color: c, weight: 4, opacity: 0.8 }).addTo(map);
           marks[id].bringToFront();
         }
-        const still = stillSince(v), stillFor = still ? v.recv - still : 0;
+        const still = da ? stillSince(v) : 0, stillFor = still ? v.recv - still : 0;
         const state = now - v.recv >= IDLE_S ? `${T.silent} ${fmtDur(now - v.recv)}`
+          : ohne ? (da ? T.noNew : T.noPos)
           : stillFor >= Math.max(120, v.every * 2)
           ? `${T.still} ${fmtTime(still)} (${Math.round((now - still) / 60)} ${T.min})` : T.moving;
         const next = v.recv + v.every, late = now > next + Math.max(30, v.every * 0.5);
+        const akku = v.bat >= 0 && v.bat <= 100 ? `${T.bat}&nbsp;${v.bat}&nbsp;%` : "";
         const row = document.createElement("div");
         row.className = "dev" + (sos ? " sos" : "");
         row.innerHTML = `<b><span class="dot" style="background:${sos ? "#c00" : c}"></span>${esc(v.name)}</b>
           ${sos ? `<div class="sosline">${T.sos}${v.sostext ? ": " + esc(v.sostext) : ""}</div>` : ""}
-          <div>${T.last}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}${v.bat >= 0 && v.bat <= 100 ? ` · ${T.bat}&nbsp;${v.bat}&nbsp;%` : ""}</div>
-          <div>${state}</div>
+          ${da ? `<div>${T.last}: ${v.lat.toFixed(5)}, ${v.lon.toFixed(5)}${ohne ? ` (${fmt(posT(v))})` : akku ? " · " + akku : ""}</div>` : ""}
+          <div>${state}${akku && (ohne || !da) ? " · " + akku : ""}</div>
           <div>${T.sent} ${fmt(v.recv)}</div>
-          ${rest ? `<div class="ruht">${T.rest}</div>` : `<div class="${late ? "spaet" : ""}">${T.next} ${fmt(next)}${late ? ` (${T.late})` : ""}</div>
+          ${ohne ? (da && !rest ? viewButtons(id) : "") : rest ? `<div class="ruht">${T.rest}</div>` : `<div class="${late ? "spaet" : ""}">${T.next} ${fmt(next)}${late ? ` (${T.late})` : ""}</div>
           ${viewButtons(id)}`}
-          ${shareLinks(v, sos)}`;
+          ${da ? shareLinks(v, sos) : ""}`;
         row.onclick = (e) => {
           const act = e.target.closest("[data-act]");
           if (act) return toggle(id, act.dataset.act);
           // „An Gerät“: Punkt zusätzlich merken (gleiche Domain), falls die Hauptseite ?wp= beim Reiterwechsel verliert
           const dv = e.target.closest(".todev");
           if (dv) try { localStorage.setItem("tk-wp-share", JSON.stringify({ q: new URL(dv.href, location.href).searchParams.get("wp"), t: Date.now() })); } catch (x) {}
-          if (!e.target.closest(".acts")) map.setView(pos, Math.max(map.getZoom(), 15));
+          if (da && !e.target.closest(".acts")) map.setView(pos, Math.max(map.getZoom(), 15));
         };
         devs.append(row);
       }
@@ -294,10 +301,11 @@
       if (anySos && !sosShown) panel.classList.remove("zu");
       kopf.textContent = `${panel.classList.contains("zu") ? "▸" : "▾"} ${T.dev} (${ids.length})`;
       sosShown = anySos;
-      if (!fitted && ids.length) {
+      const mit = ids.filter((id) => hasPos(d[id]));
+      if (!fitted && mit.length) {
         fitted = true;
-        const b = L.latLngBounds(ids.map((id) => [d[id].lat, d[id].lon]));
-        ids.length === 1 ? map.setView(b.getCenter(), 15) : map.fitBounds(b.pad(0.3));
+        const b = L.latLngBounds(mit.map((id) => [d[id].lat, d[id].lon]));
+        mit.length === 1 ? map.setView(b.getCenter(), 15) : map.fitBounds(b.pad(0.3));
       }
     }
     kopf.addEventListener("click", draw);

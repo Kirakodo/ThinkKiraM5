@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.14 (23.12.2026).** Neu: MQTT im Konfigurator: Server, Senden, Holen und Kanäle einzeln wählbar. Ältere Versionen: [Versionen](#versionen).
+> **Stand: v0.9.15 (24.12.2026).** Neu: Live-Standort bleibt auch nach einem Neustart an, bis du ihn ausschaltest. Meldet sich beim Einschalten einmal bei der Live-Seite, auch ohne Position. MQTT im Konfigurator: Server, Senden, Holen und Kanäle einzeln wählbar. Ältere Versionen: [Versionen](#versionen).
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
@@ -29,7 +29,7 @@ Dateien direkt: [neuestes Release](https://github.com/Kirakodo/ThinkKiraM5/relea
 - **Offline-Karten:** Vektorkarten aus OpenStreetMap im Gerät, fertig für Deutschland oder eigenes Gebiet im Browser bauen.
 - **Wetter:** Seite mit dem Wetter für die eigene Position (WeatherNow, per WLAN). Als Wetter-Relais gibt das M5 die Daten per Funk an ein ThinkKiraGAT weiter.
 - **Fester Standort:** ohne GPS-Empfang im Konfigurator unter „GPS“ Koordinaten eintragen.
-- **Live-Standort:** sendet die Position per WLAN an die Live-Seite (Karte im Browser, teilen per WhatsApp/E-Mail). Nach jedem Neustart aus.
+- **Live-Standort:** sendet die Position per WLAN an die Live-Seite (Karte im Browser, teilen per WhatsApp/E-Mail). Bleibt auch nach einem Neustart an, bis du ihn ausschaltest. Nach dem Einschalten meldet er sich einmal auch ohne Position.
 - **MQTT:** eigener oder öffentlicher Server, im Konfigurator einzeln wählbar, was gesendet (Standort, Akku, Name, Nachrichten, Daten anderer Geräte) und was geholt wird (Uhrzeit, Nachrichten, Standorte), je Kanal an oder aus. Läuft über WLAN.
 - **SOS** (Zweittaste 3 s): ins aktuelle Funknetz oder an eigene Webhooks, Live-Standort geht automatisch an. Funk alle 30 s, Live alle 10 s. Empfängt ein ThinkKira ein SOS (Funk oder Live-Seite), bietet es „Hinnavigieren“ an.
 - **WLAN:** merkt sich bis zu 8 Netze und verbindet sich automatisch mit einem bekannten. Verbundenes Netz steht auf der Seite Einstellungen.
@@ -70,6 +70,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 | Version | Inhalt |
 |---|---|
 | 0.9.12 | Knopf „Neue Mesh-Nummer“ (Sicherheit), Sicherungen kopieren den Schlüssel nicht mehr auf ein anderes Gerät |
+| 0.9.15 | Live-Standort bleibt auch nach einem Neustart an, bis du ihn ausschaltest. Meldet sich beim Einschalten einmal bei der Live-Seite, auch ohne Position. Behoben: Die Geräte-Info im Konfigurator zeigt die ThinkKira-Version statt der Meshtastic-Nummer, der Loader beim Auslesen ebenso |
 | 0.9.14 | MQTT im Konfigurator: Server, Senden, Holen und Kanäle einzeln wählbar |
 | 0.9.13 | Box „Fester Standort“ im Konfigurator: Koordinaten eintragen, wenn das Gerät keinen GPS-Empfang hat |
 | 0.9.11 | Schalter „Geräte-Telemetrie ins Netz senden“ im Konfigurator |
