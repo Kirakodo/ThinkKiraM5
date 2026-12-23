@@ -61,7 +61,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 - **Mesh-Nummer:** Unter „Sicherheit“ gibt „Neue Mesh-Nummer“ dem Gerät eine eigene, neue Nummer, falls zwei Geräte dieselbe haben. Eine Sicherung überträgt den Schlüssel nur auf das Gerät zurück, von dem sie stammt.
 - **Designer:** Seiten, Menüs, Tasten, Statuszeile, Bildschirmschoner.
 - **Karte:** Wegpunkte, Routen und Tracks planen, vom Gerät holen und ins Gerät laden; eigene Offline-Karte bauen.
-- **Live-Karte:** eigene Unterseite (Beispiel: `https://example.com/live`) für M5, SX und GAT. Ohne Gruppe in der Adresse zeigt sie eine Startseite, die eine geheime Adresse (`?k=…`) anlegt. Server-Teil: `web/live/` (`live.php`, daneben im Ordner `live/` die Dateien `start.php`, `thinkkira-live.js` und Leaflet).
+- **Live-Karte:** eigene Unterseite (Beispiel: `https://example.com/live`) für M5, SX und GAT. Ansehen nur mit Anmeldung, danach öffnet sich direkt die Karte. Die Geräte senden ohne Anmeldung an eine geheime Adresse (`?k=…`). Server-Teil: `web/live/` (`live.php`, daneben im Ordner `live/` die Dateien `anmelden.php`, `thinkkira-live.js` und Leaflet). Benutzer und Adresse verwaltet die Webseite (`_includes/thinkkira_live.php`).
 
 ## Versionen
 

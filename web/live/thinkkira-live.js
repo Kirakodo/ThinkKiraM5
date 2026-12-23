@@ -15,7 +15,7 @@
            overflow: auto; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
   #panel > button { width: 100%; border: 0; background: #fff; padding: 8px 12px; font: inherit; font-weight: 600; text-align: left; cursor: pointer; border-radius: 8px; }
   #list { padding: 0 12px 10px; }
-  #panel.zu #list { display: none; }
+  #panel.zu #list, #wer[hidden] { display: none; }
   .dev { border-top: 1px solid #ddd; padding: 8px 0; cursor: pointer; }
   .dev b { display: flex; align-items: center; gap: 6px; }
   .dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #888; flex: none; }
@@ -26,6 +26,9 @@
   .dev.sos { background: #fde8e8; margin: 0 -12px; padding: 8px 12px; }
   .dev .sosline { color: #c00; font-weight: 700; }
   #leer { color: #666; padding-top: 6px; }
+  #wer { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #ddd; margin: 0; padding: 8px 0 0; color: #444; }
+  #wer span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #wer button { flex: none; border: 1px solid #c9d1d9; border-radius: 999px; background: #fff; color: #24292f; padding: 5px 12px; font: 600 13px system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
   .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .acts a, .acts button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 4px 8px;
     font: 600 13px/1 system-ui, sans-serif; border-radius: 999px; border: 1px solid #c9d1d9; background: #fff; color: #24292f; text-decoration: none;
@@ -50,7 +53,7 @@
   <div id="map"></div>
   <div id="panel" class="zu">
     <button id="kopf" type="button"></button>
-    <div id="list"><div id="devs"></div></div>
+    <div id="list"><div id="devs"></div><form id="wer" method="post" hidden><span></span><input type="hidden" name="aktion" value="abmelden"><button></button></form></div>
   </div>`;
   // Hauptseite = eine Ebene über der Live-Seite (oder data-home). Die Live-Adresse ist oft klein geschrieben
   // (/key/thinkkiram5/live), die Hauptseite aber nicht: dann die übliche Schreibweise /Key/ThinkKiraM5/ probieren
@@ -107,12 +110,12 @@
           bat: "Battery", at: "at", route: "Route", track: "Track",
           pt: "Point", of: "of", after: "after", fromStart: "from start", speed: "Speed here approx.", prev: "from previous point", inn: "in",
           mail: "E-mail", toDev: "To device", toDevTip: "Opens the map page: connect the device there and upload the waypoint", loc: "Location", as: "as of", subj: "Location of",
-          silent: "No update for", rest: "Resting for over 2 h: route and track hidden until it moves or reports again." }
+          who: "Signed in:", logout: "Log out", silent: "No update for", rest: "Resting for over 2 h: route and track hidden until it moves or reports again." }
       : { dev: "Geräte", none: "Noch kein Gerät hat seinen Standort gesendet.", last: "Letzter Standort", sent: "Gesendet am", next: "Neuer Standort erwartet am",
           late: "überfällig", still: "Steht seit", sos: "SOS aktiv", moving: "In Bewegung", min: "Min.", bat: "Akku", at: "um", route: "Route", track: "Track",
           pt: "Punkt", of: "von", after: "nach", fromStart: "ab Start", speed: "Tempo hier ca.", prev: "vom vorigen Punkt", inn: "in",
           mail: "E-Mail", toDev: "An Gerät", toDevTip: "Öffnet die Karten-Seite: dort Gerät verbinden und den Wegpunkt aufs Gerät laden", loc: "Standort", as: "Stand", subj: "Standort von",
-          silent: "Keine Meldung seit", rest: "Ruht seit über 2 h: Route und Track ausgeblendet, bis es sich wieder bewegt oder meldet." };
+          who: "Angemeldet:", logout: "Abmelden", silent: "Keine Meldung seit", rest: "Ruht seit über 2 h: Route und Track ausgeblendet, bis es sich wieder bewegt oder meldet." };
     if (EN) document.documentElement.lang = "en";
     const COLORS = ["#1f6feb", "#2ca02c", "#ff7f0e", "#9467bd", "#17becf", "#8c564b", "#e377c2", "#bcbd22", "#7f7f7f", "#000075"]; // kein Rot: Rot heißt SOS
     const map = L.map("map", { zoomControl: true }).setView([52.4, 13.1], 11);
@@ -136,6 +139,13 @@
     let sosShown = false, fitted = false, last = { now: 0, devices: {} }, skew = 0;
 
     kopf.onclick = () => panel.classList.toggle("zu");
+    const wer = document.getElementById("wer");
+    if (root.dataset.abmelden) {
+      wer.action = root.dataset.abmelden;
+      wer.querySelector("span").textContent = `${T.who} ${root.dataset.wer || ""}`;
+      wer.querySelector("button").textContent = T.logout;
+      wer.hidden = false;
+    }
     const pad = (n) => String(n).padStart(2, "0");
     const fmt = (s) => { const d = new Date(s * 1000); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${T.at} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
     const fmtTime = (s) => { const d = new Date(s * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
@@ -295,6 +305,7 @@
     async function load() {
       try {
         const r = await fetch(url, { cache: "no-store" });
+        if (r.status === 401) return location.reload(); // Anmeldung abgelaufen: Login zeigen
         if (r.ok) { last = await r.json(); skew = Date.now() / 1000 - last.now; draw(); }
       } catch (e) {}
     }
