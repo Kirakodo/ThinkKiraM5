@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.12 (23.12.2026).** Neu: Knopf „Neue Mesh-Nummer“ (Sicherheit), Sicherungen kopieren den Schlüssel nicht mehr auf ein anderes Gerät. Ältere Versionen: [Versionen](#versionen).
+> **Stand: v0.9.13 (23.12.2026).** Neu: Box „Fester Standort“ im Konfigurator: Koordinaten eintragen, wenn das Gerät keinen GPS-Empfang hat. Ältere Versionen: [Versionen](#versionen).
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
@@ -28,6 +28,7 @@ Dateien direkt: [neuestes Release](https://github.com/Kirakodo/ThinkKiraM5/relea
 - **Navigation:** Kompass, bis 64 Wegpunkte, 12 Routen, Tracks, Ziel auch ein Knoten oder Live-Gerät (Ziel folgt der neuesten Position, per WLAN oder Funk).
 - **Offline-Karten:** Vektorkarten aus OpenStreetMap im Gerät, fertig für Deutschland oder eigenes Gebiet im Browser bauen.
 - **Wetter:** Seite mit dem Wetter für die eigene Position (WeatherNow, per WLAN). Als Wetter-Relais gibt das M5 die Daten per Funk an ein ThinkKiraGAT weiter.
+- **Fester Standort:** ohne GPS-Empfang im Konfigurator unter „GPS“ Koordinaten eintragen.
 - **Live-Standort:** sendet die Position per WLAN an die Live-Seite (Karte im Browser, teilen per WhatsApp/E-Mail). Nach jedem Neustart aus.
 - **SOS** (Zweittaste 3 s): ins aktuelle Funknetz oder an eigene Webhooks, Live-Standort geht automatisch an. Funk alle 30 s, Live alle 10 s. Empfängt ein ThinkKira ein SOS (Funk oder Live-Seite), bietet es „Hinnavigieren“ an.
 - **WLAN:** merkt sich bis zu 8 Netze und verbindet sich automatisch mit einem bekannten. Verbundenes Netz steht auf der Seite Einstellungen.
@@ -68,6 +69,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 | Version | Inhalt |
 |---|---|
 | 0.9.12 | Knopf „Neue Mesh-Nummer“ (Sicherheit), Sicherungen kopieren den Schlüssel nicht mehr auf ein anderes Gerät |
+| 0.9.13 | Box „Fester Standort“ im Konfigurator: Koordinaten eintragen, wenn das Gerät keinen GPS-Empfang hat |
 | 0.9.11 | Schalter „Geräte-Telemetrie ins Netz senden“ im Konfigurator |
 | 0.9.10 | Eingaben im Konfigurator bleiben gespeichert, Schnellantworten richtig gespeichert |
 | 0.9.9 | Werte in der Einstellungs-Liste passen zu den Seiten (Knoten, Akku, Module, Nachrichten) |
