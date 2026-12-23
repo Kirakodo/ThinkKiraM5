@@ -1,10 +1,10 @@
-// ThinkKira – Live-Karte (Oberfläche). Wird von live.php über firmware.php aus dem neuesten GitHub-Release geladen.
+// ThinkKira – Live-Karte (Oberfläche). Liegt auf dem Server neben live.php im Ordner live/.
 // Erwartet <div id="tk-live" data-api="…live.php-Adresse…">. Daten: GET <api>?data=1[&k=…]
 // SPDX-License-Identifier: GPL-3.0-only
 (() => {
   const root = document.getElementById("tk-live");
   if (!root) return;
-  const LEAFLET = "https://unpkg.com/leaflet@1.9.4/dist/";
+  const LEAFLET = root.dataset.leaflet || "https://unpkg.com/leaflet@1.9.4/dist/"; // eigene Kopie: CSP der Webseite
   const css = document.createElement("style");
   css.textContent = `
   html, body, #map { margin: 0; height: 100%; width: 100%; }
