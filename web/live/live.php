@@ -7,6 +7,8 @@
 // Ohne Anmeldung gehen nur: Position senden (POST) und das Lesen durch Geräte (?data=1&lite=1 mit k, für „Hinnavigieren“).
 // 23.12.2026: Geräte senden an die Adresse ohne ?k=…. Neue Geräte bekommen 403 („freigeben“), bis sie unter
 // Zugänge & Einstellungen → ThinkKira Live freigegeben sind. Lesen durch Geräte (lite) geht nur mit k.
+// Eine Meldung ohne lat/lon (einmal nach dem Einschalten, wenn es noch keine Position gibt) zählt als „gemeldet, ohne Position“:
+// Eine frühere Position und die Route bleiben stehen, posrecv = Zeit der letzten Position, ohneort = letzte Meldung war ohne.
 // ?k=<name> (ältere Adressen) trennt Gruppen (nur Buchstaben, Ziffern, - und _). Im Browser ohne k: Karte der eingestellten Gruppe,
 // neue Gruppen brauchen mindestens 16 Zeichen, damit niemand fremde Gruppen erraten kann. Bestehende kürzere Gruppen bleiben nutzbar.
 // SPDX-License-Identifier: GPL-3.0-only
@@ -99,13 +101,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $raw = file_get_contents('php://input', false, null, 0, 4096);
     $in = json_decode($raw, true);
     $id = is_array($in) ? (string)($in['id'] ?? '') : '';
-    if (!preg_match('/^![0-9a-f]{8}$/', $id) || !is_numeric($in['lat'] ?? null) || !is_numeric($in['lon'] ?? null)) {
+    $ort = isset($in['lat']) || isset($in['lon']);
+    if (!preg_match('/^![0-9a-f]{8}$/', $id) || ($ort && (!is_numeric($in['lat'] ?? null) || !is_numeric($in['lon'] ?? null)))) {
         http_response_code(400);
         exit('{"ok":false}');
     }
-    $lat = round((float)$in['lat'], 7);
-    $lon = round((float)$in['lon'], 7);
-    if (abs($lat) > 90 || abs($lon) > 180 || ($lat == 0 && $lon == 0)) {
+    $lat = $ort ? round((float)$in['lat'], 7) : 0;
+    $lon = $ort ? round((float)$in['lon'], 7) : 0;
+    if ($ort && (abs($lat) > 90 || abs($lon) > 180 || ($lat == 0 && $lon == 0))) {
         http_response_code(400);
         exit('{"ok":false}');
     }
@@ -139,7 +142,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $keep = ['route' => $dev['route'] ?? []];
     $n = 0;
     foreach ($in as $k => $v) {
-        if (!is_string($k) || !preg_match('/^[a-z][a-z0-9_]{0,23}$/', $k) || in_array($k, ['route', 'recv'], true) || ++$n > 40)
+        if (!is_string($k) || !preg_match('/^[a-z][a-z0-9_]{0,23}$/', $k) || in_array($k, ['route', 'recv', 'posrecv', 'ohneort', 'lat', 'lon'], true) || ++$n > 40)
             continue;
         if (is_bool($v) || is_int($v) || is_float($v))
             $keep[$k] = $v;
@@ -148,12 +151,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $name = trim(preg_replace('/[<>]/u', '', (string)($keep['name'] ?? '')));
     $keep['name'] = mb_substr($name !== '' ? $name : $id, 0, 40);
-    $keep['lat'] = $lat;
-    $keep['lon'] = $lon;
+    if ($ort) {
+        $keep['lat'] = $lat;
+        $keep['lon'] = $lon;
+        $keep['posrecv'] = $now;
+    } else {
+        $keep['ohneort'] = true;
+        unset($keep['alt'], $keep['time']);
+        if (isset($dev['lat'], $dev['lon'])) // letzte Position behalten
+            $keep += array_intersect_key($dev, ['lat' => 1, 'lon' => 1, 'alt' => 1, 'time' => 1]) + ['posrecv' => $dev['posrecv'] ?? $dev['recv'] ?? $now];
+    }
     $keep['every'] = max(5, min(86400, (int)($in['every'] ?? 60)));
     $keep['recv'] = $now;
     // Routenpunkt höchstens alle MIN_GAP_S Sekunden; die Felder (z. B. SOS-Ende) gelten aber immer sofort
-    if ($now - ($dev['recv'] ?? 0) >= MIN_GAP_S || !$keep['route'])
+    if ($ort && ($now - ($dev['posrecv'] ?? $dev['recv'] ?? 0) >= MIN_GAP_S || !$keep['route']))
         $keep['route'][] = [$lat, $lon, $now];
     $keep['route'] = array_slice($keep['route'], -MAX_POINTS);
     $d[$id] = $keep;
@@ -187,9 +198,15 @@ if (isset($_GET['data'])) {
         exit('{"ok":false,"error":"anmelden"}');
     }
     $d = $file !== '' ? tidy_file($file, time()) : [];
-    if ($geraet) // ohne Routen
-        foreach ($d as $id => $dev)
+    if ($geraet) // ohne Routen und nur Geräte mit Position; recv ist dort das Alter der Position
+        foreach ($d as $id => $dev) {
+            if (!isset($dev['lat'], $dev['lon'])) {
+                unset($d[$id]);
+                continue;
+            }
+            $d[$id]['recv'] = $dev['posrecv'] ?? $dev['recv'] ?? 0;
             unset($d[$id]['route']);
+        }
     echo json_encode(['now' => time(), 'devices' => (object)$d]);
     exit;
 }
