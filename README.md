@@ -28,6 +28,7 @@ Dateien direkt: [neuestes Release](https://github.com/Kirakodo/ThinkKiraM5/relea
 - **Navigation:** Kompass, bis 64 Wegpunkte, 12 Routen, Tracks, Ziel auch ein Knoten oder Live-Gerät (Ziel folgt der neuesten Position, per WLAN oder Funk).
 - **Offline-Karten:** Vektorkarten aus OpenStreetMap im Gerät, fertig für Deutschland oder eigenes Gebiet im Browser bauen.
 - **Wetter:** Seite mit dem Wetter für die eigene Position (WeatherNow, per WLAN). Als Wetter-Relais gibt das M5 die Daten per Funk an ein ThinkKiraGAT weiter.
+- **Fester Standort:** ohne GPS-Empfang im Konfigurator unter „GPS“ Koordinaten eintragen.
 - **Live-Standort:** sendet die Position per WLAN an die Live-Seite (Karte im Browser, teilen per WhatsApp/E-Mail). Nach jedem Neustart aus.
 - **SOS** (Zweittaste 3 s): ins aktuelle Funknetz oder an eigene Webhooks, Live-Standort geht automatisch an. Funk alle 30 s, Live alle 10 s. Empfängt ein ThinkKira ein SOS (Funk oder Live-Seite), bietet es „Hinnavigieren“ an.
 - **WLAN:** merkt sich bis zu 8 Netze und verbindet sich automatisch mit einem bekannten. Verbundenes Netz steht auf der Seite Einstellungen.
