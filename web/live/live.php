@@ -1,20 +1,25 @@
 <?php
-// ThinkKira – Live-Standort: Webhook-Empfänger und Datenablage. Die Karte selbst (thinkkira-live.js) kommt über firmware.php
-// aus dem neuesten GitHub-Release, Änderungen daran brauchen also keinen neuen Upload.
+// ThinkKira – Live-Standort: Webhook-Empfänger und Datenablage. Adresse: devsven.de/ThinkKira/Live (alt: /Key/ThinkKiraM5/Live).
+// Karte (thinkkira-live.js) und Leaflet liegen daneben im Ordner live/, weil die Sicherheitsregeln (CSP) der Seite nichts von
+// unpkg.com laden. Änderungen daran brauchen also einen Upload.
 // POST (vom Gerät, JSON): speichert die Position.  GET: zeigt die Karte.  GET ?data=1: liefert die Daten als JSON.
-// ?k=<name> trennt Gruppen (nur Buchstaben, Ziffern, - und _). Ohne k gilt die Gruppe „standard“.
+// Ansehen (Karte und Daten) nur mit Anmeldung: Benutzer und Regeln in _includes/thinkkira_live.php der Webseite, Login: live/anmelden.php.
+// Ohne Anmeldung gehen nur: Position senden (POST) und das Lesen durch Geräte (?data=1&lite=1 mit k, für „Hinnavigieren“).
+// ?k=<name> trennt Gruppen (nur Buchstaben, Ziffern, - und _). 15.12.2026: k ist Pflicht (ohne k: POST 400, im Browser nach der Anmeldung die Karte der eingestellten Gruppe),
+// neue Gruppen brauchen mindestens 16 Zeichen, damit niemand fremde Gruppen erraten kann. Bestehende kürzere Gruppen bleiben nutzbar.
 // SPDX-License-Identifier: GPL-3.0-only
 
 const KEEP_ROUTE_S = 86400;   // Route der letzten 24 Stunden
 const MAX_POINTS = 2000;      // höchstens so viele Routenpunkte pro Gerät
 const FORGET_S = 7 * 86400;   // Geräte ohne Meldung nach 7 Tagen entfernen, leere oder alte Gruppendateien löschen
 const MIN_GAP_S = 5;          // Routenpunkte höchstens so oft
-const TK_FIRMWARE = '/_scripts/php/keylink/thinkkira/firmware.php'; // liefert thinkkira-live.js aus dem neuesten Release
+const MIN_KEY_NEU = 16;        // Mindestlänge für neue Gruppen
+const TK_LIVE = '/_scripts/php/keylink/thinkkira/live/'; // thinkkira-live.js und Leaflet
 
 $dir = __DIR__ . '/live-data';
 $key = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($_GET['k'] ?? ''));
-$key = substr($key !== '' ? $key : 'standard', 0, 40);
-$file = "$dir/$key.json";
+$key = substr($key, 0, 40);
+$file = $key !== '' ? "$dir/$key.json" : '';
 
 function load_data($fh)
 {
@@ -74,8 +79,21 @@ function sweep(string $dir, int $now): void
 
 sweep($dir, time());
 
+$geraet = isset($_GET['data'], $_GET['lite']); // Geräte lesen nur die letzten Positionen und können sich nicht anmelden
+// Ohne Gruppe (k) weder senden noch als Gerät lesen
+if ($key === '' && ($_SERVER['REQUEST_METHOD'] === 'POST' || $geraet)) {
+    header('Content-Type: application/json');
+    http_response_code(400);
+    exit('{"ok":false,"error":"k fehlt"}');
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
+    // Neue Gruppe nur mit mindestens MIN_KEY_NEU Zeichen (vorhandene kürzere Gruppen schreiben weiter)
+    if (strlen($key) < MIN_KEY_NEU && !is_file($file)) {
+        http_response_code(400);
+        exit('{"ok":false,"error":"k zu kurz"}');
+    }
     $raw = file_get_contents('php://input', false, null, 0, 4096);
     $in = json_decode($raw, true);
     $id = is_array($in) ? (string)($in['id'] ?? '') : '';
@@ -133,11 +151,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit('{"ok":true}');
 }
 
+// Alles andere nur mit Anmeldung. Fehlt die Zugangs-Datei, bleibt die Karte zu.
+$wer = null;
+if (!$geraet) {
+    require_once __DIR__ . '/../../../../_includes/thinkkira_live.php';
+    $wer = tkl_zugang();
+    if ($wer !== null && $key === '') {
+        $key = tkl_gruppe();
+        $file = $key !== '' ? "$dir/$key.json" : '';
+    }
+    if (session_status() === PHP_SESSION_ACTIVE)
+        session_write_close();
+}
+
 if (isset($_GET['data'])) {
     header('Content-Type: application/json');
     header('Cache-Control: no-store');
-    $d = tidy_file($file, time());
-    if (isset($_GET['lite'])) // Geräte lesen nur die Positionen (ohne Routen)
+    if (!$geraet && $wer === null) {
+        http_response_code(401);
+        exit('{"ok":false,"error":"anmelden"}');
+    }
+    $d = $file !== '' ? tidy_file($file, time()) : [];
+    if ($geraet) // ohne Routen
         foreach ($d as $id => $dev)
             unset($d[$id]['route']);
     echo json_encode(['now' => time(), 'devices' => (object)$d]);
@@ -145,7 +180,13 @@ if (isset($_GET['data'])) {
 }
 
 header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Robots-Tag: noindex, nofollow');
 $api = strtok($_SERVER['REQUEST_URI'] ?? '', '?');
+if ($wer === null) {
+    require __DIR__ . '/live/anmelden.php';
+    exit;
+}
 ?><!DOCTYPE html>
 <html lang="de">
 <head>
@@ -154,7 +195,7 @@ $api = strtok($_SERVER['REQUEST_URI'] ?? '', '?');
 <title>ThinkKira Live</title>
 </head>
 <body style="margin:0">
-<div id="tk-live" data-api="<?= htmlspecialchars($api) ?>" style="font:16px system-ui,sans-serif;padding:20px">Karte wird geladen …</div>
-<script src="<?= htmlspecialchars(TK_FIRMWARE) ?>?asset=thinkkira-live.js"></script>
+<div id="tk-live" data-api="<?= htmlspecialchars($api) ?>" data-home="/Key/ThinkKiraM5/" data-wer="<?= htmlspecialchars($wer) ?>" data-abmelden="<?= TK_LIVE ?>anmelden.php" data-leaflet="<?= TK_LIVE ?>" style="font:16px system-ui,sans-serif;padding:20px">Karte wird geladen …</div>
+<script src="<?= TK_LIVE ?>thinkkira-live.js?v=<?= (int)@filemtime(__DIR__ . '/live/thinkkira-live.js') ?>"></script>
 </body>
 </html>
