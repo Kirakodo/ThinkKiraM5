@@ -125,7 +125,7 @@ async function devicePort() {
 // Kurzinfo für die Leiste aus „Gerät auslesen“: ThinkKira-Version bzw. Firmware und Flash-Größe
 function devSummary() {
   const v = (k) => lastInfo.flatMap(([, rows]) => rows).find(([n]) => n === k)?.[1];
-  return [v("ThinkKira-Version") ? "ThinkKira " + v("ThinkKira-Version") : v("Meshtastic-Firmware") ? "Meshtastic " + v("Meshtastic-Firmware") : null, v("Flash-Größe")].filter(Boolean).join(" · ");
+  return [v("Firmware"), v("Flash-Größe")].filter(Boolean).join(" · ");
 }
 function disconnectBar() {
   if (busy) return;

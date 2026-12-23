@@ -70,6 +70,29 @@ function y() {
 }
 // src/i18n-en.js
 var b = {
+	"MQTT einschalten": "Turn on MQTT",
+	"MQTT geht erst, wenn du WLAN einschaltest.": "MQTT only works once you turn on Wi-Fi.",
+	"Das Gerät verbindet sich selbst über sein WLAN.": "The device connects by itself over its Wi-Fi.",
+	"öffentlicher Server. Dort können Fremde mitlesen.": "public server. Strangers can read along there.",
+	"leer = ohne Anmeldung": "empty = no login",
+	"Verschlüsselte Verbindung (TLS)": "Encrypted connection (TLS)",
+	"Meist Port 8883, ohne TLS Port 1883": "Usually port 8883, without TLS port 1883",
+	"Position des Geräts und Wegpunkte": "Device position and waypoints",
+	"Akku und Gerätewerte": "Battery and device values",
+	"Akku, Spannung, Laufzeit": "Battery, voltage, uptime",
+	"Name und Gerätetyp": "Name and device type",
+	"Kanal-Nachrichten und alles Übrige": "Channel messages and everything else",
+	"Daten anderer Geräte im Funknetz": "Data from other devices in the mesh",
+	"Bei öffentlichen Servern nur, wenn diese Geräte es erlauben": "On public servers only if those devices allow it",
+	"Aus dem Internet per WLAN": "From the internet over Wi-Fi",
+	"Standorte anderer Geräte": "Locations of other devices",
+	"Geholtes ins Funknetz weitergeben": "Pass fetched data on to the mesh",
+	"Braucht Sendezeit": "Uses airtime",
+	"Inhalt verschlüsselt lassen": "Keep content encrypted",
+	"Lesen kann nur, wer den Kanal-Schlüssel hat": "Only those with the channel key can read it",
+	"senden + holen": "send + fetch",
+	"Bitte unten bei „Kanäle“ mindestens einen Kanal auf senden oder holen stellen.": "Please set at least one channel below under “Channels” to send or fetch.",
+	"Bitte die Adresse ohne mqtt:// oder https:// eintragen, z. B. mqtt.example.com:8883.": "Please enter the address without mqtt:// or https://, e.g. mqtt.example.com:8883.",
 	"Abgebrochen. Nichts wurde verändert.": "Cancelled. Nothing was changed.",
 	"Gib diesem Gerät danach im Konfigurator unter „Sicherheit“ eine neue Mesh-Nummer, sonst gelten beide im Mesh als ein Gerät.": "Afterwards give this device a new mesh number in the configurator under “Security”, otherwise both count as one device in the mesh.",
 	"Stammt es von einem anderen Gerät?": "Does it come from another device?",
@@ -1747,7 +1770,18 @@ var b = {
 	andere: "others",
 	"Andere Knoten": "Other nodes",
 	"Kein Akku erkannt": "No battery detected",
-	"Geräte-Telemetrie ins Netz senden": "Send device telemetry to the mesh"
+	"Geräte-Telemetrie ins Netz senden": "Send device telemetry to the mesh",
+	"Fester Standort": "Fixed location",
+	"Für ein Gerät ohne GPS oder ohne Empfang: Es nutzt dann immer diese Position, auch für andere im Mesh sichtbar. Die Zahlen bekommst du in Google Maps mit einem Rechtsklick auf den Ort.": "For a device without GPS or without reception: it then always uses this position, which others in the mesh can see too. Right-click the place in Google Maps to get the numbers.",
+	"Breite, Länge": "Latitude, longitude",
+	"Fester Standort ist an.": "Fixed location is on.",
+	"Fester Standort ist an, aber ohne Position.": "Fixed location is on, but has no position.",
+	"Fester Standort ist aus.": "Fixed location is off.",
+	"Fester Standort gespeichert.": "Fixed location saved.",
+	"Standort speichern": "Save location",
+	"Meinen Standort einsetzen": "Use my location",
+	"Bitte Breite und Länge eintragen, zum Beispiel 52.3906, 13.0645.": "Please enter latitude and longitude, for example 52.3906, 13.0645.",
+	"Kein Standort. Bitte den Standort im Handy oder Browser erlauben oder von Hand eintragen.": "No location. Please allow location access on your phone or in the browser, or enter it by hand."
 }, x = "tk-lang", S = /* @__PURE__ */ new Set([
 	"SCRIPT",
 	"STYLE",
@@ -13369,13 +13403,13 @@ async function D1(e, t = () => {}, n = 9e3, r = []) {
 }
 function O1(e) {
 	let t = rp, n = [], r = [], i = e.me?.user;
-	if (i && r.push(["Name", `${i.longName} (${i.shortName})`]), e.my && r.push(["Knoten-Nr.", "!" + e.my.myNodeNum.toString(16).padStart(8, "0")]), e.meta && (r.push(["Meshtastic-Firmware", e.meta.firmwareVersion]), r.push(["Hardware", e.meta.hwModel === 107 ? "Elecrow ThinkNode M5" : t.Mesh.HardwareModel[e.meta.hwModel] ?? String(e.meta.hwModel)]), r.push(["Kann", [
+	if (i && r.push(["Name", `${i.longName} (${i.shortName})`]), e.my && r.push(["Knoten-Nr.", "!" + e.my.myNodeNum.toString(16).padStart(8, "0")]), e.meta && (r.push(["Firmware", e.kira?.version ? "ThinkKira " + e.kira.version : "Meshtastic " + e.meta.firmwareVersion]), r.push(["Hardware", e.meta.hwModel === 107 ? "Elecrow ThinkNode M5" : t.Mesh.HardwareModel[e.meta.hwModel] ?? String(e.meta.hwModel)]), r.push(["Kann", [
 		e.meta.hasWifi && "WLAN",
 		e.meta.hasBluetooth && "Bluetooth",
 		e.meta.hasEthernet && "Ethernet"
 	].filter(Boolean).join(", ") || "–"])), e.config.device && r.push(["Rolle", t.Config.Config_DeviceConfig_Role[e.config.device.role] ?? String(e.config.device.role)]), e.config.lora && (r.push(["Region", t.Config.Config_LoRaConfig_RegionCode[e.config.lora.region] ?? String(e.config.lora.region)]), r.push(["Funk-Profil", t.Config.Config_LoRaConfig_ModemPreset[e.config.lora.modemPreset] ?? String(e.config.lora.modemPreset)])), r.push(["Bekannte Knoten", String(e.nodes?.size ?? 0)]), n.push(["Laufende Firmware", r]), e.kira || e.kiraInfo) {
 		let t = [];
-		e.kira && (t.push(["ThinkKira-Version", e.kira.version]), t.push(["Funkmodus", e.kira.mode === "kira" ? "Kira-Funk" : "Meshtastic"])), e.lang && t.push(["Sprache", e.lang === "en" ? "English" : "Deutsch"]);
+		e.kira && t.push(["Funkmodus", e.kira.mode === "kira" ? "Kira-Funk" : "Meshtastic"]), e.lang && t.push(["Sprache", e.lang === "en" ? "English" : "Deutsch"]);
 		let r = e.kiraInfo;
 		if (r) {
 			let [, n, i, a, o, s, c, l, u, d, f, p, m] = r;
@@ -13548,7 +13582,7 @@ async function i0() {
 }
 function a0() {
 	let e = (e) => X1.flatMap(([, e]) => e).find(([t]) => t === e)?.[1];
-	return [e("ThinkKira-Version") ? "ThinkKira " + e("ThinkKira-Version") : e("Meshtastic-Firmware") ? "Meshtastic " + e("Meshtastic-Firmware") : null, e("Flash-Größe")].filter(Boolean).join(" · ");
+	return [e("Firmware"), e("Flash-Größe")].filter(Boolean).join(" · ");
 }
 function o0() {
 	G1 || (t0 = null, X1 = [], Q.info.replaceChildren(), $(""), s0());
