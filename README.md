@@ -58,6 +58,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 
 - **Loader:** installieren, ältere Versionen, Original-Meshtastic, komplettes Backup (inkl. Karte, Wegpunkte, Routen, Tracks).
 - **Konfigurator:** alle Einstellungen per USB, Bluetooth oder WLAN. Was ThinkKira nicht nutzt, ist ausgeblendet.
+- **Mesh-Nummer:** Unter „Sicherheit“ gibt „Neue Mesh-Nummer“ dem Gerät eine eigene, neue Nummer, falls zwei Geräte dieselbe haben. Eine Sicherung überträgt den Schlüssel nur auf das Gerät zurück, von dem sie stammt.
 - **Designer:** Seiten, Menüs, Tasten, Statuszeile, Bildschirmschoner.
 - **Karte:** Wegpunkte, Routen und Tracks planen, vom Gerät holen und ins Gerät laden; eigene Offline-Karte bauen.
 - **Live-Karte:** eigene Unterseite (Beispiel: `https://example.com/live`), Server-Teil `web/live/live.php`.

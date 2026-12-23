@@ -379,12 +379,18 @@ function download(data, name) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
+// Ein Backup ist ein komplettes Abbild samt Schlüssel. Auf einem anderen Gerät hätten danach beide dieselbe Mesh-Nummer.
+// Die MAC-Adresse steht im Dateinamen, daran ist das Gerät zu erkennen (ältere Backups haben sie nicht).
+const macTeil = (mac) => String(mac).replace(/[^0-9a-f]/gi, "").toLowerCase();
+const MESH_HINWEIS = "Gib diesem Gerät danach im Konfigurator unter „Sicherheit“ eine neue Mesh-Nummer, sonst gelten beide im Mesh als ein Gerät.";
+
 function backup() {
   run(async (keep) => {
     const { loader } = keep(await connect());
     setStatus("Lese Geräte-Infos …");
     const bi = await readBootInfo(loader);
     showInfo(bi.sections);
+    const mac = macTeil(await loader.chip.readMac(loader));
     const sizeStr = bi.flashSize || "4MB";
     const total = (SIZES[sizeStr] || 4) * 1024 * 1024;
     const image = new Uint8Array(total);
@@ -397,7 +403,7 @@ function backup() {
     await rebootToFirmware(loader);
     setProgress(100, true);
     const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
-    download(image, "thinkkira-backup-" + stamp + ".bin");
+    download(image, "thinkkira-backup-" + mac + "-" + stamp + ".bin");
     setStatus("Backup gespeichert (" + sizeStr.replace("MB", " MB") + "). Die Datei enthält alles: Firmware, Einstellungen, Designer-Menüs, Offline-Karte, Wegpunkte, Routen, Tracks, Knoten und Schlüssel – sicher aufbewahren!", "ok");
   });
 }
@@ -439,11 +445,17 @@ function restoreFile() {
     const data = new Uint8Array(await f.arrayBuffer());
     if (data.length < 0x10000 || data.length % 0x1000) throw deFehler("Die Datei ist kein vollständiges Backup.");
     const conn = keep(await connect());
+    const von = f.name.match(/backup-([0-9a-f]{12})-/)?.[1];
+    const fremd = von && von !== macTeil(await conn.loader.chip.readMac(conn.loader));
+    if (fremd && !confirm("Dieses Backup stammt von einem anderen Gerät. Trotzdem zurückspielen? " + MESH_HINWEIS)) {
+      await rebootToFirmware(conn.loader);
+      return setStatus("Abgebrochen. Nichts wurde verändert.");
+    }
     await writeImage(conn.loader, data, 0, false);
     await release(conn);
     keep(null);
     resetView();
-    setStatus("Backup „" + f.name + "“ wurde zurückgespielt. Das Gerät startet neu, die Verbindung ist getrennt.", "ok");
+    setStatus("Backup „" + f.name + "“ wurde zurückgespielt. Das Gerät startet neu, die Verbindung ist getrennt." + (fremd ? " " + MESH_HINWEIS : von ? "" : " Stammt es von einem anderen Gerät? " + MESH_HINWEIS), "ok");
   });
 }
 
