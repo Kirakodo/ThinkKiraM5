@@ -14,6 +14,10 @@
 #include "KiraNav.h"
 #include "KiraRadio.h"
 #include "KiraSettings.h"
+#include "KiraMqtt.h"
+#if !MESHTASTIC_EXCLUDE_MQTT
+#include "mqtt/MQTT.h"
+#endif
 #include "KiraSystem.h"
 #include "KiraTips.h"
 #include "KiraTime.h"
@@ -57,6 +61,16 @@ uint32_t findSeconds()
     return findSecs;
 }
 
+
+// 0 aus oder nicht verbunden, 1 verbunden (WLAN), 2 läuft über Programm/App (MQTT Client Proxy)
+static unsigned mqttState()
+{
+#if !MESHTASTIC_EXCLUDE_MQTT
+    if (moduleConfig.mqtt.enabled && mqtt)
+        return moduleConfig.mqtt.proxy_to_client_enabled ? 2 : mqtt->isConnectedDirectly() ? 1 : 0;
+#endif
+    return 0;
+}
 
 KiraModule *kiraModule = nullptr;
 
@@ -392,6 +406,16 @@ void KiraModule::handleLocal(char *cmd)
         replyNow(("WL|" + std::to_string(settings().wifiLoc) + "|" + wifiLocStatus()).c_str());
     }
     // led / led|an|maske|herzschlag: LED-Einstellungen (ab 0.8.26) → LD|an|maske|herzschlag
+    // mqtt / mqtt|maske: Auswahl für MQTT (KiraMqtt.h) → mq|maske|verbunden (0 nein, 1 direkt per WLAN, 2 über Programm/App)
+    else if (!strcmp(cmd, "mqtt") || !strncmp(cmd, "mqtt|", 5)) {
+        if (cmd[4] == '|') {
+            settings().mqttMask = (uint16_t)(atoi(cmd + 5) & MQTT_ALL);
+            saveSettings();
+        }
+        char b[24];
+        snprintf(b, sizeof(b), "mq|%u|%u", (unsigned)settings().mqttMask, mqttState());
+        reply(b);
+    }
     else if (!strcmp(cmd, "led") || !strncmp(cmd, "led|", 4)) {
         if (cmd[3] == '|') {
             char *f[3] = {nullptr};

@@ -5,7 +5,9 @@
 // POST (vom Gerät, JSON): speichert die Position.  GET: zeigt die Karte.  GET ?data=1: liefert die Daten als JSON.
 // Ansehen (Karte und Daten) nur mit Anmeldung: Benutzer und Regeln in _includes/thinkkira_live.php der Webseite, Login: live/anmelden.php.
 // Ohne Anmeldung gehen nur: Position senden (POST) und das Lesen durch Geräte (?data=1&lite=1 mit k, für „Hinnavigieren“).
-// ?k=<name> trennt Gruppen (nur Buchstaben, Ziffern, - und _). 15.12.2026: k ist Pflicht (ohne k: POST 400, im Browser nach der Anmeldung die Karte der eingestellten Gruppe),
+// 23.12.2026: Geräte senden an die Adresse ohne ?k=…. Neue Geräte bekommen 403 („freigeben“), bis sie unter
+// Zugänge & Einstellungen → ThinkKira Live freigegeben sind. Lesen durch Geräte (lite) geht nur mit k.
+// ?k=<name> (ältere Adressen) trennt Gruppen (nur Buchstaben, Ziffern, - und _). Im Browser ohne k: Karte der eingestellten Gruppe,
 // neue Gruppen brauchen mindestens 16 Zeichen, damit niemand fremde Gruppen erraten kann. Bestehende kürzere Gruppen bleiben nutzbar.
 // SPDX-License-Identifier: GPL-3.0-only
 
@@ -80,8 +82,8 @@ function sweep(string $dir, int $now): void
 sweep($dir, time());
 
 $geraet = isset($_GET['data'], $_GET['lite']); // Geräte lesen nur die letzten Positionen und können sich nicht anmelden
-// Ohne Gruppe (k) weder senden noch als Gerät lesen
-if ($key === '' && ($_SERVER['REQUEST_METHOD'] === 'POST' || $geraet)) {
+// Ohne k darf ein Gerät senden (nach Freigabe), aber nicht lesen
+if ($key === '' && $geraet && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Content-Type: application/json');
     http_response_code(400);
     exit('{"ok":false,"error":"k fehlt"}');
@@ -90,7 +92,7 @@ if ($key === '' && ($_SERVER['REQUEST_METHOD'] === 'POST' || $geraet)) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json');
     // Neue Gruppe nur mit mindestens MIN_KEY_NEU Zeichen (vorhandene kürzere Gruppen schreiben weiter)
-    if (strlen($key) < MIN_KEY_NEU && !is_file($file)) {
+    if ($key !== '' && strlen($key) < MIN_KEY_NEU && !is_file($file)) {
         http_response_code(400);
         exit('{"ok":false,"error":"k zu kurz"}');
     }
@@ -106,6 +108,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (abs($lat) > 90 || abs($lon) > 180 || ($lat == 0 && $lon == 0)) {
         http_response_code(400);
         exit('{"ok":false}');
+    }
+    if ($key === '') {
+        require_once __DIR__ . '/../../../../_includes/thinkkira_live.php';
+        if (!tkl_geraet_pruefen($id, $in['name'] ?? '', $in['fw'] ?? '')) {
+            http_response_code(403);
+            exit('{"ok":false,"error":"freigeben"}');
+        }
+        $key = tkl_gruppe(true);
+        if ($key === '') {
+            http_response_code(500);
+            exit('{"ok":false}');
+        }
+        $file = "$dir/$key.json";
     }
     if (!is_dir($dir)) {
         mkdir($dir, 0750, true);
