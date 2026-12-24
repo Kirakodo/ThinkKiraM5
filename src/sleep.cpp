@@ -23,6 +23,7 @@
 #include "esp_pm.h"
 #if HAS_WIFI
 #include "mesh/wifi/WiFiAPClient.h"
+#include <WiFi.h>
 #endif
 #include "rom/rtc.h"
 #include <RadioLib.h>
@@ -250,6 +251,12 @@ void doDeepSleep(uint32_t msecToWake, bool skipPreflight = false, bool skipSaveN
     // not using wifi yet, but once we are this is needed to shutoff the radio hw
     // esp_wifi_stop();
     waitEnterSleep(skipPreflight, true);
+
+#if defined(THINKKIRA) && defined(ARCH_ESP32) && HAS_WIFI
+    // ESP-IDF requires WiFi to be stopped before deep sleep; covers client, access point and expander mode
+    if (WiFi.getMode() != WIFI_OFF)
+        WiFi.mode(WIFI_OFF);
+#endif
 
 #if defined(ARCH_ESP32) && !MESHTASTIC_EXCLUDE_BLUETOOTH
     // Full shutdown of bluetooth hardware
