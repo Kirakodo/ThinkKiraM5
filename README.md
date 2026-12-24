@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.15 (24.12.2026).** Neu: Live-Standort bleibt auch nach einem Neustart an, bis du ihn ausschaltest. Meldet sich beim Einschalten einmal bei der Live-Seite, auch ohne Position. MQTT im Konfigurator: Server, Senden, Holen und Kanäle einzeln wählbar. Ältere Versionen: [Versionen](#versionen).
+> **Stand: v0.9.16 (24.12.2026).** Neu: Konsole mit `help`, `info`, `status`, `update` und mehr, im ThinkKira-Programm und in der App unter Gerät → Konsole, am USB-Kabel mit `help`. Live-Standort bleibt auch nach einem Neustart an, bis du ihn ausschaltest. Meldet sich beim Einschalten einmal bei der Live-Seite, auch ohne Position. MQTT im Konfigurator: Server, Senden, Holen und Kanäle einzeln wählbar. Ältere Versionen: [Versionen](#versionen).
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
@@ -34,6 +34,7 @@ Dateien direkt: [neuestes Release](https://github.com/Kirakodo/ThinkKiraM5/relea
 - **SOS** (Zweittaste 3 s): ins aktuelle Funknetz oder an eigene Webhooks, Live-Standort geht automatisch an. Funk alle 30 s, Live alle 10 s. Empfängt ein ThinkKira ein SOS (Funk oder Live-Seite), bietet es „Hinnavigieren“ an.
 - **WLAN:** merkt sich bis zu 8 Netze und verbindet sich automatisch mit einem bekannten. Verbundenes Netz steht auf der Seite Einstellungen.
 - **Energie:** Profile Automatik (Standard), Wandern, Tour, Basis, Nur Nachrichten, Maximal sparen. Akku-Anzeige mit Verbrauch pro Stunde und Restlaufzeit. Mit Tour ca. 27–30 h.
+- **Konsole:** `help` zeigt alle Befehle des Geräts, dazu `info`, `status`, `version`, `update`, `neustart`, `nodes`, `funk`, `suchen`, `live`, `mqtt`, `modus`, `sprache`, `gps`, `wlan`, `ping`, `wetter`. Im ThinkKira-Programm und in der App unter **Gerät** → **Konsole**, am USB-Kabel (115200 Baud) mit `help`.
 - **Extras:** Wecker, LEDs einstellbar (Nachricht, Ziel erreicht, GPS-Fix, SOS, Track, Akku schwach), Uhrzeit mit Sommerzeit.
 
 ## Tasten
@@ -70,6 +71,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 | Version | Inhalt |
 |---|---|
 | 0.9.12 | Knopf „Neue Mesh-Nummer“ (Sicherheit), Sicherungen kopieren den Schlüssel nicht mehr auf ein anderes Gerät |
+| 0.9.16 | Konsole: `help` zeigt alle Befehle des Geräts, dazu `info`, `status`, `version`, `update`, `neustart`, `nodes`, `funk`, `suchen` und mehr, gleich über USB, Bluetooth und WLAN |
 | 0.9.15 | Live-Standort bleibt auch nach einem Neustart an, bis du ihn ausschaltest. Meldet sich beim Einschalten einmal bei der Live-Seite, auch ohne Position. Behoben: Die Geräte-Info im Konfigurator zeigt die ThinkKira-Version statt der Meshtastic-Nummer, der Loader beim Auslesen ebenso |
 | 0.9.14 | MQTT im Konfigurator: Server, Senden, Holen und Kanäle einzeln wählbar |
 | 0.9.13 | Box „Fester Standort“ im Konfigurator: Koordinaten eintragen, wenn das Gerät keinen GPS-Empfang hat |
@@ -94,7 +96,7 @@ cd ThinkKiraM5
 pio run -e thinknode_m5_custom -t upload
 ```
 
-USB-Befehle (115200 Baud): `kira help`.
+USB-Befehle (115200 Baud): `help` oder `kira help`.
 
 ## Lizenz
 
