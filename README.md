@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.16 (24.12.2026).** Neu: Konsole mit `help`, `info`, `status`, `update` und mehr, im ThinkKira-Programm und in der App unter Gerät → Konsole, am USB-Kabel mit `help`. Live-Standort bleibt auch nach einem Neustart an, bis du ihn ausschaltest. Meldet sich beim Einschalten einmal bei der Live-Seite, auch ohne Position. MQTT im Konfigurator: Server, Senden, Holen und Kanäle einzeln wählbar. Ältere Versionen: [Versionen](#versionen).
+> **Stand: v0.9.17 (24.12.2026).** Neu: Das M5 steht im WLAN-Router (z. B. FRITZ!Box) mit seinem Gerätenamen statt „esp32s3-…“. Der Konfigurator zeigt „Fester PIN“ nur, wenn der passende Bluetooth-Modus eingestellt ist. Konsole mit `help`, `info`, `status`, `update` und mehr, im ThinkKira-Programm und in der App unter Gerät → Konsole, am USB-Kabel mit `help`. Ältere Versionen: [Versionen](#versionen).
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
@@ -71,6 +71,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 | Version | Inhalt |
 |---|---|
 | 0.9.12 | Knopf „Neue Mesh-Nummer“ (Sicherheit), Sicherungen kopieren den Schlüssel nicht mehr auf ein anderes Gerät |
+| 0.9.17 | Das M5 steht im WLAN-Router (z. B. FRITZ!Box) mit seinem Gerätenamen statt „esp32s3-…“. Der Konfigurator zeigt „Fester PIN“ nur, wenn der passende Bluetooth-Modus eingestellt ist. |
 | 0.9.16 | Konsole: `help` zeigt alle Befehle des Geräts, dazu `info`, `status`, `version`, `update`, `neustart`, `nodes`, `funk`, `suchen` und mehr, gleich über USB, Bluetooth und WLAN |
 | 0.9.15 | Live-Standort bleibt auch nach einem Neustart an, bis du ihn ausschaltest. Meldet sich beim Einschalten einmal bei der Live-Seite, auch ohne Position. Behoben: Die Geräte-Info im Konfigurator zeigt die ThinkKira-Version statt der Meshtastic-Nummer, der Loader beim Auslesen ebenso |
 | 0.9.14 | MQTT im Konfigurator: Server, Senden, Holen und Kanäle einzeln wählbar |
