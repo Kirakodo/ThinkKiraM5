@@ -34,6 +34,7 @@ Dateien direkt: [neuestes Release](https://github.com/Kirakodo/ThinkKiraM5/relea
 - **SOS** (Zweittaste 3 s): ins aktuelle Funknetz oder an eigene Webhooks, Live-Standort geht automatisch an. Funk alle 30 s, Live alle 10 s. Empfängt ein ThinkKira ein SOS (Funk oder Live-Seite), bietet es „Hinnavigieren“ an.
 - **WLAN:** merkt sich bis zu 8 Netze und verbindet sich automatisch mit einem bekannten. Verbundenes Netz steht auf der Seite Einstellungen.
 - **Energie:** Profile Automatik (Standard), Wandern, Tour, Basis, Nur Nachrichten, Maximal sparen. Akku-Anzeige mit Verbrauch pro Stunde und Restlaufzeit. Mit Tour ca. 27–30 h.
+- **Konsole:** `help` zeigt alle Befehle des Geräts, dazu `info`, `status`, `version`, `update`, `neustart`, `nodes`, `funk`, `suchen`, `live`, `mqtt`, `modus`, `sprache`, `gps`, `wlan`, `ping`, `wetter`. Im ThinkKira-Programm und in der App unter **Gerät** → **Konsole**, am USB-Kabel (115200 Baud) mit `help`.
 - **Extras:** Wecker, LEDs einstellbar (Nachricht, Ziel erreicht, GPS-Fix, SOS, Track, Akku schwach), Uhrzeit mit Sommerzeit.
 
 ## Tasten
@@ -94,7 +95,7 @@ cd ThinkKiraM5
 pio run -e thinknode_m5_custom -t upload
 ```
 
-USB-Befehle (115200 Baud): `kira help`.
+USB-Befehle (115200 Baud): `help` oder `kira help`.
 
 ## Lizenz
 
