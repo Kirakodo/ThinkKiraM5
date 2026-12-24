@@ -2,6 +2,7 @@
 
 #include "configuration.h"
 #include <PCA9557.h>
+#include <driver/gpio.h>
 #include <driver/rtc_io.h>
 
 PCA9557 io(0x18, &Wire1);
@@ -107,5 +108,8 @@ void variant_shutdown()
     }
 #endif
     io.digitalWrite(PCA_PIN_POWER_EN, LOW);
+    // The rail above also feeds the radio. doDeepSleep() holds CS high, which would back-power it through that pin.
+    gpio_hold_dis((gpio_num_t)LORA_CS);
+    pinMode(LORA_CS, INPUT);
 }
 #endif

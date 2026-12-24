@@ -465,6 +465,10 @@ void cpuDeepSleep(uint32_t msecToWake)
         while (pin >= 0 && digitalRead(pin) == LOW && millis() - waitReleaseStart <= 3000)
             delay(10);
     }
+#ifdef THINKKIRA
+    // Contact bounce right after the release would count as a wake press and switch the device back on
+    delay(50);
+#endif
 #endif
 
     // Not needed because both of the current boards have external pullups
