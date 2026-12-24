@@ -162,7 +162,7 @@ var e = {
 	"Bitte gültige Webhook-Adressen eingeben (beginnen mit https://).": "Please enter valid webhook addresses (start with https://).",
 	"Solange es an ist, zeigt das Gerät oben einen Punkt im Ring.": "While it is on, the device shows a dot in a ring at the top.",
 	"Live-Standort (Punkt im Ring, nur wenn an, ab 0.8.7)": "Live location (dot in a ring, only when on, from 0.8.7)",
-	"Nach jedem Neustart ist es aus, Adresse und Name bleiben.": "It is off after every restart, address and name are kept.",
+	"Es bleibt auch nach einem Neustart an, bis du es ausschaltest.": "It stays on after a restart until you switch it off.",
 	"Einstellungen bleiben immer ganz hinten.": "Settings always stay last.",
 	"Name auf der Karte (leer = Gerätename)": "Name on the map (empty = device name)",
 	Gerätename: "Device name",
@@ -14390,8 +14390,12 @@ function Jh(e, t, n = {}) {
 		};
 		if (!i.oneof) switch (i.fieldKind) {
 			case "scalar": {
-				let t = n.custom?.[i.localName], { input: c, id: l } = t ? t(o, s) : Gh(i, i.scalar, o, s, Fh(e, i.localName));
-				r.append(qh(a, c, l));
+				let c = n.custom?.[i.localName], { input: l, id: u } = c ? c(o, s) : Gh(i, i.scalar, o, s, Fh(e, i.localName)), d = qh(a, l, u);
+				if (i.localName === "fixedPin") {
+					let e = () => d.classList.toggle("d-none", t.mode !== 1);
+					r.addEventListener("change", e), e();
+				}
+				r.append(d);
 				break;
 			}
 			case "enum": {
@@ -16821,7 +16825,7 @@ function h0() {
 		300,
 		600,
 		1800
-	].includes(e.every) ? e.every : 60), V("Live-Standort", X("Das Gerät schickt seine Position regelmäßig per WLAN an diese Adresse. Unterwegs z. B. über einen Handy-Hotspot. Am Gerät an- und ausschalten: Einstellungen → Live-Standort. Nach jedem Neustart ist es aus, Adresse und Name bleiben. Solange es an ist, zeigt das Gerät oben einen Punkt im Ring. Ist WLAN an, ist Bluetooth aus."), B("div", { class: "form-check form-switch mb-2" }, t, B("label", {
+	].includes(e.every) ? e.every : 60), V("Live-Standort", X("Das Gerät schickt seine Position regelmäßig per WLAN an diese Adresse. Unterwegs z. B. über einen Handy-Hotspot. Am Gerät an- und ausschalten: Einstellungen → Live-Standort. Es bleibt auch nach einem Neustart an, bis du es ausschaltest. Solange es an ist, zeigt das Gerät oben einen Punkt im Ring. Ist WLAN an, ist Bluetooth aus."), B("div", { class: "form-check form-switch mb-2" }, t, B("label", {
 		class: "form-check-label",
 		for: "tk-live-on"
 	}, "Live-Standort senden")), B("div", { class: "mb-2" }, B("label", {
