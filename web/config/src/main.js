@@ -114,6 +114,7 @@ async function connect(kind, port = null) {
     state.mqFrage = 0;
   state.wifiLoc = null;
     state.wifiLoc = null;
+    state.lichtAus = undefined;
     state.alarms = null;
     state.alarmsDraft = null;
     state.boot = null;
@@ -616,6 +617,12 @@ function onKiraPacket(p) {
     renderSoon();
     return;
   }
+  if (kind === "lo") {
+    // Licht aus nach (ab 0.9.19): lo|n
+    state.lichtAus = +a;
+    renderSoon();
+    return;
+  }
   if (kind === "WL") {
     // WLAN-Ortung: WL|an|status
     state.wifiLoc = { on: a === "1", status: b ?? "" };
@@ -711,6 +718,7 @@ function onKiraPacket(p) {
     if (versionAtLeastK("0.9.0") && !state.wx) kiraSend("wx");
     if (versionAtLeastK("0.8.14") && !state.wifiLoc) kiraSend("wifiloc");
     if (versionAtLeastK("0.8.26") && !state.led) kiraSend("led");
+    if (versionAtLeastK("0.9.19") && state.lichtAus === undefined) kiraSend("lightoff");
     renderSoon();
     return;
   }
@@ -1521,6 +1529,17 @@ function soundSwitch() {
   });
   return el("div", {}, el("hr", { class: "my-2" }), el("div", { class: "form-check form-switch mb-1" }, i, el("label", { class: "form-check-label", for: "tk-sound" }, "Töne")));
 }
+// Licht aus nach (ab 0.9.19), am Gerät: Einstellungen → Licht aus nach
+function lichtBox() {
+  const s = el("select", { id: "tk-licht-aus", class: "form-select form-select-sm" });
+  for (const [v, t] of [[0, "Automatik"], [6, "15 s"], [7, "30 s"], [1, "1 min"], [2, "2 min"], [3, "5 min"], [4, "10 min"], [5, "nie"]]) s.append(el("option", { value: String(v) }, t));
+  s.value = String(state.lichtAus);
+  s.addEventListener("change", async () => {
+    if (await kiraSpeichern("lightoff|" + s.value)) toast("Gespeichert.");
+  });
+  return group("Licht", el("label", { class: "form-label small mb-1", for: s.id }, "Licht aus nach"), s);
+}
+
 function ledBox() {
   const l = state.led;
   if (!l) return group("LEDs und Töne", hint(state.kira ? "LEDs: braucht ThinkKira 0.8.26 oder neuer." : "Gerät verbinden."), soundSwitch());
@@ -2121,6 +2140,7 @@ function pageContent() {
   if (p === "mqtt") return mqttSeite({ state, weg: "wlan", btn, grid, toast, withEdit, kiraSend, kiraSpeichern });
   if (p === "cfg:power") return el("div", {}, grid(kiraBoxes().energyBox), pageConfig("power"));
   if (p === "cfg:position") return el("div", {}, pageConfig("position"), grid(festerStandortBox({ state, toast, renderSoon }), navBox(), liveBox(), wifiLocBox(), weatherBox()));
+  if (p === "cfg:display" && state.lichtAus !== undefined) return el("div", {}, grid(lichtBox()), pageConfig("display"));
   if (p === "cfg:device") return el("div", {}, grid(ledBox()), pageConfig("device"));
   if (p.startsWith("cfg:")) return pageConfig(p.slice(4));
   if (p === "modules") return el("div", {}, pageModules());

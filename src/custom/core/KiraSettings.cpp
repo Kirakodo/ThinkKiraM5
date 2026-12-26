@@ -48,7 +48,7 @@ static void parseLine(char *s)
     else if (!strcmp(key, "wifiloc"))
         current.wifiLoc = atoi(val) ? 1 : 0;
     else if (!strcmp(key, "lightoff"))
-        current.lightOff = (uint8_t)(atoi(val) % 6);
+        current.lightOff = (uint8_t)(atoi(val) % 8);
     else if (!strcmp(key, "mqttmask"))
         current.mqttMask = (uint16_t)(atoi(val) & MQTT_ALL);
     else if (!strcmp(key, "gpsrest"))

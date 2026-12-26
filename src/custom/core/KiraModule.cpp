@@ -445,6 +445,15 @@ void KiraModule::handleLocal(char *cmd)
                  config.device.led_heartbeat_disabled ? 0u : 1u);
         replyNow(b);
     }
+    // lightoff / lightoff|n: Licht aus nach (KiraSettings.h, ab 0.9.19) → lo|n
+    else if (!strcmp(cmd, "lightoff") || !strncmp(cmd, "lightoff|", 9)) {
+        if (cmd[8] == '|') {
+            settings().lightOff = (uint8_t)(atoi(cmd + 9) % 8);
+            saveSettings();
+            settings().uiRev++;
+        }
+        reply(("lo|" + std::to_string(settings().lightOff)).c_str());
+    }
     // gpsrest|n: Automatik, GPS in Ruhe (0 alle 2 min, 1 alle 5 min, 2 alle 15 min, 3 immer an)
     else if (!strncmp(cmd, "gpsrest|", 8)) {
         settings().gpsRest = (uint8_t)(atoi(cmd + 8) % 4);

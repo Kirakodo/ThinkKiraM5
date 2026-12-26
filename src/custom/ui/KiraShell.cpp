@@ -758,7 +758,9 @@ uint32_t Shell::lightTimeoutMs(ThinkKira::LightMode lm) const
 {
     static const uint32_t MIN[] = {0, 1, 2, 5, 10};
     const uint8_t o = ThinkKira::settings().lightOff;
-    if (o >= 5)
+    if (o >= 6)
+        return o == 6 ? 15000 : 30000;
+    if (o == 5)
         return UINT32_MAX; // nie
     if (o == 0)
         return lm == LIGHT_ON_KEY ? LIGHT_MS : 0; // Automatik: bei Taste 10 s, immer an bis zum Schoner
@@ -998,8 +1000,9 @@ std::string Shell::actionLabel(const std::string &id)
         return s.light == LIGHT_ALWAYS ? "Licht: an (aus im Schoner)" : "Licht: bei Taste";
     if (id == "light.timeout") {
         static const char *const T[] = {"Licht aus nach: Automatik", "Licht aus nach: 1 min", "Licht aus nach: 2 min",
-                                        "Licht aus nach: 5 min",     "Licht aus nach: 10 min", "Licht aus nach: nie"};
-        return T[s.lightOff % 6];
+                                        "Licht aus nach: 5 min",     "Licht aus nach: 10 min", "Licht aus nach: nie",
+                                        "Licht aus nach: 15 s",      "Licht aus nach: 30 s"};
+        return T[s.lightOff % 8];
     }
     if (id == "light.onoff")
         return s.light == LIGHT_OFF ? "Beleuchtung: aus" : "Beleuchtung: an";
@@ -1096,7 +1099,7 @@ bool Shell::runAction(const std::string &id)
         setLight(s.light == LIGHT_ALWAYS);
         return true;
     } else if (id == "light.timeout") {
-        s.lightOff = (s.lightOff + 1) % 6;
+        s.lightOff = s.lightOff >= 5 ? 0 : s.lightOff + 1; // 15 s und 30 s gibt es nur über das Programm
         saveSettings();
         lightActivity();
         return true;
