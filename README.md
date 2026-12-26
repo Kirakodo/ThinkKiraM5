@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.18 (24.12.2026).** Neu: Ausgeschaltet fließt kein Strom mehr über die Funk-Leitung in den abgeschalteten Teil, WLAN wird vorher beendet. Gilt für Taste, Menü, App und leeren Akku. Das M5 steht im WLAN-Router (z. B. FRITZ!Box) mit seinem Gerätenamen statt „esp32s3-…“. Der Konfigurator zeigt „Fester PIN“ nur, wenn der passende Bluetooth-Modus eingestellt ist. Konsole mit `help`, `info`, `status`, `update` und mehr, im ThinkKira-Programm und in der App unter Gerät → Konsole, am USB-Kabel mit `help`. Ältere Versionen: [Versionen](#versionen).
+> **Stand: v0.9.19 (26.12.2026).** Neu: „Licht aus nach“ lässt sich im Konfigurator einstellen, zusätzlich mit 15 und 30 Sekunden, und im ThinkKira-Programm unter „Alle Geräte“ zusammen mit SX und GAT. Ausgeschaltet fließt kein Strom mehr über die Funk-Leitung in den abgeschalteten Teil, WLAN wird vorher beendet. Gilt für Taste, Menü, App und leeren Akku. Das M5 steht im WLAN-Router (z. B. FRITZ!Box) mit seinem Gerätenamen statt „esp32s3-…“. Der Konfigurator zeigt „Fester PIN“ nur, wenn der passende Bluetooth-Modus eingestellt ist. Konsole mit `help`, `info`, `status`, `update` und mehr, im ThinkKira-Programm und in der App unter Gerät → Konsole, am USB-Kabel mit `help`. Ältere Versionen: [Versionen](#versionen).
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
@@ -71,6 +71,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 | Version | Inhalt |
 |---|---|
 | 0.9.12 | Knopf „Neue Mesh-Nummer“ (Sicherheit), Sicherungen kopieren den Schlüssel nicht mehr auf ein anderes Gerät |
+| 0.9.19 | „Licht aus nach“ im Konfigurator (Anzeige) und im ThinkKira-Programm für alle Geräte zusammen, neu auch 15 und 30 Sekunden |
 | 0.9.18 | Ausgeschaltet fließt kein Strom mehr über die Funk-Leitung in den abgeschalteten Teil, WLAN wird vorher beendet. Gilt für Taste, Menü, App und leeren Akku. |
 | 0.9.17 | Das M5 steht im WLAN-Router (z. B. FRITZ!Box) mit seinem Gerätenamen statt „esp32s3-…“. Der Konfigurator zeigt „Fester PIN“ nur, wenn der passende Bluetooth-Modus eingestellt ist. |
 | 0.9.16 | Konsole: `help` zeigt alle Befehle des Geräts, dazu `info`, `status`, `version`, `update`, `neustart`, `nodes`, `funk`, `suchen` und mehr, gleich über USB, Bluetooth und WLAN |
