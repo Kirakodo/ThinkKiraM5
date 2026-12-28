@@ -185,7 +185,7 @@ bool updateInstall(std::string &error, const char *url)
     }
     // Während des Downloads ist die alte Firmware schon überschrieben: Akku darf nicht leer werden
     int bat = batteryPercent();
-    if (bat >= 0 && bat < 30 && !(powerStatus && powerStatus->getHasUSB())) {
+    if (bat >= 0 && bat < 30 && !onPower()) {
         error = "Akku unter 30 %. Erst laden oder USB anstecken";
         return false;
     }
