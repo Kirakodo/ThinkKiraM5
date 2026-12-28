@@ -115,6 +115,7 @@ async function connect(kind, port = null) {
   state.wifiLoc = null;
     state.wifiLoc = null;
     state.lichtAus = undefined;
+    state.battNote = undefined;
     state.alarms = null;
     state.alarmsDraft = null;
     state.boot = null;
@@ -617,6 +618,12 @@ function onKiraPacket(p) {
     renderSoon();
     return;
   }
+  if (kind === "bn") {
+    // Akku-Hinweis: bn|n (0 aus, 1 80 %, 2 90 %, 3 voll)
+    state.battNote = +a;
+    renderSoon();
+    return;
+  }
   if (kind === "lo") {
     // Licht aus nach (ab 0.9.19): lo|n
     state.lichtAus = +a;
@@ -719,6 +726,7 @@ function onKiraPacket(p) {
     if (versionAtLeastK("0.8.14") && !state.wifiLoc) kiraSend("wifiloc");
     if (versionAtLeastK("0.8.26") && !state.led) kiraSend("led");
     if (versionAtLeastK("0.9.19") && state.lichtAus === undefined) kiraSend("lightoff");
+    if (versionAtLeastK("0.9.21") && state.battNote === undefined) kiraSend("battnote");
     renderSoon();
     return;
   }
@@ -1947,9 +1955,29 @@ function kiraBoxes() {
         "fa-leaf",
       ),
       en.profile === 3 && en.gpsRest !== null ? gpsRestBox(en) : null,
+      akkuHinweis(),
     );
   } else energyBox = group("Energiesparen", hint(k ? "Braucht ThinkKira 0.6.0 oder neuer." : "Gerät verbinden."));
   return { modeBox, statBox, rangeBox, mapBox, energyBox, bootBox };
+}
+
+// Hinweis „bitte abstecken“ beim Laden (ab 0.9.21), am Gerät: Energie → Akku-Hinweis
+function akkuHinweis() {
+  if (state.battNote === undefined) return state.kira && !versionAtLeastK("0.9.21") ? hint("Akku-Hinweis: braucht ThinkKira 0.9.21 oder neuer.") : null;
+  const s = el("select", { id: "tk-akku-hinweis", class: "form-select form-select-sm" });
+  for (const [v, t] of [[1, "bei 80 %"], [2, "bei 90 %"], [3, "wenn der Akku voll ist"], [0, "aus"]]) s.append(el("option", { value: String(v) }, t));
+  s.value = String(state.battNote);
+  s.addEventListener("change", async () => {
+    if (await kiraSpeichern("battnote|" + s.value)) toast("Gespeichert.");
+  });
+  return el(
+    "div",
+    {},
+    el("hr", { class: "my-2" }),
+    el("label", { class: "form-label small mb-1", for: s.id }, "Beim Laden „bitte abstecken“ zeigen"),
+    s,
+    hint("Das Gerät kann das Laden nicht selbst stoppen, es sagt nur Bescheid. Automatisch geht es mit einer schaltbaren Steckdose und der „Ladestation“ in Home Assistant."),
+  );
 }
 
 // Automatik: GPS in Ruhe (Gerät ab 0.8.13). Zwischen zwei Suchen schläft der Empfänger.

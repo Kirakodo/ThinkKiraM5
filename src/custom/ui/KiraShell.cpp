@@ -363,6 +363,19 @@ int32_t Shell::runOnce()
     }
     ThinkKira::wifiTick();
     ThinkKira::batteryTick();
+    // Akku hat die gewählte Schwelle erreicht: einmal je Ladevorgang sagen, bleibt bis zum nächsten Tastendruck stehen
+    static uint32_t battHintAt = 0;
+    if (now - battHintAt >= 5000) {
+        battHintAt = now;
+        if (ThinkKira::takeBatteryHint()) {
+            const int pct = ThinkKira::batteryPercent();
+            const std::string text = pct >= 100 ? "Akku ist voll" : "Akku hat " + std::to_string(pct) + " %";
+            if (stack.empty() && sos == SOS_OFF && !infoOpen && alarmRing < 0)
+                showInfo("Akku schonen", {text + ".", "Bitte abstecken,", "das schont den Akku."});
+            else
+                toast(text + ", bitte abstecken");
+        }
+    }
     {
         static uint32_t ledAt = 0;
         if (now - ledAt >= 1000) {
@@ -3041,6 +3054,16 @@ Shell::Menu Shell::buildProfileMenu()
                                showProfileMenu();
                            }});
     }
+    // Hinweis „bitte abstecken“ beim Laden (ab 0.9.21): 80 %, 90 %, voll oder aus
+    m.items.push_back({std::string("Akku-Hinweis: ") + battNoteName(ThinkKira::settings().battNote), [this]() {
+                           ThinkKira::Settings &s = ThinkKira::settings();
+                           s.battNote = (s.battNote + 1) % 4;
+                           saveSettings();
+                           Menu n = buildProfileMenu();
+                           n.sel = stack.back().sel;
+                           stack.back() = n;
+                           redraw();
+                       }});
     return m;
 }
 

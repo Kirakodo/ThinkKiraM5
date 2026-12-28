@@ -51,6 +51,8 @@ static void parseLine(char *s)
         current.lightOff = (uint8_t)(atoi(val) % 8);
     else if (!strcmp(key, "mqttmask"))
         current.mqttMask = (uint16_t)(atoi(val) & MQTT_ALL);
+    else if (!strcmp(key, "battnote"))
+        current.battNote = (uint8_t)(atoi(val) % 4);
     else if (!strcmp(key, "gpsrest"))
         current.gpsRest = (uint8_t)(atoi(val) % 4);
     else if (!strcmp(key, "mapfollow"))
@@ -329,6 +331,7 @@ bool saveSettings()
     f.printf("mapfollow=%u\npagemig=%u\nsosmig=%u\ngpsrest=%u\nwifiloc=%u\n", (unsigned)current.mapFollow, (unsigned)current.pagesMig,
              (unsigned)current.sosMig, (unsigned)current.gpsRest, (unsigned)current.wifiLoc);
     f.printf("lightoff=%u\nmqttmask=%u\n", (unsigned)current.lightOff, (unsigned)current.mqttMask);
+    f.printf("battnote=%u\n", (unsigned)current.battNote);
     f.printf("liveon=%u\nliveevery=%u\nliveurl=%s\nlivename=%s\n", (unsigned)liveSaved(), (unsigned)current.liveEvery, current.liveUrl,
              current.liveName);
     f.printf("wxon=%u\nwxurl=%s\nwxtoken=%s\n", (unsigned)current.wxOn, current.wxUrl, current.wxToken);

@@ -2,7 +2,7 @@
 
 Eigene Firmware für das **Elecrow ThinkNode M5**, ein Fork der [Meshtastic-Firmware](https://github.com/meshtastic/firmware).
 
-> **Stand: v0.9.20 (27.12.2026).** Neu: Der Akkustand ist jetzt überall gleich. Home Assistant, KiraPortal, Jarvis und andere Mesh-Geräte bekamen bisher einen anderen Wert als Anzeige und Karte (z. B. 90 statt 100 %). „Licht aus nach“ lässt sich im Konfigurator einstellen, zusätzlich mit 15 und 30 Sekunden, und im ThinkKira-Programm unter „Alle Geräte“ zusammen mit SX und GAT. Ausgeschaltet fließt kein Strom mehr über die Funk-Leitung in den abgeschalteten Teil, WLAN wird vorher beendet. Gilt für Taste, Menü, App und leeren Akku. Das M5 steht im WLAN-Router (z. B. FRITZ!Box) mit seinem Gerätenamen statt „esp32s3-…“. Der Konfigurator zeigt „Fester PIN“ nur, wenn der passende Bluetooth-Modus eingestellt ist. Konsole mit `help`, `info`, `status`, `update` und mehr, im ThinkKira-Programm und in der App unter Gerät → Konsole, am USB-Kabel mit `help`. Ältere Versionen: [Versionen](#versionen).
+> **Stand: v0.9.21 (28.12.2026).** Neu: Akku-Hinweis beim Laden: Bei 80 %, 90 % oder vollem Akku meldet das Gerät „Bitte abstecken, das schont den Akku“, einstellbar unter Einstellungen → Energie oder im Konfigurator, auch aus. Der Akkustand ist jetzt überall gleich. Home Assistant, KiraPortal, Jarvis und andere Mesh-Geräte bekamen bisher einen anderen Wert als Anzeige und Karte (z. B. 90 statt 100 %). „Licht aus nach“ lässt sich im Konfigurator einstellen, zusätzlich mit 15 und 30 Sekunden, und im ThinkKira-Programm unter „Alle Geräte“ zusammen mit SX und GAT. Ausgeschaltet fließt kein Strom mehr über die Funk-Leitung in den abgeschalteten Teil, WLAN wird vorher beendet. Gilt für Taste, Menü, App und leeren Akku. Das M5 steht im WLAN-Router (z. B. FRITZ!Box) mit seinem Gerätenamen statt „esp32s3-…“. Der Konfigurator zeigt „Fester PIN“ nur, wenn der passende Bluetooth-Modus eingestellt ist. Konsole mit `help`, `info`, `status`, `update` und mehr, im ThinkKira-Programm und in der App unter Gerät → Konsole, am USB-Kabel mit `help`. Ältere Versionen: [Versionen](#versionen).
 
 Versionen: `0.<Phase>.<Fix>`. 1.0.0 kommt, wenn alle Phasen fertig sind.
 
@@ -33,7 +33,7 @@ Dateien direkt: [neuestes Release](https://github.com/Kirakodo/ThinkKiraM5/relea
 - **MQTT:** eigener oder öffentlicher Server, im Konfigurator einzeln wählbar, was gesendet (Standort, Akku, Name, Nachrichten, Daten anderer Geräte) und was geholt wird (Uhrzeit, Nachrichten, Standorte), je Kanal an oder aus. Läuft über WLAN.
 - **SOS** (Zweittaste 3 s): ins aktuelle Funknetz oder an eigene Webhooks, Live-Standort geht automatisch an. Funk alle 30 s, Live alle 10 s. Empfängt ein ThinkKira ein SOS (Funk oder Live-Seite), bietet es „Hinnavigieren“ an.
 - **WLAN:** merkt sich bis zu 8 Netze und verbindet sich automatisch mit einem bekannten. Verbundenes Netz steht auf der Seite Einstellungen. Im Router (z. B. FRITZ!Box) steht es mit seinem Gerätenamen, z. B. `ThinkKira-M5Nr1`.
-- **Energie:** Profile Automatik (Standard), Wandern, Tour, Basis, Nur Nachrichten, Maximal sparen. Akku-Anzeige mit Verbrauch pro Stunde und Restlaufzeit. Mit Tour ca. 27–30 h.
+- **Energie:** Profile Automatik (Standard), Wandern, Tour, Basis, Nur Nachrichten, Maximal sparen. Akku-Anzeige mit Verbrauch pro Stunde und Restlaufzeit. Mit Tour ca. 27–30 h. Akku-Hinweis beim Laden: bei 80 %, 90 %, voll oder aus. Soll das Laden von selbst enden, geht das mit einer schaltbaren Steckdose und der [Ladestation in Home Assistant](https://github.com/Kirakodo/ThinkKiraHA#ladestation).
 - **Konsole:** `help` zeigt alle Befehle des Geräts, dazu `info`, `status`, `version`, `update`, `neustart`, `nodes`, `funk`, `suchen`, `live`, `mqtt`, `modus`, `sprache`, `gps`, `wlan`, `ping`, `wetter`. Im ThinkKira-Programm und in der App unter **Gerät** → **Konsole**, am USB-Kabel (115200 Baud) mit `help`.
 - **Extras:** Wecker, LEDs einstellbar (Nachricht, Ziel erreicht, GPS-Fix, SOS, Track, Akku schwach), Uhrzeit mit Sommerzeit.
 
@@ -71,6 +71,7 @@ Ein Programm für alle ThinkKira-Geräte: [ThinkKira](https://github.com/Kirakod
 | Version | Inhalt |
 |---|---|
 | 0.9.12 | Knopf „Neue Mesh-Nummer“ (Sicherheit), Sicherungen kopieren den Schlüssel nicht mehr auf ein anderes Gerät |
+| 0.9.21 | Akku-Hinweis beim Laden: Bei 80 %, 90 % oder vollem Akku meldet das Gerät „Bitte abstecken, das schont den Akku“, einstellbar unter Einstellungen → Energie oder im Konfigurator, auch aus. |
 | 0.9.20 | Der Akkustand ist jetzt überall gleich. Home Assistant, KiraPortal, Jarvis und andere Mesh-Geräte bekamen bisher einen anderen Wert als Anzeige und Karte (z. B. 90 statt 100 %). |
 | 0.9.19 | „Licht aus nach“ im Konfigurator (Anzeige) und im ThinkKira-Programm für alle Geräte zusammen, neu auch 15 und 30 Sekunden |
 | 0.9.18 | Ausgeschaltet fließt kein Strom mehr über die Funk-Leitung in den abgeschalteten Teil, WLAN wird vorher beendet. Gilt für Taste, Menü, App und leeren Akku. |
